@@ -371,7 +371,7 @@ fontes:
     tipo: html
     pilares: [cultura]
     instancia: bh
-    coleta: "Título, tipo e link do que está na programação. O site não publica as datas de forma legível."
+    coleta: "Título, tipo e link do que está na programação, com a data quando ela aparece no texto (quase sempre está só na imagem). Os ingressos são vendidos pela Sympla, cuja política não permite coletar dados para monitoramento: não usar."
     cron: "uma vez por dia"
     intervalo_horas: 20
     onda: MVP
