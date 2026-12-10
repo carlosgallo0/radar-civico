@@ -16,6 +16,12 @@ from connectors.base import Item, RawItem
 from connectors.feeds import LIMITE_LINHA_FINA, texto_limpo
 from connectors.http import ClienteEducado
 
+_DIA_POR_EXTENSO = re.compile(r"(\d{1,2}) (\w+), (\d{4})")
+_MESES = [
+    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+]  # fmt: skip
+
 
 class AgendaMudou(Exception):
     """A página respondeu, mas sem eventos legíveis: provavelmente mudou de formato."""
@@ -110,6 +116,29 @@ def ler_cafe_com_letras(html: HTMLParser) -> list[dict]:
     return eventos
 
 
+def ler_teatro_feluma(html: HTMLParser) -> list[dict]:
+    eventos = []
+    for bloco in html.css(".mec-event-article"):
+        link, dia = bloco.css_first(".mec-event-title a"), _texto(bloco, ".mec-event-date")
+        data = _DIA_POR_EXTENSO.match((dia or "").lower())
+        if link is None or not data or data[2] not in _MESES:
+            continue
+        titulo = texto_limpo(link.text())
+        eventos.append(
+            {
+                "titulo": titulo,
+                "descricao": None,
+                "inicio": f"{data[3]}-{_MESES.index(data[2]) + 1:02}-{int(data[1]):02}",
+                "hora": _hora(_texto(bloco, ".mec-start-time")),
+                # A casa não diz o tipo; o título costuma começar por ele.
+                "formato": titulo.split()[0].lower().replace("á", "a"),
+                "gratis": False,
+                "link": link.attributes["href"],
+            }
+        )
+    return eventos
+
+
 def _texto(bloco: Node, seletor: str) -> str | None:
     achado = bloco.css_first(seletor)
     return texto_limpo(achado.text()) if achado else None
@@ -131,5 +160,10 @@ CASAS = {
         "pagina": "https://www.cafecomletras.com.br/programacao",
         "local": "Café com Letras",
         "ler": ler_cafe_com_letras,
+    },
+    "teatro_feluma": {
+        "pagina": "https://teatrofeluma.org.br/",
+        "local": "Teatro Feluma",
+        "ler": ler_teatro_feluma,
     },
 }

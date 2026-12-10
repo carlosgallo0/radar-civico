@@ -9,7 +9,7 @@ def test_catalogo_valido():
         "estado_de_minas", "diario_do_comercio", "o_fator",
         "brasil_de_fato_mg", "agencia_brasil", "agencia_minas", "almg", "cmbh_noticias",
         "agenda_bh", "cineart", "palacio_artes", "belas_artes", "cinema_minas",
-        "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras",
+        "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma",
     }  # fmt: skip
 
 

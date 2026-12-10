@@ -70,3 +70,11 @@ def test_cafe_com_letras():
     assert (piano.payload["inicio"], piano.payload["hora"]) == ("2026-12-13", "18:30")
     assert [e.payload["gratis"] for e in (piano, choro, livro)] == [False, True, False]
     assert [e.payload["formato"] for e in (piano, livro)] == ["show", "leitura"]
+
+
+def test_teatro_feluma_ignora_evento_sem_data():
+    danca, sarau = coletar("teatro_feluma")
+    assert danca.url == "https://bileto.sympla.com.br/event/131135#2026-12-11"
+    assert (danca.payload["inicio"], danca.payload["hora"]) == ("2026-12-11", "20:00")
+    assert (sarau.payload["inicio"], sarau.payload["hora"]) == ("2027-03-13", None)
+    assert [e.payload["formato"] for e in (danca, sarau)] == ["espetaculo", "sarau"]
