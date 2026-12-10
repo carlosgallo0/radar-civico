@@ -24,7 +24,8 @@ A edição semanal **não** é prioridade. O que importa é a ferramenta trazer 
 - [x] Cinemas independentes (Belas Artes, Minas, Santa Tereza) e aviso de evento que sumiu da agenda
 - [ ] Cinemas sem agenda fácil de ler: Cine Graciano (Lagoinha) e Cine Cardume
 - [ ] Filtro por regional
-- [x] Casas que a agenda da Prefeitura não cobre: Clube de Jazz, Café com Letras, Teatro Feluma, e a newsletter Culturadoria
+- [x] Casas que a agenda da Prefeitura não cobre: Clube de Jazz, Café com Letras, Teatro Feluma
+- [ ] Newsletter Culturadoria: pausada, porque o Substack recusa o servidor da nuvem; por e-mail, junto com a Vem Curtir
 - [ ] Cine Theatro Brasil: a página mostra só os 3 próximos eventos e não diz o ano; achar a data na página de cada evento
 - [ ] Teatro da Assembleia: a agenda cultural abre só no dia de hoje; descobrir como pedir um período
 - [ ] Fundação de Educação Artística: a agenda é texto livre na capa, sem marcação de data
