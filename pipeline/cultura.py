@@ -41,7 +41,7 @@ _CASAS = {
     "Teatro Marília": r"Teatro Marília",
 }
 _PREFIXO = re.compile(
-    r"^(?:Show|Espetáculo|Exposição|Teatro|Concerto|Cinema|Apresentação|Evento|Encontro|Musical"
+    r"^(?:Shows?|Espetáculos?|Exposição|Teatro|Concerto|Cinema|Apresentação|Evento|Encontro|Musical"
     r"|Oficina|Palestra|Mostra)\s*:\s*",
     re.I,
 )
@@ -55,11 +55,12 @@ def categoria(formato: str, tipo: str, titulo: str) -> str:
     return _TIPOS.get(tipo, "encontros")
 
 
-def casa(local: str) -> str | None:
-    """O nome do lugar, sem o endereço."""
-    for nome, padrao in _CASAS.items():
-        if re.search(padrao, local, re.I):
-            return nome
+def casa(local: str, titulo: str = "") -> str | None:
+    """O nome do lugar, sem o endereço. Às vezes só o título diz qual é."""
+    for texto in (local, titulo):
+        for nome, padrao in _CASAS.items():
+            if re.search(padrao, texto, re.I):
+                return nome
     nome = re.split(r"\n|\s[-–|]\s|: |, | fica na ", local.strip())[0].strip(" -–|,")
     return nome or None
 
@@ -84,7 +85,7 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             "inicio": e["inicio"],
             "fim": e["fim"],
             "hora": e["hora"],
-            "casa": casa(e["local"]),
+            "casa": casa(e["local"], titulo),
             "gratis": e["gratis"],
             "url": linha["url"],
         }

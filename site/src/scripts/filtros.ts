@@ -64,7 +64,8 @@ function passa({ el, texto }: Entrada, termos: string[], desde: number): boolean
     return simbolicos.checked || !el.dataset.simbolico;
   }
   if (el.dataset.item === 'filme') {
-    return (!categoria || categoria === 'cinema') && !quandoIr.value && !casa.value && !gratis.checked;
+    if ((categoria && categoria !== 'cinema') || casa.value || gratis.checked) return false;
+    return el.dataset.estreia! <= intervalo()[1];
   }
   if (el.dataset.item === 'evento') {
     if (categoria && el.dataset.categoria !== categoria) return false;
@@ -144,7 +145,8 @@ const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 function recomecar({ animar = true } = {}) {
   for (const lista of listas) lista.limite = lista.passo;
   if (animar && 'startViewTransition' in document && !semMovimento.matches) {
-    document.startViewTransition(aplicar);
+    // Outro clique no meio da animação cancela a anterior; não é erro.
+    document.startViewTransition(aplicar).ready.catch(() => {});
   } else {
     aplicar();
   }

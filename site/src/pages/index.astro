@@ -12,8 +12,14 @@ const imprensa = noticias.filter((n) => n.lugar === 'mg' && n.fonte !== 'agencia
 const brasil = noticias.filter((n) => n.lugar === 'br');
 
 const marcados = eventos.filter((e) => e.inicio);
-const emCartaz = eventos.filter((e) => !e.inicio);
-const noticiasDeCultura = noticias.filter((n) => /\/cultura\//.test(n.url));
+// Peças e exposições primeiro; dentro de cada tipo, o que sai de cartaz antes.
+const ordem: Categoria[] = ['teatro', 'exposicoes', 'cinema', 'musica', 'festas', 'encontros'];
+const emCartaz = eventos
+  .filter((e) => !e.inicio)
+  .sort(
+    (a, b) =>
+      ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria) || a.fim.localeCompare(b.fim),
+  );
 const quantos = (c: Categoria) => eventos.filter((e) => e.categoria === c).length;
 
 // Casas com mais de um evento, fora as que são só um endereço.
@@ -200,7 +206,7 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
               <ul>
                 {
                   filmes.map((f) => (
-                    <li data-item="filme">
+                    <li data-item="filme" data-estreia={f.estreia ?? ''}>
                       <a href={f.url} target="_blank" rel="noopener">
                         {f.titulo}
                       </a>
@@ -219,19 +225,6 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
               <button type="button" class="mais" data-mais>Mostrar mais</button>
             </div>
           </div>
-          {
-            noticiasDeCultura.length > 0 && (
-              <div id="noticias-de-cultura">
-                <h3>
-                  Nas notícias{' '}
-                  <span class="conta" data-conta="lista-cultura">
-                    {noticiasDeCultura.length}
-                  </span>
-                </h3>
-                <Noticias id="lista-cultura" noticias={noticiasDeCultura} mostrar={6} />
-              </div>
-            )
-          }
         </div>
       </section>
 

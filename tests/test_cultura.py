@@ -54,6 +54,11 @@ def test_casa(local, esperada):
     assert cultura.casa(local) == esperada
 
 
+def test_casa_pelo_titulo():
+    titulo = "Programação Dezembro 2026 - Teatro Marília"
+    assert cultura.casa("Av. Professor Alfredo Balena, 586", titulo) == "Teatro Marília"
+
+
 def test_eventos_sem_os_que_acabaram_nem_os_repetidos():
     linhas = [
         evento(titulo="Acabou", inicio="2026-12-01", fim="2026-12-09"),

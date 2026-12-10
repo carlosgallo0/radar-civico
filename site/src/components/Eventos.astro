@@ -7,6 +7,8 @@ interface Props {
   mostrar: number;
 }
 const { eventos, id, mostrar } = Astro.props;
+// Fim muito distante é o jeito da agenda dizer que é permanente.
+const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
 ---
 
 <div class="lista agenda" data-lista data-mostrar={mostrar} id={id}>
@@ -38,7 +40,7 @@ const { eventos, id, mostrar } = Astro.props;
               <small>
                 {e.casa && <b>{e.casa}</b>}
                 {e.inicio && e.hora && <span>{horaCurta(e.hora)}</span>}
-                {e.fim !== e.inicio && <span>até {dia(e.fim)}</span>}
+                {e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
                 <span>{nomeDaCategoria[e.categoria]}</span>
                 {e.gratis && <span class="gratis">Grátis</span>}
               </small>

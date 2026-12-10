@@ -421,13 +421,11 @@ button:hover {
   color: light-dark(#fff, #2a1f00);
   font-weight: 600;
 }
-#filmes,
-#noticias-de-cultura {
+#filmes {
   margin-top: clamp(32px, 4vw, 56px);
 }
 @media (min-width: 620px) {
-  #lista-filmes ul,
-  #lista-cultura ul {
+  #lista-filmes ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 32px;
@@ -436,9 +434,6 @@ button:hover {
 @media (min-width: 1000px) {
   #lista-filmes ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  #lista-cultura ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
