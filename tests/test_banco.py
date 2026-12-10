@@ -2,11 +2,12 @@
 
 from datetime import UTC, datetime, timedelta
 
+import httpx
 import psycopg
 import pytest
 
 from connectors.base import Item, RawItem
-from pipeline import banco, coletar, fontes, saude, status
+from pipeline import banco, coletar, exportar, fontes, saude, status
 
 FONTE = fontes.Fonte(id="o_fator", nome="O Fator", tipo="rss", ativo=True)
 
@@ -124,3 +125,53 @@ def test_intervalo_entre_coletas(civico):
     banco.finalizar_run(civico, banco.iniciar_run(civico, "agenda_bh"))
     assert banco.coletada_ha_pouco(civico, "agenda_bh", 20)
     assert not banco.coletada_ha_pouco(civico, "agenda_bh", None)
+
+
+class AgendaFalsa:
+    name = "agenda_bh"
+    reverifica = True
+
+    def __init__(self, slugs):
+        self.slugs = slugs
+
+    def fetch(self, since):
+        return [
+            RawItem(
+                source_id=self.name, url=f"https://a.example/{s}", payload={"fim": "2999-01-01"}
+            )
+            for s in self.slugs
+        ]
+
+    def parse(self, raw):
+        return [Item(source_id=raw.source_id, tipo="evento", titulo="Show", url=raw.url)]
+
+
+class SiteFalso:
+    """Só a página "mudou" continua no ar."""
+
+    def obter(self, url):
+        if not url.endswith("mudou"):
+            pedido = httpx.Request("GET", url)
+            raise httpx.HTTPStatusError("", request=pedido, response=httpx.Response(404))
+
+
+def coletar_agenda(conn, monkeypatch, slugs):
+    monkeypatch.setattr(fontes, "criar_conector", lambda *_: AgendaFalsa(slugs))
+    fonte = fontes.Fonte(id="agenda_bh", nome="Agenda", tipo="html", ativo=True)
+    assert coletar.coletar_fonte(conn, fonte, SiteFalso())["erro"] is None
+    with conn.cursor(row_factory=psycopg.rows.dict_row) as cur:
+        linhas = exportar._versoes_atuais(cur, "agenda_bh")
+    return {linha["url"].rsplit("/", 1)[1]: linha["sumiu"] for linha in linhas}
+
+
+def test_evento_que_sai_da_agenda(civico, monkeypatch):
+    tudo = {"fica": False, "mudou": False, "caiu": False}
+    assert coletar_agenda(civico, monkeypatch, list(tudo)) == tudo
+    assert coletar_agenda(civico, monkeypatch, ["fica"]) == {**tudo, "caiu": True}
+    assert coletar_agenda(civico, monkeypatch, list(tudo)) == tudo
+
+
+def test_sumico_em_massa_nao_gera_alarme(civico, monkeypatch):
+    muitos = [f"e{i}" for i in range(coletar.MAXIMO_DE_SUMIDOS + 2)]
+    coletar_agenda(civico, monkeypatch, muitos)
+    assert not any(coletar_agenda(civico, monkeypatch, muitos[:1]).values())

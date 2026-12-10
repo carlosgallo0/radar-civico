@@ -95,14 +95,20 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
-    """O que a fonte disse por último sobre cada página."""
+    """O que a fonte disse por último sobre cada página, e se a página sumiu de lá."""
     return cur.execute(
         """
-        select distinct on (url) url, payload
-        from civico.raw_item where source_id = %s
-        order by url, coletado_em desc, id desc
+        select distinct on (r.url) r.url, r.payload,
+               coalesce(i.atualizado_em < ultima.inicio, false) as sumiu
+        from civico.raw_item r
+        left join civico.item i on i.source_id = r.source_id and i.url = r.url
+        cross join (
+          select max(inicio) as inicio from civico.run where source_id = %s and status = 'ok'
+        ) ultima
+        where r.source_id = %s
+        order by r.url, r.coletado_em desc, r.id desc
         """,
-        (fonte,),
+        (fonte, fonte),
     ).fetchall()
 
 

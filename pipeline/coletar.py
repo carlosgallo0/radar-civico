@@ -8,10 +8,14 @@ import os
 import sys
 import traceback
 
+import httpx
 import psycopg
 
 from connectors.http import ClienteEducado
 from pipeline import banco, fontes
+
+# Se sumirem mais que isso de uma vez, é a fonte que está com problema, não os eventos.
+MAXIMO_DE_SUMIDOS = 30
 
 
 def coletar_fonte(conn: psycopg.Connection, fonte: fontes.Fonte, cliente: ClienteEducado) -> dict:
@@ -24,6 +28,8 @@ def coletar_fonte(conn: psycopg.Connection, fonte: fontes.Fonte, cliente: Client
         itens = [item for raw in raws for item in conector.parse(raw)]
         resultado["lidos"] = len(itens)
         resultado["novos"] = banco.gravar(conn, raws, itens)
+        if getattr(conector, "reverifica", False):
+            reverificar(conn, fonte.id, run_id, cliente)
     except psycopg.OperationalError:
         raise  # sem banco não há o que continuar
     except Exception as erro:
@@ -33,6 +39,33 @@ def coletar_fonte(conn: psycopg.Connection, fonte: fontes.Fonte, cliente: Client
         conn, run_id, lidos=resultado["lidos"], novos=resultado["novos"], erro=resultado["erro"]
     )
     return resultado
+
+
+def reverificar(
+    conn: psycopg.Connection, source_id: str, run_id: int, cliente: ClienteEducado
+) -> None:
+    """Confere, um a um, os eventos que saíram da lista da fonte.
+
+    Os que ainda têm página são dados como vistos. Os outros ficam para trás na data em que
+    foram vistos, e o site avisa que podem ter sido cancelados.
+    """
+    sumidos = banco.eventos_sumidos(conn, source_id, run_id)
+    muitos = len(sumidos) > MAXIMO_DE_SUMIDOS
+    for url in sumidos:
+        if muitos or _pagina_existe(cliente, url):
+            banco.confirmar_evento(conn, source_id, url)
+        else:
+            print(f"{source_id}: saiu do ar: {url}")
+
+
+def _pagina_existe(cliente: ClienteEducado, url: str) -> bool:
+    try:
+        cliente.obter(url)
+    except httpx.HTTPStatusError as erro:
+        return erro.response.status_code not in (403, 404, 410)
+    except Exception:
+        traceback.print_exc()  # na dúvida, não assusta ninguém à toa
+    return True
 
 
 def relatorio(resultados: list[dict]) -> str:

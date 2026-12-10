@@ -70,6 +70,9 @@ def _chave(titulo: str) -> str:
     return re.sub(r"[^a-z0-9]", "", sem_acento)
 
 
+_CANCELADO = re.compile(r"\b(?:cancelad|adiad|suspens)[oa]s?\b", re.I)
+
+
 def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
     """Só o que ainda não acabou, sem repetição, do mais próximo ao mais distante."""
     eventos: dict[tuple, dict[str, Any]] = {}
@@ -87,10 +90,16 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             "hora": e["hora"],
             "casa": casa(e["local"], titulo),
             "gratis": e["gratis"],
+            "atencao": linha["sumiu"] or bool(_CANCELADO.search(e["titulo"])),
             "url": linha["url"],
         }
         chave = (_chave(titulo), e["inicio"])
-        if chave not in eventos or evento["fim"] > eventos[chave]["fim"]:
+        outro = eventos.get(chave)
+        # Entre dois iguais, vale o que continua na agenda e, depois, o que vai até mais tarde.
+        if not outro or (not evento["atencao"], evento["fim"]) > (
+            not outro["atencao"],
+            outro["fim"],
+        ):
             eventos[chave] = evento
     return sorted(
         eventos.values(),
@@ -130,6 +139,7 @@ def juntar_palacio(
                 "hora": None,
                 "casa": "Palácio das Artes",
                 "gratis": False,
+                "atencao": False,
                 "url": linha["url"],
             }
         )

@@ -7,13 +7,13 @@ from pipeline import cultura
 HOJE = date(2026, 12, 10)
 
 
-def evento(**mudancas):
+def evento(sumiu=False, **mudancas):
     payload = {
         "titulo": "Show: Alaíde Costa", "descricao": None, "inicio": "2026-12-13",
         "fim": "2026-12-13", "hora": "19:00", "local": "Palácio das Artes", "formato": "show",
         "tipo": "musica", "gratis": False, **mudancas,
     }  # fmt: skip
-    return {"url": f"https://x.example/{payload['titulo']}", "payload": payload}
+    return {"url": f"https://x.example/{payload['titulo']}", "payload": payload, "sumiu": sumiu}
 
 
 def filme(titulo="Duna", semana="2026-12-10", estreia=None, genero="Fantasia | Ação"):
@@ -110,3 +110,20 @@ def test_palacio_so_acrescenta_o_que_falta():
         ("Alaíde Costa - Meu vício", "musica", "2026-12-13"),
     ]
     assert cultura.juntar_palacio(agenda, linhas, date(2027, 1, 10)) == agenda
+
+
+def test_aviso_de_evento_que_pode_ter_sido_cancelado():
+    linhas = [
+        evento(titulo="A", sumiu=True),
+        evento(titulo="B"),
+        evento(titulo="C (CANCELADO)"),
+        evento(titulo="Mudou de página", sumiu=True, fim="2026-12-20"),
+        evento(titulo="Mudou de pagina!"),
+    ]
+    prontos = cultura.preparar_eventos(linhas, HOJE)
+    assert {e["titulo"]: e["atencao"] for e in prontos} == {
+        "A": True,
+        "B": False,
+        "C (CANCELADO)": True,
+        "Mudou de pagina!": False,
+    }
