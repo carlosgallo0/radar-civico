@@ -1,7 +1,7 @@
 /* VOZ     cívica e do dia a dia, com alegria de cidade
    IDEIA   uma matriz: três faixas (eixos) que abrem e recolhem; as instâncias mandam em todas
    FIGURA  o perfil real da serra do Curral, o belo horizonte, na capa
-   COR     rosa de ipê = política; azul de azulejo = economia e vida; ipê-amarelo = cultura.
+   COR     rosa de ipê = política; azul de azulejo = economia, espaço e vida; ipê-amarelo = cultura.
            Instância nunca tem cor.
    TIPO    Jost (modernismo dos anos 40) e Instrument Sans */
 
@@ -194,6 +194,34 @@ a {
 .caixa b {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+.aparencia {
+  flex: none;
+  width: 44px;
+  margin-left: 6px;
+  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  opacity: 0.75;
+}
+.aparencia:hover {
+  opacity: 1;
+}
+.aparencia svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-theme='dark'] .lua,
+[data-theme='light'] .sol {
+  display: none;
 }
 
 /* Capa ------------------------------------------------------------------ */
@@ -889,11 +917,21 @@ i.lei {
     justify-content: center;
     padding-inline: 4px;
   }
+  .topo nav {
+    flex: 0 1 auto;
+  }
+  .aparencia {
+    margin-inline: 0;
+  }
   .marca {
     display: none;
   }
   .menu > a {
-    padding-inline: 12px;
+    padding-inline: 8px;
+    font-size: 15px;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
   }
   .caixa {
     display: none;
