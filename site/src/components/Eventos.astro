@@ -1,0 +1,57 @@
+---
+import { cartela, dia, horaCurta, nomeDaCategoria, type Evento } from '../lib/dados';
+
+interface Props {
+  eventos: Evento[];
+  id: string;
+  mostrar: number;
+}
+const { eventos, id, mostrar } = Astro.props;
+// Fim muito distante é o jeito da agenda dizer que é permanente.
+const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
+---
+
+<div class="lista agenda" data-lista data-mostrar={mostrar} id={id}>
+  <ul>
+    {
+      eventos.map((e, i) => {
+        const data = e.inicio ? cartela(e.inicio) : null;
+        return (
+          <li
+            data-item="evento"
+            data-categoria={e.categoria}
+            data-inicio={e.inicio ?? ''}
+            data-fim={e.fim}
+            data-casa={e.casa ?? ''}
+            data-gratis={e.gratis ? '1' : undefined}
+            hidden={i >= mostrar}
+          >
+            {data && (
+              <time class="cartela" datetime={e.inicio}>
+                <span>{data.semana}</span>
+                <b>{data.numero}</b>
+                <span>{data.mes}</span>
+              </time>
+            )}
+            <div>
+              <a href={e.url} target="_blank" rel="noopener">
+                {e.titulo}
+              </a>
+              <small>
+                {e.casa && <b>{e.casa}</b>}
+                {e.inicio && e.hora && <span>{horaCurta(e.hora)}</span>}
+                {e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
+                <span>{nomeDaCategoria[e.categoria]}</span>
+                {e.gratis && <span class="gratis">Grátis</span>}
+              </small>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="vazio" data-vazio hidden={eventos.length > 0}>Nada por aqui com esses filtros.</p>
+  <button type="button" class="mais" data-mais hidden={eventos.length <= mostrar}>
+    Mostrar mais
+  </button>
+</div>

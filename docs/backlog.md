@@ -38,7 +38,9 @@ A visão pede "exaustivo nas fontes, enxuto na leitura". A coleta já anda; a le
 
 ## 4. O fim de semana
 
-- [ ] Agenda com filtro de grátis, dia e regional (Secretaria de Cultura, 3 teatros, agendas de veículos)
+- [x] Agenda de cultura com filtro de tipo, dia, lugar e grátis (Prefeitura), mais os filmes em cartaz
+- [ ] Filtro por regional
+- [ ] Casas de show que a agenda da Prefeitura não cobre (Sympla e Shotgun não permitem a leitura automática ou não deixaram confirmar)
 - [ ] Trilha de forró e danças
 - [ ] Newsletter na quinta à tarde
 - [ ] Editais de cultura
