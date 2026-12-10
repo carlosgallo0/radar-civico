@@ -38,10 +38,9 @@ Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ond
 - [x] Endereço público, refeito a cada coleta
 - [ ] Confirmar que a coleta dispara sozinha a cada 3 horas. Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
 - [x] Botão discreto de modo claro e escuro
-- [ ] **Fotos na cor do eixo** (rosa, azul, amarelo), nunca a foto crua:
-  - Banco próprio de fotos livres de BH, Minas e Brasil (Wikimedia Commons, com crédito), escolhidas pelo tema da notícia; o dono pode acrescentar as suas
-  - Depois, a foto da própria notícia quando a fonte permite: a Agência Minas aceita uso sem fins lucrativos com crédito; confirmar com a Agência Brasil e a Câmara de BH se a foto pode ser recolorida. As três somam perto de 1 em cada 4 notícias
-  - Jornais ficam de fora: a foto tem direitos autorais, e o princípio 3 manda guardar só título, linha fina, link e data
+- [x] Foto na cor do eixo (rosa, azul, amarelo) na notícia principal: 22 fotos livres de BH, Minas e Brasil, escolhidas pelo título e pelo tema. Para acrescentar uma, ver `site/ferramentas/fotos.mjs`
+- [ ] Mais fotos no banco: saúde, obras, segurança, mineração, Câmara dos Deputados; e as do dono
+- [ ] Foto da própria notícia, quando a fonte permite: a Agência Minas aceita uso sem fins lucrativos com crédito; confirmar com a Agência Brasil e a Câmara de BH se a foto pode ser recolorida. Jornais ficam de fora, por direitos autorais e pelo princípio 3
 - [x] **Capa: título, subtítulo e data.** "Radar Cívico" bem grande; embaixo, "Ocupar espaço na cidade e no mundo" e a data
 - [ ] **Sol e lua atrás da serra**: animação na troca entre claro e escuro, com um sol ou uma lua no desenho do ícone do botão. Só anotado: não implementar agora
 - [ ] **Montanhas com as cores dos eixos**: a serra da capa em rosa, azul e amarelo, uma cor por eixo. A explorar: mostrar 2 ou 3 versões antes de escolher

@@ -1,5 +1,7 @@
 ---
 import MaisMenos from './MaisMenos.astro';
+import Foto from './Foto.astro';
+import { escolherFoto } from '../lib/fotos';
 import { nomeDaFonte, quando, recolhidos, temas, type Eixo, type Noticia } from '../lib/dados';
 
 interface Props {
@@ -14,6 +16,7 @@ const iniciais = new Set(
   noticias.filter((n) => n.lugar === 'bh' && !recolhidos.includes(n.tema)).slice(0, mostrar),
 );
 const primeira = [...iniciais][0];
+const foto = primeira ? escolherFoto(primeira) : null;
 ---
 
 <div class="lista noticias" data-lista data-mostrar={mostrar} id={id}>
@@ -46,6 +49,7 @@ const primeira = [...iniciais][0];
           class:list={[{ primeira: n === primeira }]}
           hidden={!iniciais.has(n)}
         >
+          {n === primeira && <Foto foto={foto} />}
           <a href={n.url} target="_blank" rel="noopener">
             {n.titulo}
           </a>
@@ -57,6 +61,7 @@ const primeira = [...iniciais][0];
       ))
     }
   </ul>
+  {!primeira && <Foto foto={null} />}
   <p class="vazio" data-vazio hidden>Nada por aqui com esses filtros.</p>
   <MaisMenos />
 </div>

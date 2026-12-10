@@ -4,6 +4,7 @@ import Agenda from '../components/Agenda.astro';
 import Leis from '../components/Leis.astro';
 import Noticias from '../components/Noticias.astro';
 import Serra from '../components/Serra.astro';
+import { fotos } from '../lib/fotos';
 import { daSemana, eixos, instancias, plural, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
 
 const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
@@ -197,6 +198,29 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
         A serra do Curral da capa é o perfil real, visto do Centro, com a altura aumentada (relevo: Terrain
         Tiles, Mapzen/AWS).
       </p>
+      <details>
+        <summary>Créditos das fotos</summary>
+        <p>
+          São ilustrações, e não fotos do que a notícia conta. Vêm da Wikimedia Commons e foram recortadas e
+          recoloridas; as versões daqui seguem a licença de cada uma.
+        </p>
+        <ul>
+          {
+            fotos.map((f) => (
+              <li>
+                <a href={f.pagina} target="_blank" rel="noopener">
+                  {f.legenda}
+                </a>
+                , de {f.autor} (
+                <a href={f.licencaUrl} target="_blank" rel="noopener license">
+                  {f.licenca}
+                </a>
+                )
+              </li>
+            ))
+          }
+        </ul>
+      </details>
       <p>
         Fontes:{' '}
         {

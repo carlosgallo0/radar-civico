@@ -2,6 +2,7 @@
 import {
   acender, daquiA, diaDe, diasDoCalendario, montarCalendario, pintarCalendario, semanaDe,
 } from './calendario';
+import { enderecoDaFoto, escolherFoto } from '../lib/fotos';
 import { comTransicao, marcar, pegar, todos } from './dom';
 
 const normalizar = (texto: string) =>
@@ -33,7 +34,8 @@ const escolha = {
 
 const criarEntrada = (el: HTMLElement) => ({
   el,
-  texto: normalizar(el.textContent ?? ''),
+  // A legenda da foto não entra na busca: a foto muda de notícia.
+  texto: normalizar([...el.children].filter((f) => !f.matches('.foto')).map((f) => f.textContent).join(' ')),
   temas: (el.dataset.temas ?? '').split('|').filter(Boolean),
 });
 type Entrada = ReturnType<typeof criarEntrada>;
@@ -43,6 +45,7 @@ const listas = todos('[data-lista]').map((el) => ({
   passo: Number(el.dataset.mostrar),
   limite: Number(el.dataset.mostrar),
   itens: todos('[data-item]', el).map(criarEntrada),
+  foto: el.querySelector<HTMLElement>('.foto'),
 }));
 /** Com espaço, a agenda rola dentro da própria coluna e dispensa os botões. */
 const cabeRolagem = matchMedia('(min-width: 700px)');
@@ -120,6 +123,7 @@ export function aplicar() {
       i.el.hidden = !mostrados.has(i);
       i.el.classList.toggle('primeira', i === visiveis[0]);
     }
+    if (lista.foto) porFoto(lista.foto, visiveis[0]?.el);
     pegar('[data-vazio]', lista.el).hidden = visiveis.length > 0;
     pegar('[data-mais]', lista.el).hidden = visiveis.length <= limite;
     pegar('[data-menos]', lista.el).hidden =
@@ -141,6 +145,29 @@ export function aplicar() {
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
     escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean)
   );
+}
+
+// Notícias: a foto da principal --------------------------------------------------------------
+
+function porFoto(figura: HTMLElement, noticia: HTMLElement | undefined) {
+  const link = noticia?.querySelector<HTMLAnchorElement>('a');
+  const foto =
+    noticia && link
+      ? escolherFoto({
+          eixo: noticia.dataset.eixo!,
+          lugar: noticia.dataset.lugar!,
+          tema: noticia.dataset.tema!,
+          titulo: link.textContent!.trim(),
+          url: link.getAttribute('href')!,
+        })
+      : null;
+  figura.hidden = !foto;
+  if (!foto || !noticia) return;
+  if (figura.parentElement !== noticia) noticia.prepend(figura);
+  const imagem = pegar<HTMLImageElement>('img', figura);
+  const endereco = enderecoDaFoto(foto);
+  if (imagem.getAttribute('src') !== endereco) imagem.src = endereco;
+  pegar('figcaption', figura).textContent = `Foto ilustrativa: ${foto.legenda}`;
 }
 
 // Leis: barras por tema ---------------------------------------------------------------------
@@ -261,6 +288,7 @@ async function buscarAntigas() {
       const link = pegar<HTMLAnchorElement>('a', li);
       link.href = n.url;
       link.textContent = n.titulo;
+      li.querySelector('.foto')?.remove();
       li.querySelector('p')?.remove();
       pegar('small b', li).textContent = n.nome;
       const hora = pegar<HTMLTimeElement>('time', li);
