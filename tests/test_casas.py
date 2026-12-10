@@ -61,3 +61,12 @@ def test_clube_de_jazz():
 
 def test_clube_de_jazz_ignora_evento_fechado():
     assert "Evento Fechado" not in [r.payload["titulo"] for r in coletar("clube_de_jazz")]
+
+
+def test_cafe_com_letras():
+    piano, choro, livro = coletar("cafe_com_letras")
+    assert piano.url.endswith("/artistas/emilio-castilho/#2026-12-13")
+    assert piano.payload["titulo"] == "Emílio Castilho"
+    assert (piano.payload["inicio"], piano.payload["hora"]) == ("2026-12-13", "18:30")
+    assert [e.payload["gratis"] for e in (piano, choro, livro)] == [False, True, False]
+    assert [e.payload["formato"] for e in (piano, livro)] == ["show", "leitura"]

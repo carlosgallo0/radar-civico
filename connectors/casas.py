@@ -88,6 +88,28 @@ def ler_clube_de_jazz(html: HTMLParser) -> list[dict]:
     return eventos
 
 
+def ler_cafe_com_letras(html: HTMLParser) -> list[dict]:
+    eventos = []
+    for linha in html.css("a[data-event-start]"):
+        titulo = _texto(linha, ".ev-t")
+        if not titulo:
+            continue
+        inicio = linha.attributes["data-event-start"]
+        livro = linha.attributes.get("data-event-category") == "books"
+        eventos.append(
+            {
+                "titulo": titulo,
+                "descricao": _texto(linha, ".ev-complemento"),
+                "inicio": inicio[:10],
+                "hora": inicio[11:16] or None,
+                "formato": "leitura" if livro else "show",
+                "gratis": "gratuita" in (_texto(linha, ".couvert") or "").lower(),
+                "link": linha.attributes["href"],
+            }
+        )
+    return eventos
+
+
 def _texto(bloco: Node, seletor: str) -> str | None:
     achado = bloco.css_first(seletor)
     return texto_limpo(achado.text()) if achado else None
@@ -104,5 +126,10 @@ CASAS = {
         "pagina": "https://clubedejazzdocafe.com/agenda/",
         "local": "Clube de Jazz do Café com Letras",
         "ler": ler_clube_de_jazz,
+    },
+    "cafe_com_letras": {
+        "pagina": "https://www.cafecomletras.com.br/programacao",
+        "local": "Café com Letras",
+        "ler": ler_cafe_com_letras,
     },
 }
