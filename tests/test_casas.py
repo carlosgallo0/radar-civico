@@ -1,0 +1,63 @@
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from connectors.casas import CASAS, AgendaMudou, ConectorCasa
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class ClienteFalso:
+    def __init__(self, pagina):
+        self.pagina = pagina
+
+    def obter(self, url):
+        return self.pagina
+
+
+def conector(casa, pagina=None):
+    if pagina is None:
+        pagina = (FIXTURES / f"{casa}.html").read_bytes()
+    return ConectorCasa(casa, ClienteFalso(pagina), **CASAS[casa])
+
+
+def coletar(casa):
+    return conector(casa).fetch(datetime(2026, 12, 10, tzinfo=UTC))
+
+
+@pytest.mark.parametrize("casa", CASAS)
+def test_pagina_sem_eventos_avisa(casa):
+    with pytest.raises(AgendaMudou):
+        conector(casa, b"<html></html>").fetch(datetime(2026, 12, 10, tzinfo=UTC))
+
+
+@pytest.mark.parametrize("casa", CASAS)
+def test_vira_item(casa):
+    for raw in coletar(casa):
+        [item] = conector(casa).parse(raw)
+        assert (item.tipo, item.titulo, item.url) == ("evento", raw.payload["titulo"], raw.url)
+
+
+def test_clube_de_jazz():
+    sosa, escola = coletar("clube_de_jazz")
+    assert sosa.url == (
+        "https://clubedejazzdocafe.com/shows/2026-12-11-soy-sosa-livia-itaborahy/#2026-12-11"
+    )
+    assert sosa.payload == {
+        "titulo": "SOY SOSA",
+        "descricao": "uma homenagem a Mercedes Sosa com Livia Itaborahy · "
+        "Música Latino-Americana · Vocal",
+        "inicio": "2026-12-11",
+        "fim": "2026-12-11",
+        "hora": "21:00",
+        "local": "Clube de Jazz do Café com Letras",
+        "formato": "show",
+        "tipo": "",
+        "gratis": False,
+    }
+    assert (escola.payload["hora"], escola.payload["formato"]) == ("13:30", "curso")
+
+
+def test_clube_de_jazz_ignora_evento_fechado():
+    assert "Evento Fechado" not in [r.payload["titulo"] for r in coletar("clube_de_jazz")]

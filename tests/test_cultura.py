@@ -143,3 +143,19 @@ def test_filmes_dos_cinemas_independentes():
         "Leviticus": ["Belas", "Minas"],
         "Shrek (25º Aniversário)": ["Minas"],
     }
+
+
+@pytest.mark.parametrize(
+    ("mudancas", "repetido"),
+    [
+        ({"titulo": "Alaíde Costa canta Johnny Alf", "hora": "21:00"}, True),
+        ({"titulo": "Outro nome para o mesmo show"}, True),
+        ({"titulo": "Segunda sessão da noite", "hora": "21:00"}, False),
+        ({"local": "Clube de Jazz do Café com Letras"}, False),
+        ({"inicio": "2026-12-14", "fim": "2026-12-14"}, False),
+    ],
+)
+def test_juntar_casas_sem_repetir(mudancas, repetido):
+    cidade = cultura.preparar_eventos([evento()], HOJE)
+    da_casa = cultura.preparar_eventos([evento(**mudancas)], HOJE)
+    assert len(cultura.juntar_casas(cidade, da_casa)) == (1 if repetido else 2)

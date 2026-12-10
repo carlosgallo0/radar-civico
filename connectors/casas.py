@@ -1,0 +1,108 @@
+"""Casas de show que publicam a própria agenda numa página só.
+
+Cada casa é uma fonte com o seu leitor; todas guardam os mesmos campos da agenda da Prefeitura,
+para o site tratar tudo igual.
+"""
+
+import re
+from collections.abc import Callable
+from datetime import datetime
+from urllib.parse import urljoin
+
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
+from selectolax.lexbor import LexborNode as Node
+
+from connectors.base import Item, RawItem
+from connectors.feeds import LIMITE_LINHA_FINA, texto_limpo
+from connectors.http import ClienteEducado
+
+
+class AgendaMudou(Exception):
+    """A página respondeu, mas sem eventos legíveis: provavelmente mudou de formato."""
+
+
+class ConectorCasa:
+    def __init__(
+        self,
+        name: str,
+        cliente: ClienteEducado,
+        pagina: str,
+        local: str,
+        ler: Callable[[HTMLParser], list[dict]],
+    ):
+        self.name = name
+        self._cliente = cliente
+        self._pagina = pagina
+        self._local = local
+        self._ler = ler
+
+    def fetch(self, since: datetime) -> list[RawItem]:
+        # `since` não é usado: interessa o que está na agenda agora.
+        eventos = self._ler(
+            HTMLParser(self._cliente.obter(self._pagina).decode("utf-8", "replace"))
+        )
+        if not eventos:
+            raise AgendaMudou(f"Nenhum evento em {self._pagina}")
+        return [
+            RawItem(
+                source_id=self.name,
+                # Um artista que volta outro dia tem o mesmo link: a data separa os dois.
+                url=f"{urljoin(self._pagina, e.pop('link'))}#{e['inicio']}",
+                payload={**e, "fim": e["inicio"], "local": self._local, "tipo": ""},
+            )
+            for e in eventos
+        ]
+
+    def parse(self, raw: RawItem) -> list[Item]:
+        return [
+            Item(
+                source_id=raw.source_id,
+                tipo="evento",
+                titulo=raw.payload["titulo"],
+                linha_fina=raw.payload["descricao"],
+                url=raw.url,
+            )
+        ]
+
+
+def ler_clube_de_jazz(html: HTMLParser) -> list[dict]:
+    eventos = []
+    for show in html.css(".gig"):
+        link, dia = show.css_first(".gig__nome a"), show.css_first("time[datetime]")
+        categorias = (show.attributes.get("data-cats") or "").split()
+        # "evento" é noite fechada, sem público.
+        if link is None or dia is None or "evento" in categorias:
+            continue
+        detalhes = [_texto(show, ".gig__sub"), _texto(show, ".gig__tags")]
+        eventos.append(
+            {
+                "titulo": texto_limpo(link.text()),
+                "descricao": texto_limpo(" · ".join(filter(None, detalhes)), LIMITE_LINHA_FINA),
+                "inicio": dia.attributes["datetime"][:10],
+                "hora": _hora(_texto(show, ".gig__hora")),
+                "formato": "curso" if "escola" in categorias else "show",
+                "gratis": False,
+                "link": link.attributes["href"],
+            }
+        )
+    return eventos
+
+
+def _texto(bloco: Node, seletor: str) -> str | None:
+    achado = bloco.css_first(seletor)
+    return texto_limpo(achado.text()) if achado else None
+
+
+def _hora(texto: str | None) -> str | None:
+    """A hora de começar: de "13h30 às 17h30" sai "13:30"."""
+    achado = re.match(r"(\d{1,2})(?:h|:)(\d{2})?", texto or "")
+    return f"{int(achado[1]):02}:{achado[2] or '00'}" if achado else None
+
+
+CASAS = {
+    "clube_de_jazz": {
+        "pagina": "https://clubedejazzdocafe.com/agenda/",
+        "local": "Clube de Jazz do Café com Letras",
+        "ler": ler_clube_de_jazz,
+    },
+}
