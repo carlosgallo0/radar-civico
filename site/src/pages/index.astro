@@ -14,10 +14,10 @@ const simbolicos = leis.filter((l) => l.simbolico).length;
 
 // A fachada: cada abóbada é uma seção, e a área acompanha a quantidade.
 const portas = [
-  { alvo: 'camara', nome: 'Câmara de BH', n: daCamara.length },
-  { alvo: 'bh', nome: 'Belo Horizonte', n: bh.length },
+  { alvo: 'camara', nome: 'Câmara', n: daCamara.length },
+  { alvo: 'bh', nome: 'BH', n: bh.length },
   { alvo: 'leis', nome: 'Leis e projetos', n: leis.length },
-  { alvo: 'estado', nome: 'Minas Gerais', n: governo.length + imprensa.length },
+  { alvo: 'estado', nome: 'Minas', n: governo.length + imprensa.length },
   { alvo: 'brasil', nome: 'Brasil', n: brasil.length },
 ];
 const maior = Math.max(1, ...portas.map((p) => p.n));
@@ -63,7 +63,7 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
           </span>
         </nav>
         <h1>
-          {plural(daCamara.length + bh.length, 'notícia', 'notícias')} sobre BH nesta semana e
+          {plural(daCamara.length + bh.length, 'notícia', 'notícias')} sobre BH nesta semana e{' '}
           {plural(leis.length, 'lei ou projeto', 'leis e projetos')} no radar do estado
         </h1>
         <div class="fachada">
@@ -138,9 +138,9 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
           </h2>
           <div class="botoes" role="group" aria-label="Tipo de texto">
             <button type="button" data-especie="" aria-pressed="true">Tudo</button>
-            <button type="button" data-especie="norma" aria-pressed="false">Já valem</button>
+            <button type="button" data-especie="norma" aria-pressed="false">Leis e decretos</button>
             <button type="button" data-especie="projeto" aria-pressed="false">
-              Ainda são projeto
+              Projetos
             </button>
             <label>
               <input type="checkbox" id="simbolicos" /> Incluir homenagens e utilidade pública
@@ -154,7 +154,7 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
             </div>
             <div class="lista" data-lista data-mostrar="8" id="lista-leis">
               <h3>
-                <span data-conta="lista-leis">{leis.length - simbolicos}</span> textos, do mais recente
+                <span data-conta="lista-leis">{leis.length - simbolicos}</span> textos, do mais recente{' '}
                 ao mais antigo
               </h3>
               <ul>
@@ -199,14 +199,14 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
           <div class="duas iguais">
             <div>
               <h3>
-                O que o governo divulga
+                O que o governo divulga{' '}
                 <span class="conta" data-conta="lista-governo">{governo.length}</span>
               </h3>
               <Noticias id="lista-governo" noticias={governo} mostrar={7} />
             </div>
             <div>
               <h3>
-                O que a imprensa publica
+                O que a imprensa publica{' '}
                 <span class="conta" data-conta="lista-imprensa">{imprensa.length}</span>
               </h3>
               <Noticias id="lista-imprensa" noticias={imprensa} mostrar={7} />
@@ -218,7 +218,7 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
       <section class="faixa brasil" id="brasil">
         <div class="dentro">
           <h2>
-            Brasil e outros assuntos
+            Brasil e outros assuntos{' '}
             <span class="conta" data-conta="lista-brasil">{brasil.length}</span>
           </h2>
           <Noticias id="lista-brasil" noticias={brasil} mostrar={6} />
@@ -229,16 +229,16 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
     <footer class="faixa capa rodape">
       <div class="dentro">
         <p>
-          <b>Atualizado em {quando(radar.atualizado_em)}.</b> Notícias dos últimos 7 dias. A coleta começou
-          em 10/12/2026, então os dias anteriores estão incompletos. Leis e projetos são os mais recentes
+          <b>Atualizado em {quando(radar.atualizado_em)}.</b> Notícias dos últimos 7 dias. A coleta começou{' '}
+          em 10/12/2026, então os dias anteriores estão incompletos. Leis e projetos são os mais recentes{' '}
           da Assembleia.
         </p>
         <p>
-          O lugar de cada notícia ainda é definido por palavras do título, do resumo e do link, e pode
+          O lugar de cada notícia ainda é definido por palavras do título, do resumo e do link, e pode{' '}
           errar. Cada título leva ao site de quem publicou.
         </p>
         <p>
-          Fontes:
+          Fontes:{' '}
           {
             radar.fontes.map((f, i) => (
               <Fragment>

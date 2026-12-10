@@ -374,6 +374,14 @@ button:hover {
   --linha: light-dark(#eeb0cb, #5d2747);
   --fraca: light-dark(#6b3350, #e3b1c8);
 }
+.leis .lista li > a {
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
 .leis button {
   background: transparent;
 }

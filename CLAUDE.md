@@ -20,6 +20,8 @@ uv run pytest                        # testes de banco são pulados sem TEST_DAT
 uv run ruff format . && uv run ruff check .
 uv run python -m pipeline.coletar    # grava no banco de verdade
 uv run python -m pipeline.smoke      # só lê as fontes
+uv run python -m pipeline.exportar   # banco → site/src/data/radar.json
+npm --prefix site run dev            # site (precisa do radar.json)
 ```
 
 `TEST_DATABASE_URL` precisa ser um Postgres local: os testes apagam o esquema `civico`.
