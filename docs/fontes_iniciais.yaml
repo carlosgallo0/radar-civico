@@ -1,0 +1,410 @@
+# Radar Cívico — catálogo inicial de fontes (dez/2026)
+# pilares: politica | economia | cultura | demanda   (um item pode ter vários)
+# instancia: bairro | bh | rmbh | mg | br
+# onda: MVP | V2 | V3
+# verificar: true = URL ou método ainda precisa ser confirmado pelo conector
+# espectro: preencher à mão (esquerda | centro | direita | institucional)
+#
+# Este arquivo manda: a cada coleta, a tabela civico.source é atualizada a partir dele.
+# ativo: true = a nuvem coleta esta fonte. Para pausar uma fonte, troque para false.
+# pago: true | false (preencher à mão)
+# feeds, formato (rss | sitemap), secoes, max_dias_sem_novidade: usados pelo conector de notícias.
+
+fontes:
+
+  # ---------------- POLÍTICA ----------------
+  - id: cmbh
+    nome: Câmara Municipal de Belo Horizonte
+    url: https://www.cmbh.mg.gov.br
+    tipo: html
+    pilares: [politica]
+    instancia: bh
+    coleta: "Raspagem: vereadores, proposições, pauta e resultado do plenário. Não achei API pública."
+    cron: "0 7,19 * * *"
+    onda: MVP
+    verificar: true
+
+  - id: dom_bh
+    nome: Diário Oficial do Município de BH
+    url: https://dom-web.pbh.gov.br/
+    tipo: html
+    pilares: [politica, economia, cultura]
+    instancia: bh
+    coleta: "Raspagem diária dos atos (leis, decretos, editais, licenciamento)."
+    cron: "0 9 * * *"
+    onda: MVP
+
+  - id: pbh_noticias
+    nome: Notícias da Prefeitura de BH
+    url: https://prefeitura.pbh.gov.br/noticias
+    tipo: html
+    pilares: [politica, cultura]
+    instancia: bh
+    coleta: "Raspagem das listas de notícias (há listas por tema e por secretaria)."
+    cron: "0 */6 * * *"
+    onda: MVP
+
+  - id: pbh_agenda_autoridades
+    nome: Agenda de autoridades da PBH
+    url: https://prefeitura.pbh.gov.br/agendadeautoridades
+    tipo: html
+    pilares: [politica]
+    instancia: bh
+    coleta: "Raspagem da agenda do prefeito e secretários."
+    cron: "0 8 * * *"
+    onda: MVP
+
+  - id: pbh_dados_abertos
+    nome: Portal de Dados Abertos da PBH (CKAN)
+    url: https://ckan.pbh.gov.br
+    tipo: api
+    pilares: [economia, politica, demanda]
+    instancia: bh
+    coleta: "API CKAN (/api/3/action/package_search). Mapear conjuntos úteis."
+    onda: V2
+    verificar: true
+
+  - id: almg
+    nome: Assembleia Legislativa de MG — dados abertos
+    url: https://dadosabertos.almg.gov.br
+    tipo: api
+    pilares: [politica]
+    instancia: mg
+    coleta: "API e CSV: deputados, proposições, verbas indenizatórias, Diário do Legislativo."
+    onda: V2
+
+  - id: tse
+    nome: TSE — dados abertos
+    url: https://dadosabertos.tse.jus.br
+    tipo: dataset
+    pilares: [politica]
+    instancia: [bh, mg, br]
+    coleta: "CSV por eleição: candidatos, votos por zona/seção, prestação de contas. Carga pontual."
+    onda: V2
+
+  - id: querido_diario
+    nome: Querido Diário (Open Knowledge Brasil)
+    url: https://queridodiario.ok.org.br
+    tipo: api
+    pilares: [politica, economia]
+    instancia: rmbh
+    coleta: "API de diários oficiais. Checar quais municípios da RMBH estão cobertos."
+    onda: V2
+    verificar: true
+
+  - id: camara_deputados
+    nome: Câmara dos Deputados — dados abertos
+    url: https://dadosabertos.camara.leg.br
+    tipo: api
+    pilares: [politica]
+    instancia: br
+    coleta: "API oficial; começar pela bancada mineira."
+    onda: V3
+
+  - id: senado
+    nome: Senado — dados abertos
+    url: https://legis.senado.leg.br/dadosabertos
+    tipo: api
+    pilares: [politica]
+    instancia: br
+    coleta: "API oficial; senadores de MG."
+    onda: V3
+
+  # ---------------- NOTÍCIAS ----------------
+  - id: google_news_bh
+    nome: Google News RSS — buscas sobre BH
+    url: "https://news.google.com/rss/search?q={busca}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: [bh, mg]
+    coleta: "Só título, veículo, data e link (inclui veículos pagos). Uma busca por tema, vereador e bairro."
+    buscas_iniciais:
+      - "Câmara Municipal de Belo Horizonte"
+      - "Prefeitura de Belo Horizonte"
+      - "Belo Horizonte economia"
+      - "Região Metropolitana de Belo Horizonte"
+      - "agenda cultural BH"
+      - "forró BH"
+      - "Santo Antônio Belo Horizonte"
+    cron: "0 */3 * * *"
+    onda: MVP
+    ativo: false   # o robots.txt do Google News bloqueia /rss; ver docs/decisoes/0002-sem-google-news.md
+
+  # Cada veículo é uma fonte: se um quebra, os outros seguem.
+  - id: estado_de_minas
+    nome: Estado de Minas
+    url: https://www.em.com.br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: [bh, mg]
+    coleta: "Sitemap de notícias (48 h). O RSS cobre só ~1 h. Só as seções abaixo."
+    feeds: [https://www.em.com.br/sitemap-news.xml]
+    formato: sitemap
+    secoes: [gerais, politica, economia, cultura]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: diario_do_comercio
+    nome: Diário do Comércio
+    url: https://diariodocomercio.com.br
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: [bh, mg]
+    coleta: "RSS (10 últimas)."
+    feeds: [https://diariodocomercio.com.br/feed/]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: o_fator
+    nome: O Fator
+    url: https://ofator.com.br
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: [bh, mg]
+    coleta: "RSS (10 últimas)."
+    feeds: [https://ofator.com.br/feed/]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: brasil_de_fato_mg
+    nome: Brasil de Fato (MG)
+    url: https://www.brasildefato.com.br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: [bh, mg]
+    coleta: "RSS das etiquetas Minas Gerais e Belo Horizonte. O feed geral é quase todo nacional."
+    feeds:
+      - https://www.brasildefato.com.br/tag/minas-gerais/feed/
+      - https://www.brasildefato.com.br/tag/belo-horizonte/feed/
+    max_dias_sem_novidade: 30
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: o_tempo
+    nome: O Tempo
+    url: https://www.otempo.com.br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: [bh, mg]
+    coleta: "Descobrir o feed ou o sitemap de notícias."
+    espectro: ""
+    onda: MVP
+    verificar: true
+
+  - id: itatiaia
+    nome: Itatiaia
+    url: https://www.itatiaia.com.br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: [bh, mg]
+    coleta: "Descobrir o feed ou o sitemap de notícias."
+    espectro: ""
+    onda: MVP
+    verificar: true
+
+  - id: hoje_em_dia
+    nome: Hoje em Dia
+    url: https://www.hojeemdia.com.br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: [bh, mg]
+    coleta: "Testar https://www.hojeemdia.com.br/feedrss/hojeemdia_index.xml (índice citado no robots.txt)."
+    espectro: ""
+    onda: MVP
+    verificar: true
+
+  - id: metropoles_mg
+    nome: Metrópoles MG
+    url: https://www.metropoles.com/minas-gerais
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: [bh, mg]
+    coleta: "Descobrir o feed ou o sitemap de notícias."
+    espectro: ""
+    onda: MVP
+    verificar: true
+
+  - id: agencia_brasil
+    nome: Agência Brasil
+    url: https://agenciabrasil.ebc.com.br
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: br
+    coleta: "RSS (10 últimas por editoria). Reprodução permitida com crédito (exceto conteúdo de agências parceiras). Não usar /rss.xml: parou em 2023."
+    feeds:
+      - https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml
+      - https://agenciabrasil.ebc.com.br/rss/politica/feed.xml
+      - https://agenciabrasil.ebc.com.br/rss/economia/feed.xml
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: agencia_minas
+    nome: Agência Minas (Governo de MG)
+    url: https://www.agenciaminas.mg.gov.br
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: mg
+    coleta: "RSS (50 últimas)."
+    feeds: [https://www.agenciaminas.mg.gov.br/rss]
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: gdelt
+    nome: GDELT DOC 2.0 API
+    url: https://api.gdeltproject.org/api/v2/doc/doc
+    tipo: api
+    pilares: [politica, economia, cultura]
+    instancia: br
+    coleta: "Gratuita e sem chave; filtros sourcecountry e sourcelang; últimos 3 meses; ~1 requisição a cada 5 s."
+    onda: V2
+
+  # ---------------- ECONOMIA ----------------
+  - id: novo_caged
+    nome: Novo Caged (MTE)
+    url: https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho/novo-caged
+    tipo: dataset
+    pilares: [economia]
+    instancia: [bh, rmbh, mg]
+    coleta: "Microdados mensais (PDET) ou tabelas da Base dos Dados. Saldo por município e setor."
+    cron: "0 10 1-5 * *"
+    onda: MVP
+    verificar: true
+
+  - id: ibge_sidra
+    nome: IBGE — API SIDRA e serviços de dados
+    url: https://apisidra.ibge.gov.br
+    tipo: api
+    pilares: [economia]
+    instancia: [bh, rmbh]
+    coleta: "PIB dos municípios (anual), IPCA da RM de Belo Horizonte (mensal), população. BH = código 3106200."
+    onda: MVP
+
+  - id: cnpj_receita
+    nome: CNPJ — dados abertos da Receita Federal
+    tipo: dataset
+    pilares: [economia]
+    instancia: [bh, rmbh]
+    coleta: "Arquivo mensal; aberturas e fechamentos por CNAE e CEP. Alternativa: Base dos Dados."
+    onda: V2
+    verificar: true
+
+  - id: bcb_sgs
+    nome: Banco Central — séries SGS
+    url: https://api.bcb.gov.br
+    tipo: api
+    pilares: [economia]
+    instancia: [mg, br]
+    coleta: "Séries de juros, crédito e inflação."
+    onda: V2
+
+  - id: base_dos_dados
+    nome: Base dos Dados
+    url: https://basedosdados.org
+    tipo: dataset
+    pilares: [economia, politica]
+    instancia: [bh, mg, br]
+    coleta: "Datalake no BigQuery; 1 TB/mês de consulta grátis. Útil para Caged, RAIS, CNPJ, TSE já tratados."
+    onda: V2
+
+  - id: radar_imobiliario
+    nome: Radar Imobiliário (projeto próprio)
+    tipo: dataset
+    pilares: [economia]
+    instancia: bh
+    coleta: "Leitura direta do banco (outro esquema no mesmo Supabase)."
+    onda: V2
+
+  # ---------------- CULTURA ----------------
+  - id: pbh_cultura
+    nome: Secretaria Municipal de Cultura — notícias e agenda
+    url: https://prefeitura.pbh.gov.br/estrutura-de-governo/cultura/noticias
+    tipo: html
+    pilares: [cultura, politica]
+    instancia: bh
+    coleta: "Raspagem; inclui editais (LMIC, BH nas Telas, Descentra) e a programação dos teatros municipais."
+    cron: "0 11 * * *"
+    onda: MVP
+
+  - id: teatros
+    nome: Programação de teatros e centros culturais
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Raspagem da programação de cada casa. Começar por 3."
+    casas:
+      - {nome: Palácio das Artes (Fundação Clóvis Salgado), url: "", onda: MVP}
+      - {nome: Teatro Francisco Nunes, url: "", onda: MVP}
+      - {nome: Teatro Marília, url: "", onda: MVP}
+      - {nome: Sesc Palladium, url: "", onda: V2}
+      - {nome: CCBB BH, url: "", onda: V2}
+      - {nome: Cine Humberto Mauro, url: "", onda: V2}
+    onda: MVP
+    verificar: true
+
+  - id: agendas_veiculos
+    nome: Agendas culturais de veículos
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Ex.: série 'Rolês gratuitos em BH' da Itatiaia. RSS ou raspagem."
+    onda: MVP
+    verificar: true
+
+  - id: ingressos
+    nome: Sympla e Shotgun
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Busca por cidade e categoria (forró, teatro, música)."
+    plataformas:
+      - {nome: Sympla, url: https://www.sympla.com.br}
+      - {nome: Shotgun, url: https://shotgun.live}
+    onda: V2
+
+  - id: instagram_cultura
+    nome: Instagram — curadores, casas de forró, teatros, coletivos
+    tipo: instagram
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Graph API (Business Discovery) a partir de uma conta profissional minha + app da Meta. Só lê contas profissionais. Sem raspagem por fora."
+    perfis: []   # preencher com os @ (ex.: Forrozim / Casa Sapucaí, Casa Rosa do Bonfim, curadores de agenda grátis)
+    onda: V2
+
+  # ---------------- DEMANDA / BENCHMARK ----------------
+  - id: indicadores_cidade
+    nome: Indicadores da cidade e rankings
+    tipo: dataset
+    pilares: [demanda, economia]
+    instancia: bh
+    coleta: "Carga anual: Painel ODS BH (Observatório do Milênio), Mapa das Desigualdades (Nossa BH), IDSC-BR, Ranking de Competitividade dos Municípios (CLP)."
+    links:
+      - https://idsc.cidadessustentaveis.org.br
+      - https://clp.org.br
+    onda: V2
+
+  - id: radar_bairro
+    nome: Radar do bairro
+    tipo: derivado
+    pilares: [politica, economia, demanda]
+    instancia: bairro
+    coleta: "Filtro sobre DOM, notícias e licenciamento já coletados, por nome de bairro. Começar pelo Santo Antônio."
+    onda: V2
+
+  - id: google_trends
+    nome: Google Trends API (alfa)
+    url: https://developers.google.com/search/apis/trends
+    tipo: api
+    pilares: [politica, economia, cultura]
+    instancia: [mg, br]
+    coleta: "Acesso por inscrição. Dados por região/sub-região (estado), não por bairro. Não usar bibliotecas não oficiais no núcleo."
+    onda: V3

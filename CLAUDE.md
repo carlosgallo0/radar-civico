@@ -1,0 +1,35 @@
+# Radar Cívico
+
+Portal pessoal sobre política, economia e cultura de Belo Horizonte. O briefing completo, com as fases, está em `docs/briefing.md`. Responda em português.
+
+## Princípios (não negociáveis)
+
+1. **Tudo que é recorrente roda na nuvem.** O computador é só para desenvolver.
+2. **Custo baixo.** Serviços gratuitos; Haiku para volume, modelo maior só na síntese semanal. Registrar tokens em `run.tokens_estimados`.
+3. **Respeito às fontes.** Nunca contornar paywall, login ou captcha: pare e pergunte. Obedecer ao robots.txt e aos termos de uso. Toda requisição passa por `connectors/http.py`. De veículos, guardar só título, linha fina, link e data.
+4. **Pilares são lentes, não gavetas.** A fonte sugere; o conteúdo decide, com peso de 0 a 1.
+5. **Conectores independentes.** Um quebra, os outros seguem, e há aviso.
+6. **Equilíbrio editorial.** Espectros diferentes lado a lado; boas notícias também. O `espectro` de cada fonte é preenchido à mão pelo dono do projeto, nunca por você.
+7. **LGPD.** Agentes públicos e empresas, sim; cidadãos comuns, não.
+
+## Comandos
+
+```bash
+uv sync
+uv run pytest                        # testes de banco são pulados sem TEST_DATABASE_URL
+uv run ruff format . && uv run ruff check .
+uv run python -m pipeline.coletar    # grava no banco de verdade
+uv run python -m pipeline.smoke      # só lê as fontes
+```
+
+`TEST_DATABASE_URL` precisa ser um Postgres local: os testes apagam o esquema `civico`.
+
+## Convenções
+
+- Um PR por conector, com testes. Testes nunca usam a rede; as fixtures ficam em `tests/fixtures`.
+- Fonte nova: entrada em `docs/fontes_iniciais.yaml` (a verdade; a tabela `source` é espelho) e, se não for feed, um conector com `name`, `fetch(since)` e `parse(raw)`, registrado em `pipeline/fontes.py`.
+- Migrações: novo arquivo em `supabase/migrations`, sempre dentro de `civico`. O projeto Supabase é compartilhado: **nunca** tocar em `public` nem rodar `supabase db push`. Tabela nova precisa de RLS e da política `pipeline_tudo`.
+- Decisões de arquitetura viram ADR curta em `docs/decisoes/`.
+- Segredos só no GitHub Secrets e no `.env` local.
+- Fonte mudou e quebrou: abrir issue com a fixture nova e propor o ajuste.
+- Crons do GitHub são em UTC (Brasília = UTC−3).
