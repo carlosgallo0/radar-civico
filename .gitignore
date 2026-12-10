@@ -8,3 +8,5 @@ __pycache__/
 *.dump
 node_modules/
 dist/
+.astro/
+site/src/data/

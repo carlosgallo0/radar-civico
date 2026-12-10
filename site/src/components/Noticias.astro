@@ -1,0 +1,39 @@
+---
+import { nomeDaFonte, quando, type Noticia } from '../lib/dados';
+
+interface Props {
+  noticias: Noticia[];
+  id: string;
+  mostrar?: number;
+  destaque?: boolean;
+  linhaFina?: boolean;
+}
+const { noticias, id, mostrar = 8, destaque = false, linhaFina = false } = Astro.props;
+---
+
+<div class:list={['lista', { destaque }]} data-lista data-mostrar={mostrar} id={id}>
+  <ul>
+    {
+      noticias.map((n, i) => (
+        <li
+          data-item="noticia"
+          data-fonte={n.fonte}
+          data-ms={Date.parse(n.data)}
+          hidden={i >= mostrar}
+        >
+          <a href={n.url} target="_blank" rel="noopener">
+            {n.titulo}
+          </a>
+          {linhaFina && n.linha_fina && <p>{n.linha_fina}</p>}
+          <small>
+            <b>{nomeDaFonte(n.fonte)}</b> <time datetime={n.data}>{quando(n.data)}</time>
+          </small>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="vazio" data-vazio hidden={noticias.length > 0}>Nada por aqui com esses filtros.</p>
+  <button type="button" class="mais" data-mais hidden={noticias.length <= mostrar}>
+    Mostrar mais
+  </button>
+</div>
