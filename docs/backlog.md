@@ -24,7 +24,15 @@ A edição semanal **não** é prioridade. O que importa é a ferramenta trazer 
 - [x] Cinemas independentes (Belas Artes, Minas, Santa Tereza) e aviso de evento que sumiu da agenda
 - [ ] Cinemas sem agenda fácil de ler: Cine Graciano (Lagoinha) e Cine Cardume
 - [ ] Filtro por regional
-- [ ] Casas de show que a agenda da Prefeitura não cobre (a política da Sympla não permite, e o Shotgun recusa a leitura automática)
+- [x] Casas que a agenda da Prefeitura não cobre: Clube de Jazz, Café com Letras, Teatro Feluma, e a newsletter Culturadoria
+- [ ] Cine Theatro Brasil: a página mostra só os 3 próximos eventos e não diz o ano; achar a data na página de cada evento
+- [ ] Teatro da Assembleia: a agenda cultural abre só no dia de hoje; descobrir como pedir um período
+- [ ] Fundação de Educação Artística: a agenda é texto livre na capa, sem marcação de data
+- [ ] SouBH: agenda ampla, com data, casa e preço, mas em forma de notícia; medir a cobertura e os repetidos antes de adotar
+- [ ] Newsletter Vem Curtir: só por e-mail, às quintas. O dono assina; falta decidir como a nuvem lê a caixa (senha de aplicativo do Gmail, de preferência numa conta só para isso)
+- [ ] Casas sem agenda na web (Nicolau Bar, Mina Jazz Bar, Casa Outono, igrejas e corais): Instagram, só pela API oficial
+- [ ] Sympla e Shotgun: a política da Sympla não permite, e o Shotgun recusa a leitura automática
+- [ ] Separar jazz, choro, concerto e MPB dentro de música
 - [ ] Trilha de forró e danças
 - [ ] Newsletter na quinta à tarde
 - [ ] Editais de cultura
