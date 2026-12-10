@@ -1,0 +1,11 @@
+---
+interface Props {
+  escondido?: boolean;
+}
+const { escondido = false } = Astro.props;
+---
+
+<div class="mais-menos">
+  <button type="button" data-mais hidden={escondido}>Mostrar mais</button>
+  <button type="button" data-menos hidden>Mostrar menos</button>
+</div>

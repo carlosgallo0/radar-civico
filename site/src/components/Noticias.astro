@@ -1,4 +1,5 @@
 ---
+import MaisMenos from './MaisMenos.astro';
 import Foto from './Foto.astro';
 import { escolherFoto } from '../lib/fotos';
 import { nomeDaFonte, quando, recolhidos, temas, type Eixo, type Noticia } from '../lib/dados';
@@ -62,5 +63,5 @@ const foto = primeira ? escolherFoto(primeira) : null;
   </ul>
   {!primeira && <Foto foto={null} />}
   <p class="vazio" data-vazio hidden>Nada por aqui com esses filtros.</p>
-  <button type="button" class="mais" data-mais>Mostrar mais</button>
+  <MaisMenos />
 </div>

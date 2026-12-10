@@ -1,4 +1,5 @@
 ---
+import MaisMenos from './MaisMenos.astro';
 import { dia, type Filme } from '../lib/dados';
 
 interface Props {
@@ -35,7 +36,5 @@ const { filmes, id, mostrar } = Astro.props;
     }
   </ul>
   <p class="vazio" data-vazio hidden={filmes.length > 0}>Nada por aqui com esses filtros.</p>
-  <button type="button" class="mais" data-mais hidden={filmes.length <= mostrar}>
-    Mostrar mais
-  </button>
+  <MaisMenos escondido={filmes.length <= mostrar} />
 </div>
