@@ -88,6 +88,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         leis, eventos, filmes, palacio = (
             _versoes_atuais(cur, f) for f in ("almg", "agenda_bh", "cineart", "palacio_artes")
         )
+        eventos += _versoes_atuais(cur, "cine_santa_tereza")
         independentes = {
             nome: _versoes_atuais(cur, fonte)
             for fonte, nome in cultura.CINEMAS_INDEPENDENTES.items()

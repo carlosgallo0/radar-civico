@@ -39,6 +39,8 @@ A visão pede "exaustivo nas fontes, enxuto na leitura". A coleta já anda; a le
 ## 4. O fim de semana
 
 - [x] Agenda de cultura com filtro de tipo, dia, lugar e grátis (Prefeitura), mais os filmes em cartaz
+- [x] Cinemas independentes (Belas Artes, Minas, Santa Tereza) e aviso de evento que sumiu da agenda
+- [ ] Cinemas sem agenda fácil de ler: Cine Graciano (Lagoinha) e Cine Cardume
 - [ ] Filtro por regional
 - [ ] Casas de show que a agenda da Prefeitura não cobre (a política da Sympla não permite, e o Shotgun recusa a leitura automática)
 - [ ] Trilha de forró e danças
