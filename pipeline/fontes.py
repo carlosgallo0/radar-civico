@@ -7,6 +7,7 @@ import psycopg
 import yaml
 from pydantic import BaseModel, BeforeValidator
 
+from connectors.almg import ConectorAlmg
 from connectors.base import Conector
 from connectors.feeds import ConectorFeeds
 from connectors.http import ClienteEducado
@@ -48,6 +49,8 @@ def ativas(fontes: list[Fonte]) -> list[Fonte]:
 
 
 def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
+    if fonte.id == "almg":
+        return ConectorAlmg(fonte.id, cliente)
     if fonte.feeds:
         return ConectorFeeds(
             name=fonte.id,

@@ -1,0 +1,18 @@
+{
+  "resultado": {
+    "noOcorrencias": 1,
+    "erro": false,
+    "listaItem": [
+      {
+        "norma": "Lei 26108 2026",
+        "tipo": "LEI",
+        "numero": "26108",
+        "ano": "2026",
+        "data": "20261209",
+        "ementa": "Dispõe sobre ações\nde teste.",
+        "indexacao": "/Tema/Saúde Pública/Saúde da Mulher",
+        "texto": "<html>TEXTO INTEGRAL DA LEI</html>"
+      }
+    ]
+  }
+}

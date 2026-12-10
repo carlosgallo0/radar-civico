@@ -24,6 +24,20 @@ fontes:
     onda: MVP
     verificar: true
 
+  - id: cmbh_noticias
+    nome: Câmara de BH (notícias)
+    url: https://www.cmbh.mg.gov.br
+    tipo: rss
+    pilares: [politica]
+    instancia: bh
+    coleta: "RSS do portal: o que foi votado e o que vai a plenário. O robots.txt pede 10 s entre acessos."
+    feeds: [https://www.cmbh.mg.gov.br/rss.xml]
+    secoes: ["comunica%C3%A7%C3%A3o"]   # fora daqui vêm páginas internas sem notícia
+    max_dias_sem_novidade: 45   # recesso de janeiro
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
   - id: dom_bh
     nome: Diário Oficial do Município de BH
     url: https://dom-web.pbh.gov.br/
@@ -70,8 +84,10 @@ fontes:
     tipo: api
     pilares: [politica]
     instancia: mg
-    coleta: "API e CSV: deputados, proposições, verbas indenizatórias, Diário do Legislativo."
+    coleta: "API: projetos (PL, PLC, PEC), leis e decretos mais recentes. Depois: deputados, verbas e votações."
+    cron: "17 */3 * * *"
     onda: V2
+    ativo: true
 
   - id: tse
     nome: TSE — dados abertos
