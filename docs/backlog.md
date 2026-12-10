@@ -1,42 +1,24 @@
 # Backlog
 
-A ordem de trabalho, revista em 10/12/2026 a partir do documento de visão do dono do projeto. O [briefing](briefing.md) continua valendo para princípios e critérios.
+A ordem de trabalho, revista em 10/12/2026 a partir dos comentários do dono do projeto sobre o site. O [briefing](briefing.md) continua valendo para princípios e critérios.
 
-A visão pede "exaustivo nas fontes, enxuto na leitura". A coleta já anda; a leitura ainda é uma lista de links. Por isso os assuntos da semana, que estavam no mês 2, sobem para logo depois da publicação.
+**A ideia que organiza tudo:** cada item do Radar tem um **eixo** (Política, Economia, Cultura) e uma **instância** (BH e entorno, Minas, Brasil, Mundo). O eixo é a coluna e tem cor própria; a instância é a linha e nunca usa cor. A grande BH entra como um "BH expandido", sem instância separada. O Mundo fica por último.
 
-**O MVP está pronto quando** roda 14 dias sozinho, com 90% das execuções certas, e o dono de fato lê a síntese semanal.
+A edição semanal **não** é prioridade. O que importa é a ferramenta trazer a informação na forma certa.
 
-## 1. Publicar
+## 1. Nova estrutura
 
-- [x] Guardar a V0 do site (etiqueta `site-v0.0`)
-- [x] Leis da Assembleia e notícias da Câmara na coleta
-- [ ] Endereço público, refeito a cada coleta (falta a conta no Cloudflare)
+- [ ] Três faixas verticais, uma por eixo: ao abrir uma, as outras duas se recolhem
+- [ ] Menu de instâncias, sempre à mão
+- [ ] Cabeçalho fixo com a marca Radar Cívico, a busca, os eixos e as instâncias
+- [ ] Notícias dentro do eixo e da instância delas, sem as seções "Minas por dois lados" e "Brasil e outros"
+- [ ] Definir o que fazer com o que não cabe em eixo nenhum (crime, acidente, chuva: perto de 4 em cada 10 notícias de BH)
+- [ ] Período: 24 horas, 7 dias, mês e ano; a fonte vira filtro secundário
+- [ ] Capa nova, com contagem por eixo e instância no lugar das abóbadas
+- [x] Endereço público, refeito a cada coleta
 - [ ] Confirmar que a coleta dispara sozinha a cada 3 horas
 
-*Pronto quando:* um amigo abre o link sem login e vê as notícias do dia.
-
-## 2. A semana
-
-- [ ] IA dá a cada item pilares, temas, território, atores e relevância de 0 a 3 (falta a chave da Anthropic)
-- [ ] A mesma notícia em vários veículos vira um assunto só
-- [ ] Capa com 5 a 10 assuntos: o que aconteceu, por que importa, quem está envolvido, o que ler
-- [ ] Seção de boas notícias e avanços
-- [ ] Página e link próprios para cada assunto, para mandar a amigos
-- [ ] Barra de equilíbrio: quantos veículos de cada lado cobriram (o dono preenche o `espectro`)
-- [ ] Fontes: O Tempo, Itatiaia, Hoje em Dia, Metrópoles MG
-
-*Pronto quando:* dá para entender a semana de BH em 10 minutos.
-
-## 3. A Câmara
-
-- [ ] Hemiciclo das 41 cadeiras, por partido e por base ou oposição
-- [ ] Página por vereador: o que propõe, como vota, presença, comissões, verba e base eleitoral
-- [ ] Projetos e leis municipais em linguagem simples, com tema, regional e etapa
-- [ ] Mudanças de 2027: nova Mesa Diretora e suplentes que assumem
-
-*Pronto quando:* dá para abrir qualquer vereador e entender o que ele faz.
-
-## 4. O fim de semana
+## 2. Cultura
 
 - [x] Agenda de cultura com filtro de tipo, dia, lugar e grátis (Prefeitura), mais os filmes em cartaz
 - [x] Cinemas independentes (Belas Artes, Minas, Santa Tereza) e aviso de evento que sumiu da agenda
@@ -46,36 +28,41 @@ A visão pede "exaustivo nas fontes, enxuto na leitura". A coleta já anda; a le
 - [ ] Trilha de forró e danças
 - [ ] Newsletter na quinta à tarde
 - [ ] Editais de cultura
+- [ ] Calendário clicável
+- [ ] Mapa de BH só com o contorno e as casas; calendário, mapa e lista se filtram entre si
+- [ ] Cor por tipo de programa
+- [ ] Resumo do que está acontecendo, além da contagem
+- [ ] Cultura de Minas e do Brasil: festivais, discos, datas comemorativas
 
-## 5. A Prefeitura e o bolso
+## 3. Política
 
-- [ ] Diário Oficial, notícias da Prefeitura e agenda do prefeito
+- [ ] Projetos e leis em duas listas, lado a lado
+- [ ] Três tipos que não se misturam: muda uma regra, homenagem ou nome, rotina (doar terreno, por exemplo)
+- [ ] Gráfico de temas dividido entre projeto e lei
+- [ ] Estrela para o que é relevante, dizendo o motivo
+- [ ] Filtro por pessoa: deputados estaduais primeiro (os autores já são coletados)
+- [ ] Projetos e leis do Brasil (Câmara e Senado, dados abertos)
+- [ ] Projetos, leis e votações da Câmara de BH, com página por vereador e o hemiciclo das 41 cadeiras
+- [ ] Mudanças de 2027: nova Mesa Diretora e suplentes que assumem
+
+## 4. Economia
+
+- [ ] Decidir o alcance do eixo: só economia ou a dinâmica da cidade
 - [ ] Emprego (Novo Caged), inflação, PIB e população (IBGE), sempre com fonte e data
+- [ ] Diário Oficial, notícias da Prefeitura e agenda do prefeito
+- [ ] Aberturas e fechamentos de empresas; inovação e tendências
 
-## 6. A minha opinião
+## 5. Entender melhor
 
-- [ ] Anotar qualquer item ou assunto, com login
-- [ ] Seguir um assunto ou vereador
-- [ ] Avisos no Telegram
+- [ ] IA dá a cada item eixo, instância, tema e relevância (falta a chave da Anthropic); até lá, regras por fonte e seção
+- [ ] A mesma notícia em vários veículos vira um assunto só
+- [ ] Barra de equilíbrio: quantos veículos de cada lado cobriram (o dono preenche o `espectro`)
+- [ ] Fontes: O Tempo, Itatiaia, Hoje em Dia, Metrópoles MG
 
-## 7. Quem mexe ponteiro
+## 6. Depois
 
-- [ ] Empresas, entidades e órgãos com página própria
-- [ ] Oferta × demanda: cada problema da cidade com as leis, programas, obras e verbas que respondem a ele, e o status
-- [ ] Aberturas e fechamentos de empresas; gasto de gabinete fora do padrão
-- [ ] Comparação com outras cidades (ODS, Mapa das Desigualdades, IDSC, CLP)
-
-## 8. Crescer
-
-- [ ] Radar do bairro, começando pelo Santo Antônio
-- [ ] Região metropolitana: Nova Lima, Contagem, Betim, Lagoa Santa
-- [ ] Eleições (TSE), Instagram, Sympla e Shotgun, Radar Imobiliário
-- [ ] Estilo de vida: pausa, leituras, textos
-- [ ] Minas, Brasil e, no futuro, o mundo
-
-## O que mudou em relação à visão
-
-- **Google News saiu:** o site proíbe robôs ([ADR 0002](decisoes/0002-sem-google-news.md)). Cada veículo é coletado direto.
-- **Repositório privado**, por causa dos backups ([ADR 0003](decisoes/0003-repositorio-privado.md)).
-- **Assembleia de MG adiantada:** estava na segunda onda e já entrou.
-- **Site adiantado:** estava na quarta semana.
+- [ ] Página e link próprios para cada assunto; notas, seguir assuntos, avisos no Telegram
+- [ ] Quem mexe ponteiro; oferta × demanda; gasto fora do padrão; comparação com outras cidades
+- [ ] Radar do bairro (Santo Antônio), eleições (TSE), Instagram, Radar Imobiliário, Estilo de vida
+- [ ] Mundo: leis da União Europeia, dos Estados Unidos e da ONU; inovação; Nobel, livros e tendências
+- [ ] Edição semanal
