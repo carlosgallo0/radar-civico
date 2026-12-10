@@ -414,6 +414,16 @@ button:hover {
     sans-serif;
   font-variant-numeric: tabular-nums;
 }
+.atencao {
+  margin: 4px 0 2px;
+  padding: 3px 10px;
+  border-left: 4px solid light-dark(#b3261e, #ff8a80);
+  background: light-dark(#fff, #443611);
+  font-size: 14px;
+}
+.atencao b {
+  color: light-dark(#b3261e, #ff8a80);
+}
 .lista small .gratis {
   padding: 0 8px;
   border-radius: 99px;

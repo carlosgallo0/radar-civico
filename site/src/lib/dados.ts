@@ -43,6 +43,8 @@ export interface Evento {
   hora: string | null;
   casa: string | null;
   gratis: boolean;
+  /** Saiu da agenda oficial ou foi anunciado como cancelado. */
+  atencao: boolean;
   url: string;
 }
 

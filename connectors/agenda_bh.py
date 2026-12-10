@@ -32,6 +32,9 @@ class AgendaMudou(Exception):
 
 
 class ConectorAgendaBH:
+    # Cada evento tem página própria: dá para conferir se ela ainda existe.
+    reverifica = True
+
     def __init__(self, name: str, cliente: ClienteEducado):
         self.name = name
         self._cliente = cliente

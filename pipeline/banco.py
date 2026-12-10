@@ -67,6 +67,34 @@ def finalizar_run(
     )
 
 
+def eventos_sumidos(conn: psycopg.Connection, source_id: str, run_id: int) -> list[str]:
+    """Páginas de eventos que ainda não acabaram e que esta execução não viu."""
+    linhas = conn.execute(
+        """
+        select i.url
+        from civico.item i
+        join civico.run r on r.id = %s
+        join lateral (
+          select payload from civico.raw_item
+          where source_id = i.source_id and url = i.url
+          order by coletado_em desc, id desc limit 1
+        ) ultimo on true
+        where i.source_id = %s and i.tipo = 'evento' and i.atualizado_em < r.inicio
+          and ultimo.payload ->> 'fim' >= (now() at time zone 'America/Sao_Paulo')::date::text
+        order by ultimo.payload ->> 'fim'
+        """,
+        (run_id, source_id),
+    ).fetchall()
+    return [url for (url,) in linhas]
+
+
+def confirmar_evento(conn: psycopg.Connection, source_id: str, url: str) -> None:
+    conn.execute(
+        "update civico.item set atualizado_em = now() where source_id = %s and url = %s",
+        (source_id, url),
+    )
+
+
 def gravar(conn: psycopg.Connection, raws: list[RawItem], itens: list[Item]) -> int:
     """Grava tudo ou nada. Devolve quantos itens são inéditos."""
     novos = 0
@@ -88,7 +116,8 @@ def gravar(conn: psycopg.Connection, raws: list[RawItem], itens: list[Item]) -> 
                   titulo = excluded.titulo,
                   linha_fina = coalesce(excluded.linha_fina, i.linha_fina),
                   atualizado_em = now()
-                where i.titulo <> excluded.titulo
+                where i.tipo = 'evento'  -- de evento, interessa quando foi visto pela última vez
+                   or i.titulo <> excluded.titulo
                    or i.linha_fina is distinct from coalesce(excluded.linha_fina, i.linha_fina)
                 returning xmax = 0
                 """,
