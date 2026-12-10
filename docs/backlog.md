@@ -2,7 +2,7 @@
 
 A ordem de trabalho, revista em 10/12/2026 a partir dos comentários do dono do projeto sobre o site. O [briefing](briefing.md) continua valendo para princípios e critérios.
 
-**A ideia que organiza tudo:** cada item do Radar tem um **eixo** (Política, Economia e vida, Cultura) e uma **instância** (BH e entorno, Minas, Brasil, Mundo). O eixo é a faixa e tem cor própria; a instância nunca usa cor. A grande BH entra como um "BH expandido", sem instância separada. O Mundo fica por último.
+**A ideia que organiza tudo:** cada item do Radar tem um **eixo** (Política; Economia, espaço e vida; Cultura) e uma **instância** (BH+, Minas, Brasil, Mundo). O eixo é a faixa e tem cor própria; a instância nunca usa cor. BH+ é a cidade com o entorno, sem instância separada. O Mundo fica por último.
 
 A edição semanal **não** é prioridade. O que importa é a ferramenta trazer a informação na forma certa.
 
@@ -24,6 +24,11 @@ A edição semanal **não** é prioridade. O que importa é a ferramenta trazer 
 - [x] Capa com o perfil real da serra do Curral
 - [x] Endereço público, refeito a cada coleta
 - [ ] Confirmar que a coleta dispara sozinha a cada 3 horas. Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
+- [x] Botão discreto de modo claro e escuro
+- [ ] **Fotos na cor do eixo** (rosa, azul, amarelo), nunca a foto crua:
+  - Banco próprio de fotos livres de BH, Minas e Brasil (Wikimedia Commons, com crédito), escolhidas pelo tema da notícia; o dono pode acrescentar as suas
+  - Depois, a foto da própria notícia quando a fonte permite: a Agência Minas aceita uso sem fins lucrativos com crédito; confirmar com a Agência Brasil e a Câmara de BH se a foto pode ser recolorida. As três somam perto de 1 em cada 4 notícias
+  - Jornais ficam de fora: a foto tem direitos autorais, e o princípio 3 manda guardar só título, linha fina, link e data
 - [ ] Código de cores: hoje é um tom por eixo. Conversar sobre o que mais deve ter cor (tipo, relevância, novidade)
 - [ ] Ideia: trazer o menu de instâncias para dentro da própria faixa
 - [ ] Capa que muda com o eixo: Palácio das Artes (cultura), Praça Sete, Cidade Administrativa (política)
@@ -66,9 +71,9 @@ Fontes pendentes:
 - [ ] Apelido ou título mais claro para uma lei (seção 5)
 - [ ] Mudanças de 2027: nova Mesa Diretora e suplentes que assumem
 
-## 4. Economia e vida
+## 4. Economia, espaço e vida
 
-O nome é provisório. "Cidade" não serve, porque o eixo vale em todas as instâncias: é a vida no espaço, o que acontece. Não é feito só de notícias.
+O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no espaço, o que acontece. Não é feito só de notícias.
 
 - [x] Temas dentro do eixo: economia, obras e moradia, transporte, saúde, educação, meio ambiente, segurança
 - [x] Crimes, acidentes e tempo recolhidos num botão, sem destaque

@@ -76,7 +76,7 @@ pegar('.marca').addEventListener('click', (e) => {
 });
 addEventListener('popstate', () => mostrar(lerEndereco() ?? { eixo: 'economia', onde: 'bh' }));
 
-// Abre onde o endereço manda; sem endereço, em Economia e vida de BH.
+// Abre onde o endereço manda; sem endereço, em Economia, espaço e vida de BH+.
 const inicial = lerEndereco();
 mostrar(inicial ?? atual);
 if (inicial) irParaAsFaixas();

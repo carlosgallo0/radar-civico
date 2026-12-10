@@ -35,6 +35,12 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Radar Cívico</title>
+    <script is:inline>
+      // Antes de a página aparecer, para não piscar: o que a pessoa escolheu ou o que o aparelho usa.
+      document.documentElement.dataset.theme =
+        localStorage.getItem('aparencia') ??
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
     <meta
       name="description"
       content="Política, economia e cultura de Belo Horizonte, de Minas e do Brasil, num lugar só."
@@ -61,6 +67,17 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           ))
         }
       </nav>
+      <button type="button" class="aparencia" id="aparencia">
+        <svg class="lua" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+        </svg>
+        <svg class="sol" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path
+            d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"
+          ></path>
+        </svg>
+      </button>
     </header>
 
     <div class="capa">
@@ -137,7 +154,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
             </button>
             <div class="miolo" id={`miolo-${e.id}`}>
               <h2 tabindex="-1">
-                {e.nome} <span data-em>em BH e entorno</span>
+                {e.nome} <span data-em>em BH+</span>
               </h2>
               {e.id === 'politica' && (
                 <Fragment>
@@ -198,5 +215,6 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     </footer>
 
     <script src="../scripts/navegacao.ts"></script>
+    <script src="../scripts/aparencia.ts"></script>
   </body>
 </html>

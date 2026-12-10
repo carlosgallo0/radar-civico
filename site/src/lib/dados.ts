@@ -3,13 +3,13 @@ import bruto from '../data/radar.json';
 // O Radar é uma matriz: eixos são as colunas (e as cores); instâncias, as linhas.
 export const eixos = [
   { id: 'politica', nome: 'Política' },
-  { id: 'economia', nome: 'Economia e vida' },
+  { id: 'economia', nome: 'Economia, espaço e vida' },
   { id: 'cultura', nome: 'Cultura' },
 ] as const;
 export type Eixo = (typeof eixos)[number]['id'];
 
 export const instancias = [
-  { id: 'bh', nome: 'BH e entorno', em: 'em BH e entorno' },
+  { id: 'bh', nome: 'BH+', em: 'em BH+' },
   { id: 'mg', nome: 'Minas', em: 'em Minas' },
   { id: 'br', nome: 'Brasil', em: 'no Brasil' },
   { id: 'mundo', nome: 'Mundo', em: 'no mundo' },
