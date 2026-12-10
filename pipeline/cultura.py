@@ -149,6 +149,30 @@ def juntar_palacio(
     )
 
 
+CINEMAS_INDEPENDENTES = {"belas_artes": "Belas Artes", "cinema_minas": "Cinema do Minas"}
+
+
+def juntar_filmes(
+    filmes: list[dict[str, Any]], independentes: dict[str, list[dict[str, Any]]]
+) -> list[dict[str, Any]]:
+    """Um filme por linha, dizendo em quais cinemas independentes ele passa."""
+    juntos = [{**f, "casas": []} for f in filmes]
+    for casa_, dela in independentes.items():
+        for filme in dela:
+            igual = next((f for f in juntos if _mesmo_filme(f["titulo"], filme["titulo"])), None)
+            if igual is None:
+                juntos.append({**filme, "casas": [casa_]})
+            elif casa_ not in igual["casas"]:
+                igual["casas"].append(casa_)
+    return sorted(juntos, key=lambda f: (f["estreia"] or "", _chave(f["titulo"])))
+
+
+def _mesmo_filme(a: str, b: str) -> bool:
+    """Ignora o subtítulo e o que está entre parênteses: "Shrek (Relançamento)" é "Shrek"."""
+    um, outro = sorted((_chave(re.sub(r"\(.*?\)", "", t)) for t in (a, b)), key=len)
+    return um == outro or (len(um) >= 7 and outro.startswith(um))
+
+
 def preparar_filmes(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
     """Os da semana mais recente; nada, se a coleta parou há mais de duas semanas."""
     semana = max((linha["payload"]["semana"] for linha in linhas), default="")
@@ -157,7 +181,7 @@ def preparar_filmes(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, 
     filmes = []
     for linha in linhas:
         f = linha["payload"]
-        if f["semana"] != semana:
+        if f["semana"] != semana or linha["sumiu"]:
             continue
         futura = f["estreia"] and f["estreia"] > hoje.isoformat()
         filmes.append(

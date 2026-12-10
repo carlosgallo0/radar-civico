@@ -21,7 +21,7 @@ def filme(titulo="Duna", semana="2026-12-10", estreia=None, genero="Fantasia | A
         "titulo": titulo, "genero": genero, "classificacao": "14",
         "estreia": estreia, "semana": semana,
     }  # fmt: skip
-    return {"url": f"https://x.example/{titulo}", "payload": payload}
+    return {"url": f"https://x.example/{titulo}", "payload": payload, "sumiu": False}
 
 
 @pytest.mark.parametrize(
@@ -126,4 +126,20 @@ def test_aviso_de_evento_que_pode_ter_sido_cancelado():
         "B": False,
         "C (CANCELADO)": True,
         "Mudou de pagina!": False,
+    }
+
+
+def test_filmes_dos_cinemas_independentes():
+    rede = cultura.preparar_filmes(
+        [filme("Behemoth! Uma vida composta"), filme("Shrek (25º Aniversário)"), filme("Duna")],
+        HOJE,
+    )
+    belas = cultura.preparar_filmes([filme("Behemoth"), filme("Leviticus")], HOJE)
+    minas = cultura.preparar_filmes([filme("Shrek (Relançamento)"), filme("Leviticus")], HOJE)
+    juntos = cultura.juntar_filmes(rede, {"Belas": belas, "Minas": minas})
+    assert {f["titulo"]: f["casas"] for f in juntos} == {
+        "Behemoth! Uma vida composta": ["Belas"],
+        "Duna": [],
+        "Leviticus": ["Belas", "Minas"],
+        "Shrek (25º Aniversário)": ["Minas"],
     }

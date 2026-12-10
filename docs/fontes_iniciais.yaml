@@ -365,6 +365,30 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: belas_artes
+    nome: Cine Belas Artes
+    url: https://www.belasartescine.com.br/
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Filmes da semana: título, gênero e classificação."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
+  - id: cinema_minas
+    nome: Cinema do Minas Tênis Clube
+    url: https://minastenisclube.com.br/cultura/cinema/
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Filmes em cartaz no Centro Cultural Unimed-BH Minas: título e gênero."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: palacio_artes
     nome: Palácio das Artes (Fundação Clóvis Salgado)
     url: https://fcs.mg.gov.br/programacao/

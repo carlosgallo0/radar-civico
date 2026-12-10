@@ -52,6 +52,8 @@ export interface Filme {
   titulo: string;
   genero: string | null;
   classificacao: string | null;
+  /** Cinemas independentes em que passa; vazio quando só está nas redes. */
+  casas: string[];
   /** Só para os que ainda vão estrear. */
   estreia: string | null;
   url: string;

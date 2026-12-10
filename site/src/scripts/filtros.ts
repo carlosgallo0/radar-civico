@@ -64,7 +64,8 @@ function passa({ el, texto }: Entrada, termos: string[], desde: number): boolean
     return simbolicos.checked || !el.dataset.simbolico;
   }
   if (el.dataset.item === 'filme') {
-    if ((categoria && categoria !== 'cinema') || casa.value || gratis.checked) return false;
+    if ((categoria && categoria !== 'cinema') || gratis.checked) return false;
+    if (casa.value && !el.dataset.casas!.split('|').includes(casa.value)) return false;
     return el.dataset.estreia! <= intervalo()[1];
   }
   if (el.dataset.item === 'evento') {
@@ -96,10 +97,10 @@ function aplicar() {
     pegar('[data-mais]', lista.el).hidden = visiveis.length <= lista.limite;
     for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(visiveis.length);
   }
-  // Sem nenhum filme para mostrar, o bloco inteiro sai de cena.
-  pegar('#filmes').hidden = !listas.some(
-    (l) => l.el.id === 'lista-filmes' && l.itens.some((i) => !i.el.hidden),
-  );
+  // Sem nada para mostrar, o bloco inteiro sai de cena, com o título.
+  for (const bloco of todos('[data-some-vazio]')) {
+    bloco.hidden = !bloco.querySelector('[data-item]:not([hidden])');
+  }
   limpar.hidden = !(
     busca.value || fonte.value || periodo.value || tema ||
     categoria || quandoIr.value || casa.value || gratis.checked
