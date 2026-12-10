@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel><title>Jornal de Teste</title><link>https://jornal.example/</link>
+<item>
+  <title>C&#226;mara de BH aprova &#8216;plano&#8217; de teste</title>
+  <link>https://jornal.example/politica/plano-de-teste/?utm_source=rss</link>
+  <dc:creator>Fulana de Tal</dc:creator>
+  <pubDate>Thu, 10 Dec 2026 12:03:02 +0000</pubDate>
+  <category>Política</category><category>Câmara</category>
+  <description>&lt;p&gt;Primeiro parágrafo.&lt;/p&gt;&lt;p&gt;Segundo &amp;#8211; parágrafo.&lt;/p&gt;</description>
+  <content:encoded>&lt;p&gt;TEXTO COMPLETO DA MATÉRIA&lt;/p&gt;</content:encoded>
+</item>
+<item>
+  <title>Notícia antiga</title>
+  <link>https://jornal.example/economia/antiga/</link>
+  <pubDate>Tue, 01 Dec 2026 12:00:00 -0300</pubDate>
+</item>
+<item><title>Sem link</title></item>
+</channel></rss>
