@@ -44,6 +44,8 @@ const listas = todos('[data-lista]').map((el) => ({
   limite: Number(el.dataset.mostrar),
   itens: todos('[data-item]', el).map(criarEntrada),
 }));
+/** Com espaço, a agenda rola dentro da própria coluna e dispensa os botões. */
+const cabeRolagem = matchMedia('(min-width: 700px)');
 const recolhidos = new Set(todos('[data-recolhido]').map((b) => b.dataset.temaBotao));
 
 /** Primeiro e último dia escolhidos na agenda. */
@@ -111,13 +113,17 @@ export function aplicar() {
         tipos[i.el.dataset.item!](i.el) &&
         (!escolha.temaDaLei || i.el.dataset.item !== 'lei' || i.temas.includes(escolha.temaDaLei)),
     );
-    const mostrados = new Set(visiveis.slice(0, lista.limite));
+    const rola = cabeRolagem.matches && lista.el.dataset.rolagem !== undefined;
+    const limite = rola ? Infinity : lista.limite;
+    const mostrados = new Set(visiveis.slice(0, limite));
     for (const i of lista.itens) {
       i.el.hidden = !mostrados.has(i);
       i.el.classList.toggle('primeira', i === visiveis[0]);
     }
     pegar('[data-vazio]', lista.el).hidden = visiveis.length > 0;
-    pegar('[data-mais]', lista.el).hidden = visiveis.length <= lista.limite;
+    pegar('[data-mais]', lista.el).hidden = visiveis.length <= limite;
+    pegar('[data-menos]', lista.el).hidden =
+      rola || lista.limite <= lista.passo || visiveis.length <= lista.passo;
     for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(visiveis.length);
   }
   // Sem nada para mostrar, o bloco inteiro sai de cena, com o título.
@@ -273,7 +279,10 @@ async function buscarAntigas() {
 
 /** Muda o filtro: volta as listas ao tamanho inicial e redesenha. */
 export function recomecar({ animar = true } = {}) {
-  for (const lista of listas) lista.limite = lista.passo;
+  for (const lista of listas) {
+    lista.limite = lista.passo;
+    pegar('ul', lista.el).scrollTop = 0;
+  }
   if (animar) comTransicao(aplicar);
   else aplicar();
 }
@@ -293,7 +302,15 @@ for (const lista of listas) {
     lista.limite += lista.passo * 2;
     aplicar();
   });
+  pegar('[data-menos]', lista.el).addEventListener('click', () => {
+    lista.limite = lista.passo;
+    aplicar();
+    // O fim da lista encolheu: volta ao começo dela, se ele ficou para trás.
+    if (lista.el.getBoundingClientRect().top < 0) lista.el.scrollIntoView();
+    pegar('[data-mais]', lista.el).focus({ preventScroll: true });
+  });
 }
+cabeRolagem.addEventListener('change', aplicar);
 busca.addEventListener('input', () => recomecar({ animar: false }));
 for (const campo of [fonte, autor, casa, gratis]) {
   campo.addEventListener('change', () => recomecar());

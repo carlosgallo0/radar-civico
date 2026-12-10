@@ -1,18 +1,22 @@
 ---
 import Eventos from './Eventos.astro';
 import Filmes from './Filmes.astro';
-import { nomeDaCategoria, plural, radar, type Categoria } from '../lib/dados';
+import { nomeDaCategoria, plural, radar, type Categoria, type Evento } from '../lib/dados';
 
 const { eventos, filmes } = radar;
-const marcados = eventos.filter((e) => e.inicio);
-// Peças e exposições primeiro; dentro de cada tipo, o que sai de cartaz antes.
-const ordem: Categoria[] = ['teatro', 'exposicoes', 'cinema', 'musica', 'festas', 'encontros'];
-const emCartaz = eventos
-  .filter((e) => !e.inicio)
+// A hierarquia dos tipos vale dentro de cada dia.
+const ordem: Categoria[] = ['encontros', 'festas', 'teatro', 'musica', 'exposicoes', 'cinema'];
+const porTipo = (a: Evento, b: Evento) => ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria);
+const marcados = eventos
+  .filter((e) => e.inicio)
   .sort(
     (a, b) =>
-      ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria) || (a.fim ?? '').localeCompare(b.fim ?? ''),
+      a.inicio!.localeCompare(b.inicio!) || porTipo(a, b) || (a.hora ?? '').localeCompare(b.hora ?? ''),
   );
+// Primeiro o que sai de cartaz antes; sem data de fim, por último.
+const emCartaz = eventos
+  .filter((e) => !e.inicio)
+  .sort((a, b) => (a.fim ?? '9999').localeCompare(b.fim ?? '9999') || porTipo(a, b));
 const quantos = (c: Categoria) => eventos.filter((e) => e.categoria === c).length;
 
 // Casas com mais de um evento, fora as que são só um endereço.
@@ -68,22 +72,27 @@ const quandos = [
         <label><input type="checkbox" id="gratis" /> Só grátis</label>
       </div>
     </div>
-    <div>
-      <h4>Com dia marcado <span class="conta" data-conta="lista-marcados"></span></h4>
-      <Eventos id="lista-marcados" eventos={marcados} mostrar={8} />
+    <div class="feeds">
+      <div>
+        <h4>Com dia marcado <span class="conta" data-conta="lista-marcados"></span></h4>
+        <p class="sub">Um dia de cada vez, a começar por hoje.</p>
+        <Eventos id="lista-marcados" eventos={marcados} mostrar={8} />
+      </div>
+      <div>
+        <h4>Em cartaz <span class="conta" data-conta="lista-cartaz"></span></h4>
+        <p class="sub">Já começou. Primeiro, o que acaba antes.</p>
+        <Eventos id="lista-cartaz" eventos={emCartaz} mostrar={8} />
+      </div>
     </div>
   </div>
-  <div class="bloco" data-some-vazio>
-    <h4>Em cartaz <span class="conta" data-conta="lista-cartaz"></span></h4>
-    <p class="sub">Já começou e dura vários dias: temporadas, exposições e cursos.</p>
-    <Eventos id="lista-cartaz" eventos={emCartaz} mostrar={10} />
-  </div>
-  <div class="bloco" data-some-vazio>
-    <h4>Nos cinemas independentes <span class="conta" data-conta="lista-independentes"></span></h4>
-    <Filmes id="lista-independentes" filmes={independentes} mostrar={12} />
-  </div>
-  <div class="bloco" data-some-vazio>
-    <h4>Nos outros cinemas <span class="conta" data-conta="lista-redes"></span></h4>
-    <Filmes id="lista-redes" filmes={dasRedes} mostrar={12} />
+  <div class="bloco cinemas" data-some-vazio>
+    <div data-some-vazio>
+      <h4>Nos cinemas independentes <span class="conta" data-conta="lista-independentes"></span></h4>
+      <Filmes id="lista-independentes" filmes={independentes} mostrar={10} />
+    </div>
+    <div data-some-vazio>
+      <h4>Nos outros cinemas <span class="conta" data-conta="lista-redes"></span></h4>
+      <Filmes id="lista-redes" filmes={dasRedes} mostrar={10} />
+    </div>
   </div>
 </div>

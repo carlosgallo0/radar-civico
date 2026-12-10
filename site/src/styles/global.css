@@ -227,7 +227,7 @@ a {
 /* Capa ------------------------------------------------------------------ */
 .capa {
   position: relative;
-  height: clamp(300px, 52vh, 520px);
+  height: clamp(340px, 56vh, 560px);
   overflow: hidden;
   color: #fff;
   background: linear-gradient(
@@ -241,7 +241,7 @@ a {
   position: absolute;
   inset: auto 0 0;
   width: 100%;
-  height: 64%;
+  height: 56%;
 }
 .serra .longe {
   fill: light-dark(#86a9dd, #6a4f86);
@@ -274,10 +274,6 @@ a {
 }
 .capa-texto {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: last baseline;
-  gap: 10px 48px;
   padding: clamp(8px, 2vh, 28px) max(3vw, 16px) 0;
 }
 h1 {
@@ -286,16 +282,14 @@ h1 {
   letter-spacing: -0.03em;
 }
 .capa-texto p {
-  flex: 1 1 280px;
-  margin: 0;
-  max-width: 40ch;
+  margin: 6px 0 0;
   font-size: 18px;
-  line-height: 1.4;
+  line-height: 1.3;
 }
-.capa-texto p span {
-  display: block;
-  margin-top: 2px;
-  font-weight: 600;
+.capa-texto .subtitulo {
+  margin-top: 10px;
+  font: 500 clamp(22px, 2.6vw, 34px) / 1.15 var(--titulos);
+  text-wrap: balance;
 }
 
 /* Barra: instâncias e busca --------------------------------------------- */
@@ -581,9 +575,16 @@ input[type='checkbox'] {
 .lista small b {
   font-weight: 600;
 }
-.mais {
-  width: 100%;
+.lista {
+  scroll-margin-top: calc(var(--fixo) + 16px);
+}
+.mais-menos {
+  display: flex;
+  gap: 8px;
   margin-top: 8px;
+}
+.mais-menos button {
+  flex: 1;
 }
 .vazio {
   color: var(--fraca);
@@ -750,11 +751,39 @@ i.lei {
   margin-top: 24px;
   align-items: start;
 }
-@media (min-width: 1000px) {
-  .agenda-grade {
+.feeds {
+  display: grid;
+  gap: 32px clamp(24px, 3vw, 44px);
+  align-items: start;
+}
+@media (min-width: 700px) {
+  .agenda-lado {
+    display: grid;
     grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .agenda-lado .calendario {
+    grid-row: span 3;
+  }
+  .feeds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Cada coluna rola sozinha. */
+  .feeds .lista ul {
+    max-height: clamp(380px, calc(100vh - var(--fixo) - 140px), 760px);
+    overflow-y: auto;
+    padding-right: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--tom) transparent;
+    border-bottom: 1px solid var(--linha);
+  }
+}
+@media (min-width: 1240px) {
+  .agenda-grade {
+    grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
   }
   .agenda-lado {
+    display: block;
     position: sticky;
     top: calc(var(--fixo) + 20px);
   }
@@ -835,11 +864,15 @@ i.lei {
   font-size: 13px;
   line-height: 1.15;
 }
+.sem-data {
+  color: var(--fraca);
+}
 .cartela span {
   display: block;
 }
 .cartela b {
   display: block;
+  color: var(--tinta);
   font: 600 24px/1.05 var(--titulos);
   font-variant-numeric: tabular-nums;
 }
@@ -865,21 +898,21 @@ i.lei {
   color: var(--sobre-tom);
   font-weight: 600;
 }
-@media (min-width: 700px) {
+/* Duas colunas; se um dos lados some com o filtro, o outro ocupa tudo. */
+@media (min-width: 900px) {
+  .cinemas {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+  }
+}
+@media (min-width: 1240px) {
   .filmes ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 32px;
-  }
-}
-@media (min-width: 1000px) {
-  .filmes ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  #lista-cartaz ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 40px;
   }
 }
 

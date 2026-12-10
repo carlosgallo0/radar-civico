@@ -1,4 +1,5 @@
 ---
+import MaisMenos from './MaisMenos.astro';
 import { dia, plural, radar, type Lei } from '../lib/dados';
 
 const { leis } = radar;
@@ -109,9 +110,7 @@ const grupos = [
           <p class="vazio" data-vazio hidden>
             Nada por aqui com esses filtros.
           </p>
-          <button type="button" class="mais" data-mais>
-            Mostrar mais
-          </button>
+          <MaisMenos />
         </div>
       ))
     }
