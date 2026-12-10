@@ -1,0 +1,115 @@
+"""Escreve site/src/data/radar.json, de onde o site é montado.
+
+O site lê esse arquivo só na hora de ser construído: o banco continua fechado para o público.
+"""
+
+import json
+import re
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Any
+
+import psycopg
+from psycopg.rows import dict_row
+
+from connectors.almg import rotulo
+from pipeline import banco
+
+DESTINO = Path(__file__).parent.parent / "site" / "src" / "data" / "radar.json"
+
+# Aproximação por palavras, até a IA classificar território e relevância (fase 2).
+_BH = re.compile(r"\bP?BH\b|\bCMBH\b|\bBelo Horizonte\b|\bPampulha\b|\bSavassi\b")
+_BH_NA_URL = re.compile(r"(?:^|[-/])(?:bh|belo-horizonte)(?:[-/]|$)")
+_MG = re.compile(
+    r"\bMG\b|\bMinas\b|\b[Mm]ineir[oa]s?\b|\bALMG\b|\bCemig\b|\bCopasa\b|\bBetim\b|\bNova Lima\b"
+    r"|\bJuiz de Fora\b|\bUberlândia\b|\bMontes Claros\b|\bOuro Preto\b"
+)
+_MG_NA_URL = re.compile(r"(?:^|[-/])(?:mg|minas-gerais)(?:[-/]|$)")
+
+# Textos que dão nome, título ou homenagem, sem mudar regra nenhuma.
+_SIMBOLICO = re.compile(
+    r"^(?:Declara de utilidade pública|Dá denominação|Denomina\b|Dá nome|Altera a denominação"
+    r"|Institui (?:o|a) (?:Dia|Semana|Mês)\b|Reconhece como de relevante interesse"
+    r"|Declara (?:patrimônio|como patrimônio)|Concede (?:o )?título)",
+    re.IGNORECASE,
+)
+
+
+def lugar(noticia: dict[str, Any]) -> str:
+    """`bh`, `mg` ou `br`, pelo que a própria notícia diz; a fonte só desempata."""
+    texto = f"{noticia['titulo']} {noticia['linha_fina'] or ''}"
+    url = noticia["url"].lower()
+    if noticia["instancias"] == ["bh"] or _BH.search(texto) or _BH_NA_URL.search(url):
+        return "bh"
+    if noticia["instancias"] == ["mg"] or _MG.search(texto) or _MG_NA_URL.search(url):
+        return "mg"
+    return "br"
+
+
+def preparar_noticia(n: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "titulo": n["titulo"],
+        "linha_fina": n["linha_fina"],
+        "url": n["url"],
+        "fonte": n["source_id"],
+        "data": n["publicado_em"].isoformat(),
+        "lugar": lugar(n),
+    }
+
+
+def preparar_lei(url: str, dados: dict[str, Any]) -> dict[str, Any]:
+    especie = {"LEI": "lei", "LCP": "lei", "DEC": "decreto"}.get(dados["sigla"], "projeto")
+    return {
+        "rotulo": rotulo(dados),
+        "especie": especie,
+        "ementa": dados["ementa"],
+        "resumo": dados["resumo"],
+        "autores": dados["autores"],
+        "situacao": dados["situacao"],
+        "temas": dados["temas"],
+        "data": date.fromisoformat(dados["data"]).isoformat(),
+        "url": url,
+        "simbolico": bool(_SIMBOLICO.match(dados["ementa"])),
+    }
+
+
+def ler(conn: psycopg.Connection) -> dict[str, Any]:
+    with conn.cursor(row_factory=dict_row) as cur:
+        noticias = cur.execute(
+            """
+            select i.titulo, i.linha_fina, i.url, i.source_id, i.publicado_em, s.instancias
+            from civico.item i join civico.source s on s.id = i.source_id
+            where i.tipo = 'noticia' and s.ativo and i.url ~ '^https?://'
+              and i.publicado_em between now() - interval '7 days' and now()
+            order by i.publicado_em desc
+            """
+        ).fetchall()
+        leis = cur.execute(
+            """
+            select distinct on (url) url, payload
+            from civico.raw_item where source_id = 'almg'
+            order by url, coletado_em desc, id desc
+            """
+        ).fetchall()
+        fontes = cur.execute(
+            "select id, nome, url, espectro from civico.source where ativo order by nome"
+        ).fetchall()
+    return montar(noticias, leis, fontes, datetime.now(UTC))
+
+
+def montar(noticias: list, leis: list, fontes: list, agora: datetime) -> dict[str, Any]:
+    recentes = sorted(leis, key=lambda linha: linha["payload"]["data"], reverse=True)[:150]
+    return {
+        "atualizado_em": agora.isoformat(),
+        "fontes": fontes,
+        "noticias": [preparar_noticia(n) for n in noticias],
+        "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
+    }
+
+
+if __name__ == "__main__":
+    with banco.conectar() as conn:
+        dados = ler(conn)
+    DESTINO.parent.mkdir(parents=True, exist_ok=True)
+    DESTINO.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8", newline="\n")
+    print(f"{len(dados['noticias'])} notícias e {len(dados['leis'])} leis em {DESTINO}")
