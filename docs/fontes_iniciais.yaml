@@ -152,8 +152,10 @@ fontes:
     tipo: rss
     pilares: [economia, politica]
     instancia: [bh, mg]
-    coleta: "RSS (10 últimas)."
-    feeds: [https://diariodocomercio.com.br/feed/]
+    coleta: "RSS, duas páginas (20 últimas). Só a primeira cobre menos que as 3 h entre as coletas."
+    feeds:
+      - https://diariodocomercio.com.br/feed/
+      - https://diariodocomercio.com.br/feed/?paged=2
     espectro: ""
     cron: "17 */3 * * *"
     onda: MVP
@@ -178,11 +180,8 @@ fontes:
     tipo: rss
     pilares: [politica, economia, cultura]
     instancia: [bh, mg]
-    coleta: "RSS das etiquetas Minas Gerais e Belo Horizonte. O feed geral é quase todo nacional."
-    feeds:
-      - https://www.brasildefato.com.br/tag/minas-gerais/feed/
-      - https://www.brasildefato.com.br/tag/belo-horizonte/feed/
-    max_dias_sem_novidade: 30
+    coleta: "RSS da região MG. As etiquetas quase não são usadas e /mg/feed/ vem vazio."
+    feeds: [https://www.brasildefato.com.br/regiao/mg/feed/]
     espectro: ""
     cron: "17 */3 * * *"
     onda: MVP
