@@ -1,0 +1,86 @@
+"""Cliente HTTP educado: identifica-se, obedece ao robots.txt e espera entre requisições."""
+
+import os
+import time
+from urllib.parse import urlsplit
+from urllib.robotparser import RobotFileParser
+
+import httpx
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
+
+NOME_DO_ROBO = "RadarCivico"
+TAMANHO_MAXIMO = 10 * 1024 * 1024
+
+
+class ColetaNaoPermitida(Exception):
+    """O robots.txt da fonte não permite coletar esta URL."""
+
+
+def _vale_tentar_de_novo(erro: BaseException) -> bool:
+    if isinstance(erro, httpx.HTTPStatusError):
+        return erro.response.status_code == 429 or erro.response.status_code >= 500
+    return isinstance(erro, httpx.TransportError)
+
+
+class ClienteEducado:
+    def __init__(
+        self,
+        contato: str | None = None,
+        transport: httpx.BaseTransport | None = None,
+        pausa: float = 2.0,
+    ):
+        contato = contato or os.environ.get("CONTATO_COLETA")
+        if not contato:
+            raise RuntimeError(
+                "Defina CONTATO_COLETA: as fontes precisam saber como falar com quem coleta."
+            )
+        self._http = httpx.Client(
+            headers={"User-Agent": f"{NOME_DO_ROBO}/0.1 (+{contato})"},
+            timeout=30,
+            follow_redirects=True,
+            transport=transport,
+        )
+        self._pausa = pausa
+        self._robots: dict[str, RobotFileParser] = {}
+
+    def obter(self, url: str) -> bytes:
+        self._exigir_permissao(url)
+        resposta = self._get(url)
+        resposta.raise_for_status()
+        if str(resposta.url) != url:
+            self._exigir_permissao(str(resposta.url))
+        if len(resposta.content) > TAMANHO_MAXIMO:
+            raise ValueError(f"Resposta grande demais ({len(resposta.content)} bytes): {url}")
+        return resposta.content
+
+    @retry(
+        retry=retry_if_exception(_vale_tentar_de_novo),
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=2, max=20),
+        reraise=True,
+    )
+    def _get(self, url: str) -> httpx.Response:
+        time.sleep(self._pausa)
+        resposta = self._http.get(url)
+        if resposta.status_code == 429 or resposta.status_code >= 500:
+            resposta.raise_for_status()
+        return resposta
+
+    def _exigir_permissao(self, url: str) -> None:
+        partes = urlsplit(url)
+        origem = f"{partes.scheme}://{partes.netloc}"
+        if origem not in self._robots:
+            self._robots[origem] = self._ler_robots(origem)
+        if not self._robots[origem].can_fetch(NOME_DO_ROBO, url):
+            raise ColetaNaoPermitida(f"robots.txt não permite coletar {url}")
+
+    def _ler_robots(self, origem: str) -> RobotFileParser:
+        robots = RobotFileParser()
+        resposta = self._get(f"{origem}/robots.txt")
+        if resposta.status_code in (401, 403):
+            robots.disallow_all = True
+        elif resposta.status_code >= 400:
+            robots.allow_all = True
+        else:
+            robots.parse(resposta.text.splitlines())
+        return robots

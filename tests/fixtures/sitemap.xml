@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+<url><loc>https://jornal.example/politica/2026/12/1-materia.html</loc><news:news><news:publication><news:name>Jornal</news:name><news:language>pt-br</news:language></news:publication><news:publication_date>2026-12-10T09:18:52-03:00</news:publication_date><news:title>Matéria de política</news:title></news:news></url>
+<url><loc>https://jornal.example/horoscopo/2026/12/2-signos.html</loc><news:news><news:publication_date>2026-12-10T09:00:00-03:00</news:publication_date><news:title>Horóscopo do dia</news:title></news:news></url>
+</urlset>

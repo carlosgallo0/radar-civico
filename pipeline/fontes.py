@@ -1,0 +1,83 @@
+"""Catálogo de fontes: docs/fontes_iniciais.yaml é a verdade; a tabela `source` é o espelho."""
+
+from pathlib import Path
+from typing import Annotated, Literal
+
+import psycopg
+import yaml
+from pydantic import BaseModel, BeforeValidator
+
+from connectors.base import Conector
+from connectors.feeds import ConectorFeeds
+from connectors.http import ClienteEducado
+
+CATALOGO = Path(__file__).parent.parent / "docs" / "fontes_iniciais.yaml"
+
+Lista = Annotated[list[str], BeforeValidator(lambda v: [v] if isinstance(v, str) else v)]
+TextoOuNada = Annotated[str | None, BeforeValidator(lambda v: v or None)]
+
+
+class Fonte(BaseModel):
+    id: str
+    nome: str
+    tipo: str
+    url: TextoOuNada = None
+    pilares: Lista = []
+    instancia: Lista = []
+    espectro: TextoOuNada = None
+    pago: bool | None = None
+    cron: str | None = None
+    onda: str | None = None
+    ativo: bool = False
+    coleta: str | None = None
+
+    # Só para as fontes lidas por ConectorFeeds
+    feeds: list[str] = []
+    formato: Literal["rss", "sitemap"] = "rss"
+    secoes: list[str] = []
+    max_dias_sem_novidade: int = 7
+
+
+def carregar(caminho: Path = CATALOGO) -> list[Fonte]:
+    dados = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+    return [Fonte(**f) for f in dados["fontes"]]
+
+
+def ativas(fontes: list[Fonte]) -> list[Fonte]:
+    return [f for f in fontes if f.ativo]
+
+
+def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
+    if fonte.feeds:
+        return ConectorFeeds(
+            name=fonte.id,
+            feeds=fonte.feeds,
+            cliente=cliente,
+            formato=fonte.formato,
+            secoes=fonte.secoes,
+            max_dias_sem_novidade=fonte.max_dias_sem_novidade,
+        )
+    raise ValueError(f"A fonte {fonte.id} está ativa, mas não tem conector")
+
+
+def sincronizar(conn: psycopg.Connection, fontes: list[Fonte]) -> None:
+    with conn.transaction():
+        for f in fontes:
+            conn.execute(
+                """
+                insert into civico.source (id, nome, tipo, url, pilares_padrao, instancias,
+                                           espectro, pago, cron, onda, ativo, notas)
+                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                on conflict (id) do update set
+                  nome = excluded.nome, tipo = excluded.tipo, url = excluded.url,
+                  pilares_padrao = excluded.pilares_padrao, instancias = excluded.instancias,
+                  espectro = excluded.espectro, pago = excluded.pago, cron = excluded.cron,
+                  onda = excluded.onda, ativo = excluded.ativo, notas = excluded.notas,
+                  atualizado_em = now()
+                """,
+                (f.id, f.nome, f.tipo, f.url, f.pilares, f.instancia,
+                 f.espectro, f.pago, f.cron, f.onda, f.ativo, f.coleta),
+            )  # fmt: skip
+        conn.execute(
+            "update civico.source set ativo = false where id <> all(%s)", ([f.id for f in fontes],)
+        )

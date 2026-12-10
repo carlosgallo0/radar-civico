@@ -1,0 +1,89 @@
+"""Acesso ao esquema `civico`."""
+
+import os
+from datetime import UTC, datetime, timedelta
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from connectors.base import Item, RawItem
+
+PRIMEIRA_COLETA = timedelta(days=7)
+SOBREPOSICAO = timedelta(days=2)
+
+
+def conectar(url: str | None = None) -> psycopg.Connection:
+    url = url or os.environ.get("CIVICO_DB_URL")
+    if not url:
+        raise RuntimeError("Defina CIVICO_DB_URL (ver README).")
+    # prepare_threshold=None: o pooler do Supabase não lida bem com prepared statements.
+    return psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=20)
+
+
+def desde_quando(conn: psycopg.Connection, source_id: str) -> datetime:
+    """Última coleta boa, com folga para o que a fonte publica atrasado."""
+    ultima = conn.execute(
+        "select max(inicio) from civico.run where source_id = %s and status = 'ok'", (source_id,)
+    ).fetchone()[0]
+    return ultima - SOBREPOSICAO if ultima else datetime.now(UTC) - PRIMEIRA_COLETA
+
+
+def iniciar_run(conn: psycopg.Connection, source_id: str) -> int:
+    # Execução que ficou "rodando" foi morta no meio (timeout do job): conta como falha.
+    conn.execute(
+        """update civico.run set status = 'erro', fim = now(), erro = 'Execução interrompida'
+           where source_id = %s and status = 'rodando'
+             and inicio < now() - interval '30 minutes'""",
+        (source_id,),
+    )
+    return conn.execute(
+        "insert into civico.run (source_id) values (%s) returning id", (source_id,)
+    ).fetchone()[0]
+
+
+def finalizar_run(
+    conn: psycopg.Connection,
+    run_id: int,
+    *,
+    lidos: int = 0,
+    novos: int = 0,
+    erro: str | None = None,
+) -> None:
+    conn.execute(
+        """update civico.run
+           set fim = now(), status = %s, itens_lidos = %s, itens_novos = %s, erro = %s
+           where id = %s""",
+        ("erro" if erro else "ok", lidos, novos, erro, run_id),
+    )
+
+
+def gravar(conn: psycopg.Connection, raws: list[RawItem], itens: list[Item]) -> int:
+    """Grava tudo ou nada. Devolve quantos itens são inéditos."""
+    novos = 0
+    with conn.transaction():
+        for raw in raws:
+            conn.execute(
+                """insert into civico.raw_item (source_id, url, hash, payload)
+                   values (%s, %s, %s, %s) on conflict (hash) do nothing""",
+                (raw.source_id, raw.url, raw.hash, Jsonb(raw.payload)),
+            )
+        for item in itens:
+            # xmax = 0 só em linha recém-inserida; item sem mudança não devolve linha.
+            linha = conn.execute(
+                """
+                insert into civico.item as i
+                  (hash, tipo, titulo, linha_fina, url, publicado_em, source_id)
+                values (%s, %s, %s, %s, %s, %s, %s)
+                on conflict (hash) do update set
+                  titulo = excluded.titulo,
+                  linha_fina = coalesce(excluded.linha_fina, i.linha_fina),
+                  atualizado_em = now()
+                where i.titulo <> excluded.titulo
+                   or i.linha_fina is distinct from coalesce(excluded.linha_fina, i.linha_fina)
+                returning xmax = 0
+                """,
+                (item.hash, item.tipo, item.titulo, item.linha_fina, item.url,
+                 item.publicado_em, item.source_id),
+            ).fetchone()  # fmt: skip
+            novos += bool(linha and linha[0])
+    return novos

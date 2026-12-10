@@ -1,0 +1,21 @@
+from pipeline import fontes
+
+
+def test_catalogo_valido():
+    catalogo = fontes.carregar()
+    ids = [f.id for f in catalogo]
+    assert len(ids) == len(set(ids))
+    assert {f.id for f in fontes.ativas(catalogo)} == {
+        "estado_de_minas", "diario_do_comercio", "o_fator",
+        "brasil_de_fato_mg", "agencia_brasil", "agencia_minas",
+    }  # fmt: skip
+
+
+def test_toda_fonte_ativa_tem_conector():
+    for fonte in fontes.ativas(fontes.carregar()):
+        assert fontes.criar_conector(fonte, cliente=None).name == fonte.id
+
+
+def test_google_news_fica_desligado():
+    [google] = [f for f in fontes.carregar() if f.id == "google_news_bh"]
+    assert not google.ativo
