@@ -52,7 +52,12 @@ def main(pedidas: list[str]) -> int:
     cliente = ClienteEducado()
     with banco.conectar() as conn:
         fontes.sincronizar(conn, catalogo)
-        resultados = [coletar_fonte(conn, f, cliente) for f in escolhidas]
+        # Pedir a fonte pelo nome ignora o intervalo dela.
+        resultados = [
+            coletar_fonte(conn, f, cliente)
+            for f in escolhidas
+            if pedidas or not banco.coletada_ha_pouco(conn, f.id, f.intervalo_horas)
+        ]
 
     texto = relatorio(resultados)
     print(texto)
@@ -60,7 +65,7 @@ def main(pedidas: list[str]) -> int:
         with open(resumo, "a", encoding="utf-8") as arquivo:
             arquivo.write(texto)
     # Uma fonte quebrada é assunto do aviso de saúde; só falha se nenhuma funcionou.
-    return 1 if all(r["erro"] for r in resultados) else 0
+    return 1 if resultados and all(r["erro"] for r in resultados) else 0
 
 
 if __name__ == "__main__":

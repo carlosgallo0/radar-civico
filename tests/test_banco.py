@@ -115,3 +115,12 @@ def test_status(civico, monkeypatch):
     assert "| o_fator | 1 | 0 | 1 |" in texto
     assert "| estado_de_minas | 0 | 0 | 0 | nunca |" in texto
     assert "google_news" not in texto
+
+
+def test_intervalo_entre_coletas(civico):
+    assert not banco.coletada_ha_pouco(civico, "agenda_bh", 20)
+    banco.finalizar_run(civico, banco.iniciar_run(civico, "agenda_bh"), erro="caiu")
+    assert not banco.coletada_ha_pouco(civico, "agenda_bh", 20)
+    banco.finalizar_run(civico, banco.iniciar_run(civico, "agenda_bh"))
+    assert banco.coletada_ha_pouco(civico, "agenda_bh", 20)
+    assert not banco.coletada_ha_pouco(civico, "agenda_bh", None)
