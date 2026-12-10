@@ -1,30 +1,54 @@
 ---
-import { nomeDaFonte, quando, type Noticia } from '../lib/dados';
+import { nomeDaFonte, quando, recolhidos, temas, type Eixo, type Noticia } from '../lib/dados';
 
 interface Props {
   noticias: Noticia[];
-  id: string;
+  eixo: Eixo;
   mostrar?: number;
-  destaque?: boolean;
-  linhaFina?: boolean;
 }
-const { noticias, id, mostrar = 8, destaque = false, linhaFina = false } = Astro.props;
+const { noticias, eixo, mostrar = 13 } = Astro.props;
+const id = `lista-${eixo}`;
+const doEixo = Object.entries(temas).filter(([t]) => noticias.some((n) => n.tema === t));
+const iniciais = new Set(
+  noticias.filter((n) => n.lugar === 'bh' && !recolhidos.includes(n.tema)).slice(0, mostrar),
+);
+const primeira = [...iniciais][0];
 ---
 
-<div class:list={['lista', { destaque }]} data-lista data-mostrar={mostrar} id={id}>
+<div class="lista noticias" data-lista data-mostrar={mostrar} id={id}>
+  <h3>Notícias <span class="conta" data-conta={id}></span></h3>
+  <div class="botoes" role="group" aria-label="Tema das notícias" data-temas-de={eixo}>
+    <button type="button" data-tema-botao="" aria-pressed="true">Tudo</button>
+    {
+      doEixo.map(([t, nome]) => (
+        <button
+          type="button"
+          data-tema-botao={t}
+          data-recolhido={recolhidos.includes(t as never) ? '1' : undefined}
+          aria-pressed="false"
+        >
+          {nome} <b />
+        </button>
+      ))
+    }
+  </div>
   <ul>
     {
-      noticias.map((n, i) => (
+      noticias.map((n) => (
         <li
           data-item="noticia"
+          data-eixo={eixo}
+          data-lugar={n.lugar}
+          data-tema={n.tema}
           data-fonte={n.fonte}
           data-ms={Date.parse(n.data)}
-          hidden={i >= mostrar}
+          class:list={[{ primeira: n === primeira }]}
+          hidden={!iniciais.has(n)}
         >
           <a href={n.url} target="_blank" rel="noopener">
             {n.titulo}
           </a>
-          {linhaFina && n.linha_fina && <p>{n.linha_fina}</p>}
+          {n.linha_fina && <p>{n.linha_fina}</p>}
           <small>
             <b>{nomeDaFonte(n.fonte)}</b> <time datetime={n.data}>{quando(n.data)}</time>
           </small>
@@ -32,8 +56,6 @@ const { noticias, id, mostrar = 8, destaque = false, linhaFina = false } = Astro
       ))
     }
   </ul>
-  <p class="vazio" data-vazio hidden={noticias.length > 0}>Nada por aqui com esses filtros.</p>
-  <button type="button" class="mais" data-mais hidden={noticias.length <= mostrar}>
-    Mostrar mais
-  </button>
+  <p class="vazio" data-vazio hidden>Nada por aqui com esses filtros.</p>
+  <button type="button" class="mais" data-mais>Mostrar mais</button>
 </div>

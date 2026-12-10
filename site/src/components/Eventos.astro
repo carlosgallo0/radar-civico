@@ -47,7 +47,9 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
                 {e.inicio && e.hora && <span>{horaCurta(e.hora)}</span>}
                 {!e.fim && <span>ver data no site</span>}
                 {e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
-                <span>{nomeDaCategoria[e.categoria]}</span>
+                <span class="tipo">
+                  <i class="pinta" /> {nomeDaCategoria[e.categoria]}
+                </span>
                 {e.gratis && <span class="gratis">Grátis</span>}
               </small>
             </div>
