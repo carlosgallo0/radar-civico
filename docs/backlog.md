@@ -25,10 +25,9 @@ A edição semanal **não** é prioridade. O que importa é a ferramenta trazer 
 - [x] Endereço público, refeito a cada coleta
 - [ ] Confirmar que a coleta dispara sozinha a cada 3 horas. Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
 - [x] Botão discreto de modo claro e escuro
-- [ ] **Fotos na cor do eixo** (rosa, azul, amarelo), nunca a foto crua:
-  - Banco próprio de fotos livres de BH, Minas e Brasil (Wikimedia Commons, com crédito), escolhidas pelo tema da notícia; o dono pode acrescentar as suas
-  - Depois, a foto da própria notícia quando a fonte permite: a Agência Minas aceita uso sem fins lucrativos com crédito; confirmar com a Agência Brasil e a Câmara de BH se a foto pode ser recolorida. As três somam perto de 1 em cada 4 notícias
-  - Jornais ficam de fora: a foto tem direitos autorais, e o princípio 3 manda guardar só título, linha fina, link e data
+- [x] Foto na cor do eixo (rosa, azul, amarelo) na notícia principal: 22 fotos livres de BH, Minas e Brasil, escolhidas pelo título e pelo tema. Para acrescentar uma, ver `site/ferramentas/fotos.mjs`
+- [ ] Mais fotos no banco: saúde, obras, segurança, mineração, Câmara dos Deputados; e as do dono
+- [ ] Foto da própria notícia, quando a fonte permite: a Agência Minas aceita uso sem fins lucrativos com crédito; confirmar com a Agência Brasil e a Câmara de BH se a foto pode ser recolorida. Jornais ficam de fora, por direitos autorais e pelo princípio 3
 - [ ] Código de cores: hoje é um tom por eixo. Conversar sobre o que mais deve ter cor (tipo, relevância, novidade)
 - [ ] Ideia: trazer o menu de instâncias para dentro da própria faixa
 - [ ] Capa que muda com o eixo: Palácio das Artes (cultura), Praça Sete, Cidade Administrativa (política)

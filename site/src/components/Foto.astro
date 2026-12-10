@@ -1,0 +1,15 @@
+---
+import { enderecoDaFoto, type Foto } from '../lib/fotos';
+
+interface Props {
+  foto: Foto | null;
+}
+const { foto } = Astro.props;
+---
+
+<figure class="foto" hidden={!foto}>
+  <div>
+    <img src={foto ? enderecoDaFoto(foto) : undefined} alt="" width="960" height="540" loading="lazy" />
+  </div>
+  <figcaption>{foto && `Foto ilustrativa: ${foto.legenda}`}</figcaption>
+</figure>
