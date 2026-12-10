@@ -10,6 +10,7 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 
 NOME_DO_ROBO = "RadarCivico"
 TAMANHO_MAXIMO = 10 * 1024 * 1024
+ESPERA_MAXIMA = 60  # segundos
 
 
 class ColetaNaoPermitida(Exception):
@@ -45,6 +46,7 @@ class ClienteEducado:
 
     def obter(self, url: str) -> bytes:
         self._exigir_permissao(url)
+        self._esperar_o_que_a_fonte_pede(url)
         resposta = self._get(url)
         resposta.raise_for_status()
         if str(resposta.url) != url:
@@ -66,12 +68,23 @@ class ClienteEducado:
             resposta.raise_for_status()
         return resposta
 
-    def _exigir_permissao(self, url: str) -> None:
+    def _robots_de(self, url: str) -> RobotFileParser:
         partes = urlsplit(url)
         origem = f"{partes.scheme}://{partes.netloc}"
         if origem not in self._robots:
             self._robots[origem] = self._ler_robots(origem)
-        if not self._robots[origem].can_fetch(NOME_DO_ROBO, url):
+        return self._robots[origem]
+
+    def _esperar_o_que_a_fonte_pede(self, url: str) -> None:
+        """Crawl-delay do robots.txt, além da pausa padrão."""
+        pedido = float(self._robots_de(url).crawl_delay(NOME_DO_ROBO) or 0)
+        if pedido > ESPERA_MAXIMA:
+            raise ColetaNaoPermitida(f"robots.txt pede {pedido:.0f} s entre acessos a {url}")
+        if pedido > self._pausa:
+            time.sleep(pedido - self._pausa)
+
+    def _exigir_permissao(self, url: str) -> None:
+        if not self._robots_de(url).can_fetch(NOME_DO_ROBO, url):
             raise ColetaNaoPermitida(f"robots.txt não permite coletar {url}")
 
     def _ler_robots(self, origem: str) -> RobotFileParser:

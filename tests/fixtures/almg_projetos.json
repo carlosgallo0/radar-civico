@@ -1,0 +1,23 @@
+{
+  "resultado": {
+    "noOcorrencias": 1,
+    "erro": false,
+    "listaItem": [
+      {
+        "siglaTipoProjeto": "PL",
+        "numero": "6344",
+        "ano": "2026",
+        "autor": "Deputada Fulana de Teste                  PXX\nDeputado Beltrano  PYY\n",
+        "ementa": "Estabelece diretrizes de\ntransparência de teste.",
+        "resumo": "O projeto cria\num painel.",
+        "indexacao": "/Tema/Direitos Humanos/Igualdade\n/Tema/Administração Pública/Gestão\n/Tema/Direitos Humanos/Outro\n/Destinatários/Mulher",
+        "situacao": "Aguardando designação de relator em comissão",
+        "dataPublicacao": "2026-12-04",
+        "autoresEstruturados": [
+          {"id": 1, "nome": "Deputada Fulana de Teste", "partido": "PXX"},
+          {"id": 2, "nome": "Deputado Beltrano", "partido": "PYY"}
+        ]
+      }
+    ]
+  }
+}

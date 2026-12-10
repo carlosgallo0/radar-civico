@@ -59,3 +59,17 @@ def test_erro_permanente_nao_insiste():
     with pytest.raises(httpx.HTTPStatusError):
         cliente({"/feed": (410, "")}, vistos).obter("https://site.example/feed")
     assert len(vistos) == 2  # robots + uma tentativa
+
+
+def test_espera_o_crawl_delay(monkeypatch):
+    esperas = []
+    monkeypatch.setattr("connectors.http.time.sleep", esperas.append)
+    c = cliente({"/robots.txt": (200, "User-agent: *\nCrawl-delay: 10"), "/rss": (200, "x")})
+    c.obter("https://site.example/rss")
+    assert sum(esperas) == 10
+
+
+def test_crawl_delay_longo_demais_nao_coleta():
+    c = cliente({"/robots.txt": (200, "User-agent: *\nCrawl-delay: 3600"), "/rss": (200, "x")})
+    with pytest.raises(ColetaNaoPermitida):
+        c.obter("https://site.example/rss")
