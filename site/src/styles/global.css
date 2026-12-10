@@ -198,6 +198,9 @@ h1 {
 .abobada:nth-child(5) svg {
   animation-delay: 0.32s;
 }
+.abobada:nth-child(6) svg {
+  animation-delay: 0.4s;
+}
 @keyframes subir {
   from {
     transform: scaleY(0);
@@ -368,6 +371,77 @@ button:hover {
   border-top: 1px solid var(--linha);
 }
 
+/* Cultura: ipê-amarelo -------------------------------------------------- */
+.cultura {
+  --ipe: light-dark(#7d4b00, #ffd05c);
+  --link: var(--ipe);
+  --linha: light-dark(#e3c56c, #57461a);
+  --fraca: light-dark(#5c4813, #dcc78d);
+  background: light-dark(#ffefb5, #2b2209);
+}
+.agenda li {
+  display: flex;
+  gap: 14px;
+}
+.agenda li a {
+  font-weight: 600;
+  line-height: 1.32;
+  text-decoration: none;
+  text-wrap: pretty;
+}
+.agenda li a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+.cartela {
+  flex: none;
+  width: 52px;
+  align-self: flex-start;
+  padding: 5px 0 6px;
+  border-radius: 8px;
+  background: light-dark(#fff, #443611);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.15;
+}
+.cartela span {
+  display: block;
+}
+.cartela b {
+  display: block;
+  font:
+    600 24px/1.05 Jost,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.lista small .gratis {
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--ipe);
+  color: light-dark(#fff, #2a1f00);
+  font-weight: 600;
+}
+#filmes,
+#noticias-de-cultura {
+  margin-top: clamp(32px, 4vw, 56px);
+}
+@media (min-width: 620px) {
+  #lista-filmes ul,
+  #lista-cultura ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+}
+@media (min-width: 1000px) {
+  #lista-filmes ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #lista-cultura ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* Leis ------------------------------------------------------------------ */
 .leis {
   background: var(--ipe-campo);
@@ -382,8 +456,12 @@ button:hover {
   line-clamp: 4;
   overflow: hidden;
 }
-.leis button {
+.campo button,
+.campo select {
   background: transparent;
+}
+.campo option {
+  background: var(--papel);
 }
 .botoes {
   display: flex;
@@ -392,10 +470,13 @@ button:hover {
   gap: 8px;
   margin: 22px 0 28px;
 }
-.leis .botoes [aria-pressed='true'] {
+.campo .botoes [aria-pressed='true'] {
   background: var(--ipe);
   border-color: var(--ipe);
   color: light-dark(#fff, #2a0a1e);
+}
+.seletores {
+  margin-top: -18px;
 }
 .botoes label {
   display: flex;
@@ -476,6 +557,9 @@ input[type='checkbox'] {
   }
   select {
     flex: 1 1 130px;
+  }
+  .links {
+    gap: 14px;
   }
   .abobada span {
     min-height: 74px;

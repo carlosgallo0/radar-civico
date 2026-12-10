@@ -5,7 +5,7 @@ O site lê esse arquivo só na hora de ser construído: o banco continua fechado
 
 import json
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -13,8 +13,9 @@ import psycopg
 from psycopg.rows import dict_row
 
 from connectors.almg import rotulo
-from pipeline import banco
+from pipeline import banco, cultura
 
+BRASILIA = timezone(timedelta(hours=-3))
 DESTINO = Path(__file__).parent.parent / "site" / "src" / "data" / "radar.json"
 
 # Aproximação por palavras, até a IA classificar território e relevância (fase 2).
@@ -84,26 +85,37 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             order by i.publicado_em desc
             """
         ).fetchall()
-        leis = cur.execute(
-            """
-            select distinct on (url) url, payload
-            from civico.raw_item where source_id = 'almg'
-            order by url, coletado_em desc, id desc
-            """
-        ).fetchall()
+        leis, eventos, filmes = (_versoes_atuais(cur, f) for f in ("almg", "agenda_bh", "cineart"))
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
-    return montar(noticias, leis, fontes, datetime.now(UTC))
+    return montar(noticias, leis, eventos, filmes, fontes, datetime.now(UTC))
 
 
-def montar(noticias: list, leis: list, fontes: list, agora: datetime) -> dict[str, Any]:
+def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
+    """O que a fonte disse por último sobre cada página."""
+    return cur.execute(
+        """
+        select distinct on (url) url, payload
+        from civico.raw_item where source_id = %s
+        order by url, coletado_em desc, id desc
+        """,
+        (fonte,),
+    ).fetchall()
+
+
+def montar(
+    noticias: list, leis: list, eventos: list, filmes: list, fontes: list, agora: datetime
+) -> dict[str, Any]:
+    hoje = agora.astimezone(BRASILIA).date()
     recentes = sorted(leis, key=lambda linha: linha["payload"]["data"], reverse=True)[:150]
     return {
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
         "noticias": [preparar_noticia(n) for n in noticias],
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
+        "eventos": cultura.preparar_eventos(eventos, hoje),
+        "filmes": cultura.preparar_filmes(filmes, hoje),
     }
 
 
@@ -112,4 +124,5 @@ if __name__ == "__main__":
         dados = ler(conn)
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
     DESTINO.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8", newline="\n")
-    print(f"{len(dados['noticias'])} notícias e {len(dados['leis'])} leis em {DESTINO}")
+    partes = ("noticias", "leis", "eventos", "filmes")
+    print(", ".join(f"{len(dados[p])} {p}" for p in partes), "em", DESTINO)

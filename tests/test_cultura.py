@@ -1,0 +1,87 @@
+from datetime import date
+
+import pytest
+
+from pipeline import cultura
+
+HOJE = date(2026, 12, 10)
+
+
+def evento(**mudancas):
+    payload = {
+        "titulo": "Show: Alaíde Costa", "descricao": None, "inicio": "2026-12-13",
+        "fim": "2026-12-13", "hora": "19:00", "local": "Palácio das Artes", "formato": "show",
+        "tipo": "musica", "gratis": False, **mudancas,
+    }  # fmt: skip
+    return {"url": f"https://x.example/{payload['titulo']}", "payload": payload}
+
+
+def filme(titulo="Duna", semana="2026-12-10", estreia=None, genero="Fantasia | Ação"):
+    payload = {
+        "titulo": titulo, "genero": genero, "classificacao": "14",
+        "estreia": estreia, "semana": semana,
+    }  # fmt: skip
+    return {"url": f"https://x.example/{titulo}", "payload": payload}
+
+
+@pytest.mark.parametrize(
+    ("formato", "tipo", "titulo", "esperada"),
+    [
+        ("show", "musica", "Qualquer", "musica"),
+        ("exposicao", "musica", "Qualquer", "exposicoes"),
+        ("festa", "musica", "Réveillon", "festas"),
+        ("festival", "musica", "Qualquer", "musica"),
+        ("apresentacao-artistica", "cultural", "Samba no quintal", "musica"),
+        ("apresentacao-artistica", "danca", "O Quebra-Nozes", "teatro"),
+        ("", "", "Qualquer", "encontros"),
+    ],
+)
+def test_categoria(formato, tipo, titulo, esperada):
+    assert cultura.categoria(formato, tipo, titulo) == esperada
+
+
+@pytest.mark.parametrize(
+    ("local", "esperada"),
+    [
+        ("Grande Teatro Cemig - Av. Afonso Pena, 1537", "Palácio das Artes"),
+        ("Centro Cultural Banco do Brasil - Teatro II\nPraça da Liberdade", "CCBB"),
+        ("Museu Inimá de Paula\nRua da Bahia, 1201 - Centro", "Museu Inimá de Paula"),
+        ("Minascentro - Avenida Augusto de Lima, 785", "Minascentro"),
+        ("", None),
+    ],
+)
+def test_casa(local, esperada):
+    assert cultura.casa(local) == esperada
+
+
+def test_eventos_sem_os_que_acabaram_nem_os_repetidos():
+    linhas = [
+        evento(titulo="Acabou", inicio="2026-12-01", fim="2026-12-09"),
+        evento(),
+        evento(titulo="Alaíde Costa!", fim="2026-12-14"),
+        evento(titulo="Em andamento", inicio=None, fim="2026-12-10"),
+    ]
+    prontos = cultura.preparar_eventos(linhas, HOJE)
+    assert [(e["titulo"], e["fim"]) for e in prontos] == [
+        ("Em andamento", "2026-12-10"),
+        ("Alaíde Costa!", "2026-12-14"),
+    ]
+
+
+def test_filmes_so_da_ultima_semana():
+    linhas = [
+        filme("Saiu", semana="2026-12-03"),
+        filme("Vem aí", estreia="2026-12-17"),
+        filme("Já estreou", estreia="2026-12-03"),
+    ]
+    prontos = cultura.preparar_filmes(linhas, HOJE)
+    assert [(f["titulo"], f["estreia"]) for f in prontos] == [
+        ("Já estreou", None),
+        ("Vem aí", "2026-12-17"),
+    ]
+    assert prontos[0]["genero"] == "Fantasia, Ação"
+
+
+def test_filmes_velhos_demais_somem():
+    assert cultura.preparar_filmes([filme(semana="2026-11-19")], HOJE) == []
+    assert cultura.preparar_filmes([], HOJE) == []

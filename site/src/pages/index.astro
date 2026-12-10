@@ -1,14 +1,29 @@
 ---
 import '../styles/global.css';
+import Eventos from '../components/Eventos.astro';
 import Noticias from '../components/Noticias.astro';
-import { dia, plural, quando, radar } from '../lib/dados';
+import { dia, nomeDaCategoria, plural, quando, radar, type Categoria } from '../lib/dados';
 
-const { noticias, leis } = radar;
+const { noticias, leis, eventos, filmes } = radar;
 const daCamara = noticias.filter((n) => n.fonte === 'cmbh_noticias');
 const bh = noticias.filter((n) => n.lugar === 'bh' && n.fonte !== 'cmbh_noticias');
 const governo = noticias.filter((n) => n.fonte === 'agencia_minas' && n.lugar !== 'bh');
 const imprensa = noticias.filter((n) => n.lugar === 'mg' && n.fonte !== 'agencia_minas');
 const brasil = noticias.filter((n) => n.lugar === 'br');
+
+const marcados = eventos.filter((e) => e.inicio);
+const emCartaz = eventos.filter((e) => !e.inicio);
+const noticiasDeCultura = noticias.filter((n) => /\/cultura\//.test(n.url));
+const quantos = (c: Categoria) => eventos.filter((e) => e.categoria === c).length;
+
+// Casas com mais de um evento, fora as que são só um endereço.
+const porCasa = new Map<string, number>();
+for (const { casa } of eventos) if (casa) porCasa.set(casa, (porCasa.get(casa) ?? 0) + 1);
+const casas = [...porCasa]
+  .filter(([nome, n]) => n > 1 && !/^(Rua|Av|Avenida|Praça|Redes)\b/.test(nome))
+  .map(([nome]) => nome)
+  .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const semNoticia = new Set(['almg', 'agenda_bh', 'cineart']);
 
 const simbolicos = leis.filter((l) => l.simbolico).length;
 
@@ -16,7 +31,8 @@ const simbolicos = leis.filter((l) => l.simbolico).length;
 const portas = [
   { alvo: 'camara', nome: 'Câmara', n: daCamara.length },
   { alvo: 'bh', nome: 'BH', n: bh.length },
-  { alvo: 'leis', nome: 'Leis e projetos', n: leis.length },
+  { alvo: 'cultura', nome: 'Cultura', n: eventos.length + filmes.length },
+  { alvo: 'leis', nome: 'Leis', n: leis.length },
   { alvo: 'estado', nome: 'Minas', n: governo.length + imprensa.length },
   { alvo: 'brasil', nome: 'Brasil', n: brasil.length },
 ];
@@ -58,13 +74,15 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
           <a class="marca" href="#topo">Radar Cívico</a>
           <span class="links">
             <a href="#bh">BH</a>
+            <a href="#cultura">Cultura</a>
             <a href="#leis">Leis</a>
             <a href="#estado">Minas</a>
           </span>
         </nav>
         <h1>
-          {plural(daCamara.length + bh.length, 'notícia', 'notícias')} sobre BH nesta semana e{' '}
-          {plural(leis.length, 'lei ou projeto', 'leis e projetos')} no radar do estado
+          {plural(daCamara.length + bh.length, 'notícia', 'notícias')} sobre BH,{' '}
+          {plural(eventos.length + filmes.length, 'opção', 'opções')} de cultura e{' '}
+          {plural(leis.length, 'lei ou projeto', 'leis e projetos')} no radar
         </h1>
         <div class="fachada">
           {
@@ -97,7 +115,7 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
           <option value="">Todas as fontes</option>
           {
             radar.fontes
-              .filter((f) => f.id !== 'almg')
+              .filter((f) => !semNoticia.has(f.id))
               .map((f) => <option value={f.id}>{f.nome}</option>)
           }
         </select>
@@ -127,7 +145,97 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
         </div>
       </section>
 
-      <section class="faixa leis" id="leis">
+      <section class="faixa campo cultura" id="cultura">
+        <div class="dentro">
+          <h2 class="grande">
+            Cultura: {plural(quantos('musica'), 'show', 'shows')},{' '}
+            {plural(quantos('teatro'), 'espetáculo', 'espetáculos')} e{' '}
+            {plural(quantos('exposicoes'), 'exposição', 'exposições')} em BH
+          </h2>
+          <div class="botoes" role="group" aria-label="Tipo de programa">
+            <button type="button" data-categoria-botao="" aria-pressed="true">Tudo</button>
+            {
+              Object.entries(nomeDaCategoria).map(([id, nome]) => (
+                <button type="button" data-categoria-botao={id} aria-pressed="false">
+                  {nome}
+                </button>
+              ))
+            }
+          </div>
+          <div class="botoes seletores">
+            <select id="dia" aria-label="Quando">
+              <option value="">Qualquer dia</option>
+              <option value="hoje">Hoje</option>
+              <option value="fds">Fim de semana</option>
+              <option value="7">Próximos 7 dias</option>
+            </select>
+            <select id="casa" aria-label="Onde">
+              <option value="">Todos os lugares</option>
+              {casas.map((nome) => <option value={nome}>{nome}</option>)}
+            </select>
+            <label><input type="checkbox" id="gratis" /> Só grátis</label>
+          </div>
+          <div class="duas iguais">
+            <div>
+              <h3>
+                Com dia marcado{' '}
+                <span class="conta" data-conta="lista-marcados">{marcados.length}</span>
+              </h3>
+              <Eventos id="lista-marcados" eventos={marcados} mostrar={8} />
+            </div>
+            <div>
+              <h3>
+                Em cartaz{' '}
+                <span class="conta" data-conta="lista-cartaz">{emCartaz.length}</span>
+              </h3>
+              <Eventos id="lista-cartaz" eventos={emCartaz} mostrar={10} />
+            </div>
+          </div>
+          <div id="filmes">
+            <h3>
+              Nos cinemas{' '}
+              <span class="conta" data-conta="lista-filmes">{filmes.length}</span>
+            </h3>
+            <div class="lista" data-lista data-mostrar="12" id="lista-filmes">
+              <ul>
+                {
+                  filmes.map((f) => (
+                    <li data-item="filme">
+                      <a href={f.url} target="_blank" rel="noopener">
+                        {f.titulo}
+                      </a>
+                      <small>
+                        {f.estreia && <b>estreia {dia(f.estreia)}</b>}
+                        {f.genero && <span>{f.genero}</span>}
+                        {f.classificacao && (
+                          <span>{f.classificacao === 'L' ? 'Livre' : `${f.classificacao} anos`}</span>
+                        )}
+                      </small>
+                    </li>
+                  ))
+                }
+              </ul>
+              <p class="vazio" data-vazio hidden>Nada por aqui com esses filtros.</p>
+              <button type="button" class="mais" data-mais>Mostrar mais</button>
+            </div>
+          </div>
+          {
+            noticiasDeCultura.length > 0 && (
+              <div id="noticias-de-cultura">
+                <h3>
+                  Nas notícias{' '}
+                  <span class="conta" data-conta="lista-cultura">
+                    {noticiasDeCultura.length}
+                  </span>
+                </h3>
+                <Noticias id="lista-cultura" noticias={noticiasDeCultura} mostrar={6} />
+              </div>
+            )
+          }
+        </div>
+      </section>
+
+      <section class="faixa campo leis" id="leis">
         <div class="dentro">
           <h2 class="grande">
             {
@@ -231,7 +339,7 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
         <p>
           <b>Atualizado em {quando(radar.atualizado_em)}.</b> Notícias dos últimos 7 dias. A coleta começou{' '}
           em 10/12/2026, então os dias anteriores estão incompletos. Leis e projetos são os mais recentes{' '}
-          da Assembleia.
+          da Assembleia. A agenda cobre os próximos 30 dias; confirme data e preço antes de sair.
         </p>
         <p>
           O lugar de cada notícia ainda é definido por palavras do título, do resumo e do link, e pode{' '}

@@ -17,6 +17,10 @@ const periodo = pegar<HTMLSelectElement>('#periodo');
 const simbolicos = pegar<HTMLInputElement>('#simbolicos');
 const limpar = pegar<HTMLButtonElement>('#limpar');
 const caixaDosTemas = pegar('#temas');
+const quandoIr = pegar<HTMLSelectElement>('#dia');
+const casa = pegar<HTMLSelectElement>('#casa');
+const gratis = pegar<HTMLInputElement>('#gratis');
+const botoesDeCategoria = todos<HTMLButtonElement>('[data-categoria-botao]');
 const botoesDeTipo = todos<HTMLButtonElement>('button[data-especie]');
 
 const itens = todos<HTMLLIElement>('[data-item]').map((el) => ({
@@ -33,12 +37,41 @@ const listas = todos('[data-lista]').map((el) => {
 
 let especie = '';
 let tema = '';
+let categoria = '';
+
+/** "2026-12-11", no fuso de Brasília. Comparar esses textos é comparar datas. */
+const diaDe = (quando: Date) => quando.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+const daquiA = (dias: number) => diaDe(new Date(Date.now() + dias * 86_400_000));
+
+/** Primeiro e último dia escolhidos na agenda. */
+function intervalo(): [string, string] {
+  const hoje = diaDe(new Date());
+  if (quandoIr.value === 'hoje') return [hoje, hoje];
+  if (quandoIr.value === '7') return [hoje, daquiA(6)];
+  if (quandoIr.value === 'fds') {
+    // De sexta a domingo; se já é fim de semana, do dia de hoje em diante.
+    const semana = new Date(`${hoje}T12:00:00Z`).getUTCDay();
+    const domingo = (7 - semana) % 7;
+    return [daquiA(Math.max(0, domingo - 2)), daquiA(domingo)];
+  }
+  return [hoje, '9999'];
+}
 
 function passa({ el, texto }: Entrada, termos: string[], desde: number): boolean {
   if (!termos.every((t) => texto.includes(t))) return false;
   if (el.dataset.item === 'lei') {
     if (especie && el.dataset.tipo !== especie) return false;
     return simbolicos.checked || !el.dataset.simbolico;
+  }
+  if (el.dataset.item === 'filme') {
+    return (!categoria || categoria === 'cinema') && !quandoIr.value && !casa.value && !gratis.checked;
+  }
+  if (el.dataset.item === 'evento') {
+    if (categoria && el.dataset.categoria !== categoria) return false;
+    if (casa.value && el.dataset.casa !== casa.value) return false;
+    if (gratis.checked && !el.dataset.gratis) return false;
+    const [de, ate] = intervalo();
+    return el.dataset.fim! >= de && el.dataset.inicio! <= ate;
   }
   if (fonte.value && el.dataset.fonte !== fonte.value) return false;
   return Number(el.dataset.ms) >= desde;
@@ -60,7 +93,14 @@ function aplicar() {
     pegar('[data-mais]', lista.el).hidden = visiveis.length <= lista.limite;
     for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(visiveis.length);
   }
-  limpar.hidden = !(busca.value || fonte.value || periodo.value || tema);
+  // Sem nenhum filme para mostrar, o bloco inteiro sai de cena.
+  pegar('#filmes').hidden = !listas.some(
+    (l) => l.el.id === 'lista-filmes' && l.itens.some((i) => !i.el.hidden),
+  );
+  limpar.hidden = !(
+    busca.value || fonte.value || periodo.value || tema ||
+    categoria || quandoIr.value || casa.value || gratis.checked
+  );
 }
 
 /** As barras contam antes do filtro de tema, para dar para trocar de um tema para outro. */
@@ -117,7 +157,7 @@ for (const lista of listas) {
   });
 }
 busca.addEventListener('input', () => recomecar({ animar: false }));
-for (const campo of [fonte, periodo, simbolicos]) {
+for (const campo of [fonte, periodo, simbolicos, quandoIr, casa, gratis]) {
   campo.addEventListener('change', () => recomecar());
 }
 for (const botao of botoesDeTipo) {
@@ -127,8 +167,22 @@ for (const botao of botoesDeTipo) {
     recomecar();
   });
 }
+function escolherCategoria(escolhida: string) {
+  categoria = escolhida;
+  for (const b of botoesDeCategoria) {
+    b.setAttribute('aria-pressed', String(b.dataset.categoriaBotao === escolhida));
+  }
+}
+for (const botao of botoesDeCategoria) {
+  botao.addEventListener('click', () => {
+    escolherCategoria(botao.dataset.categoriaBotao ?? '');
+    recomecar();
+  });
+}
 limpar.addEventListener('click', () => {
-  busca.value = fonte.value = periodo.value = tema = '';
+  busca.value = fonte.value = periodo.value = tema = quandoIr.value = casa.value = '';
+  gratis.checked = false;
+  escolherCategoria('');
   recomecar();
   busca.focus();
 });

@@ -1,0 +1,120 @@
+"""Prepara a agenda cultural para o site: categoria, casa e período de cada evento."""
+
+import re
+import unicodedata
+from datetime import date, timedelta
+from typing import Any
+
+# Formato e tipo vêm do endereço do evento no portal; o primeiro que combinar vale.
+_FORMATOS = {
+    "exposicao": "exposicoes", "salao": "exposicoes",
+    "cinema": "cinema", "filmes": "cinema", "exibicao": "cinema",
+    "teatro": "teatro", "espetaculo": "teatro", "circo": "teatro", "performance": "teatro",
+    "temporada": "teatro",
+    "show": "musica", "concerto": "musica", "sarau": "musica",
+    "festa": "festas", "feira": "festas", "evento-de-rua": "festas",
+    "oficina": "encontros", "curso": "encontros", "palestra": "encontros", "workshop": "encontros",
+    "debate": "encontros", "mesa-de-conversa": "encontros", "mesa-de-debate": "encontros",
+    "leitura": "encontros", "roda-de-leitura": "encontros", "seminario": "encontros",
+}  # fmt: skip
+_TIPOS = {
+    "musica": "musica",
+    "artes-cenicas": "teatro", "danca": "teatro", "comedia": "teatro", "opera": "teatro",
+    "audiovisual": "cinema",
+    "artes-visuais": "exposicoes", "artes-plasticas": "exposicoes", "fotografia": "exposicoes",
+    "cultura-popular": "festas", "gastronomia": "festas", "lazer": "festas",
+}  # fmt: skip
+_MUSICA = re.compile(r"\b(?:shows?|samba|choro|forr[óo]|jazz|orquestra|coral|concerto)\b", re.I)
+
+# O mesmo lugar aparece com vários nomes na agenda.
+_CASAS = {
+    "Palácio das Artes": r"Palácio das Artes|Grande Teatro Cemig|Humberto Mauro",
+    "CCBB": r"\bCCBB\b|Centro Cultural Banco do Brasil",
+    "Sala Minas Gerais": r"Sala Minas Gerais",
+    "Sesc Palladium": r"Sesc Palladium",
+    "Cine Theatro Brasil": r"Cine The?atro Brasil",
+    "Centro Cultural Unimed-BH Minas": r"Unimed-BH Minas|Minas Tênis Clube",
+    "Casa Fiat de Cultura": r"Casa Fiat",
+    "MM Gerdau": r"MM Gerdau",
+    "Cine Santa Tereza": r"Cine Santa Tereza",
+    "Teatro Francisco Nunes": r"Francisco Nunes",
+    "Teatro Marília": r"Teatro Marília",
+}
+_PREFIXO = re.compile(
+    r"^(?:Show|Espetáculo|Exposição|Teatro|Concerto|Cinema|Apresentação|Evento|Encontro|Musical"
+    r"|Oficina|Palestra|Mostra)\s*:\s*",
+    re.I,
+)
+
+
+def categoria(formato: str, tipo: str, titulo: str) -> str:
+    if formato in _FORMATOS:
+        return _FORMATOS[formato]
+    if _MUSICA.search(titulo):
+        return "musica"
+    return _TIPOS.get(tipo, "encontros")
+
+
+def casa(local: str) -> str | None:
+    """O nome do lugar, sem o endereço."""
+    for nome, padrao in _CASAS.items():
+        if re.search(padrao, local, re.I):
+            return nome
+    nome = re.split(r"\n|\s[-–|]\s|: |, | fica na ", local.strip())[0].strip(" -–|,")
+    return nome or None
+
+
+def _chave(titulo: str) -> str:
+    sem_acento = unicodedata.normalize("NFD", titulo.lower())
+    return re.sub(r"[^a-z0-9]", "", sem_acento)
+
+
+def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
+    """Só o que ainda não acabou, sem repetição, do mais próximo ao mais distante."""
+    eventos: dict[tuple, dict[str, Any]] = {}
+    for linha in linhas:
+        e = linha["payload"]
+        if e["fim"] < hoje.isoformat():
+            continue
+        titulo = _PREFIXO.sub("", e["titulo"])
+        evento = {
+            "titulo": titulo,
+            "descricao": e["descricao"],
+            "categoria": categoria(e["formato"], e["tipo"], e["titulo"]),
+            "inicio": e["inicio"],
+            "fim": e["fim"],
+            "hora": e["hora"],
+            "casa": casa(e["local"]),
+            "gratis": e["gratis"],
+            "url": linha["url"],
+        }
+        chave = (_chave(titulo), e["inicio"])
+        if chave not in eventos or evento["fim"] > eventos[chave]["fim"]:
+            eventos[chave] = evento
+    return sorted(
+        eventos.values(),
+        key=lambda e: (e["inicio"] or "", e["hora"] or "99", e["fim"], e["titulo"]),
+    )
+
+
+def preparar_filmes(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
+    """Os da semana mais recente; nada, se a coleta parou há mais de duas semanas."""
+    semana = max((linha["payload"]["semana"] for linha in linhas), default="")
+    if semana < (hoje - timedelta(days=14)).isoformat():
+        return []
+    filmes = []
+    for linha in linhas:
+        f = linha["payload"]
+        if f["semana"] != semana:
+            continue
+        futura = f["estreia"] and f["estreia"] > hoje.isoformat()
+        filmes.append(
+            {
+                "titulo": f["titulo"],
+                "genero": f["genero"].replace(" |", ",") if f["genero"] else None,
+                "classificacao": f["classificacao"],
+                "estreia": f["estreia"] if futura else None,
+                "url": linha["url"],
+            }
+        )
+    return sorted(filmes, key=lambda f: (f["estreia"] or "", _chave(f["titulo"])))
