@@ -10,6 +10,7 @@ from pydantic import BaseModel, BeforeValidator
 from connectors.agenda_bh import ConectorAgendaBH
 from connectors.almg import ConectorAlmg
 from connectors.base import Conector
+from connectors.cine_santa_tereza import ConectorCineSantaTereza
 from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.feeds import ConectorFeeds
@@ -60,6 +61,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "agenda_bh": ConectorAgendaBH,
         "cineart": ConectorCineart,
         "palacio_artes": ConectorPalacioArtes,
+        "cine_santa_tereza": ConectorCineSantaTereza,
     }
     if fonte.id in proprios:
         return proprios[fonte.id](fonte.id, cliente)

@@ -31,7 +31,7 @@ def proximas_datas(
         dias, mes, ano = achado.groups()
         hora = _hora(texto[achado.end() : achado.end() + 40])
         for dia in re.findall(r"\d+", dias):
-            data = _data(int(dia), MESES[mes.lower()], int(ano) if ano else None, hoje)
+            data = completar_data(int(dia), MESES[mes.lower()], int(ano) if ano else None, hoje)
             if data and hoje <= data <= hoje + alcance:
                 achadas.append((data, hora))
     if not achadas:
@@ -41,7 +41,8 @@ def proximas_datas(
     return primeira, max(data for data, _ in achadas), horas[0] if horas else None
 
 
-def _data(dia: int, mes: int, ano: int | None, hoje: date) -> date | None:
+def completar_data(dia: int, mes: int, ano: int | None, hoje: date) -> date | None:
+    """Descobre o ano quando a fonte só diz o dia e o mês."""
     try:
         if ano:
             return date(ano, mes, dia)
