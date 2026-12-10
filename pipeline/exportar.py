@@ -13,6 +13,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from connectors.almg import rotulo
+from connectors.casas import CASAS
 from pipeline import banco, cultura
 
 BRASILIA = timezone(timedelta(hours=-3))
@@ -89,6 +90,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             _versoes_atuais(cur, f) for f in ("almg", "agenda_bh", "cineart", "palacio_artes")
         )
         eventos += _versoes_atuais(cur, "cine_santa_tereza")
+        casas = [linha for casa in CASAS for linha in _versoes_atuais(cur, casa)]
         independentes = {
             nome: _versoes_atuais(cur, fonte)
             for fonte, nome in cultura.CINEMAS_INDEPENDENTES.items()
@@ -97,7 +99,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
     return montar(
-        noticias, leis, eventos, filmes, independentes, palacio, fontes, datetime.now(UTC)
+        noticias, leis, eventos, filmes, independentes, palacio, casas, fontes, datetime.now(UTC)
     )
 
 
@@ -126,17 +128,21 @@ def montar(
     filmes: list,
     independentes: dict[str, list],
     palacio: list,
+    casas: list,
     fontes: list,
     agora: datetime,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
+    agenda = cultura.juntar_casas(
+        cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
+    )
     recentes = sorted(leis, key=lambda linha: linha["payload"]["data"], reverse=True)[:150]
     return {
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
         "noticias": [preparar_noticia(n) for n in noticias],
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
-        "eventos": cultura.juntar_palacio(cultura.preparar_eventos(eventos, hoje), palacio, hoje),
+        "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
         "filmes": cultura.juntar_filmes(
             cultura.preparar_filmes(filmes, hoje),
             {nome: cultura.preparar_filmes(f, hoje) for nome, f in independentes.items()},

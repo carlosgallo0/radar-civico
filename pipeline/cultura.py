@@ -39,6 +39,7 @@ _CASAS = {
     "Cine Santa Tereza": r"Cine Santa Tereza",
     "Teatro Francisco Nunes": r"Francisco Nunes",
     "Teatro Marília": r"Teatro Marília",
+    "Clube de Jazz": r"Clube de Jazz",
 }
 _PREFIXO = re.compile(
     r"^(?:Shows?|Espetáculos?|Exposição|Teatro|Concerto|Cinema|Apresentação|Evento|Encontro|Musical"
@@ -101,10 +102,27 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             outro["fim"],
         ):
             eventos[chave] = evento
-    return sorted(
-        eventos.values(),
-        key=lambda e: (e["inicio"] or "", e["hora"] or "99", e["fim"], e["titulo"]),
-    )
+    return sorted(eventos.values(), key=_ordem)
+
+
+def _ordem(e: dict[str, Any]) -> tuple:
+    return (e["inicio"] or "", e["hora"] or "99", e["fim"] or "", e["titulo"])
+
+
+def juntar_casas(
+    eventos: list[dict[str, Any]], das_casas: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Acrescenta os eventos das casas que a agenda da cidade não trouxe."""
+    novos = [e for e in das_casas if not any(_mesmo_evento(e, outro) for outro in eventos)]
+    return sorted(eventos + novos, key=_ordem)
+
+
+def _mesmo_evento(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Mesma casa e mesmo dia, com a mesma hora ou um título dentro do outro."""
+    if (a["casa"], a["inicio"]) != (b["casa"], b["inicio"]):
+        return False
+    um, outro = _chave(a["titulo"]), _chave(b["titulo"])
+    return (a["hora"] is not None and a["hora"] == b["hora"]) or um in outro or outro in um
 
 
 _CATEGORIAS_DO_PALACIO = {
