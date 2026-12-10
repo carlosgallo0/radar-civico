@@ -461,7 +461,7 @@ fontes:
     espectro: ""
     cron: "17 */3 * * *"
     onda: MVP
-    ativo: true
+    ativo: false   # o Substack recusa o servidor da nuvem, embora o robots.txt permita
 
   - id: pbh_cultura
     nome: Secretaria Municipal de Cultura — notícias e agenda
