@@ -40,7 +40,7 @@ A visão pede "exaustivo nas fontes, enxuto na leitura". A coleta já anda; a le
 
 - [x] Agenda de cultura com filtro de tipo, dia, lugar e grátis (Prefeitura), mais os filmes em cartaz
 - [ ] Filtro por regional
-- [ ] Casas de show que a agenda da Prefeitura não cobre (Sympla e Shotgun não permitem a leitura automática ou não deixaram confirmar)
+- [ ] Casas de show que a agenda da Prefeitura não cobre (a política da Sympla não permite, e o Shotgun recusa a leitura automática)
 - [ ] Trilha de forró e danças
 - [ ] Newsletter na quinta à tarde
 - [ ] Editais de cultura

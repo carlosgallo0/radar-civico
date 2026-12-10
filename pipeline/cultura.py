@@ -134,16 +134,19 @@ def juntar_palacio(
                 "titulo": p["titulo"],
                 "descricao": None,
                 "categoria": next((t for t in tipos if t), "encontros"),
-                "inicio": None,
-                "fim": None,
-                "hora": None,
+                "inicio": p.get("inicio"),
+                "fim": p.get("fim"),
+                "hora": p.get("hora"),
                 "casa": "Palácio das Artes",
                 "gratis": False,
                 "atencao": False,
                 "url": linha["url"],
             }
         )
-    return sorted(novos, key=lambda e: e["titulo"]) + eventos
+    return sorted(
+        eventos + novos,
+        key=lambda e: (e["inicio"] or "", e["hora"] or "99", e["fim"] or "", e["titulo"]),
+    )
 
 
 def preparar_filmes(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
