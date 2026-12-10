@@ -90,3 +90,23 @@ def test_filmes_so_da_ultima_semana():
 def test_filmes_velhos_demais_somem():
     assert cultura.preparar_filmes([filme(semana="2026-11-19")], HOJE) == []
     assert cultura.preparar_filmes([], HOJE) == []
+
+
+def test_palacio_so_acrescenta_o_que_falta():
+    agenda = cultura.preparar_eventos([evento(titulo="Show: Alaíde Costa - Meu vício")], HOJE)
+    linhas = [
+        {"url": f"https://p.example/{i}", "payload": dict(titulo=t, categorias=c, visto=v)}
+        for i, (t, c, v) in enumerate(
+            [
+                ("Alaide Costa: Meu vício", ["musica"], "2026-12-10"),
+                ("24º MUMIA", ["outros", "cinema"], "2026-12-10"),
+                ("Já saiu", ["musica"], "2026-12-09"),
+            ]
+        )
+    ]
+    juntos = cultura.juntar_palacio(agenda, linhas, HOJE)
+    assert [(e["titulo"], e["categoria"], e["fim"]) for e in juntos] == [
+        ("24º MUMIA", "cinema", None),
+        ("Alaíde Costa - Meu vício", "musica", "2026-12-13"),
+    ]
+    assert cultura.juntar_palacio(agenda, linhas, date(2027, 1, 10)) == agenda

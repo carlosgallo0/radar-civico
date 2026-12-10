@@ -72,7 +72,9 @@ function passa({ el, texto }: Entrada, termos: string[], desde: number): boolean
     if (casa.value && el.dataset.casa !== casa.value) return false;
     if (gratis.checked && !el.dataset.gratis) return false;
     const [de, ate] = intervalo();
-    return el.dataset.fim! >= de && el.dataset.inicio! <= ate;
+    // Sem data conhecida, só aparece quando não se escolhe um dia.
+    if (!el.dataset.fim) return !quandoIr.value;
+    return el.dataset.fim >= de && el.dataset.inicio! <= ate;
   }
   if (fonte.value && el.dataset.fonte !== fonte.value) return false;
   return Number(el.dataset.ms) >= desde;

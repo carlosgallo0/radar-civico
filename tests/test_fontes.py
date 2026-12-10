@@ -8,7 +8,7 @@ def test_catalogo_valido():
     assert {f.id for f in fontes.ativas(catalogo)} == {
         "estado_de_minas", "diario_do_comercio", "o_fator",
         "brasil_de_fato_mg", "agencia_brasil", "agencia_minas", "almg", "cmbh_noticias",
-        "agenda_bh", "cineart",
+        "agenda_bh", "cineart", "palacio_artes",
     }  # fmt: skip
 
 

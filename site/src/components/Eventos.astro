@@ -21,7 +21,7 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
             data-item="evento"
             data-categoria={e.categoria}
             data-inicio={e.inicio ?? ''}
-            data-fim={e.fim}
+            data-fim={e.fim ?? ''}
             data-casa={e.casa ?? ''}
             data-gratis={e.gratis ? '1' : undefined}
             hidden={i >= mostrar}
@@ -40,7 +40,8 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
               <small>
                 {e.casa && <b>{e.casa}</b>}
                 {e.inicio && e.hora && <span>{horaCurta(e.hora)}</span>}
-                {e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
+                {!e.fim && <span>ver data no site</span>}
+                {e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
                 <span>{nomeDaCategoria[e.categoria]}</span>
                 {e.gratis && <span class="gratis">Grátis</span>}
               </small>
