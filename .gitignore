@@ -10,3 +10,4 @@ node_modules/
 dist/
 .astro/
 site/src/data/
+.claude/settings.local.json

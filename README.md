@@ -29,7 +29,8 @@ No GitHub, em **Settings → Secrets and variables → Actions**:
 | `CIVICO_DB_URL` | O endereço montado acima | Agora |
 | `CONTATO_COLETA` | Alias de e-mail ou página de contato; **as fontes veem** | Agora |
 | `ANTHROPIC_API_KEY` | Chave da API do Claude | Fase 2 |
-| `CLOUDFLARE_DEPLOY_HOOK` | Endereço que reconstrói o site | Fase 2 |
+| `CLOUDFLARE_API_TOKEN` | Permissão para publicar o site (*Cloudflare Pages: Edit*) | Para publicar |
+| `CLOUDFLARE_ACCOUNT_ID` | Número da conta no Cloudflare | Para publicar |
 
 ### 3. Rodar
 
@@ -40,6 +41,7 @@ Em **Actions → Coleta → Run workflow**. Funciona também pelo app do GitHub 
 | Workflow | Quando | O que faz |
 |---|---|---|
 | Coleta | A cada 3 h | Lê as fontes. Se uma falha 2 vezes seguidas, abre uma issue; quando volta, fecha. |
+| Site | Depois de cada coleta | Monta o site e o publica no Cloudflare Pages. Sem os secrets do Cloudflare, só monta. |
 | Diário | 7h40 | Testa as fontes de verdade e faz o commit de status. |
 | Backup | Domingo, 3h30 | Guarda uma cópia do esquema `civico` por 90 dias. |
 | CI | A cada PR | Testes. |

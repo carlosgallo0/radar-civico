@@ -1,6 +1,6 @@
 # Radar Cívico
 
-Portal pessoal sobre política, economia e cultura de Belo Horizonte. O briefing completo, com as fases, está em `docs/briefing.md`. Responda em português.
+Portal pessoal sobre política, economia e cultura de Belo Horizonte. O briefing completo, com as fases, está em `docs/briefing.md`; a ordem de trabalho atual, em `docs/backlog.md`. Responda em português.
 
 ## Princípios (não negociáveis)
 
