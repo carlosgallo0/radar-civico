@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Eventos from '../components/Eventos.astro';
+import Filmes from '../components/Filmes.astro';
 import Noticias from '../components/Noticias.astro';
 import { dia, nomeDaCategoria, plural, quando, radar, type Categoria } from '../lib/dados';
 
@@ -25,11 +26,14 @@ const quantos = (c: Categoria) => eventos.filter((e) => e.categoria === c).lengt
 // Casas com mais de um evento, fora as que são só um endereço.
 const porCasa = new Map<string, number>();
 for (const { casa } of eventos) if (casa) porCasa.set(casa, (porCasa.get(casa) ?? 0) + 1);
+for (const { casas } of filmes) for (const c of casas) porCasa.set(c, (porCasa.get(c) ?? 0) + 1);
 const casas = [...porCasa]
   .filter(([nome, n]) => n > 1 && !/^(Rua|Av|Avenida|Praça|Redes)\b/.test(nome))
   .map(([nome]) => nome)
   .sort((a, b) => a.localeCompare(b, 'pt-BR'));
-const semNoticia = new Set(['almg', 'agenda_bh', 'cineart']);
+const comNoticia = new Set(noticias.map((n) => n.fonte));
+const filmesIndependentes = filmes.filter((f) => f.casas.length > 0);
+const filmesDasRedes = filmes.filter((f) => f.casas.length === 0);
 
 const simbolicos = leis.filter((l) => l.simbolico).length;
 
@@ -121,7 +125,7 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
           <option value="">Todas as fontes</option>
           {
             radar.fontes
-              .filter((f) => !semNoticia.has(f.id))
+              .filter((f) => comNoticia.has(f.id))
               .map((f) => <option value={f.id}>{f.nome}</option>)
           }
         </select>
@@ -197,33 +201,19 @@ const escala = (n: number) => Math.max(0.24, Math.sqrt(n / maior)).toFixed(3);
               <Eventos id="lista-cartaz" eventos={emCartaz} mostrar={10} />
             </div>
           </div>
-          <div id="filmes">
+          <div class="bloco-filmes" data-some-vazio>
             <h3>
-              Nos cinemas{' '}
-              <span class="conta" data-conta="lista-filmes">{filmes.length}</span>
+              Nos cinemas independentes{' '}
+              <span class="conta" data-conta="lista-independentes">{filmesIndependentes.length}</span>
             </h3>
-            <div class="lista" data-lista data-mostrar="12" id="lista-filmes">
-              <ul>
-                {
-                  filmes.map((f) => (
-                    <li data-item="filme" data-estreia={f.estreia ?? ''}>
-                      <a href={f.url} target="_blank" rel="noopener">
-                        {f.titulo}
-                      </a>
-                      <small>
-                        {f.estreia && <b>estreia {dia(f.estreia)}</b>}
-                        {f.genero && <span>{f.genero}</span>}
-                        {f.classificacao && (
-                          <span>{f.classificacao === 'L' ? 'Livre' : `${f.classificacao} anos`}</span>
-                        )}
-                      </small>
-                    </li>
-                  ))
-                }
-              </ul>
-              <p class="vazio" data-vazio hidden>Nada por aqui com esses filtros.</p>
-              <button type="button" class="mais" data-mais>Mostrar mais</button>
-            </div>
+            <Filmes id="lista-independentes" filmes={filmesIndependentes} mostrar={12} />
+          </div>
+          <div class="bloco-filmes" data-some-vazio>
+            <h3>
+              Nos outros cinemas{' '}
+              <span class="conta" data-conta="lista-redes">{filmesDasRedes.length}</span>
+            </h3>
+            <Filmes id="lista-redes" filmes={filmesDasRedes} mostrar={12} />
           </div>
         </div>
       </section>

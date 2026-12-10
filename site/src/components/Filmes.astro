@@ -1,0 +1,41 @@
+---
+import { dia, type Filme } from '../lib/dados';
+
+interface Props {
+  filmes: Filme[];
+  id: string;
+  mostrar: number;
+}
+const { filmes, id, mostrar } = Astro.props;
+---
+
+<div class="lista filmes" data-lista data-mostrar={mostrar} id={id}>
+  <ul>
+    {
+      filmes.map((f, i) => (
+        <li
+          data-item="filme"
+          data-estreia={f.estreia ?? ''}
+          data-casas={f.casas.join('|')}
+          hidden={i >= mostrar}
+        >
+          <a href={f.url} target="_blank" rel="noopener">
+            {f.titulo}
+          </a>
+          <small>
+            {f.casas.length > 0 && <b>{f.casas.join(' e ')}</b>}
+            {f.estreia && <b>estreia {dia(f.estreia)}</b>}
+            {f.genero && <span>{f.genero}</span>}
+            {f.classificacao && (
+              <span>{f.classificacao === 'L' ? 'Livre' : `${f.classificacao} anos`}</span>
+            )}
+          </small>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="vazio" data-vazio hidden={filmes.length > 0}>Nada por aqui com esses filtros.</p>
+  <button type="button" class="mais" data-mais hidden={filmes.length <= mostrar}>
+    Mostrar mais
+  </button>
+</div>

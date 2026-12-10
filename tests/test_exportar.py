@@ -78,5 +78,5 @@ def test_ler_do_banco(conn):
 
 
 def test_montar_sem_nada_no_banco():
-    dados = exportar.montar([], [], [], [], [], [], datetime(2026, 12, 10, 20, tzinfo=UTC))
+    dados = exportar.montar([], [], [], [], {}, [], [], datetime(2026, 12, 10, 20, tzinfo=UTC))
     assert [dados[p] for p in ("noticias", "leis", "eventos", "filmes")] == [[], [], [], []]

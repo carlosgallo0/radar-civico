@@ -88,10 +88,16 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         leis, eventos, filmes, palacio = (
             _versoes_atuais(cur, f) for f in ("almg", "agenda_bh", "cineart", "palacio_artes")
         )
+        independentes = {
+            nome: _versoes_atuais(cur, fonte)
+            for fonte, nome in cultura.CINEMAS_INDEPENDENTES.items()
+        }
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
-    return montar(noticias, leis, eventos, filmes, palacio, fontes, datetime.now(UTC))
+    return montar(
+        noticias, leis, eventos, filmes, independentes, palacio, fontes, datetime.now(UTC)
+    )
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
@@ -117,6 +123,7 @@ def montar(
     leis: list,
     eventos: list,
     filmes: list,
+    independentes: dict[str, list],
     palacio: list,
     fontes: list,
     agora: datetime,
@@ -129,7 +136,10 @@ def montar(
         "noticias": [preparar_noticia(n) for n in noticias],
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
         "eventos": cultura.juntar_palacio(cultura.preparar_eventos(eventos, hoje), palacio, hoje),
-        "filmes": cultura.preparar_filmes(filmes, hoje),
+        "filmes": cultura.juntar_filmes(
+            cultura.preparar_filmes(filmes, hoje),
+            {nome: cultura.preparar_filmes(f, hoje) for nome, f in independentes.items()},
+        ),
     }
 
 
