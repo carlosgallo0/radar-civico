@@ -8,6 +8,7 @@
 # Este arquivo manda: a cada coleta, a tabela civico.source é atualizada a partir dele.
 # ativo: true = a nuvem coleta esta fonte. Para pausar uma fonte, troque para false.
 # pago: true | false (preencher à mão)
+# intervalo_horas: pula a rodada se a última coleta boa for mais nova que isso.
 # feeds, formato (rss | sitemap), secoes, max_dias_sem_novidade: usados pelo conector de notícias.
 
 fontes:
@@ -340,6 +341,18 @@ fontes:
     onda: V2
 
   # ---------------- CULTURA ----------------
+  - id: agenda_bh
+    nome: Agenda cultural de BH (Prefeitura)
+    url: https://portalbelohorizonte.com.br/eventos
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Busca do portal: eventos culturais dos próximos 30 dias, de casas públicas e privadas (Palácio das Artes, Filarmônica, CCBB, Sesc, centros culturais)."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: pbh_cultura
     nome: Secretaria Municipal de Cultura — notícias e agenda
     url: https://prefeitura.pbh.gov.br/estrutura-de-governo/cultura/noticias

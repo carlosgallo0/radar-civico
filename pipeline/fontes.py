@@ -7,6 +7,7 @@ import psycopg
 import yaml
 from pydantic import BaseModel, BeforeValidator
 
+from connectors.agenda_bh import ConectorAgendaBH
 from connectors.almg import ConectorAlmg
 from connectors.base import Conector
 from connectors.feeds import ConectorFeeds
@@ -31,6 +32,8 @@ class Fonte(BaseModel):
     onda: str | None = None
     ativo: bool = False
     coleta: str | None = None
+    # Para o que muda devagar: pula a rodada se a última coleta boa for mais nova que isso.
+    intervalo_horas: int | None = None
 
     # Só para as fontes lidas por ConectorFeeds
     feeds: list[str] = []
@@ -49,8 +52,9 @@ def ativas(fontes: list[Fonte]) -> list[Fonte]:
 
 
 def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
-    if fonte.id == "almg":
-        return ConectorAlmg(fonte.id, cliente)
+    proprios = {"almg": ConectorAlmg, "agenda_bh": ConectorAgendaBH}
+    if fonte.id in proprios:
+        return proprios[fonte.id](fonte.id, cliente)
     if fonte.feeds:
         return ConectorFeeds(
             name=fonte.id,

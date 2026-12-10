@@ -28,6 +28,16 @@ def desde_quando(conn: psycopg.Connection, source_id: str) -> datetime:
     return ultima - SOBREPOSICAO if ultima else datetime.now(UTC) - PRIMEIRA_COLETA
 
 
+def coletada_ha_pouco(conn: psycopg.Connection, source_id: str, horas: int | None) -> bool:
+    if not horas:
+        return False
+    return conn.execute(
+        """select exists (select 1 from civico.run where source_id = %s and status = 'ok'
+             and inicio > now() - make_interval(hours => %s))""",
+        (source_id, horas),
+    ).fetchone()[0]
+
+
 def iniciar_run(conn: psycopg.Connection, source_id: str) -> int:
     # Execução que ficou "rodando" foi morta no meio (timeout do job): conta como falha.
     conn.execute(
