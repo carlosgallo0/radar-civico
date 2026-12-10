@@ -39,6 +39,7 @@ _CASAS = {
     "Cine Santa Tereza": r"Cine Santa Tereza",
     "Teatro Francisco Nunes": r"Francisco Nunes",
     "Teatro Marília": r"Teatro Marília",
+    "Teatro Feluma": r"Teatro Feluma",
     "Clube de Jazz": r"Clube de Jazz",
 }
 _PREFIXO = re.compile(
