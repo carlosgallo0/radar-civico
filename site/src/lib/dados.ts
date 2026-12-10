@@ -1,12 +1,48 @@
 import bruto from '../data/radar.json';
 
+// O Radar é uma matriz: eixos são as colunas (e as cores); instâncias, as linhas.
+export const eixos = [
+  { id: 'politica', nome: 'Política' },
+  { id: 'economia', nome: 'Economia e vida' },
+  { id: 'cultura', nome: 'Cultura' },
+] as const;
+export type Eixo = (typeof eixos)[number]['id'];
+
+export const instancias = [
+  { id: 'bh', nome: 'BH e entorno', em: 'em BH e entorno' },
+  { id: 'mg', nome: 'Minas', em: 'em Minas' },
+  { id: 'br', nome: 'Brasil', em: 'no Brasil' },
+  { id: 'mundo', nome: 'Mundo', em: 'no mundo' },
+] as const;
+export type Instancia = (typeof instancias)[number]['id'];
+
+/** Na ordem em que aparecem. Os recolhidos só se mostram a quem pedir. */
+export const temas = {
+  economia: 'Economia',
+  obras: 'Obras e moradia',
+  transporte: 'Transporte',
+  saude: 'Saúde',
+  educacao: 'Educação',
+  ambiente: 'Meio ambiente',
+  seguranca: 'Segurança',
+  camara: 'Na Câmara',
+  noticias: 'Na imprensa',
+  outros: 'Outros',
+  ocorrencias: 'Crimes, acidentes e tempo',
+  famosos: 'Famosos',
+} as const;
+export type Tema = keyof typeof temas;
+export const recolhidos: Tema[] = ['ocorrencias', 'famosos'];
+
 export interface Noticia {
   titulo: string;
   linha_fina: string | null;
   url: string;
   fonte: string;
   data: string;
-  lugar: 'bh' | 'mg' | 'br';
+  lugar: Instancia;
+  eixo: Eixo;
+  tema: Tema;
 }
 
 export interface Lei {
@@ -19,7 +55,8 @@ export interface Lei {
   temas: string[];
   data: string;
   url: string;
-  simbolico: boolean;
+  /** Muda uma regra, só homenageia ou vale para um caso (doar um terreno, por exemplo). */
+  natureza: 'regra' | 'homenagem' | 'rotina';
 }
 
 export const nomeDaCategoria = {
@@ -69,6 +106,11 @@ interface Radar {
 }
 
 export const radar = bruto as unknown as Radar;
+
+/** A página já nasce com a última semana; o resto vem de noticias.json, se alguém pedir. */
+const semanaPassada = Date.parse(radar.atualizado_em) - 7 * 86_400_000;
+export const daSemana = radar.noticias.filter((n) => Date.parse(n.data) >= semanaPassada);
+export const antigas = radar.noticias.filter((n) => Date.parse(n.data) < semanaPassada);
 
 const nomes = new Map(radar.fontes.map((f) => [f.id, f.nome]));
 export const nomeDaFonte = (id: string) => nomes.get(id) ?? id;

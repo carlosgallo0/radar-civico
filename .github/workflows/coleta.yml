@@ -1,7 +1,7 @@
 name: Coleta
 on:
   schedule:
-    - cron: "17 */3 * * *" # a cada 3 horas (UTC), fora da hora cheia, que costuma atrasar
+    - cron: "23 */3 * * *" # a cada 3 horas (UTC), fora da hora cheia, que costuma atrasar
   workflow_dispatch:
 
 permissions:

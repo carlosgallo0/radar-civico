@@ -1,0 +1,119 @@
+---
+import { dia, plural, radar, type Lei } from '../lib/dados';
+
+const { leis } = radar;
+const quantas = (n: Lei['natureza']) => leis.filter((l) => l.natureza === n).length;
+const naturezas = [
+  { id: 'regra', nome: 'Mudam regras', n: quantas('regra'), explica: 'Criam ou alteram uma lei, um programa ou um direito.' },
+  { id: 'homenagem', nome: 'Homenagens', n: quantas('homenagem'), explica: 'Dão nome, data ou título, ou declaram uma entidade de utilidade pública. Não mudam regra nenhuma.' },
+  { id: 'rotina', nome: 'Rotina', n: quantas('rotina'), explica: 'Valem para um caso só, como doar um terreno a uma cidade.' },
+  { id: '', nome: 'Tudo', n: leis.length, explica: 'Tudo o que a coleta trouxe da Assembleia.' },
+];
+const colunas = [
+  { id: 'lista-projetos', nome: 'Projetos', leis: leis.filter((l) => l.especie === 'projeto') },
+  { id: 'lista-leis', nome: 'Leis e decretos', leis: leis.filter((l) => l.especie !== 'projeto') },
+];
+
+const contagem = new Map<string, { partido: string | null; n: number }>();
+for (const { autores } of leis) {
+  for (const { nome, partido } of autores) {
+    contagem.set(nome, { partido, n: (contagem.get(nome)?.n ?? 0) + 1 });
+  }
+}
+const autores = [...contagem].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'pt-BR'));
+const ehPessoa = (nome: string) => /^Deputad[oa] /.test(nome);
+const grupos = [
+  { nome: 'Deputados', autores: autores.filter(([nome]) => ehPessoa(nome)) },
+  { nome: 'Comissões e órgãos', autores: autores.filter(([nome]) => !ehPessoa(nome)) },
+];
+---
+
+<div class="leis" id="leis">
+  <h3>O que a Assembleia de Minas propõe e aprova</h3>
+  <div class="botoes" role="group" aria-label="Tipo de texto">
+    {
+      naturezas.map((t) => (
+        <button
+          type="button"
+          data-natureza={t.id}
+          data-explica={t.explica}
+          aria-pressed={t.id === 'regra' ? 'true' : 'false'}
+        >
+          {t.nome} <b>{t.n}</b>
+        </button>
+      ))
+    }
+    <select id="autor" aria-label="Quem propõe">
+      <option value="">Quem propõe: todos</option>
+      {
+        grupos.map((g) => (
+          <optgroup label={g.nome}>
+            {g.autores.map(([nome, { partido, n }]) => (
+              <option value={nome}>
+                {nome.replace(/^Deputad[oa] /, '')}
+                {partido && ` (${partido})`} – {plural(n, 'texto', 'textos')}
+              </option>
+            ))}
+          </optgroup>
+        ))
+      }
+    </select>
+  </div>
+  <p class="sub" id="explica">{naturezas[0].explica}</p>
+
+  <div class="painel-temas">
+    <h4>
+      Sobre o que são
+      <span class="legenda">
+        <i class="projeto"></i> projeto <i class="lei"></i> lei ou decreto
+      </span>
+    </h4>
+    <div id="temas"></div>
+  </div>
+
+  <div class="duas iguais">
+    {
+      colunas.map((c) => (
+        <div class="lista" data-lista data-mostrar="6" id={c.id}>
+          <h4>
+            {c.nome} <span class="conta" data-conta={c.id} />
+          </h4>
+          <ul>
+            {c.leis.map((l) => (
+              <li
+                data-item="lei"
+                data-especie={l.especie === 'projeto' ? 'projeto' : 'lei'}
+                data-temas={l.temas.join('|')}
+                data-natureza={l.natureza}
+                data-autores={l.autores.map((a) => a.nome).join('|')}
+                hidden={l.natureza !== 'regra'}
+              >
+                <span class={`selo ${l.especie}`}>{l.rotulo}</span>
+                <a href={l.url} target="_blank" rel="noopener">
+                  {l.resumo ?? l.ementa}
+                </a>
+                <small>
+                  <time datetime={l.data}>{dia(l.data)}</time>
+                  {l.situacao && <b>{l.situacao}</b>}
+                  {l.autores.length > 0 && (
+                    <span>
+                      {l.autores[0].nome}
+                      {l.autores[0].partido && ` (${l.autores[0].partido})`}
+                      {l.autores.length > 1 && ` e mais ${l.autores.length - 1}`}
+                    </span>
+                  )}
+                </small>
+              </li>
+            ))}
+          </ul>
+          <p class="vazio" data-vazio hidden>
+            Nada por aqui com esses filtros.
+          </p>
+          <button type="button" class="mais" data-mais>
+            Mostrar mais
+          </button>
+        </div>
+      ))
+    }
+  </div>
+</div>

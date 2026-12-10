@@ -1,0 +1,79 @@
+import pytest
+
+from pipeline import classificar
+
+
+def noticia(
+    titulo, url="https://jornal.example/x", instancias=("bh", "mg"), linha_fina=None, fonte="x"
+):
+    return {
+        "titulo": titulo, "url": url, "instancias": list(instancias),
+        "linha_fina": linha_fina, "source_id": fonte,
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("dados", "esperado"),
+    [
+        (noticia("Câmara de BH aprova projeto"), "bh"),
+        (noticia("Chuva forte", url="https://jornal.example/chuva-em-bh"), "bh"),
+        (noticia("Chuva forte", linha_fina="Temporal atinge Belo Horizonte"), "bh"),
+        (noticia("Sessão aprova projeto", instancias=["bh"]), "bh"),
+        (noticia("Nova Lima abre concurso"), "bh"),  # o entorno conta como BH
+        (noticia("Ônibus pega fogo em Contagem"), "bh"),
+        (noticia("Começa a contagem dos votos"), "br"),
+        (noticia("Deputado mineiro assume cargo"), "mg"),
+        (noticia("Governo entrega obra", instancias=["mg"]), "mg"),
+        (noticia("Dólar fecha em alta"), "br"),
+        (noticia("Debate sobre o BHTE"), "br"),
+        (noticia("União Europeia aprova lei de IA"), "mundo"),
+        (noticia("Clima", url="https://x.example/internacional/noticia/1"), "mundo"),
+    ],
+)
+def test_lugar(dados, esperado):
+    assert classificar.lugar(dados) == esperado
+
+
+GERAIS = "https://www.em.com.br/gerais/2026/12/1-x.html"
+CULTURA = "https://www.em.com.br/cultura/2026/12/1-x.html"
+
+
+@pytest.mark.parametrize(
+    ("dados", "esperado"),
+    [
+        (noticia("Plenário vota projeto", fonte="cmbh_noticias"), ("politica", "camara")),
+        (noticia("X", url="https://www.em.com.br/politica/1"), ("politica", "noticias")),
+        (noticia("Vereadores discutem tarifa", url=GERAIS), ("politica", "noticias")),
+        (noticia("Motoristas de ônibus marcam greve", url=GERAIS), ("economia", "transporte")),
+        (noticia("Prédio é revitalizado no Centro", url=GERAIS), ("economia", "obras")),
+        (noticia("Savassi ganha projeto de segurança", url=GERAIS), ("economia", "seguranca")),
+        (noticia("Homem é preso no Centro", url=GERAIS), ("economia", "ocorrencias")),
+        (noticia("Previsão do tempo para hoje", url=GERAIS), ("economia", "ocorrencias")),
+        (noticia("Papai Noel é ameaçado", url=GERAIS), ("economia", "ocorrencias")),
+        # Falar de crime numa lei é política pública, não ocorrência.
+        (noticia("Campanha ajuda vítimas de tráfico", url=GERAIS), ("economia", "outros")),
+        (noticia("Museu abre as portas", url=GERAIS), ("cultura", "noticias")),
+        (noticia("Orquestra pode acabar", url=CULTURA), ("cultura", "noticias")),
+        (noticia("Atriz aposta em nova franja", url=CULTURA), ("cultura", "famosos")),
+        (noticia("Fiemg prevê alta", fonte="diario_do_comercio"), ("economia", "economia")),
+        (noticia("Avante pede liminar", fonte="o_fator"), ("politica", "noticias")),
+    ],
+)
+def test_eixo_e_tema(dados, esperado):
+    assert classificar.eixo_e_tema(dados) == esperado
+
+
+@pytest.mark.parametrize(
+    ("ementa", "esperado"),
+    [
+        ("Declara de utilidade pública a Associação Teste.", "homenagem"),
+        ("Institui a Medalha Jovem Escritor.", "homenagem"),
+        ("Confere ao Município de Teste o título de Capital do Queijo.", "homenagem"),
+        ("Autoriza o Poder Executivo a doar ao Município de Teste o imóvel.", "rotina"),
+        ("Dispõe sobre a desafetação do trecho de rodovia que especifica.", "rotina"),
+        ("Institui a política estadual de saúde mental.", "regra"),
+        ("Altera a Lei nº 1, que declara de utilidade pública.", "regra"),
+    ],
+)
+def test_natureza(ementa, esperado):
+    assert classificar.natureza(ementa) == esperado

@@ -1,0 +1,89 @@
+---
+import Eventos from './Eventos.astro';
+import Filmes from './Filmes.astro';
+import { nomeDaCategoria, plural, radar, type Categoria } from '../lib/dados';
+
+const { eventos, filmes } = radar;
+const marcados = eventos.filter((e) => e.inicio);
+// Peças e exposições primeiro; dentro de cada tipo, o que sai de cartaz antes.
+const ordem: Categoria[] = ['teatro', 'exposicoes', 'cinema', 'musica', 'festas', 'encontros'];
+const emCartaz = eventos
+  .filter((e) => !e.inicio)
+  .sort(
+    (a, b) =>
+      ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria) || (a.fim ?? '').localeCompare(b.fim ?? ''),
+  );
+const quantos = (c: Categoria) => eventos.filter((e) => e.categoria === c).length;
+
+// Casas com mais de um evento, fora as que são só um endereço.
+const porCasa = new Map<string, number>();
+for (const { casa } of eventos) if (casa) porCasa.set(casa, (porCasa.get(casa) ?? 0) + 1);
+for (const { casas } of filmes) for (const c of casas) porCasa.set(c, (porCasa.get(c) ?? 0) + 1);
+const casas = [...porCasa]
+  .filter(([nome, n]) => n > 1 && !/^(Rua|Av|Avenida|Praça|Redes)\b/.test(nome))
+  .map(([nome]) => nome)
+  .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const independentes = filmes.filter((f) => f.casas.length > 0);
+const dasRedes = filmes.filter((f) => f.casas.length === 0);
+const quandos = [
+  ['', 'Qualquer dia'],
+  ['hoje', 'Hoje'],
+  ['fds', 'Fim de semana'],
+  ['7', 'Próximos 7 dias'],
+];
+---
+
+<div id="agenda">
+  <h3>
+    {plural(quantos('musica'), 'show', 'shows')}, {plural(quantos('teatro'), 'espetáculo', 'espetáculos')} e{' '}
+    {plural(quantos('exposicoes'), 'exposição', 'exposições')} nos próximos 30 dias
+  </h3>
+  <div class="botoes tipos" role="group" aria-label="Tipo de programa">
+    <button type="button" data-categoria-botao="" aria-pressed="true">Tudo</button>
+    {
+      Object.entries(nomeDaCategoria).map(([id, nome]) => (
+        <button type="button" data-categoria-botao={id} data-categoria={id} aria-pressed="false">
+          <i class="pinta" /> {nome}
+        </button>
+      ))
+    }
+  </div>
+  <div class="agenda-grade">
+    <div class="agenda-lado">
+      <div class="calendario" id="calendario" role="group" aria-label="Calendário de eventos"></div>
+      <div class="botoes" role="group" aria-label="Quando">
+        {
+          quandos.map(([v, nome]) => (
+            <button type="button" data-quando={v} aria-pressed={v === '' ? 'true' : 'false'}>
+              {nome}
+            </button>
+          ))
+        }
+      </div>
+      <div class="botoes">
+        <select id="casa" aria-label="Onde">
+          <option value="">Todos os lugares</option>
+          {casas.map((nome) => <option value={nome}>{nome}</option>)}
+        </select>
+        <label><input type="checkbox" id="gratis" /> Só grátis</label>
+      </div>
+    </div>
+    <div>
+      <h4>Com dia marcado <span class="conta" data-conta="lista-marcados"></span></h4>
+      <Eventos id="lista-marcados" eventos={marcados} mostrar={8} />
+    </div>
+  </div>
+  <div class="bloco" data-some-vazio>
+    <h4>Em cartaz <span class="conta" data-conta="lista-cartaz"></span></h4>
+    <p class="sub">Já começou e dura vários dias: temporadas, exposições e cursos.</p>
+    <Eventos id="lista-cartaz" eventos={emCartaz} mostrar={10} />
+  </div>
+  <div class="bloco" data-some-vazio>
+    <h4>Nos cinemas independentes <span class="conta" data-conta="lista-independentes"></span></h4>
+    <Filmes id="lista-independentes" filmes={independentes} mostrar={12} />
+  </div>
+  <div class="bloco" data-some-vazio>
+    <h4>Nos outros cinemas <span class="conta" data-conta="lista-redes"></span></h4>
+    <Filmes id="lista-redes" filmes={dasRedes} mostrar={12} />
+  </div>
+</div>

@@ -1,34 +1,9 @@
 from datetime import UTC, datetime, timedelta
 
-import pytest
-
 from connectors.base import Item, RawItem
 from pipeline import banco, exportar, fontes
 
 AGORA = datetime.now(UTC)
-
-
-def noticia(titulo, url="https://jornal.example/x", instancias=("bh", "mg"), linha_fina=None):
-    return {
-        "titulo": titulo, "url": url, "instancias": list(instancias), "linha_fina": linha_fina,
-    }  # fmt: skip
-
-
-@pytest.mark.parametrize(
-    ("dados", "esperado"),
-    [
-        (noticia("Câmara de BH aprova projeto"), "bh"),
-        (noticia("Chuva forte", url="https://jornal.example/chuva-em-bh"), "bh"),
-        (noticia("Chuva forte", linha_fina="Temporal atinge Belo Horizonte"), "bh"),
-        (noticia("Sessão aprova projeto", instancias=["bh"]), "bh"),
-        (noticia("Deputado mineiro assume cargo"), "mg"),
-        (noticia("Governo entrega obra", instancias=["mg"]), "mg"),
-        (noticia("Dólar fecha em alta"), "br"),
-        (noticia("Debate sobre o BHTE"), "br"),
-    ],
-)
-def test_lugar(dados, esperado):
-    assert exportar.lugar(dados) == esperado
 
 
 def lei(**mudancas):
@@ -37,12 +12,6 @@ def lei(**mudancas):
         "resumo": None, "autores": [], "situacao": "Em análise", "temas": [],
         "data": "2026-12-04", **mudancas,
     }  # fmt: skip
-
-
-def test_lei_simbolica():
-    utilidade = lei(ementa="Declara de utilidade pública a Associação Teste.")
-    assert exportar.preparar_lei("https://x", utilidade)["simbolico"]
-    assert not exportar.preparar_lei("https://x", lei())["simbolico"]
 
 
 def test_especie():
@@ -69,11 +38,12 @@ def test_ler_do_banco(conn):
         raws,
         [
             item("https://x.example/nova", AGORA - timedelta(hours=1)),
-            item("https://x.example/velha", AGORA - timedelta(days=30)),
+            item("https://x.example/velha", AGORA - timedelta(days=400)),
         ],
     )
     dados = exportar.ler(conn)
     assert [n["url"] for n in dados["noticias"]] == ["https://x.example/nova"]
+    assert dados["noticias"][0]["eixo"] == "politica"
     assert [x["situacao"] for x in dados["leis"]] == ["Arquivado"]  # só a versão mais recente
 
 

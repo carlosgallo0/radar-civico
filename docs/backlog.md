@@ -2,76 +2,103 @@
 
 A ordem de trabalho, revista em 10/12/2026 a partir dos comentários do dono do projeto sobre o site. O [briefing](briefing.md) continua valendo para princípios e critérios.
 
-**A ideia que organiza tudo:** cada item do Radar tem um **eixo** (Política, Economia, Cultura) e uma **instância** (BH e entorno, Minas, Brasil, Mundo). O eixo é a coluna e tem cor própria; a instância é a linha e nunca usa cor. A grande BH entra como um "BH expandido", sem instância separada. O Mundo fica por último.
+**A ideia que organiza tudo:** cada item do Radar tem um **eixo** (Política, Economia e vida, Cultura) e uma **instância** (BH e entorno, Minas, Brasil, Mundo). O eixo é a faixa e tem cor própria; a instância nunca usa cor. A grande BH entra como um "BH expandido", sem instância separada. O Mundo fica por último.
 
 A edição semanal **não** é prioridade. O que importa é a ferramenta trazer a informação na forma certa.
 
-## 1. Nova estrutura
+## A seguir
 
-- [ ] Três faixas verticais, uma por eixo: ao abrir uma, as outras duas se recolhem
-- [ ] Menu de instâncias, sempre à mão
-- [ ] Cabeçalho fixo com a marca Radar Cívico, a busca, os eixos e as instâncias
-- [ ] Notícias dentro do eixo e da instância delas, sem as seções "Minas por dois lados" e "Brasil e outros"
-- [ ] Definir o que fazer com o que não cabe em eixo nenhum (crime, acidente, chuva: perto de 4 em cada 10 notícias de BH)
-- [ ] Período: 24 horas, 7 dias, mês e ano; a fonte vira filtro secundário
-- [ ] Capa nova, com contagem por eixo e instância no lugar das abóbadas
+1. Mapa de BH na cultura (seção 2)
+2. Painel de números e obras públicas na economia (seção 4)
+3. Câmara de BH: projetos, votações e fichas (seção 3)
+4. Estrela e link pessoal (seção 5)
+
+## 1. Estrutura
+
+- [x] Três faixas verticais, uma por eixo: ao abrir uma, as outras duas se recolhem
+- [x] Menu de instâncias, sempre à mão
+- [x] Cabeçalho fixo com a marca, os eixos (com caixinha ao passar o mouse), a busca e as instâncias
+- [x] Notícias dentro do eixo e da instância delas
+- [x] O site abre no segundo eixo, em BH
+- [x] Período: 24 horas, 3 dias, 7 dias, 30 dias e 1 ano; a fonte virou filtro secundário
+- [x] Capa com o perfil real da serra do Curral
 - [x] Endereço público, refeito a cada coleta
-- [ ] Confirmar que a coleta dispara sozinha a cada 3 horas
+- [ ] Confirmar que a coleta dispara sozinha a cada 3 horas. Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
+- [ ] Código de cores: hoje é um tom por eixo. Conversar sobre o que mais deve ter cor (tipo, relevância, novidade)
+- [ ] Ideia: trazer o menu de instâncias para dentro da própria faixa
+- [ ] Capa que muda com o eixo: Palácio das Artes (cultura), Praça Sete, Cidade Administrativa (política)
 
 ## 2. Cultura
 
-- [x] Agenda de cultura com filtro de tipo, dia, lugar e grátis (Prefeitura), mais os filmes em cartaz
+- [x] Agenda com filtro de tipo, dia, lugar e grátis, mais os filmes em cartaz
 - [x] Cinemas independentes (Belas Artes, Minas, Santa Tereza) e aviso de evento que sumiu da agenda
-- [ ] Cinemas sem agenda fácil de ler: Cine Graciano (Lagoinha) e Cine Cardume
-- [ ] Filtro por regional
 - [x] Casas que a agenda da Prefeitura não cobre: Clube de Jazz, Café com Letras, Teatro Feluma
+- [x] Calendário clicável, com uma cor por tipo de programa
+- [ ] **Mapa estilizado**: só o contorno de BH, fora de escala, com identidade visual de cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si
+- [ ] **Resumo da cultura**, a decidir: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
+- [ ] Filtro por regional
+- [ ] Separar jazz, choro, concerto e MPB dentro de música; trilha de forró e danças
+- [ ] Cultura de Minas e do Brasil: festivais, discos, datas comemorativas; editais
+- [ ] Newsletter na quinta à tarde
+
+Fontes pendentes:
+
+- [ ] Cinemas sem agenda fácil de ler: Cine Graciano (Lagoinha) e Cine Cardume
 - [ ] Newsletter Culturadoria: pausada, porque o Substack recusa o servidor da nuvem; por e-mail, junto com a Vem Curtir
+- [ ] Newsletter Vem Curtir: só por e-mail, às quintas. O dono assina; falta decidir como a nuvem lê a caixa (senha de aplicativo do Gmail, de preferência numa conta só para isso)
 - [ ] Cine Theatro Brasil: a página mostra só os 3 próximos eventos e não diz o ano; achar a data na página de cada evento
 - [ ] Teatro da Assembleia: a agenda cultural abre só no dia de hoje; descobrir como pedir um período
 - [ ] Fundação de Educação Artística: a agenda é texto livre na capa, sem marcação de data
 - [ ] SouBH: agenda ampla, com data, casa e preço, mas em forma de notícia; medir a cobertura e os repetidos antes de adotar
-- [ ] Newsletter Vem Curtir: só por e-mail, às quintas. O dono assina; falta decidir como a nuvem lê a caixa (senha de aplicativo do Gmail, de preferência numa conta só para isso)
 - [ ] Casas sem agenda na web (Nicolau Bar, Mina Jazz Bar, Casa Outono, igrejas e corais): Instagram, só pela API oficial
 - [ ] Sympla e Shotgun: a política da Sympla não permite, e o Shotgun recusa a leitura automática
-- [ ] Separar jazz, choro, concerto e MPB dentro de música
-- [ ] Trilha de forró e danças
-- [ ] Newsletter na quinta à tarde
-- [ ] Editais de cultura
-- [ ] Calendário clicável
-- [ ] Mapa de BH só com o contorno e as casas; calendário, mapa e lista se filtram entre si
-- [ ] Cor por tipo de programa
-- [ ] Resumo do que está acontecendo, além da contagem
-- [ ] Cultura de Minas e do Brasil: festivais, discos, datas comemorativas
 
 ## 3. Política
 
-- [ ] Projetos e leis em duas listas, lado a lado
-- [ ] Três tipos que não se misturam: muda uma regra, homenagem ou nome, rotina (doar terreno, por exemplo)
-- [ ] Gráfico de temas dividido entre projeto e lei
-- [ ] Estrela para o que é relevante, dizendo o motivo
-- [ ] Filtro por pessoa: deputados estaduais primeiro (os autores já são coletados)
-- [ ] Projetos e leis do Brasil (Câmara e Senado, dados abertos)
-- [ ] Projetos, leis e votações da Câmara de BH, com página por vereador e o hemiciclo das 41 cadeiras
+- [x] Projetos e leis em duas listas, lado a lado
+- [x] Três tipos que não se misturam: muda regra, homenagem, rotina
+- [x] Gráfico de temas dividido entre projeto e lei
+- [x] Filtro por deputado estadual
+- [ ] Projetos, leis e votações da Câmara de BH
+- [ ] Projetos e leis do Brasil (Câmara e Senado, dados abertos; as duas fontes já foram testadas)
+- [ ] **Ficha do político**, nesta ordem: o que propõe, como vota, o que dizem dele
+- [ ] **Plenário ilustrado**: uma cabecinha por cadeira (ficha ao passar o mouse), que se reorganiza com animação por partido, por esquerda, centro e direita, ou por homens e mulheres. Começa pelas 41 cadeiras da Câmara de BH; a mesma peça serve à Assembleia, à Câmara, ao Senado e, na ONU, a países e continentes. A posição política de cada um é preenchida pelo dono. Ele vai mandar exemplos
+- [ ] Apelido ou título mais claro para uma lei (seção 5)
 - [ ] Mudanças de 2027: nova Mesa Diretora e suplentes que assumem
 
-## 4. Economia
+## 4. Economia e vida
 
-- [ ] Decidir o alcance do eixo: só economia ou a dinâmica da cidade
-- [ ] Emprego (Novo Caged), inflação, PIB e população (IBGE), sempre com fonte e data
+O nome é provisório. "Cidade" não serve, porque o eixo vale em todas as instâncias: é a vida no espaço, o que acontece. Não é feito só de notícias.
+
+- [x] Temas dentro do eixo: economia, obras e moradia, transporte, saúde, educação, meio ambiente, segurança
+- [x] Crimes, acidentes e tempo recolhidos num botão, sem destaque
+- [ ] **Hierarquia de temas**: transporte, saúde e segurança são infraestrutura; definir os dois níveis
+- [ ] **Painel de números**, com fonte e data: dólar, Selic, inflação, mercado imobiliário de BH, minério, emprego (Novo Caged), população
+- [ ] **Obras públicas**: o que está em obra, quanto custa, em que pé está; revitalizações
+- [ ] **Bairros**: filtro por bairro, a começar por Santo Antônio; construção civil, lançamentos, fachadas ativas, associações de bairro
+- [ ] Empresas e indústrias que abrem e fecham; inovação e tendências
+- [ ] Mais adiante: Bolsa por setor, empresas brasileiras listadas fora, preço de carro (FIPE), prévias do PIB, indicadores da Prefeitura, endividamento das famílias
 - [ ] Diário Oficial, notícias da Prefeitura e agenda do prefeito
-- [ ] Aberturas e fechamentos de empresas; inovação e tendências
+- [ ] Tudo resumido e ligado à vida de quem lê
 
-## 5. Entender melhor
+## 5. Curadoria e relevância
 
-- [ ] IA dá a cada item eixo, instância, tema e relevância (falta a chave da Anthropic); até lá, regras por fonte e seção
+- [ ] **Estrela**: segurar o dedo (ou o clique) em qualquer notícia, evento ou lei abre um menu para marcar como importante. Todos podem marcar, e a contagem dá relevância
+- [ ] **Estrela vermelha**: a escolha do editor, que pode subir ao topo. O triângulo da bandeira de Minas foi cogitado, mas a estrela é mais clara
+- [ ] **Link pessoal e link geral**: no pessoal, com login, o dono marca a estrela vermelha e corrige ou apelida títulos. Exige guardar dados de visitantes: rever a ADR 0004 antes
+- [ ] Relevância das leis: em espera até a estrela existir
+
+## 6. Entender melhor
+
+- [ ] IA dá a cada item eixo, instância, tema e relevância, no lugar das regras de hoje. Estimativa: de 2 a 4 dólares por mês, com uma síntese semanal. Falta a chave da Anthropic
 - [ ] A mesma notícia em vários veículos vira um assunto só
 - [ ] Barra de equilíbrio: quantos veículos de cada lado cobriram (o dono preenche o `espectro`)
 - [ ] Fontes: O Tempo, Itatiaia, Hoje em Dia, Metrópoles MG
 
-## 6. Depois
+## 7. Depois
 
 - [ ] Página e link próprios para cada assunto; notas, seguir assuntos, avisos no Telegram
 - [ ] Quem mexe ponteiro; oferta × demanda; gasto fora do padrão; comparação com outras cidades
-- [ ] Radar do bairro (Santo Antônio), eleições (TSE), Instagram, Radar Imobiliário, Estilo de vida
+- [ ] Eleições (TSE), Instagram, Radar Imobiliário, Estilo de vida
 - [ ] Mundo: leis da União Europeia, dos Estados Unidos e da ONU; inovação; Nobel, livros e tendências
 - [ ] Edição semanal

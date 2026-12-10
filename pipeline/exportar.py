@@ -4,7 +4,6 @@ O site lê esse arquivo só na hora de ser construído: o banco continua fechado
 """
 
 import json
-import re
 from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -14,48 +13,23 @@ from psycopg.rows import dict_row
 
 from connectors.almg import rotulo
 from connectors.casas import CASAS
-from pipeline import banco, cultura
+from pipeline import banco, classificar, cultura
 
 BRASILIA = timezone(timedelta(hours=-3))
 DESTINO = Path(__file__).parent.parent / "site" / "src" / "data" / "radar.json"
 
-# Aproximação por palavras, até a IA classificar território e relevância (fase 2).
-_BH = re.compile(r"\bP?BH\b|\bCMBH\b|\bBelo Horizonte\b|\bPampulha\b|\bSavassi\b")
-_BH_NA_URL = re.compile(r"(?:^|[-/])(?:bh|belo-horizonte)(?:[-/]|$)")
-_MG = re.compile(
-    r"\bMG\b|\bMinas\b|\b[Mm]ineir[oa]s?\b|\bALMG\b|\bCemig\b|\bCopasa\b|\bBetim\b|\bNova Lima\b"
-    r"|\bJuiz de Fora\b|\bUberlândia\b|\bMontes Claros\b|\bOuro Preto\b"
-)
-_MG_NA_URL = re.compile(r"(?:^|[-/])(?:mg|minas-gerais)(?:[-/]|$)")
-
-# Textos que dão nome, título ou homenagem, sem mudar regra nenhuma.
-_SIMBOLICO = re.compile(
-    r"^(?:Declara de utilidade pública|Dá denominação|Denomina\b|Dá nome|Altera a denominação"
-    r"|Institui (?:o|a) (?:Dia|Semana|Mês)\b|Reconhece como de relevante interesse"
-    r"|Declara (?:patrimônio|como patrimônio)|Concede (?:o )?título)",
-    re.IGNORECASE,
-)
-
-
-def lugar(noticia: dict[str, Any]) -> str:
-    """`bh`, `mg` ou `br`, pelo que a própria notícia diz; a fonte só desempata."""
-    texto = f"{noticia['titulo']} {noticia['linha_fina'] or ''}"
-    url = noticia["url"].lower()
-    if noticia["instancias"] == ["bh"] or _BH.search(texto) or _BH_NA_URL.search(url):
-        return "bh"
-    if noticia["instancias"] == ["mg"] or _MG.search(texto) or _MG_NA_URL.search(url):
-        return "mg"
-    return "br"
-
 
 def preparar_noticia(n: dict[str, Any]) -> dict[str, Any]:
+    eixo, tema = classificar.eixo_e_tema(n)
     return {
         "titulo": n["titulo"],
         "linha_fina": n["linha_fina"],
         "url": n["url"],
         "fonte": n["source_id"],
         "data": n["publicado_em"].isoformat(),
-        "lugar": lugar(n),
+        "lugar": classificar.lugar(n),
+        "eixo": eixo,
+        "tema": tema,
     }
 
 
@@ -71,7 +45,7 @@ def preparar_lei(url: str, dados: dict[str, Any]) -> dict[str, Any]:
         "temas": dados["temas"],
         "data": date.fromisoformat(dados["data"]).isoformat(),
         "url": url,
-        "simbolico": bool(_SIMBOLICO.match(dados["ementa"])),
+        "natureza": classificar.natureza(dados["ementa"]),
     }
 
 
@@ -82,7 +56,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             select i.titulo, i.linha_fina, i.url, i.source_id, i.publicado_em, s.instancias
             from civico.item i join civico.source s on s.id = i.source_id
             where i.tipo = 'noticia' and s.ativo and i.url ~ '^https?://'
-              and i.publicado_em between now() - interval '7 days' and now()
+              and i.publicado_em between now() - interval '365 days' and now()
             order by i.publicado_em desc
             """
         ).fetchall()

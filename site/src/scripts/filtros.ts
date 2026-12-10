@@ -1,9 +1,8 @@
-// Filtros da página: tudo já vem pronto no HTML; aqui só se esconde ou mostra.
-
-const pegar = <T extends HTMLElement>(seletor: string, em: ParentNode = document) =>
-  em.querySelector<T>(seletor)!;
-const todos = <T extends HTMLElement>(seletor: string, em: ParentNode = document) =>
-  Array.from(em.querySelectorAll<T>(seletor));
+// Filtros da página: quase tudo já vem pronto no HTML; aqui se esconde ou se mostra.
+import {
+  acender, daquiA, diaDe, diasDoCalendario, montarCalendario, pintarCalendario, semanaDe,
+} from './calendario';
+import { comTransicao, marcar, pegar, todos } from './dom';
 
 const normalizar = (texto: string) =>
   texto
@@ -14,85 +13,109 @@ const normalizar = (texto: string) =>
 const busca = pegar<HTMLInputElement>('#busca');
 const fonte = pegar<HTMLSelectElement>('#fonte');
 const periodo = pegar<HTMLSelectElement>('#periodo');
-const simbolicos = pegar<HTMLInputElement>('#simbolicos');
-const limpar = pegar<HTMLButtonElement>('#limpar');
-const caixaDosTemas = pegar('#temas');
-const quandoIr = pegar<HTMLSelectElement>('#dia');
+const autor = pegar<HTMLSelectElement>('#autor');
 const casa = pegar<HTMLSelectElement>('#casa');
 const gratis = pegar<HTMLInputElement>('#gratis');
-const botoesDeCategoria = todos<HTMLButtonElement>('[data-categoria-botao]');
-const botoesDeTipo = todos<HTMLButtonElement>('button[data-especie]');
+const limpar = pegar<HTMLButtonElement>('#limpar');
+const caixaDosTemas = pegar('#temas');
+const SEMANA = 168;
 
-const itens = todos<HTMLLIElement>('[data-item]').map((el) => ({
+/** O que está escolhido, fora o que já mora nos campos da página. */
+const escolha = {
+  onde: 'bh',
+  natureza: 'regra',
+  temaDaLei: '',
+  categoria: '',
+  /** '', 'hoje', 'fds', '7' ou um dia, como "2026-12-11". */
+  quando: '',
+  temaDaNoticia: {} as Record<string, string>,
+};
+
+const criarEntrada = (el: HTMLElement) => ({
   el,
   texto: normalizar(el.textContent ?? ''),
   temas: (el.dataset.temas ?? '').split('|').filter(Boolean),
-}));
-type Entrada = (typeof itens)[number];
-
-const listas = todos('[data-lista]').map((el) => {
-  const passo = Number(el.dataset.mostrar);
-  return { el, passo, limite: passo, itens: itens.filter((i) => el.contains(i.el)) };
 });
+type Entrada = ReturnType<typeof criarEntrada>;
 
-let especie = '';
-let tema = '';
-let categoria = '';
-
-/** "2026-12-11", no fuso de Brasília. Comparar esses textos é comparar datas. */
-const diaDe = (quando: Date) => quando.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
-const daquiA = (dias: number) => diaDe(new Date(Date.now() + dias * 86_400_000));
+const listas = todos('[data-lista]').map((el) => ({
+  el,
+  passo: Number(el.dataset.mostrar),
+  limite: Number(el.dataset.mostrar),
+  itens: todos('[data-item]', el).map(criarEntrada),
+}));
+const recolhidos = new Set(todos('[data-recolhido]').map((b) => b.dataset.temaBotao));
 
 /** Primeiro e último dia escolhidos na agenda. */
 function intervalo(): [string, string] {
   const hoje = diaDe(new Date());
-  if (quandoIr.value === 'hoje') return [hoje, hoje];
-  if (quandoIr.value === '7') return [hoje, daquiA(6)];
-  if (quandoIr.value === 'fds') {
+  const { quando } = escolha;
+  if (quando === 'hoje') return [hoje, hoje];
+  if (quando === '7') return [hoje, daquiA(6)];
+  if (quando === 'fds') {
     // De sexta a domingo; se já é fim de semana, do dia de hoje em diante.
-    const semana = new Date(`${hoje}T12:00:00Z`).getUTCDay();
-    const domingo = (7 - semana) % 7;
+    const domingo = (7 - semanaDe(hoje)) % 7;
     return [daquiA(Math.max(0, domingo - 2)), daquiA(domingo)];
   }
-  return [hoje, '9999'];
+  return quando ? [quando, quando] : [hoje, '9999'];
 }
 
-function passa({ el, texto }: Entrada, termos: string[], desde: number): boolean {
-  if (!termos.every((t) => texto.includes(t))) return false;
-  if (el.dataset.item === 'lei') {
-    if (especie && el.dataset.tipo !== especie) return false;
-    return simbolicos.checked || !el.dataset.simbolico;
-  }
-  if (el.dataset.item === 'filme') {
-    if ((categoria && categoria !== 'cinema') || gratis.checked) return false;
-    if (casa.value && !el.dataset.casas!.split('|').includes(casa.value)) return false;
-    return el.dataset.estreia! <= intervalo()[1];
-  }
-  if (el.dataset.item === 'evento') {
-    if (categoria && el.dataset.categoria !== categoria) return false;
-    if (casa.value && el.dataset.casa !== casa.value) return false;
-    if (gratis.checked && !el.dataset.gratis) return false;
-    const [de, ate] = intervalo();
+const tipos: Record<string, (el: HTMLElement) => boolean> = {
+  lei: ({ dataset: d }) =>
+    (!escolha.natureza || d.natureza === escolha.natureza) &&
+    (!autor.value || d.autores!.split('|').includes(autor.value)),
+
+  filme: ({ dataset: d }) =>
+    (!escolha.categoria || escolha.categoria === 'cinema') &&
+    !gratis.checked &&
+    (!casa.value || d.casas!.split('|').includes(casa.value)) &&
+    d.estreia! <= intervalo()[1],
+
+  evento: (el) => {
+    const { dataset: d } = el;
+    if (!passaEvento(el)) return false;
     // Sem data conhecida, só aparece quando não se escolhe um dia.
-    if (!el.dataset.fim) return !quandoIr.value;
-    return el.dataset.fim >= de && el.dataset.inicio! <= ate;
-  }
-  if (fonte.value && el.dataset.fonte !== fonte.value) return false;
-  return Number(el.dataset.ms) >= desde;
-}
+    if (!d.fim) return !escolha.quando;
+    const [de, ate] = intervalo();
+    return d.fim >= de && d.inicio! <= ate;
+  },
 
-function aplicar() {
+  noticia: (el) => {
+    const { dataset: d } = el;
+    const tema = escolha.temaDaNoticia[d.eixo!] ?? '';
+    return passaNoticia(el) && (tema ? d.tema === tema : !recolhidos.has(d.tema));
+  },
+};
+
+const passaEvento = ({ dataset: d }: HTMLElement) =>
+  (!escolha.categoria || d.categoria === escolha.categoria) &&
+  (!casa.value || d.casa === casa.value) &&
+  (!gratis.checked || !!d.gratis);
+
+const passaNoticia = ({ dataset: d }: HTMLElement) =>
+  d.lugar === escolha.onde &&
+  (!fonte.value || d.fonte === fonte.value) &&
+  Number(d.ms) >= Date.now() - Number(periodo.value) * 3_600_000;
+
+const doTipo = (tipo: string) =>
+  listas.flatMap((l) => l.itens).filter((i) => i.el.dataset.item === tipo);
+
+export function aplicar() {
   const termos = normalizar(busca.value).split(/\s+/).filter(Boolean);
-  const desde = periodo.value ? Date.now() - Number(periodo.value) * 3_600_000 : 0;
+  const temPalavras = (i: Entrada) => termos.every((t) => i.texto.includes(t));
 
   for (const lista of listas) {
-    let visiveis = lista.itens.filter((i) => passa(i, termos, desde));
-    if (lista.el.id === 'lista-leis') {
-      desenharTemas(visiveis);
-      if (tema) visiveis = visiveis.filter((i) => i.temas.includes(tema));
-    }
+    const visiveis = lista.itens.filter(
+      (i) =>
+        temPalavras(i) &&
+        tipos[i.el.dataset.item!](i.el) &&
+        (!escolha.temaDaLei || i.el.dataset.item !== 'lei' || i.temas.includes(escolha.temaDaLei)),
+    );
     const mostrados = new Set(visiveis.slice(0, lista.limite));
-    for (const i of lista.itens) i.el.hidden = !mostrados.has(i);
+    for (const i of lista.itens) {
+      i.el.hidden = !mostrados.has(i);
+      i.el.classList.toggle('primeira', i === visiveis[0]);
+    }
     pegar('[data-vazio]', lista.el).hidden = visiveis.length > 0;
     pegar('[data-mais]', lista.el).hidden = visiveis.length <= lista.limite;
     for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(visiveis.length);
@@ -101,28 +124,49 @@ function aplicar() {
   for (const bloco of todos('[data-some-vazio]')) {
     bloco.hidden = !bloco.querySelector('[data-item]:not([hidden])');
   }
+  for (const el of todos('[data-onde]')) el.hidden = el.dataset.onde !== escolha.onde;
+
+  desenharTemas(doTipo('lei').filter((i) => temPalavras(i) && tipos.lei(i.el)));
+  contarTemasDasNoticias(doTipo('noticia').filter((i) => temPalavras(i) && passaNoticia(i.el)));
+  desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
+
   limpar.hidden = !(
-    busca.value || fonte.value || periodo.value || tema ||
-    categoria || quandoIr.value || casa.value || gratis.checked
+    busca.value || fonte.value || autor.value || casa.value || gratis.checked ||
+    Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
+    escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean)
   );
 }
 
+// Leis: barras por tema ---------------------------------------------------------------------
+
 /** As barras contam antes do filtro de tema, para dar para trocar de um tema para outro. */
 function desenharTemas(leis: Entrada[]) {
-  const contagem = new Map<string, number>();
-  for (const lei of leis) for (const t of lei.temas) contagem.set(t, (contagem.get(t) ?? 0) + 1);
-
-  const mais = [...contagem].sort((a, b) => b[1] - a[1]).slice(0, 8);
-  if (tema && !mais.some(([t]) => t === tema)) mais.push([tema, contagem.get(tema) ?? 0]);
-  const maior = Math.max(1, ...mais.map(([, n]) => n));
+  const contagem = new Map<string, { projeto: number; lei: number }>();
+  for (const { el, temas } of leis) {
+    for (const t of temas) {
+      const n = contagem.get(t) ?? { projeto: 0, lei: 0 };
+      n[el.dataset.especie as 'projeto' | 'lei'] += 1;
+      contagem.set(t, n);
+    }
+  }
+  const soma = (t: string) => (contagem.get(t)?.projeto ?? 0) + (contagem.get(t)?.lei ?? 0);
+  const mais = [...contagem.keys()].sort((a, b) => soma(b) - soma(a)).slice(0, 10);
+  if (escolha.temaDaLei && !mais.includes(escolha.temaDaLei)) mais.push(escolha.temaDaLei);
+  const maior = Math.max(1, ...mais.map(soma));
 
   // Reaproveita as barras que já existem: assim a largura desliza em vez de piscar.
   const antigas = new Map(todos('button', caixaDosTemas).map((b) => [b.dataset.tema, b]));
-  const barras = mais.map(([nome, n]) => {
+  const barras = mais.map((nome) => {
     const barra = antigas.get(nome) ?? novaBarra(nome);
-    barra.setAttribute('aria-pressed', String(nome === tema));
-    pegar('b', barra).textContent = String(n);
-    requestAnimationFrame(() => barra.style.setProperty('--largura', `${(n / maior) * 100}%`));
+    const n = contagem.get(nome) ?? { projeto: 0, lei: 0 };
+    barra.setAttribute('aria-pressed', String(nome === escolha.temaDaLei));
+    barra.title = `${nome}: ${n.projeto} em projeto, ${n.lei} em lei ou decreto`;
+    pegar('b', barra).textContent = String(soma(nome));
+    requestAnimationFrame(() => {
+      for (const parte of ['projeto', 'lei'] as const) {
+        pegar(`.${parte}`, barra).style.width = `${(n[parte] / maior) * 100}%`;
+      }
+    });
     return barra;
   });
   caixaDosTemas.replaceChildren(...barras);
@@ -134,25 +178,114 @@ function novaBarra(nome: string): HTMLButtonElement {
   barra.dataset.tema = nome;
   const rotulo = document.createElement('span');
   rotulo.textContent = nome;
-  barra.append(rotulo, document.createElement('i'), document.createElement('b'));
+  const trilho = document.createElement('div');
+  for (const parte of ['projeto', 'lei']) {
+    const pedaco = document.createElement('i');
+    pedaco.className = parte;
+    trilho.append(pedaco);
+  }
+  barra.append(rotulo, document.createElement('b'), trilho);
   barra.addEventListener('click', () => {
-    tema = tema === nome ? '' : nome;
+    escolha.temaDaLei = escolha.temaDaLei === nome ? '' : nome;
     recomecar();
   });
   return barra;
 }
 
-const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+// Notícias: botões de tema ------------------------------------------------------------------
 
-/** Muda o filtro: volta as listas ao tamanho inicial e troca o conteúdo com uma transição. */
-function recomecar({ animar = true } = {}) {
-  for (const lista of listas) lista.limite = lista.passo;
-  if (animar && 'startViewTransition' in document && !semMovimento.matches) {
-    // Outro clique no meio da animação cancela a anterior; não é erro.
-    document.startViewTransition(aplicar).ready.catch(() => {});
-  } else {
-    aplicar();
+function contarTemasDasNoticias(noticias: Entrada[]) {
+  for (const grupo of todos('[data-temas-de]')) {
+    const eixo = grupo.dataset.temasDe!;
+    const aqui = noticias.filter((i) => i.el.dataset.eixo === eixo);
+    const botoes = todos('button', grupo);
+    for (const botao of botoes) {
+      const tema = botao.dataset.temaBotao;
+      if (!tema) continue;
+      const n = aqui.filter((i) => i.el.dataset.tema === tema).length;
+      pegar('b', botao).textContent = String(n);
+      botao.hidden = n === 0 && escolha.temaDaNoticia[eixo] !== tema;
+    }
+    grupo.hidden = botoes.filter((b) => !b.hidden).length < 3;
   }
+}
+
+// Cultura: calendário -----------------------------------------------------------------------
+
+function desenharCalendario(eventos: Entrada[]) {
+  const porDia = new Map<string, Map<string, number>>();
+  for (const dia of diasDoCalendario()) {
+    const tiposDoDia = new Map<string, number>();
+    for (const { el } of eventos) {
+      const { inicio, fim, categoria } = el.dataset;
+      if (inicio && inicio <= dia && fim! >= dia) {
+        tiposDoDia.set(categoria!, (tiposDoDia.get(categoria!) ?? 0) + 1);
+      }
+    }
+    porDia.set(dia, tiposDoDia);
+  }
+  pintarCalendario(porDia, ...intervalo());
+  const botoes = todos('[data-quando]');
+  marcar(botoes, (b) => b.dataset.quando === escolha.quando);
+}
+
+function escolherQuando(quando: string) {
+  escolha.quando = escolha.quando === quando ? '' : quando;
+  recomecar();
+}
+
+// Notícias com mais de uma semana -----------------------------------------------------------
+
+let buscouAntigas = false;
+
+/** O mês e o ano não vêm na página: são buscados só quando alguém pede. */
+async function buscarAntigas() {
+  if (buscouAntigas || Number(periodo.value) <= SEMANA) return;
+  buscouAntigas = true;
+  try {
+    const antigas: Record<string, string>[] = await (await fetch('noticias.json')).json();
+    for (const n of antigas) {
+      const lista = listas.find((l) => l.el.id === `lista-${n.eixo}`);
+      const modelo = lista?.el.querySelector<HTMLElement>('[data-item]');
+      if (!lista || !modelo) continue;
+      const li = modelo.cloneNode(true) as HTMLElement;
+      Object.assign(li.dataset, {
+        lugar: n.lugar, tema: n.tema, fonte: n.fonte, ms: String(Date.parse(n.data)),
+      });
+      const link = pegar<HTMLAnchorElement>('a', li);
+      link.href = n.url;
+      link.textContent = n.titulo;
+      li.querySelector('p')?.remove();
+      pegar('small b', li).textContent = n.nome;
+      const hora = pegar<HTMLTimeElement>('time', li);
+      hora.dateTime = n.data;
+      hora.textContent = n.quando;
+      li.hidden = true;
+      pegar('ul', lista.el).append(li);
+      lista.itens.push(criarEntrada(li));
+    }
+  } catch {
+    buscouAntigas = false; // sem rede: dá para tentar de novo
+  }
+}
+
+// Ligações ----------------------------------------------------------------------------------
+
+/** Muda o filtro: volta as listas ao tamanho inicial e redesenha. */
+export function recomecar({ animar = true } = {}) {
+  for (const lista of listas) lista.limite = lista.passo;
+  if (animar) comTransicao(aplicar);
+  else aplicar();
+}
+
+export function mudarInstancia(onde: string) {
+  if (escolha.onde !== onde) escolha.temaDaNoticia = {};
+  escolha.onde = onde;
+  for (const grupo of todos('[data-temas-de]')) {
+    marcar(todos('button', grupo), (b) => b.dataset.temaBotao === '');
+  }
+  for (const lista of listas) lista.limite = lista.passo;
+  aplicar();
 }
 
 for (const lista of listas) {
@@ -162,34 +295,77 @@ for (const lista of listas) {
   });
 }
 busca.addEventListener('input', () => recomecar({ animar: false }));
-for (const campo of [fonte, periodo, simbolicos, quandoIr, casa, gratis]) {
+for (const campo of [fonte, autor, casa, gratis]) {
   campo.addEventListener('change', () => recomecar());
 }
-for (const botao of botoesDeTipo) {
+periodo.addEventListener('change', async () => {
+  await buscarAntigas();
+  recomecar();
+});
+
+const deNatureza = todos('[data-natureza]').filter((b) => b.tagName === 'BUTTON');
+function escolherNatureza(natureza: string) {
+  escolha.natureza = natureza;
+  marcar(deNatureza, (b) => b.dataset.natureza === natureza);
+  pegar('#explica').textContent =
+    deNatureza.find((b) => b.dataset.natureza === natureza)?.dataset.explica ?? '';
+}
+for (const botao of deNatureza) {
   botao.addEventListener('click', () => {
-    especie = botao.dataset.especie ?? '';
-    for (const b of botoesDeTipo) b.setAttribute('aria-pressed', String(b === botao));
+    escolherNatureza(botao.dataset.natureza!);
     recomecar();
   });
 }
-function escolherCategoria(escolhida: string) {
-  categoria = escolhida;
-  for (const b of botoesDeCategoria) {
-    b.setAttribute('aria-pressed', String(b.dataset.categoriaBotao === escolhida));
+
+const deCategoria = todos('[data-categoria-botao]');
+function escolherCategoria(categoria: string) {
+  escolha.categoria = categoria;
+  marcar(deCategoria, (b) => b.dataset.categoriaBotao === categoria);
+}
+for (const botao of deCategoria) {
+  botao.addEventListener('click', () => {
+    escolherCategoria(botao.dataset.categoriaBotao!);
+    recomecar();
+  });
+}
+
+for (const grupo of todos('[data-temas-de]')) {
+  const botoes = todos('button', grupo);
+  for (const botao of botoes) {
+    botao.addEventListener('click', () => {
+      const tema = botao.dataset.temaBotao!;
+      const eixo = grupo.dataset.temasDe!;
+      escolha.temaDaNoticia[eixo] = escolha.temaDaNoticia[eixo] === tema ? '' : tema;
+      marcar(botoes, (b) => b.dataset.temaBotao === escolha.temaDaNoticia[eixo]);
+      recomecar();
+    });
   }
 }
-for (const botao of botoesDeCategoria) {
+
+montarCalendario(escolherQuando);
+for (const botao of todos('[data-quando]')) {
   botao.addEventListener('click', () => {
-    escolherCategoria(botao.dataset.categoriaBotao ?? '');
-    recomecar();
+    if (escolha.quando !== botao.dataset.quando) escolherQuando(botao.dataset.quando!);
   });
 }
+// Passar o mouse num evento acende o dia dele.
+const agenda = pegar('#agenda');
+agenda.addEventListener('mouseover', (e) => {
+  acender((e.target as HTMLElement).closest<HTMLElement>('[data-item="evento"]')?.dataset.inicio);
+});
+agenda.addEventListener('mouseleave', () => acender(undefined));
+
 limpar.addEventListener('click', () => {
-  busca.value = fonte.value = periodo.value = tema = quandoIr.value = casa.value = '';
+  busca.value = fonte.value = autor.value = casa.value = '';
+  periodo.value = String(SEMANA);
   gratis.checked = false;
+  escolha.temaDaLei = escolha.quando = '';
   escolherCategoria('');
+  escolherNatureza('regra');
+  escolha.temaDaNoticia = {};
+  for (const grupo of todos('[data-temas-de]')) {
+    marcar(todos('button', grupo), (b) => b.dataset.temaBotao === '');
+  }
   recomecar();
   busca.focus();
 });
-
-aplicar();
