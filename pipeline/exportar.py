@@ -85,11 +85,13 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             order by i.publicado_em desc
             """
         ).fetchall()
-        leis, eventos, filmes = (_versoes_atuais(cur, f) for f in ("almg", "agenda_bh", "cineart"))
+        leis, eventos, filmes, palacio = (
+            _versoes_atuais(cur, f) for f in ("almg", "agenda_bh", "cineart", "palacio_artes")
+        )
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
-    return montar(noticias, leis, eventos, filmes, fontes, datetime.now(UTC))
+    return montar(noticias, leis, eventos, filmes, palacio, fontes, datetime.now(UTC))
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
@@ -105,7 +107,13 @@ def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
 
 
 def montar(
-    noticias: list, leis: list, eventos: list, filmes: list, fontes: list, agora: datetime
+    noticias: list,
+    leis: list,
+    eventos: list,
+    filmes: list,
+    palacio: list,
+    fontes: list,
+    agora: datetime,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     recentes = sorted(leis, key=lambda linha: linha["payload"]["data"], reverse=True)[:150]
@@ -114,7 +122,7 @@ def montar(
         "fontes": fontes,
         "noticias": [preparar_noticia(n) for n in noticias],
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
-        "eventos": cultura.preparar_eventos(eventos, hoje),
+        "eventos": cultura.juntar_palacio(cultura.preparar_eventos(eventos, hoje), palacio, hoje),
         "filmes": cultura.preparar_filmes(filmes, hoje),
     }
 

@@ -38,7 +38,8 @@ export interface Evento {
   categoria: Categoria;
   /** Vazio quando já começou e a agenda não diz em que dia. */
   inicio: string | null;
-  fim: string;
+  /** Vazio quando o site da casa não diz até quando vai. */
+  fim: string | null;
   hora: string | null;
   casa: string | null;
   gratis: boolean;

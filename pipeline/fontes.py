@@ -13,6 +13,7 @@ from connectors.base import Conector
 from connectors.cineart import ConectorCineart
 from connectors.feeds import ConectorFeeds
 from connectors.http import ClienteEducado
+from connectors.palacio_artes import ConectorPalacioArtes
 
 CATALOGO = Path(__file__).parent.parent / "docs" / "fontes_iniciais.yaml"
 
@@ -53,7 +54,12 @@ def ativas(fontes: list[Fonte]) -> list[Fonte]:
 
 
 def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
-    proprios = {"almg": ConectorAlmg, "agenda_bh": ConectorAgendaBH, "cineart": ConectorCineart}
+    proprios = {
+        "almg": ConectorAlmg,
+        "agenda_bh": ConectorAgendaBH,
+        "cineart": ConectorCineart,
+        "palacio_artes": ConectorPalacioArtes,
+    }
     if fonte.id in proprios:
         return proprios[fonte.id](fonte.id, cliente)
     if fonte.feeds:

@@ -98,6 +98,44 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
     )
 
 
+_CATEGORIAS_DO_PALACIO = {
+    "musica": "musica", "concertos": "musica",
+    "danca": "teatro", "teatro": "teatro", "opera": "teatro", "cefart_eventos": "teatro",
+    "artes_visuais": "exposicoes", "cinema": "cinema",
+}  # fmt: skip
+
+
+def juntar_palacio(
+    eventos: list[dict[str, Any]], linhas: list[dict[str, Any]], hoje: date
+) -> list[dict[str, Any]]:
+    """Acrescenta o que está na programação do Palácio e a agenda da cidade não trouxe."""
+    visto = max((linha["payload"]["visto"] for linha in linhas), default="")
+    if visto < (hoje - timedelta(days=7)).isoformat():
+        return eventos
+    conhecidos = [_chave(e["titulo"]) for e in eventos if e["casa"] == "Palácio das Artes"]
+    novos = []
+    for linha in linhas:
+        p = linha["payload"]
+        chave = _chave(p["titulo"])
+        if p["visto"] != visto or any(c in chave or chave in c for c in conhecidos):
+            continue
+        tipos = (_CATEGORIAS_DO_PALACIO.get(c) for c in p["categorias"])
+        novos.append(
+            {
+                "titulo": p["titulo"],
+                "descricao": None,
+                "categoria": next((t for t in tipos if t), "encontros"),
+                "inicio": None,
+                "fim": None,
+                "hora": None,
+                "casa": "Palácio das Artes",
+                "gratis": False,
+                "url": linha["url"],
+            }
+        )
+    return sorted(novos, key=lambda e: e["titulo"]) + eventos
+
+
 def preparar_filmes(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
     """Os da semana mais recente; nada, se a coleta parou há mais de duas semanas."""
     semana = max((linha["payload"]["semana"] for linha in linhas), default="")

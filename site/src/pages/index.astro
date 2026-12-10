@@ -18,7 +18,7 @@ const emCartaz = eventos
   .filter((e) => !e.inicio)
   .sort(
     (a, b) =>
-      ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria) || a.fim.localeCompare(b.fim),
+      ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria) || (a.fim ?? '').localeCompare(b.fim ?? ''),
   );
 const quantos = (c: Categoria) => eventos.filter((e) => e.categoria === c).length;
 
