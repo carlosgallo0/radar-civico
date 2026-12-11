@@ -67,6 +67,7 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] Botão discreto de modo claro e escuro; o site abre sempre no claro
 - [x] Foto na cor do eixo (rosa, azul, amarelo) na notícia principal: 22 fotos livres de BH, Minas e Brasil, escolhidas pelo título e pelo tema. Para acrescentar uma, ver `site/ferramentas/fotos.mjs`
 - [x] Mais fotos no banco, por tema. Continuam faltando as do dono
+- [ ] **Gênero e país dos filmes** (TMDB): o `radar.json` já traz `generos` e `paises` (sigla, como "BR") em cada filme e nas sessões de cinema com ano; o site ainda não usa. Ideias: filtro por gênero e selo "filme brasileiro"
 - [x] **Faixa de foto em cada item** (piloto): notícias, eventos, filmes e leis. Abre ao passar o mouse; o crédito aparece depois de 3 segundos. O que pode ter foto própria está na [ADR 0006](decisoes/0006-fotos-dos-itens.md)
 - [ ] Depois do piloto: o rosto do deputado nas leis, junto com a ficha do político
 - [x] **Capa: título, subtítulo e data.** "Radar Cívico" bem grande; embaixo, "Ocupar espaço na cidade e no mundo" e a data

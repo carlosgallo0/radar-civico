@@ -11,7 +11,7 @@ HOJE = date(2026, 12, 11)
 def achado(titulo, lancado, popularidade=1.0, original=None, cartaz="/c.jpg"):
     return {
         "title": titulo, "original_title": original or titulo, "release_date": lancado,
-        "popularity": popularidade, "poster_path": cartaz,
+        "popularity": popularidade, "id": 7, "poster_path": cartaz,
     }  # fmt: skip
 
 
@@ -47,6 +47,8 @@ class ClienteFalso:
 
     def obter(self, url, cabecalhos):
         self.pedidos.append((url, cabecalhos))
+        if "/movie/7?" in url:
+            return b'{"genres": [{"name": "Drama"}], "origin_country": ["BR"]}'
         return json.dumps({"results": self.resultados}).encode()
 
 
@@ -73,7 +75,9 @@ def test_preenche_so_o_que_falta_e_lembra(tmp_path):
         assert dados["filmes"][0]["credito"] == cartazes.CREDITO
         assert dados["filmes"][1]["foto"] == "https://x.example/f.jpg"
         assert [e["foto"] for e in dados["eventos"]] == [None, None]
-    [(url, cabecalhos)] = cliente.pedidos
+        assert (dados["filmes"][0]["generos"], dados["filmes"][0]["paises"]) == (["Drama"], ["BR"])
+    assert len(cliente.pedidos) == 3  # busca e ficha de Duna, busca de "Com foto"
+    url, cabecalhos = cliente.pedidos[0]
     assert cabecalhos == {"Authorization": "Bearer segredo"}
     assert "segredo" not in url and "segredo" not in memoria.read_text(encoding="utf-8")
 
