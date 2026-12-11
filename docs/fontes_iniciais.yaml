@@ -136,8 +136,11 @@ fontes:
     tipo: api
     pilares: [politica]
     instancia: br
-    coleta: "API oficial; começar pela bancada mineira."
+    coleta: "API: projetos (PL, PLP, PEC, MPV) mais recentes, com autores e temas. Busca de legislação do portal: leis e decretos federais."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
     onda: V3
+    ativo: true
 
   - id: senado
     nome: Senado — dados abertos

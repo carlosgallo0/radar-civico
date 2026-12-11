@@ -76,10 +76,41 @@ def test_eixo_e_tema(dados, esperado):
         ("Dispõe sobre a desafetação do trecho de rodovia que especifica.", "rotina"),
         ("Institui a política estadual de saúde mental.", "regra"),
         ("Altera a Lei nº 1, que declara de utilidade pública.", "regra"),
+        # Câmara de BH
+        ("Dá o nome de Fulano à Rua 42, no Bairro Teste.", "homenagem"),
+        (
+            "Altera a Lei nº 1, que consolida legislação que institui datas comemorativas.",
+            "homenagem",
+        ),
+        ("Abre créditos suplementares no valor de R$1.000,00.", "rotina"),
+        ("Altera a distribuição dos cargos de provimento em comissão.", "rotina"),
+        # Congresso
+        ("Institui o mês de agosto como o Mês Nacional de Teste.", "homenagem"),
+        ("Inscreve o nome de Fulana no Livro dos Heróis e Heroínas da Pátria.", "homenagem"),
+        ("Reconhece como manifestação da cultura nacional a Festa Teste.", "homenagem"),
+        ("Abre crédito extraordinário em favor do Ministério Teste.", "rotina"),
+        ("Declara de utilidade pública, para desapropriação, o imóvel que especifica.", "rotina"),
+        ("Declara de interesse social, para fins de desapropriação, o imóvel.", "rotina"),
+        ("Acrescenta o capítulo Da Desapropriação Urbanística à Lei nº 1.", "regra"),
+        ("Veda o uso de recursos para pagar cargos em comissão.", "regra"),
     ],
 )
 def test_natureza(ementa, esperado):
     assert classificar.natureza(ementa) == esperado
+
+
+@pytest.mark.parametrize(
+    ("ementa", "esperado"),
+    [
+        ("Institui a Política de Segurança das Escolas.", {"Educação", "Defesa e Segurança"}),
+        ("Altera o Código Penal para punir a violência contra a mulher.",
+         {"Direito Penal e Processual Penal", "Direitos Humanos e Minorias"}),
+        ("Altera o Sistema Tributário Nacional.", {"Finanças Públicas e Orçamento"}),
+        ("Dispõe sobre a permuta entre juízes.", set()),
+    ],
+)  # fmt: skip
+def test_temas_da_lei(ementa, esperado):
+    assert set(classificar.temas_da_lei(ementa)) == esperado
 
 
 @pytest.mark.parametrize(

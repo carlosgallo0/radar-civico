@@ -6,32 +6,19 @@ o ClienteEducado espera mais que isso).
 
 import json
 import re
-from datetime import UTC, date, datetime, time, timedelta, timezone
-from typing import Any
+from datetime import datetime
 
-from connectors.base import Item, RawItem, TipoItem
+from connectors.base import Item, RawItem
 from connectors.feeds import LIMITE_LINHA_FINA, texto_limpo
 from connectors.http import ClienteEducado
+from connectors.leis import SEM_EMENTA, SITUACOES, RespostaInesperada, criar_item, especie
 
 API = "https://dadosabertos.almg.gov.br/api/v2"
 PORTAL = "https://www.almg.gov.br"
-BRASILIA = timezone(timedelta(hours=-3))
 
-# sigla na API → (nome para gente, tipo no nosso banco, quantos buscar)
-PROJETOS: dict[str, tuple[str, TipoItem, int]] = {
-    "PL": ("Projeto de lei", "proposicao", 50),
-    "PLC": ("Projeto de lei complementar", "proposicao", 10),
-    "PEC": ("Proposta de emenda à Constituição", "proposicao", 10),
-}
-NORMAS: dict[str, tuple[str, TipoItem, int]] = {
-    "LEI": ("Lei", "lei", 50),
-    "LCP": ("Lei complementar", "lei", 5),
-    "DEC": ("Decreto", "ato_oficial", 10),
-}
-
-
-class RespostaInesperada(Exception):
-    """A API respondeu algo que não é a lista pedida: provavelmente mudou."""
+# sigla → quantos buscar
+PROJETOS = {"PL": 50, "PLC": 10, "PEC": 10}
+NORMAS = {"LEI": 50, "LCP": 5, "DEC": 10}
 
 
 class ConectorAlmg:
@@ -43,29 +30,16 @@ class ConectorAlmg:
         # `since` não é usado: um projeto antigo muda de situação, e queremos ver a mudança.
         # O banco descarta o que não mudou.
         raws = []
-        for sigla, (_, _, quantos) in PROJETOS.items():
+        for sigla, quantos in PROJETOS.items():
             caminho = f"proposicoes/pesquisa/direcionada?formato=json&tp={quantos}"
             raws += [self._projeto(p) for p in self._lista(f"{caminho}&tipo={sigla}&ord=0")]
-        for sigla, (_, _, quantos) in NORMAS.items():
+        for sigla, quantos in NORMAS.items():
             caminho = f"legislacao/mineira/pesquisa/direcionada?formato=json&tp={quantos}"
             raws += [self._norma(n) for n in self._lista(f"{caminho}&tipo={sigla}")]
         return raws
 
     def parse(self, raw: RawItem) -> list[Item]:
-        dados = raw.payload
-        _, tipo, _ = (PROJETOS | NORMAS)[dados["sigla"]]
-        dia = date.fromisoformat(dados["data"])
-        return [
-            Item(
-                source_id=raw.source_id,
-                tipo=tipo,
-                titulo=f"{rotulo(dados)}: {dados['ementa']}",
-                linha_fina=dados["resumo"],
-                url=raw.url,
-                # A API só dá o dia; meio-dia em Brasília evita cair na véspera.
-                publicado_em=datetime.combine(dia, time(12), BRASILIA).astimezone(UTC),
-            )
-        ]
+        return [criar_item(raw)]
 
     def _lista(self, consulta: str) -> list[dict]:
         resultado = json.loads(self._cliente.obter(f"{API}/{consulta}")).get("resultado", {})
@@ -84,7 +58,7 @@ class ConectorAlmg:
                 "sigla": sigla,
                 "numero": numero,
                 "ano": ano,
-                "ementa": texto_limpo(p.get("ementa") or p.get("assunto")) or "(sem ementa)",
+                "ementa": texto_limpo(p.get("ementa") or p.get("assunto")) or SEM_EMENTA,
                 "resumo": texto_limpo(p.get("resumo"), LIMITE_LINHA_FINA),
                 "autores": _autores(p),
                 "situacao": texto_limpo(p.get("situacao")),
@@ -103,21 +77,14 @@ class ConectorAlmg:
                 "sigla": sigla,
                 "numero": numero,
                 "ano": ano,
-                "ementa": texto_limpo(n.get("ementa")) or "(sem ementa)",
+                "ementa": texto_limpo(n.get("ementa")) or SEM_EMENTA,
                 "resumo": texto_limpo(n.get("resumo"), LIMITE_LINHA_FINA),
                 "autores": [],
-                "situacao": "Publicado" if sigla == "DEC" else "Virou lei",
+                "situacao": SITUACOES[especie(sigla)],
                 "temas": _temas(n.get("indexacao")),
                 "data": dia.isoformat(),
             },
         )
-
-
-def rotulo(dados: dict[str, Any]) -> str:
-    """Ex.: "Projeto de lei 6.344/2026"."""
-    nome, _, _ = (PROJETOS | NORMAS)[dados["sigla"]]
-    numero = f"{int(dados['numero']):,}".replace(",", ".")
-    return f"{nome} {numero}/{dados['ano']}"
 
 
 def _autores(p: dict) -> list[dict[str, str | None]]:

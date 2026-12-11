@@ -11,6 +11,7 @@ from pydantic import BaseModel, BeforeValidator
 from connectors.agenda_bh import ConectorAgendaBH
 from connectors.almg import ConectorAlmg
 from connectors.base import Conector
+from connectors.camara_deputados import ConectorCamaraDeputados
 from connectors.casas import CASAS, ConectorCasa
 from connectors.cine_santa_tereza import ConectorCineSantaTereza
 from connectors.cineart import ConectorCineart
@@ -65,6 +66,7 @@ def ativas(fontes: list[Fonte]) -> list[Fonte]:
 def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
     proprios = {
         "almg": ConectorAlmg,
+        "camara_deputados": ConectorCamaraDeputados,
         "agenda_bh": ConectorAgendaBH,
         "cineart": ConectorCineart,
         "palacio_artes": ConectorPalacioArtes,

@@ -110,23 +110,23 @@ export const imagemDoFilme = (f: Filme) =>
   propria(f, 'Cartaz: divulgação') ??
   escolherGeral({ eixo: 'cultura', lugar: 'bh', tema: 'cinema', texto: f.titulo, url: f.url });
 
-// Os temas da Assembleia, nos nomes que o Radar usa.
+// Os temas das casas legislativas, nos nomes que o Radar usa.
 const temaDaLei: [RegExp, string][] = [
   [/saúde/i, 'saude'],
   [/educação/i, 'educacao'],
-  [/segurança pública/i, 'seguranca'],
+  [/segurança pública|defesa e segurança/i, 'seguranca'],
   [/transporte|trânsito/i, 'transporte'],
   [/ambiente|água/i, 'ambiente'],
   [/agro/i, 'agro'],
   [/cultura/i, 'cultura'],
   [/trabalho/i, 'trabalho'],
-  [/finanças|indústria|comércio|consumidor/i, 'economia'],
-  [/municípios|desenvolvimento regional/i, 'cidades'],
+  [/finanças|indústria|comércio|consumidor|^economia$/i, 'economia'],
+  [/municípios|desenvolvimento (?:regional|urbano)/i, 'cidades'],
 ];
 
 export function imagemDaLei(l: Lei): Imagem | null {
   // O primeiro da lista que o texto tiver: "Administração Pública" está em quase todos e não ajuda.
   const tema = temaDaLei.find(([padrao]) => l.temas.some((t) => padrao.test(t)))?.[1] ?? 'leis';
   // A cor da faixa é a da política, mas a foto pode vir de qualquer eixo.
-  return escolherGeral({ lugar: 'mg', tema, texto: '', url: l.url });
+  return escolherGeral({ lugar: l.lugar, tema, texto: '', url: l.url });
 }
