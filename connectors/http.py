@@ -37,7 +37,8 @@ class ClienteEducado:
             )
         self._http = httpx.Client(
             headers={"User-Agent": f"{NOME_DO_ROBO}/0.1 (+{contato})"},
-            timeout=30,
+            # Fonte fora do ar: 10 s para atender; depois, 30 s para responder.
+            timeout=httpx.Timeout(30, connect=10),
             follow_redirects=True,
             transport=transport,
         )
