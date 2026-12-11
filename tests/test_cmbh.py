@@ -65,8 +65,15 @@ def test_pede_o_tipo_e_a_pagina_certos(fixture):
         if acao == "pesquisar.php"
     ]  # fmt: skip
     assert pedidas == [
-        (tipo, str(p)) for tipo, paginas in NORMAS.values() for p in range(1, paginas + 1)
+        (tipo, str(p)) for tipo, paginas, _ in NORMAS.values() for p in range(1, paginas + 1)
     ]
+
+
+def test_abre_poucas_para_caber_no_tempo(fixture, monkeypatch):
+    monkeypatch.setitem(NORMAS, "LEI", ("codigo", 2, 1))
+    cliente = ClienteFalso(fixture)
+    raws = ConectorCmbh("cmbh", cliente).fetch(DESDE)
+    assert sum(r.payload["sigla"] == "LEI" for r in raws) == 1
 
 
 def test_busca_recusada_e_erro(fixture):

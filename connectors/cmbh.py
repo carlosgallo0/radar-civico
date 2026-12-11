@@ -10,6 +10,7 @@ O robots.txt pede 10 s entre acessos, e cada lei tem uma página: por isso, pouc
 import re
 from collections.abc import Iterator
 from datetime import date, datetime
+from itertools import islice
 
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from selectolax.lexbor import LexborNode as Node
@@ -22,11 +23,12 @@ from connectors.leis import RespostaInesperada, criar_item, montar_texto
 PORTAL = "https://www.cmbh.mg.gov.br"
 BUSCA = f"{PORTAL}/sites/all/modules/consulta_normas"
 
-# sigla → (código do tipo no site, quantas páginas de 7)
+# sigla → (código do tipo no site, quantas páginas de 7, quantas normas abrir). Juntas, cabem no
+# limite de tempo da coleta; o banco guarda as mais antigas.
 NORMAS = {
-    "LEI": ("2c907f78064b443701064b444c020008", 4),
-    "ELO": ("2c907f78064b443701064b444bb80006", 1),
-    "DEC": ("2c907f7809dba21a0109df3553190007", 2),
+    "LEI": ("2c907f78064b443701064b444c020008", 2, 14),
+    "ELO": ("2c907f78064b443701064b444bb80006", 1, 2),
+    "DEC": ("2c907f7809dba21a0109df3553190007", 1, 4),
 }
 # Decretos que só mexem no orçamento ou nos cargos são a maioria: nem vale abrir a página deles.
 _SEM_INTERESSE = re.compile(r"^Abre créditos? |cargos de provimento em comissão", re.IGNORECASE)
@@ -45,13 +47,17 @@ class ConectorCmbh:
 
     def fetch(self, since: datetime) -> list[RawItem]:
         # `since` não é usado: a lista não diz a data, e o banco descarta o que já tem.
-        return [raw for sigla in NORMAS for raw in self._normas(sigla)]
+        return [
+            raw
+            for sigla, (_, _, quantas) in NORMAS.items()
+            for raw in islice(self._normas(sigla), quantas)
+        ]
 
     def parse(self, raw: RawItem) -> list[Item]:
         return [criar_item(raw)]
 
     def _normas(self, sigla: str) -> Iterator[RawItem]:
-        tipo, paginas = NORMAS[sigla]
+        tipo, paginas, _ = NORMAS[sigla]
         for pagina in range(1, paginas + 1):
             lista = self._consultar("pesquisar.php", tipoDeNorma=tipo, paginaRequerida=str(pagina))
             normas = lista.css("ul.lista-pesquisas li")
