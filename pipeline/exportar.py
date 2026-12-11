@@ -139,6 +139,34 @@ def preparar_previsao(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str
     ]
 
 
+# Na ordem em que aparecem no site.
+INDICADORES = ("selic", "dolar", "inflacao", "desemprego")
+
+
+def preparar_numeros(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Um número por indicador e lugar. Em BH e em Minas, vai junto o do Brasil, para comparar."""
+    por_indicador = {linha["payload"]["indicador"]: linha for linha in linhas}
+    numeros = []
+    for indicador in INDICADORES:
+        if indicador not in por_indicador:
+            continue
+        linha = por_indicador[indicador]
+        dados = linha["payload"]
+        numeros += [
+            {
+                "indicador": indicador,
+                "lugar": lugar,
+                "valor": dados["valores"][lugar],
+                "brasil": dados["valores"].get("br") if lugar != "br" else None,
+                "referencia": dados["referencia"],
+                "url": linha["url"],
+            }
+            for lugar in ("bh", "mg", "br")
+            if lugar in dados["valores"]
+        ]
+    return numeros
+
+
 def ler(conn: psycopg.Connection) -> dict[str, Any]:
     with conn.cursor(row_factory=dict_row) as cur:
         noticias = cur.execute(
@@ -179,6 +207,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         siconfi = _versoes_atuais(cur, "siconfi")
         pix = _versoes_atuais(cur, "emendas_pix")
         pagamentos = _versoes_atuais(cur, "gasto_bh")
+        numeros = [n for f in ("bcb_sgs", "ibge_sidra") for n in _versoes_atuais(cur, f)]
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
@@ -198,6 +227,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         siconfi,
         pix,
         pagamentos,
+        numeros,
     )
 
 
@@ -239,6 +269,7 @@ def montar(
     siconfi: list | None = None,
     pix: list | None = None,
     pagamentos: list | None = None,
+    numeros: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -260,6 +291,7 @@ def montar(
     siconfi = legiveis(siconfi or [], lambda x: contas.preparar([x]))
     pix = legiveis(pix or [], lambda x: emendas.preparar([x]))
     pagamentos = legiveis(pagamentos or [], lambda x: gasto.preparar([x]))
+    numeros = legiveis(numeros or [], lambda x: preparar_numeros([x]))
 
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
@@ -275,6 +307,7 @@ def montar(
         "contas": contas.preparar(siconfi),
         "emendas": emendas.preparar(pix),
         "gasto": gasto.preparar(pagamentos),
+        "numeros": preparar_numeros(numeros),
         "leis": escolher_leis(leis),
         "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),
         "previsao": preparar_previsao(previsao, hoje),

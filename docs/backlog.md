@@ -155,7 +155,8 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] **Hierarquia de temas**: transporte, saúde e segurança são infraestrutura; definir os dois níveis. Em Minas, Brasil e Mundo, separar economia de vida sem gastar muito: as palavras-chave que já dão o tema servem de base, sem custo
 - [ ] **Revisitar a classificação dos filtros iniciais**: faltam trabalho e classes sociais. Exemplo do dono: uma greve de ônibus não é só transporte, é também conflito de classes, operariado, CLT
 - [ ] **Capítulo de mercado imobiliário**, com tema próprio (hoje está dentro de "Obras e moradia")
-- [ ] **Painel de números**, com fonte e data: dólar, Selic, inflação, mercado imobiliário de BH, minério, emprego (Novo Caged), população
+- [x] **Painel de números, primeira versão**: Selic, dólar, inflação e desemprego, cada um na sua instância (Banco Central e IBGE)
+- [ ] **Painel de números, o que falta**: mercado imobiliário de BH, minério, emprego (Novo Caged), população
 - [ ] **Obras públicas**: o que está em obra, quanto custa, em que pé está; revitalizações
 - [ ] **Bairros**: filtro por bairro, a começar por Santo Antônio; construção civil, lançamentos, fachadas ativas, associações de bairro
 - [ ] Empresas e indústrias que abrem e fecham; inovação e tendências
