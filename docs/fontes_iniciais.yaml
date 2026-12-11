@@ -270,10 +270,46 @@ fontes:
     tipo: rss
     pilares: [politica, economia, cultura]
     instancia: [bh, mg]
-    coleta: "Descobrir o feed ou o sitemap de notícias."
+    coleta: "Sitemap de notícias (48 h). Sem linha fina. Só as seções abaixo: o resto é novela, futebol, loteria e alerta de tempo."
+    feeds: [https://www.otempo.com.br/sitemap-news.xml]
+    formato: sitemap
+    secoes: [cidades, politica, economia, educacao, carnaval, minas-sa]
     espectro: ""
+    cron: "17 */3 * * *"
     onda: MVP
-    verificar: true
+    ativo: true
+
+  # Os termos de uso não foram encontrados. O robots.txt diz que libera quem cita e linka a
+  # reportagem, e barra quem coleta o acervo para treinar IA: o Radar só faz a primeira coisa.
+  - id: nexo
+    nome: Nexo Jornal
+    url: https://www.nexojornal.com.br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: br
+    coleta: "RSS (20 últimas, uns 4 dias). Só título, linha fina, link e data."
+    feeds: [https://www.nexojornal.com.br/rss.xml]
+    max_dias_sem_novidade: 20   # recesso de fim de ano
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: nexo_pp
+    nome: Nexo Políticas Públicas
+    url: https://pp.nexojornal.com.br
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: br
+    coleta: "RSS (20 últimas, umas 3 semanas): pesquisa acadêmica sobre políticas públicas. Sem linha fina: o feed põe nela um pedaço do texto."
+    feeds: [https://pp.nexojornal.com.br/rss.xml]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 45   # recesso de fim de ano
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
 
   - id: itatiaia
     nome: Itatiaia
@@ -281,10 +317,9 @@ fontes:
     tipo: rss
     pilares: [politica, economia, cultura]
     instancia: [bh, mg]
-    coleta: "Descobrir o feed ou o sitemap de notícias."
+    coleta: "Sem caminho por ora: não há RSS, e o sitemap de notícias leva a um endereço (admin.itatiaia.com.br) que o robots.txt fecha."
     espectro: ""
     onda: MVP
-    verificar: true
 
   - id: hoje_em_dia
     nome: Hoje em Dia
@@ -292,10 +327,9 @@ fontes:
     tipo: rss
     pilares: [politica, economia, cultura]
     instancia: [bh, mg]
-    coleta: "Testar https://www.hojeemdia.com.br/feedrss/hojeemdia_index.xml (índice citado no robots.txt)."
+    coleta: "Sem caminho por ora: o índice citado no robots.txt (/feedrss/hojeemdia_index.xml) não existe mais."
     espectro: ""
     onda: MVP
-    verificar: true
 
   - id: metropoles_mg
     nome: Metrópoles MG
@@ -303,10 +337,9 @@ fontes:
     tipo: rss
     pilares: [politica, economia, cultura]
     instancia: [bh, mg]
-    coleta: "Descobrir o feed ou o sitemap de notícias."
+    coleta: "Tem RSS (/minas-gerais/feed), mas os termos de uso proíbem robôs sem autorização: não usar."
     espectro: ""
     onda: MVP
-    verificar: true
 
   - id: agencia_brasil
     nome: Agência Brasil
@@ -683,14 +716,18 @@ fontes:
     ativo: false   # o Substack recusa o servidor da nuvem, embora o robots.txt permita
 
   - id: pbh_cultura
-    nome: Secretaria Municipal de Cultura — notícias e agenda
-    url: https://prefeitura.pbh.gov.br/estrutura-de-governo/cultura/noticias
-    tipo: html
+    nome: Cultura na Prefeitura de BH
+    url: https://prefeitura.pbh.gov.br/noticias/cultura
+    tipo: rss
     pilares: [cultura, politica]
     instancia: bh
-    coleta: "Raspagem; inclui editais (LMIC, BH nas Telas, Descentra) e a programação dos teatros municipais."
-    cron: "0 11 * * *"
+    coleta: "RSS do tema Cultura (10 últimas): editais (LMIC, BH nas Telas, Descentra), Carnaval e teatros municipais. Sem linha fina, pelo mesmo motivo de pbh_obras."
+    feeds: [https://prefeitura.pbh.gov.br/taxonomy/term/31/feed]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 30
+    cron: "a cada 6 horas"
     onda: MVP
+    ativo: true
 
   - id: teatros
     nome: Programação de teatros e centros culturais

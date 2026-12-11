@@ -174,7 +174,8 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] IA dá a cada item eixo, instância, tema e relevância, no lugar das regras de hoje. Estimativa: de 2 a 4 dólares por mês, com uma síntese semanal. Falta a chave da Anthropic
 - [ ] A mesma notícia em vários veículos vira um assunto só
 - [ ] Barra de equilíbrio: quantos veículos de cada lado cobriram (o dono preenche o `espectro`)
-- [ ] Fontes: O Tempo, Itatiaia, Hoje em Dia, Metrópoles MG
+- [x] Fontes: O Tempo, Nexo, Nexo Políticas Públicas, cultura da Prefeitura
+- [ ] Mais fontes: o dono escolhe em [ideias de fontes](fontes_ideias.md). Itatiaia, Hoje em Dia e Metrópoles MG não permitem ou não têm caminho
 
 ## 7. Mundo
 

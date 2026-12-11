@@ -188,10 +188,24 @@ def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
         return "politica", "camara"
     if fonte == "metro_quadrado":
         return "economia", "obras"
+    if fonte == "pbh_cultura":
+        return "cultura", "noticias"
+    if fonte == "nexo":
+        # O título costuma ser uma pergunta: quem diz o assunto é a linha fina. E, como o Nexo
+        # explica em vez de noticiar, uma morte no título não é ocorrência.
+        assunto = f"{titulo} {noticia['linha_fina'] or ''}"
+        if _POLITICA.search(assunto):
+            return "politica", "noticias"
+        return ("cultura", "noticias") if _CULTURA.search(assunto) else ("economia", _tema(assunto))
+    if fonte == "nexo_pp":
+        tema = _tema(titulo)
+        return ("politica", "noticias") if tema == "outros" else ("economia", tema)
     if fonte == "brazil_journal":
         return "economia", _tema(titulo, "economia")
     if onde in _SECAO_POLITICA and fonte != "diario_do_comercio":
         return "politica", "noticias"
+    if onde == "carnaval":
+        return "cultura", "noticias"
     if onde == "cultura":
         da_cidade = lugar(noticia) == "bh"
         return "cultura", "noticias" if da_cidade or _OBRA.search(titulo) else "famosos"
