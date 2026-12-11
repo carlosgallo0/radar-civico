@@ -12,12 +12,7 @@ Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ond
 
 **Primeira onda (feita):** capa com o subtítulo novo, "Mostrar menos", agenda em dois feeds, ordem dos tipos e cinema em duas colunas.
 
-**Segunda onda, na sequência:**
-
-1. [ ] **Previsão do tempo** de BH na capa, hoje e os próximos 4 dias (seção 1)
-2. [ ] **Calendário que avança** para os próximos meses (seção 2)
-3. [ ] **Filtro "quem propõe"** com comissões primeiro e deputados por partido (seção 3)
-4. [ ] **Filtro de fontes em grupos** (seção 1)
+**Segunda onda (feita):** previsão do tempo na capa, calendário que avança, filtro "quem propõe" e filtro de fontes em grupos.
 
 ## Depois do pacote
 
@@ -25,6 +20,38 @@ Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ond
 2. Painel de números e obras públicas na economia (seção 4)
 3. Câmara de BH: projetos, votações e fichas (seção 3)
 4. Estrela e link pessoal (seção 5)
+
+## Para conversar
+
+Pontos que dependem de uma decisão do dono. Os três primeiros são prioridade, nesta ordem (10/12/2026).
+
+### Prioridade 1: Brazil Journal e Metro Quadrado
+
+- [x] **Leitura uma vez por dia**, por decisão do dono, apesar dos termos de uso ([ADR 0006](decisoes/0006-brazil-journal.md)). Só título, linha fina, link e data
+- [ ] Pedir a autorização por escrito, que resolve a pendência dos termos
+
+### Prioridade 2: capítulo do Executivo
+
+Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada, e o resto recolhido.
+
+- [x] **Primeira versão, em BH**: obras (com a etapa, quando o título diz) e notícias de governo da Prefeitura; as agendas do prefeito e do vice, recolhidas, são só links
+- [ ] **Grandes obras**, com valor e andamento. Os dados abertos da Prefeitura não servem: só trazem as 598 já concluídas, sem valor nem data. Procurar outra fonte
+- [ ] **Diário Oficial de BH**: o site recusa a leitura automática e o Querido Diário parou em 25/03/2026. Caminho que resta: pedir os dados à Prefeitura (Lei de Acesso à Informação)
+- [ ] **Compromissos do prefeito e do vice na página**: o Google não permite a leitura automática da agenda do vice, e a do prefeito não foi encontrada
+- [ ] Governo de Minas: separar, na Agência Minas, o que é do Executivo. O portal de dados abertos do Estado recusa a leitura automática
+- [ ] Incluir o Executivo na busca
+
+### Prioridade 3: cultura no mundo
+
+- [x] **Nobel**: API oficial, dados livres
+- [x] **Cannes**: atualizado à mão uma vez por ano (`site/src/lib/cannes.ts`), porque os termos do festival proíbem até o link sem autorização
+- Oscar: o dono deixou de fora
+
+### Sem prioridade ainda
+
+- [ ] **Montanhas com as cores dos eixos**: 2 ou 3 versões para o dono escolher (seção 1)
+- [ ] **Ícones do calendário**: pedem uma identidade visual, de preferência a mesma do mapa (seção 2)
+- [ ] **Separar economia de vida** em Minas, Brasil e Mundo: falta decidir os grupos (seção 4)
 
 ## 1. Estrutura
 
@@ -37,7 +64,7 @@ Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ond
 - [x] Capa com o perfil real da serra do Curral
 - [x] Endereço público, refeito a cada coleta
 - [ ] Confirmar que a coleta dispara sozinha a cada 3 horas. Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
-- [x] Botão discreto de modo claro e escuro
+- [x] Botão discreto de modo claro e escuro; o site abre sempre no claro
 - [x] Foto na cor do eixo (rosa, azul, amarelo) na notícia principal: 22 fotos livres de BH, Minas e Brasil, escolhidas pelo título e pelo tema. Para acrescentar uma, ver `site/ferramentas/fotos.mjs`
 - [x] Mais fotos no banco, por tema. Continuam faltando as do dono
 - [x] **Faixa de foto em cada item** (piloto): notícias, eventos, filmes e leis. Abre ao passar o mouse; o crédito aparece depois de 3 segundos. O que pode ter foto própria está na [ADR 0006](decisoes/0006-fotos-dos-itens.md)
@@ -45,13 +72,13 @@ Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ond
 - [x] **Capa: título, subtítulo e data.** "Radar Cívico" bem grande; embaixo, "Ocupar espaço na cidade e no mundo" e a data
 - [ ] **Sol e lua atrás da serra**: animação na troca entre claro e escuro, com um sol ou uma lua no desenho do ícone do botão. Só anotado: não implementar agora
 - [ ] **Montanhas com as cores dos eixos**: a serra da capa em rosa, azul e amarelo, uma cor por eixo. A explorar: mostrar 2 ou 3 versões antes de escolher
-- [ ] **Previsão do tempo em BH**: ícone (sol, nuvem, chuva), máxima e mínima de hoje e, num quadrinho, os próximos dias. Fonte: INMET, que é oficial, permite a leitura e dá 5 dias, com hoje. O Open-Meteo fica de fora: o robots.txt não permite
+- [x] **Previsão do tempo em BH**: ícone (sol, nuvem, chuva), máxima e mínima de hoje e, num quadrinho, os próximos dias. Fonte: INMET, que é oficial, permite a leitura e dá 5 dias, com hoje. O Open-Meteo fica de fora: o robots.txt não permite
 - [x] **"Mostrar menos"** ao lado do "Mostrar mais", que hoje só cresce
-- [ ] **Filtro de fontes em grupos**: páginas públicas primeiro, depois jornais. Vai crescer com as fontes
+- [x] **Filtro de fontes em grupos**: páginas públicas primeiro, depois jornais. Vai crescer com as fontes
 - [ ] Código de cores: hoje é um tom por eixo. Conversar sobre o que mais deve ter cor (tipo, relevância, novidade)
 - [ ] Ideia: trazer o menu de instâncias para dentro da própria faixa
 - [ ] Capa que muda com o eixo: Palácio das Artes (cultura), Praça Sete, Cidade Administrativa (política)
-- [x] **Capa que muda com a instância**: BH, a serra do Curral; Minas, o Pico da Bandeira; Brasil, o Corcovado (por enquanto; o dono vai repensar); Mundo, as Américas de ponta a ponta. Para mudar um relevo, ver `site/ferramentas/relevo.py`
+- [x] **Capa que muda com a instância**: BH, a serra do Curral; Minas, o Pico da Bandeira; Brasil, o país de norte a sul, com o Corcovado escondido num duplo clique em "Brasil"; Mundo, as Américas de ponta a ponta. Para mudar um relevo, ver `site/ferramentas/relevo.py`
 
 ## 2. Cultura
 
@@ -62,7 +89,7 @@ Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ond
 - [x] **Com dia marcado e Em cartaz com o mesmo peso**: duas colunas, como projetos e leis na política, cada uma com rolagem própria (no celular, uma embaixo da outra e sem rolagem dentro de rolagem). Em cartaz mostra a data limite em destaque ("até 20 dez") e começa pelo que acaba antes
 - [x] **Ordem dos tipos**, para começar: oficinas e encontros, festas e feiras, teatro, shows, exposições, cinema. Vale dentro de cada dia: se valesse para a lista toda, os shows de hoje ficariam depois das oficinas de janeiro
 - [x] **Cinema em duas colunas**, embaixo da agenda: independentes e outros cinemas
-- [ ] **Calendário com setas** para os próximos meses. A coleta passa de 30 para 90 dias, o que custa uma página a mais de leitura. Para trás, só até hoje
+- [x] **Calendário com setas** para os próximos meses. A coleta passa de 30 para 90 dias, o que custa uma página a mais de leitura. Para trás, só até hoje
 - [ ] **Cores do calendário mais evidentes**: as bolinhas confundem. Testar ícone com bolinha; pede uma identidade visual, de preferência a mesma do mapa
 - [ ] **Cultura no mundo**, ideias: prêmios (Nobel de Literatura, Booker, Oscar, Cannes, Pritzker); brasileiros e mineiros premiados ou em cartaz lá fora; patrimônio da Unesco, com a Pampulha; o que do mundo passa por BH (filmes, turnês, exposições)
 - [ ] **Mapa estilizado**: só o contorno de BH, fora de escala, com identidade visual de cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si
@@ -90,7 +117,7 @@ Fontes pendentes:
 - [x] Três tipos que não se misturam: muda regra, homenagem, rotina
 - [x] Gráfico de temas dividido entre projeto e lei
 - [x] Filtro por deputado estadual
-- [ ] **Filtro "quem propõe"**: comissões e órgãos em cima; embaixo, deputados agrupados por partido. Partidos e deputados com mais textos vêm primeiro
+- [x] **Filtro "quem propõe"**: comissões e órgãos em cima; embaixo, deputados agrupados por partido. Partidos e deputados com mais textos vêm primeiro
 - [ ] **Dois capítulos, Legislativo e Executivo**: primeiro as leis, como hoje; depois o que a Prefeitura e o governo de Minas estão fazendo. Fontes: Diário Oficial, notícias da Prefeitura, agenda do prefeito, Agência Minas
 - Aprovado pelo dono, a repetir em BH e no Brasil: projetos e decretos lado a lado, com as notícias embaixo
 - [ ] Projetos, leis e votações da Câmara de BH
@@ -109,7 +136,6 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] **Hierarquia de temas**: transporte, saúde e segurança são infraestrutura; definir os dois níveis. Em Minas, Brasil e Mundo, separar economia de vida sem gastar muito: as palavras-chave que já dão o tema servem de base, sem custo
 - [ ] **Revisitar a classificação dos filtros iniciais**: faltam trabalho e classes sociais. Exemplo do dono: uma greve de ônibus não é só transporte, é também conflito de classes, operariado, CLT
 - [ ] **Capítulo de mercado imobiliário**, com tema próprio (hoje está dentro de "Obras e moradia")
-- [ ] **Brazil Journal e Metro Quadrado** (do mesmo grupo): o robots.txt permite a leitura, mas os termos de uso do Brazil Journal proíbem a coleta sem autorização por escrito. Pedir a autorização antes de ligar
 - [ ] **Painel de números**, com fonte e data: dólar, Selic, inflação, mercado imobiliário de BH, minério, emprego (Novo Caged), população
 - [ ] **Obras públicas**: o que está em obra, quanto custa, em que pé está; revitalizações
 - [ ] **Bairros**: filtro por bairro, a começar por Santo Antônio; construção civil, lançamentos, fachadas ativas, associações de bairro

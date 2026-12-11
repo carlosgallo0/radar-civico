@@ -18,9 +18,17 @@
   font-weight: 400 700;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-italic.woff2')
+    format('woff2');
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --papel: light-dark(#ffffff, #0b1630);
   --tinta: light-dark(#0f1f3d, #e8eefb);
   --fraca: light-dark(#4d5d7c, #a9b8d8);
@@ -34,9 +42,6 @@
   /* O que fica preso no alto da tela. */
   --fixo: calc(var(--topo) + var(--barra));
   --tira: 76px;
-}
-:root[data-theme='light'] {
-  color-scheme: light;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -242,42 +247,73 @@ a {
   inset: auto 0 0;
   width: 100%;
   height: 56%;
+  pointer-events: none;
 }
-/* Um relevo por instância; ao trocar, o novo nasce de baixo. */
-.capa:not([data-onde='bh']) [data-relevo='bh'],
-.capa:not([data-onde='mg']) [data-relevo='mg'],
-.capa:not([data-onde='br']) [data-relevo='br'],
-.capa:not([data-onde='mundo']) [data-relevo='mundo'] {
-  display: none;
+/* Só a montanha sente o mouse; o céu em volta, não. */
+.serra.de-pe path {
+  pointer-events: auto;
+}
+/* Ao trocar de instância, o relevo que sai cai depressa e o que entra sobe devagar. */
+.serra svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateY(101%);
+  visibility: hidden;
+  will-change: transform;
+  transition:
+    transform 0.28s cubic-bezier(0.5, 0, 0.85, 0.5),
+    visibility 0s 0.28s;
+}
+.serra.de-pe svg {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(0.22s + var(--espera)),
+    visibility 0s 0.22s;
+}
+@starting-style {
+  .serra.de-pe svg {
+    transform: translateY(30%);
+  }
 }
 .serra .longe {
+  --espera: 0s;
   fill: light-dark(#86a9dd, #6a4f86);
 }
 .serra .crista {
+  --espera: 0.07s;
   fill: light-dark(#4f7fc6, #3f3d78);
 }
 .serra .encosta {
+  --espera: 0.14s;
   fill: light-dark(#235aae, #203366);
 }
 .serra .perto {
+  --espera: 0.21s;
   fill: light-dark(#123b80, #0f2148);
 }
-.serra path {
-  animation: nascer 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+/* Os nomes: só para quem passa o mouse sobre o relevo. */
+.serra i {
+  position: absolute;
+  bottom: 7px;
+  left: var(--x);
+  translate: -50%;
+  color: #fff;
+  font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
 }
-.serra .crista {
-  animation-delay: 0.08s;
-}
-.serra .encosta {
-  animation-delay: 0.16s;
-}
-.serra .perto {
-  animation-delay: 0.24s;
-}
-@keyframes nascer {
-  from {
-    transform: translateY(90px);
-  }
+.serra.de-pe:hover i {
+  opacity: 0.75;
+  visibility: visible;
+  transition: opacity 0.3s;
 }
 .capa-texto {
   position: relative;
@@ -297,6 +333,63 @@ h1 {
   margin-top: 10px;
   font: 500 clamp(22px, 2.6vw, 34px) / 1.15 var(--titulos);
   text-wrap: balance;
+}
+
+.previsao ul {
+  display: flex;
+  gap: 4px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.previsao li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1.1;
+}
+.previsao svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.previsao b {
+  font-weight: 600;
+}
+.previsao i {
+  font-style: normal;
+  opacity: 0.8;
+}
+/* Com espaço, fica à direita do título. */
+@media (max-width: 1000px) {
+  .capa {
+    min-height: 400px;
+  }
+  .previsao {
+    margin-top: 14px;
+  }
+}
+@media (min-width: 1001px) {
+  .previsao {
+    position: absolute;
+    top: clamp(18px, 4vh, 48px);
+    right: max(3vw, 16px);
+  }
+  .previsao li:first-child {
+    font-size: 18px;
+  }
+  .previsao li:first-child svg {
+    width: 52px;
+    height: 52px;
+  }
+  .previsao ul {
+    align-items: end;
+  }
 }
 
 /* Barra: instâncias e busca --------------------------------------------- */
@@ -324,6 +417,7 @@ h1 {
   border: 0;
   padding: 4px 16px;
   white-space: nowrap;
+  touch-action: manipulation; /* no celular, dois toques não dão zoom */
 }
 .instancias [aria-pressed='true'] {
   background: var(--tinta);
@@ -707,7 +801,7 @@ input[type='checkbox'] {
   /* O quanto o texto precisa deixar livre à direita para poder andar sem passar da coluna. */
   --reserva: 68px;
 }
-.lista li {
+.lista li[data-item] {
   position: relative;
   padding-left: calc(var(--fechada) + 14px);
 }
@@ -759,12 +853,12 @@ input[type='checkbox'] {
   padding-left: 0;
 }
 @media (hover: hover) {
-  .lista li {
+  .lista li[data-item] {
     padding-right: var(--reserva);
     transform-origin: left center;
     transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .noticias .primeira {
+  .noticias li.primeira {
     padding-right: 0;
   }
   .faixa,
@@ -774,7 +868,7 @@ input[type='checkbox'] {
       clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
       translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .lista li:has(.faixa:not(:empty)):is(:hover, :has(a:focus-visible)):not(
+  .lista li[data-item]:has(.faixa:not(:empty)):is(:hover, :has(a:focus-visible)):not(
       .primeira:has(.foto:not([hidden]))
     ) {
     z-index: 1;
@@ -814,7 +908,7 @@ input[type='checkbox'] {
 .agenda .faixa {
   z-index: 1;
 }
-.agenda li {
+.agenda li[data-item] {
   padding-left: calc(var(--fechada) + 10px);
 }
 .filmes {
@@ -921,6 +1015,64 @@ i.lei {
   color: var(--sobre-tom);
 }
 
+/* Blocos que recolhem: Executivo e prêmios ------------------------------ */
+.capitulo > summary,
+.resto > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+}
+.capitulo > summary::before,
+.resto > summary::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--tom);
+  border-width: 0 2px 2px 0;
+  rotate: -45deg;
+  transition: rotate 0.18s;
+}
+.capitulo[open] > summary::before,
+.resto[open] > summary::before {
+  rotate: 45deg;
+}
+.capitulo > summary:hover,
+.resto > summary:hover {
+  color: var(--tom);
+}
+.capitulo .duas {
+  margin-top: 12px;
+}
+.capitulo .duas + .duas {
+  row-gap: 0;
+}
+.resto {
+  border-top: 1px solid var(--linha);
+}
+.resto > p {
+  margin: 0 0 12px;
+}
+.resto > ul {
+  margin-top: 0;
+}
+.premio .selo {
+  margin: 14px 0 6px;
+}
+.premio .vencedor {
+  display: block;
+  margin-bottom: 14px;
+  font: 600 30px/1.15 var(--titulos);
+  text-decoration: none;
+}
+.premio .vencedor:hover {
+  color: var(--tom);
+  text-decoration: underline;
+}
+
 /* Cultura --------------------------------------------------------------- */
 [data-categoria='musica'] {
   --cor: light-dark(#6a4ce2, #9887ef);
@@ -1009,20 +1161,42 @@ i.lei {
   }
 }
 .calendario {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
   padding: 12px;
   border-radius: 14px;
   background: var(--cartao);
 }
-.calendario > span {
+.calendario-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font: 500 19px/1 var(--titulos);
+}
+.calendario-mes b {
+  font-weight: 600;
+}
+.calendario-mes button {
+  width: 44px;
+  padding: 0 0 4px;
+  border-color: transparent;
+  font: 400 30px/1 var(--titulos);
+}
+.calendario-mes button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.calendario-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.calendario-dias > span {
   text-align: center;
   font-size: 13px;
   color: var(--fraca);
   padding-bottom: 4px;
 }
-.calendario button {
+.calendario-dias button {
   display: grid;
   justify-items: center;
   align-content: start;
@@ -1035,11 +1209,11 @@ i.lei {
     scale 0.18s,
     background-color 0.18s;
 }
-.calendario button b {
+.calendario-dias button b {
   font: 500 17px/1 var(--titulos);
   font-variant-numeric: tabular-nums;
 }
-.calendario button span {
+.calendario-dias button span {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1050,14 +1224,17 @@ i.lei {
   width: 8px;
   height: 8px;
 }
-.calendario button:disabled {
+.calendario-dias button:disabled {
   opacity: 0.35;
   cursor: default;
+}
+.calendario-dias .fora:not(:disabled) {
+  opacity: 0.6;
 }
 .calendario .hoje {
   border-color: var(--tom);
 }
-.calendario button:not(:disabled):hover,
+.calendario-dias button:not(:disabled):hover,
 .calendario .aceso {
   scale: 1.15;
   background: var(--campo);
@@ -1210,17 +1387,26 @@ i.lei {
     display: none;
   }
   .capa {
-    height: 330px;
+    height: 400px;
+  }
+  .previsao ul {
+    justify-content: space-between;
+    gap: 4px;
   }
   .serra {
     width: 200%;
     left: -55%;
     height: 50%;
   }
-  /* As Américas aparecem de ponta a ponta. */
+  /* O Brasil e as Américas aparecem de ponta a ponta. */
+  [data-relevo='br'],
   [data-relevo='mundo'] {
     width: 100%;
     left: 0;
+  }
+  .serra i {
+    left: var(--x-celular);
+    font-size: 10px;
   }
   .barra {
     display: contents;

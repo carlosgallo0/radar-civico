@@ -83,6 +83,7 @@ class ConectorFeeds:
         secoes: list[str] | None = None,
         max_dias_sem_novidade: int = 7,
         ler_foto: Callable[[feedparser.FeedParserDict], dict] | None = None,
+        sem_linha_fina: bool = False,
     ):
         self.name = name
         self._feeds = feeds
@@ -90,6 +91,7 @@ class ConectorFeeds:
         self._ler = {"rss": partial(ler_rss, ler_foto=ler_foto), "sitemap": ler_sitemap}[formato]
         self._secoes = set(secoes or [])
         self._max_dias = max_dias_sem_novidade
+        self._sem_linha_fina = sem_linha_fina
 
     def fetch(self, since: datetime) -> list[RawItem]:
         encontrados: dict[str, RawItem] = {}
@@ -110,7 +112,7 @@ class ConectorFeeds:
                         url=url,
                         payload={
                             "titulo": entrada["titulo"],
-                            "linha_fina": entrada["linha_fina"],
+                            "linha_fina": None if self._sem_linha_fina else entrada["linha_fina"],
                             "publicado_em": publicado_em.isoformat() if publicado_em else None,
                             "categorias": entrada["categorias"][:LIMITE_CATEGORIAS],
                             **entrada["foto"],

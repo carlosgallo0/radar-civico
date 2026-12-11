@@ -99,7 +99,8 @@ const passaEvento = ({ dataset: d }: HTMLElement) =>
 
 const passaNoticia = ({ dataset: d }: HTMLElement) =>
   d.lugar === escolha.onde &&
-  (!fonte.value || d.fonte === fonte.value) &&
+  // Um grupo de fontes vem como "uma|outra".
+  (!fonte.value || fonte.value.split('|').includes(d.fonte!)) &&
   Number(d.ms) >= Date.now() - Number(periodo.value) * 3_600_000;
 
 const doTipo = (tipo: string) =>
@@ -396,7 +397,7 @@ for (const grupo of todos('[data-temas-de]')) {
   }
 }
 
-montarCalendario(escolherQuando);
+montarCalendario(escolherQuando, () => aplicar());
 for (const botao of todos('[data-quando]')) {
   botao.addEventListener('click', () => {
     if (escolha.quando !== botao.dataset.quando) escolherQuando(botao.dataset.quando!);
