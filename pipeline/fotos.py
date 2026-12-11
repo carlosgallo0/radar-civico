@@ -19,8 +19,9 @@ from connectors.http import ClienteEducado
 from pipeline.exportar import DESTINO
 
 PASTA = Path(__file__).parent.parent / "site" / "public" / "fotos" / "itens"
-TAMANHO = (480, 360)
-TEMPO_MAXIMO = 120  # segundos, porque os minutos do GitHub são contados; o resto fica para depois
+DEITADA = (480, 360)
+EM_PE = (360, 480)
+TEMPO_MAXIMO = 300  # segundos, porque os minutos do GitHub são contados; o resto fica para depois
 FALHAS_SEGUIDAS = 4  # depois disso, deixa a fonte em paz
 PARTES = ("noticias", "eventos", "filmes")
 
@@ -30,17 +31,19 @@ def nome(url: str) -> str:
 
 
 def reduzir(conteudo: bytes) -> bytes:
-    """Recorta em 4:3 e tira a cor: quem dá a cor, a do eixo, é o site."""
+    """Recorta e tira a cor: quem dá a cor, a do eixo, é o site."""
     with Image.open(io.BytesIO(conteudo), formats=("JPEG", "PNG", "WEBP", "GIF")) as aberta:
-        aberta.draft("L", (TAMANHO[0] * 2, TAMANHO[1] * 2))
+        aberta.draft("L", (EM_PE[1] * 2, EM_PE[1] * 2))
         imagem = ImageOps.exif_transpose(aberta)
         if imagem.mode in ("RGBA", "LA", "P"):
             fundo = Image.new("RGBA", imagem.size, "white")
             fundo.alpha_composite(imagem.convert("RGBA"))
             imagem = fundo
         # Em pé (cartaz, retrato), o assunto costuma estar na metade de cima.
-        centro = (0.5, 0.25 if imagem.height > imagem.width else 0.5)
-        imagem = ImageOps.fit(imagem.convert("L"), TAMANHO, centering=centro)
+        tamanho, centro = (
+            (EM_PE, (0.5, 0.25)) if imagem.height > imagem.width else (DEITADA, (0.5, 0.5))
+        )
+        imagem = ImageOps.fit(imagem.convert("L"), tamanho, centering=centro)
     saida = io.BytesIO()
     ImageOps.autocontrast(imagem, cutoff=0.5).save(saida, "WEBP", quality=62)
     return saida.getvalue()
