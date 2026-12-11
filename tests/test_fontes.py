@@ -9,7 +9,8 @@ def test_catalogo_valido():
         "estado_de_minas", "diario_do_comercio", "o_fator",
         "brasil_de_fato_mg", "agencia_brasil", "agencia_minas", "almg", "cmbh_noticias",
         "agenda_bh", "cineart", "palacio_artes", "belas_artes", "cinema_minas",
-        "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma", "inmet",
+        "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma",
+        "brazil_journal", "metro_quadrado", "pbh_obras", "pbh_noticias", "nobel", "inmet",
     }  # fmt: skip
 
 
@@ -21,3 +22,9 @@ def test_toda_fonte_ativa_tem_conector():
 def test_google_news_fica_desligado():
     [google] = [f for f in fontes.carregar() if f.id == "google_news_bh"]
     assert not google.ativo
+
+
+def test_instancias_que_o_banco_aceita():
+    aceitas = {"bairro", "bh", "rmbh", "mg", "br"}
+    for fonte in fontes.carregar():
+        assert set(fonte.instancia) <= aceitas, fonte.id

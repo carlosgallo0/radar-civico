@@ -1,0 +1,60 @@
+---
+import { radar } from '../lib/dados';
+import { cannes } from '../lib/cannes';
+
+const [principal, ...outros] = radar.nobel;
+const [palma, ...demais] = cannes.premios;
+---
+
+<div class="duas iguais">
+  {
+    principal && (
+      <div class="lista premio">
+        <h3>Nobel {principal.ano}</h3>
+        <p class="selo">{principal.categoria}</p>
+        <a class="vencedor" href={principal.url} target="_blank" rel="noopener">
+          {principal.premiados.join(', ')}
+        </a>
+        {outros.length > 0 && (
+          <details class="resto">
+            <summary>Os outros prêmios</summary>
+            <ul>
+              {outros.map((p) => (
+                <li>
+                  <a href={p.url} target="_blank" rel="noopener">
+                    {p.premiados.join(', ')}
+                  </a>
+                  <small>{p.categoria}</small>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <p class="sub">Próximo: outubro de {principal.ano + 1}.</p>
+      </div>
+    )
+  }
+  <div class="lista premio">
+    <h3>Cannes {cannes.ano}</h3>
+    <p class="selo">{palma.nome}</p>
+    <a class="vencedor" href={cannes.fonte.url} target="_blank" rel="noopener">
+      <em>{palma.filme}</em>, de {palma.de}
+    </a>
+    <details class="resto">
+      <summary>Outros prêmios</summary>
+      <ul>
+        {
+          demais.map((p) => (
+            <li>
+              <b>
+                <em>{p.filme}</em>, de {p.de}
+              </b>
+              <small>{p.nome}</small>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+    <p class="sub">Próximo: {cannes.proxima}. Fonte: {cannes.fonte.nome}.</p>
+  </div>
+</div>

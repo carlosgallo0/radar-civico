@@ -867,6 +867,64 @@ i.lei {
   color: var(--sobre-tom);
 }
 
+/* Blocos que recolhem: Executivo e prêmios ------------------------------ */
+.capitulo > summary,
+.resto > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+}
+.capitulo > summary::before,
+.resto > summary::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--tom);
+  border-width: 0 2px 2px 0;
+  rotate: -45deg;
+  transition: rotate 0.18s;
+}
+.capitulo[open] > summary::before,
+.resto[open] > summary::before {
+  rotate: 45deg;
+}
+.capitulo > summary:hover,
+.resto > summary:hover {
+  color: var(--tom);
+}
+.capitulo .duas {
+  margin-top: 12px;
+}
+.capitulo .duas + .duas {
+  row-gap: 0;
+}
+.resto {
+  border-top: 1px solid var(--linha);
+}
+.resto > p {
+  margin: 0 0 12px;
+}
+.resto > ul {
+  margin-top: 0;
+}
+.premio .selo {
+  margin: 14px 0 6px;
+}
+.premio .vencedor {
+  display: block;
+  margin-bottom: 14px;
+  font: 600 30px/1.15 var(--titulos);
+  text-decoration: none;
+}
+.premio .vencedor:hover {
+  color: var(--tom);
+  text-decoration: underline;
+}
+
 /* Cultura --------------------------------------------------------------- */
 [data-categoria='musica'] {
   --cor: light-dark(#6a4ce2, #9887ef);

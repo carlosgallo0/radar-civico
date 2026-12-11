@@ -78,3 +78,8 @@ def test_url_canonica():
 
 def test_texto_limpo_corta_em_palavra_inteira():
     assert texto_limpo("uma frase comprida", 12) == "uma frase…"
+
+
+def test_sem_linha_fina(fixture):
+    [raw] = conector(fixture("wordpress.xml"), sem_linha_fina=True).fetch(DESDE)
+    assert raw.payload["linha_fina"] is None

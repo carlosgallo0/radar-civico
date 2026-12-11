@@ -163,6 +163,10 @@ def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
     titulo, fonte, onde = noticia["titulo"], noticia["source_id"], secao(noticia["url"])
     if fonte == "cmbh_noticias":
         return "politica", "camara"
+    if fonte == "metro_quadrado":
+        return "economia", "obras"
+    if fonte == "brazil_journal":
+        return "economia", _tema(titulo, "economia")
     if onde in _SECAO_POLITICA and fonte != "diario_do_comercio":
         return "politica", "noticias"
     if onde == "cultura":
@@ -187,6 +191,21 @@ def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
     if _POLITICA.search(titulo) and fonte != "agencia_minas":
         return "politica", "noticias"
     return "economia", _tema(titulo)
+
+
+# --- Obras -------------------------------------------------------------------------------
+
+# A ordem importa: "obra concluída" também fala de obra.
+_ETAPAS = {
+    "Em licitação": re.compile(r"\blicitaç|\bedital\b", re.I),
+    "Concluída": re.compile(r"\bconclu[íi]|\bentreg|\binaugur|\bé revitalizad", re.I),
+    "Em obra": re.compile(r"\binicia|\bcomeça|\betapa de obras|\bem andamento\b", re.I),
+}
+
+
+def etapa_da_obra(titulo: str) -> str | None:
+    """Em que pé está, pelo título; `None` quando ele não diz."""
+    return next((etapa for etapa, p in _ETAPAS.items() if p.search(titulo)), None)
 
 
 # --- Leis --------------------------------------------------------------------------------

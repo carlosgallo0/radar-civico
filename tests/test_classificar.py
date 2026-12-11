@@ -57,6 +57,9 @@ CULTURA = "https://www.em.com.br/cultura/2026/12/1-x.html"
         (noticia("Atriz aposta em nova franja", url=CULTURA), ("cultura", "famosos")),
         (noticia("Fiemg prevê alta", fonte="diario_do_comercio"), ("economia", "economia")),
         (noticia("Avante pede liminar", fonte="o_fator"), ("politica", "noticias")),
+        (noticia("Dólar cai", fonte="brazil_journal"), ("economia", "economia")),
+        # Só fala de mercado imobiliário, mesmo quando o título não diz.
+        (noticia("A Accor vai testar", fonte="metro_quadrado"), ("economia", "obras")),
     ],
 )
 def test_eixo_e_tema(dados, esperado):
@@ -77,3 +80,17 @@ def test_eixo_e_tema(dados, esperado):
 )
 def test_natureza(ementa, esperado):
     assert classificar.natureza(ementa) == esperado
+
+
+@pytest.mark.parametrize(
+    ("titulo", "esperado"),
+    [
+        ("PBH abre licitação para obras de drenagem", "Em licitação"),
+        ("PBH inicia nova etapa de obras no Trevo do Belvedere", "Em obra"),
+        ("Obras de revitalização do campo são iniciadas", "Em obra"),
+        ("Obra concluída no Beco Cabo Vicente", "Concluída"),
+        ("PBH investe R$ 5 milhões em espaço de lazer", None),
+    ],
+)
+def test_etapa_da_obra(titulo, esperado):
+    assert classificar.etapa_da_obra(titulo) == esperado

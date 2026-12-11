@@ -49,15 +49,36 @@ fontes:
     cron: "0 9 * * *"
     onda: MVP
 
+  # As duas repetem notícias entre si. A de obras vem antes: é ela que fica com as repetidas.
+  - id: pbh_obras
+    nome: Obras da Prefeitura de BH
+    url: https://prefeitura.pbh.gov.br/noticias/obras-e-infraestrutura
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: bh
+    coleta: "RSS do tema Obras e Infraestrutura (10 últimas). Sem linha fina: o feed põe nela o nome do servidor que publicou."
+    feeds: [https://prefeitura.pbh.gov.br/taxonomy/term/23/feed]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 30
+    intervalo_horas: 5
+    cron: "a cada 6 horas"
+    onda: MVP
+    ativo: true
+
   - id: pbh_noticias
     nome: Notícias da Prefeitura de BH
-    url: https://prefeitura.pbh.gov.br/noticias
-    tipo: html
-    pilares: [politica, cultura]
+    url: https://prefeitura.pbh.gov.br/noticias/governo
+    tipo: rss
+    pilares: [politica]
     instancia: bh
-    coleta: "Raspagem das listas de notícias (há listas por tema e por secretaria)."
-    cron: "0 */6 * * *"
+    coleta: "RSS do tema Governo (10 últimas). Sem linha fina, pelo mesmo motivo. Cada tema tem o seu feed."
+    feeds: [https://prefeitura.pbh.gov.br/taxonomy/term/27/feed]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 30
+    intervalo_horas: 5
+    cron: "a cada 6 horas"
     onda: MVP
+    ativo: true
 
   - id: pbh_agenda_autoridades
     nome: Agenda de autoridades da PBH
@@ -188,6 +209,36 @@ fontes:
     feeds: [https://ofator.com.br/feed/]
     espectro: ""
     cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  # Os termos de uso dos dois pedem autorização para coleta automática; ver docs/decisoes/0006.
+  - id: brazil_journal
+    nome: Brazil Journal
+    url: https://braziljournal.com
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: "RSS (15 últimas), uma vez por dia. Só título, linha fina, link e data."
+    feeds: [https://braziljournal.com/feed/]
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: metro_quadrado
+    nome: Metro Quadrado
+    url: https://metroquadrado.com
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: "Sitemap de notícias (48 h), uma vez por dia. Mercado imobiliário. Sem linha fina."
+    feeds: [https://metroquadrado.com/news-sitemap.xml]
+    formato: sitemap
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
     onda: MVP
     ativo: true
 
@@ -353,6 +404,18 @@ fontes:
     ativo: true
 
   # ---------------- CULTURA ----------------
+  - id: nobel
+    nome: Prêmio Nobel
+    url: https://www.nobelprize.org
+    tipo: api
+    pilares: [cultura]
+    instancia: []   # a tabela `source` não tem a instância mundo
+    coleta: "API oficial, dados livres (CC0): os premiados do ano."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: agenda_bh
     nome: Agenda cultural de BH (Prefeitura)
     url: https://portalbelohorizonte.com.br/eventos
