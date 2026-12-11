@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
@@ -18,6 +18,10 @@ from connectors.http import ClienteEducado  # noqa: E402
 
 SAIDA = RAIZ / "site/src/lib/relevos.json"
 LADRILHOS = "https://elevation-tiles-prod.s3.amazonaws.com/terrarium"
+FRONTEIRA = (
+    "https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR"
+    "?formato=application/vnd.geo+json&qualidade=intermediaria"
+)
 LARGURA, ALTURA = 1600, 420
 CAMADAS = ["longe", "crista", "encosta", "perto"]
 RAIO_DA_TERRA = 6_371_000 * 7 / 6  # com a refração do ar
@@ -87,6 +91,32 @@ def americas():
     return [envolver(p, n) for p, n in ((tudo, 25), (costa, 13), (encosta, 25), (perto, 31))]
 
 
+def brasil():
+    """O Brasil visto do oeste, de Roraima (esquerda) ao Chuí (direita). Fronteira: IBGE."""
+    lats = np.linspace(6.2, -34.2, LARGURA + 1)
+    lons = np.arange(-74.2, -34.2, 0.025)
+    arquivo = pasta / "brasil.json"
+    if not arquivo.exists():
+        arquivo.write_bytes(cliente.obter(FRONTEIRA))
+    mapa = Image.new("1", (len(lons), len(lats)))
+    for feicao in json.loads(arquivo.read_bytes())["features"]:
+        forma = feicao["geometry"]
+        poligonos = forma["coordinates"]
+        for poligono in poligonos if forma["type"] == "MultiPolygon" else [poligonos]:
+            ImageDraw.Draw(mapa).polygon(
+                [((x - lons[0]) / 0.025, (lats[0] - y) / 40.4 * LARGURA) for x, y in poligono[0]],
+                fill=1,
+            )
+    dentro = np.asarray(mapa)
+    h = altitude(lats[:, None], lons[None, :], 6)
+    perfis = np.zeros((4, len(lats)))
+    for i in range(len(lats)):
+        if dentro[i].any():
+            faixa = h[i][dentro[i]]
+            perfis[:, i] = faixa.max(), *np.percentile(faixa, (99, 85, 50))
+    return [alisar(envolver(p, n), 3 * n) for p, n in zip(perfis, (27, 23, 31, 45), strict=True)]
+
+
 def alisar(v, n):
     if n < 2:
         return v
@@ -139,9 +169,11 @@ relevos = json.loads(SAIDA.read_text("utf-8")) if SAIDA.exists() else {}
 minas = panorama(-20.40, -41.99, (60, 128), [(18.5, 45), (12, 18.5), (6, 12), (1.5, 6)], 12, 60)
 relevos["mg"] = tracos(minas, 20, 370)
 
+relevos["br"] = tracos(brasil(), 20, 370, (1, 1, 1, 1), minimo=0)
+
 # Corcovado, com o Pão de Açúcar à esquerda e a Tijuca à direita, visto de Niterói.
 rio = panorama(-22.906, -43.115, (196, 276), [(13.5, 30), (9, 13.5), (5.2, 9), (3.2, 5.2)], 13)
-relevos["br"] = tracos(rio, 20, 360, (3, 1, 3, 5), minimo=0)
+relevos["rio"] = tracos(rio, 20, 360, (3, 1, 3, 5), minimo=0)
 
 relevos["mundo"] = tracos(americas(), 20, 385, (1, 1, 1, 1), minimo=0)
 

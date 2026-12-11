@@ -17,6 +17,11 @@ function lerEndereco() {
   return { eixo, onde: onde in matriz[eixo] ? onde : 'bh' };
 }
 
+/** O CSS faz o resto: o relevo que sai desce e o que entra sobe. */
+function mostrarRelevo(qual: string) {
+  for (const r of relevos) r.classList.toggle('de-pe', r.dataset.relevo === qual);
+}
+
 function mostrar({ eixo, onde }: typeof atual) {
   const trocouDeEixo = eixo !== atual.eixo;
   const trocouDeLugar = onde !== atual.onde;
@@ -29,8 +34,7 @@ function mostrar({ eixo, onde }: typeof atual) {
     pegar('[data-total]', secao).textContent = String(matriz[secao.dataset.eixo!][onde]);
   }
   marcar(instancias, (b) => b.dataset.instancia === onde);
-  // O CSS faz o resto: o relevo que sai desce e o que entra sobe.
-  for (const r of relevos) r.classList.toggle('de-pe', r.dataset.relevo === onde);
+  if (trocouDeLugar) mostrarRelevo(onde);
   const em = instancias.find((b) => b.dataset.instancia === onde)!.dataset.em!;
   for (const el of todos('h2 [data-em]')) el.textContent = em;
   for (const link of todos<HTMLAnchorElement>('.topo [data-ir]')) {
@@ -68,6 +72,11 @@ for (const botao of instancias) {
     ir({ ...atual, onde: botao.dataset.instancia! }, { rolar: scrollY > barra.offsetTop }),
   );
 }
+// Escondido: o duplo clique em "Brasil" troca o relevo do país pelo do Rio, e de volta.
+instancias.find((b) => b.dataset.instancia === 'br')!.addEventListener('dblclick', () => {
+  const noRio = pegar('[data-relevo="rio"]').classList.contains('de-pe');
+  mostrarRelevo(noRio ? 'br' : 'rio');
+});
 for (const link of todos<HTMLAnchorElement>('.topo nav a')) {
   link.addEventListener('click', (e) => {
     e.preventDefault();

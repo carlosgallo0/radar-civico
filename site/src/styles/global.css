@@ -247,6 +247,11 @@ a {
   inset: auto 0 0;
   width: 100%;
   height: 56%;
+  pointer-events: none;
+}
+/* Só a montanha sente o mouse; o céu em volta, não. */
+.serra.de-pe path {
+  pointer-events: auto;
 }
 /* Ao trocar de instância, o relevo que sai cai depressa e o que entra sobe devagar. */
 .serra svg {
@@ -289,7 +294,7 @@ a {
   --espera: 0.21s;
   fill: light-dark(#123b80, #0f2148);
 }
-/* Os nomes: para quem estiver muito atento. */
+/* Os nomes: só para quem passa o mouse sobre o relevo. */
 .serra i {
   position: absolute;
   bottom: 7px;
@@ -302,13 +307,13 @@ a {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.15s,
-    visibility 0s 0.15s;
+    opacity 0.2s,
+    visibility 0s 0.2s;
 }
-.serra.de-pe i {
+.serra.de-pe:hover i {
   opacity: 0.75;
   visibility: visible;
-  transition: opacity 0.6s 0.8s;
+  transition: opacity 0.3s;
 }
 .capa-texto {
   position: relative;
@@ -412,6 +417,7 @@ h1 {
   border: 0;
   padding: 4px 16px;
   white-space: nowrap;
+  touch-action: manipulation; /* no celular, dois toques não dão zoom */
 }
 .instancias [aria-pressed='true'] {
   background: var(--tinta);
@@ -1181,7 +1187,8 @@ i.lei {
     left: -55%;
     height: 50%;
   }
-  /* As Américas aparecem de ponta a ponta. */
+  /* O Brasil e as Américas aparecem de ponta a ponta. */
+  [data-relevo='br'],
   [data-relevo='mundo'] {
     width: 100%;
     left: 0;

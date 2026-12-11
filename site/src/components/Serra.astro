@@ -7,11 +7,19 @@ import relevos from '../lib/relevos.json';
 // De trás para a frente. Cada camada é um svg à parte: assim a placa de vídeo anima sem redesenhar.
 const camadas = ['longe', 'crista', 'encosta', 'perto'] as const;
 
-/** Os nomes ao pé do relevo e onde ficam, em % da largura. */
+/** Os nomes ao pé do relevo, vistos ao passar o mouse, e onde ficam, em % da largura. */
 const nomes: Record<keyof typeof relevos, [nome: string, x: number, xNoCelular?: number][]> = {
   bh: [['Serra do Curral', 47]],
   mg: [['Pico da Bandeira', 60]],
   br: [
+    ['Pico da Neblina', 13.3],
+    ['Amazônia', 25, 31],
+    ['Chapada Diamantina', 48, 54],
+    ['Mantiqueira', 70.5, 77],
+    ['Pampa', 93, 93],
+  ],
+  // Escondido: aparece com um duplo clique em "Brasil".
+  rio: [
     ['Pão de Açúcar', 31, 34.5],
     ['Corcovado', 58.6],
   ],
