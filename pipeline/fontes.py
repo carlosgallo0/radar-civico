@@ -17,6 +17,7 @@ from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.feeds import ConectorFeeds
 from connectors.http import ClienteEducado
 from connectors.inmet import ConectorInmet
+from connectors.nobel import ConectorNobel
 from connectors.palacio_artes import ConectorPalacioArtes
 
 CATALOGO = Path(__file__).parent.parent / "docs" / "fontes_iniciais.yaml"
@@ -46,6 +47,7 @@ class Fonte(BaseModel):
     formato: Literal["rss", "sitemap"] = "rss"
     secoes: list[str] = []
     max_dias_sem_novidade: int = 7
+    sem_linha_fina: bool = False
 
 
 def carregar(caminho: Path = CATALOGO) -> list[Fonte]:
@@ -64,6 +66,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "cineart": ConectorCineart,
         "palacio_artes": ConectorPalacioArtes,
         "cine_santa_tereza": ConectorCineSantaTereza,
+        "nobel": ConectorNobel,
         "inmet": ConectorInmet,
     }
     if fonte.id in proprios:
@@ -80,6 +83,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
             formato=fonte.formato,
             secoes=fonte.secoes,
             max_dias_sem_novidade=fonte.max_dias_sem_novidade,
+            sem_linha_fina=fonte.sem_linha_fina,
         )
     raise ValueError(f"A fonte {fonte.id} está ativa, mas não tem conector")
 
