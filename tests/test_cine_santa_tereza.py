@@ -30,6 +30,7 @@ def test_sessoes():
         ("Um Conto - Os Fantasmas", "2026-12-16", "16:30"),
         ("Primeiro e mais 1", "2027-01-03", "16:00"),
     ]
+    assert [s["ano"] for s in sessoes] == [2023, None, None]
     assert sessoes[0]["gratis"] and sessoes[0]["local"] == "Cine Santa Tereza"
 
 

@@ -1,7 +1,7 @@
 name: Site
 on:
   pull_request:
-    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/cartazes.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", ".github/workflows/site.yml"]
   workflow_run:
     workflows: [Coleta]
     branches: [main]
@@ -36,6 +36,7 @@ jobs:
       - name: Baixar e reduzir as fotos
         env:
           CONTATO_COLETA: ${{ secrets.CONTATO_COLETA }}
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }} # sem ele, os filmes ficam com fotos gerais
         run: uv run --no-sync python -m pipeline.fotos
       # Mesmo se outra montagem cancelar esta: o que já foi baixado serve para ela.
       - if: ${{ always() }}

@@ -93,14 +93,14 @@ def grupo_do_lugar(nome: str | None) -> str:
     return next(achados, "outros")
 
 
-def _chave(titulo: str) -> str:
+def simplificar(titulo: str) -> str:
     sem_acento = unicodedata.normalize("NFD", titulo.lower())
     return re.sub(r"[^a-z0-9]", "", sem_acento)
 
 
 def _palavras(titulo: str) -> tuple[str, ...]:
     """Para ver que "Turnê: Corrida 8" e "Corrida - Turnê 8" são a mesma coisa."""
-    return tuple(sorted(filter(None, map(_chave, re.split(r"[\W_]+", titulo)))))
+    return tuple(sorted(filter(None, map(simplificar, re.split(r"[\W_]+", titulo)))))
 
 
 _REVEILLON = re.compile(r"\br[ée]veillon\b", re.I)
@@ -134,6 +134,7 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             "gratis": e["gratis"],
             "atencao": linha["sumiu"] or bool(_CANCELADO.search(e["titulo"])),
             "url": linha["url"],
+            "ano": e.get("ano"),
             **foto(e),
         }
         chave = (_palavras(titulo), inicio)
@@ -163,7 +164,7 @@ def _mesmo_evento(a: dict[str, Any], b: dict[str, Any]) -> bool:
     """Mesma casa e mesmo dia, com a mesma hora ou um título dentro do outro."""
     if (a["casa"], a["inicio"]) != (b["casa"], b["inicio"]):
         return False
-    um, outro = _chave(a["titulo"]), _chave(b["titulo"])
+    um, outro = simplificar(a["titulo"]), simplificar(b["titulo"])
     return (a["hora"] is not None and a["hora"] == b["hora"]) or um in outro or outro in um
 
 
@@ -181,11 +182,11 @@ def juntar_palacio(
     visto = max((linha["payload"]["visto"] for linha in linhas), default="")
     if visto < (hoje - timedelta(days=7)).isoformat():
         return eventos
-    conhecidos = [_chave(e["titulo"]) for e in eventos if e["casa"] == "Palácio das Artes"]
+    conhecidos = [simplificar(e["titulo"]) for e in eventos if e["casa"] == "Palácio das Artes"]
     novos = []
     for linha in linhas:
         p = linha["payload"]
-        chave = _chave(p["titulo"])
+        chave = simplificar(p["titulo"])
         if p["visto"] != visto or any(c in chave or chave in c for c in conhecidos):
             continue
         tipos = (_CATEGORIAS_DO_PALACIO.get(c) for c in p["categorias"])
@@ -274,19 +275,19 @@ def juntar_filmes(
     juntos = [{**f, "casas": []} for f in filmes]
     for casa_, dela in independentes.items():
         for filme in dela:
-            igual = next((f for f in juntos if _mesmo_filme(f["titulo"], filme["titulo"])), None)
+            igual = next((f for f in juntos if mesmo_filme(f["titulo"], filme["titulo"])), None)
             if igual is None:
                 juntos.append({**filme, "casas": [casa_]})
             elif casa_ not in igual["casas"]:
                 igual["casas"].append(casa_)
                 if not igual["foto"]:
                     igual |= {c: filme[c] for c in ("foto", "credito")}
-    return sorted(juntos, key=lambda f: (f["estreia"] or "", _chave(f["titulo"])))
+    return sorted(juntos, key=lambda f: (f["estreia"] or "", simplificar(f["titulo"])))
 
 
-def _mesmo_filme(a: str, b: str) -> bool:
+def mesmo_filme(a: str, b: str) -> bool:
     """Ignora o subtítulo e o que está entre parênteses: "Shrek (Relançamento)" é "Shrek"."""
-    um, outro = sorted((_chave(re.sub(r"\(.*?\)", "", t)) for t in (a, b)), key=len)
+    um, outro = sorted((simplificar(re.sub(r"\(.*?\)", "", t)) for t in (a, b)), key=len)
     return um == outro or (len(um) >= 7 and outro.startswith(um))
 
 
@@ -308,7 +309,8 @@ def preparar_filmes(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, 
                 "classificacao": f["classificacao"],
                 "estreia": f["estreia"] if futura else None,
                 "url": linha["url"],
+                "ano": f.get("ano"),
                 **foto(f),
             }
         )
-    return sorted(filmes, key=lambda f: (f["estreia"] or "", _chave(f["titulo"])))
+    return sorted(filmes, key=lambda f: (f["estreia"] or "", simplificar(f["titulo"])))

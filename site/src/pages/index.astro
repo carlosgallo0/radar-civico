@@ -14,6 +14,9 @@ import Serra from '../components/Serra.astro';
 import { fotos } from '../lib/fotos';
 import { daSemana, eixos, gruposDeFontes, instancias, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
 
+// O TMDB pede o logo e o aviso em quem usa os cartazes dele.
+const temTmdb = [...radar.filmes, ...radar.eventos].some((i) => i.foto && i.credito === 'Cartaz: TMDB');
+
 const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
 
 const comLeis = [...new Set(radar.leis.map((l) => l.lugar as string))];
@@ -232,6 +235,19 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           Américas vistas do Pacífico, do Alasca à Terra do Fogo (relevo: Terrain Tiles, Mapzen/AWS; fronteira: IBGE).
         </p>
       </div>
+      {
+        temTmdb && (
+          <p class="tmdb">
+            <a href="https://www.themoviedb.org" target="_blank" rel="noopener">
+              <img src="/tmdb.svg" alt="TMDB" width="108" height="14" loading="lazy" />
+            </a>
+            <span>
+              Parte dos cartazes de filmes vem do TMDB. Este site usa o TMDB e as APIs do TMDB, mas não é
+              endossado, certificado nem de outra forma aprovado pelo TMDB.
+            </span>
+          </p>
+        )
+      }
       <details>
         <summary>Créditos das fotos</summary>
         <p>
