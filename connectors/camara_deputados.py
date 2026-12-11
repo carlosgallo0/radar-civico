@@ -22,8 +22,9 @@ from connectors.leis import RespostaInesperada, criar_item, montar_texto
 API = "https://dadosabertos.camara.leg.br/api/v2"
 PORTAL = "https://www.camara.leg.br"
 
-# sigla → quantos buscar. Chegam uns 30 projetos de lei por dia de trabalho.
-PROJETOS = {"PL": 50, "PLP": 5, "PEC": 5, "MPV": 5}
+# sigla → quantos buscar. Chegam uns 30 projetos de lei por dia de trabalho, e cada um pede dois
+# acessos: mais que isso não cabe no limite de tempo da coleta.
+PROJETOS = {"PL": 35, "PLP": 3, "PEC": 3, "MPV": 3}
 NORMAS = {
     "LEI": "Lei Ordinária",
     "LCP": "Lei Complementar",

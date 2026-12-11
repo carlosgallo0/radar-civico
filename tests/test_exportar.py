@@ -131,3 +131,19 @@ def test_nobel_so_do_ultimo_ano_com_literatura_na_frente():
     nobel = [premio(2025, "Literatura"), premio(2026, "Física"), premio(2026, "Literatura")]
     nomes = [(p["ano"], p["categoria"]) for p in exportar.preparar_nobel(nobel)]
     assert nomes == [(2026, "Literatura"), (2026, "Física")]
+
+
+def test_registro_estragado_nao_derruba_o_site():
+    boa = {"source_id": "o_fator", "titulo": "BH", "linha_fina": None, "url": "https://x.example/a",
+           "publicado_em": AGORA, "instancias": ["bh"]}  # fmt: skip
+    estragada = {**boa, "titulo": None}
+    vazio = [{"url": "https://x.example/b", "payload": {}, "fonte": "almg", "sumiu": False}]
+    leis = [*vazio, linha(url="https://x.example/lei")]
+    dados = exportar.montar(
+        [estragada, boa], leis, vazio, vazio, {"Cinema": vazio}, vazio, vazio, [], AGORA,
+        vazio, vazio,
+    )  # fmt: skip
+    assert [n["url"] for n in dados["noticias"]] == ["https://x.example/a"]
+    assert [x["url"] for x in dados["leis"]] == ["https://x.example/lei"]
+    partes = ("eventos", "filmes", "previsao", "nobel")
+    assert [dados[p] for p in partes] == [[], [], [], []]
