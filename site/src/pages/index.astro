@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Agenda from '../components/Agenda.astro';
+import Contas from '../components/Contas.astro';
 import Executivo from '../components/Executivo.astro';
 import Leis from '../components/Leis.astro';
 import Noticias from '../components/Noticias.astro';
@@ -170,7 +171,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                     <Leis />
                   </div>
                   <p class="sub" data-onde="bh">
-                    Os projetos e as votações dos vereadores ainda não entram aqui; por enquanto, só as notícias.
+                    Os projetos e as votações dos vereadores ainda não entram aqui.
                   </p>
                   {radar.executivo.length > 0 && (
                     <div data-onde="bh">
@@ -178,8 +179,16 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                     </div>
                   )}
                   <p class="sub" data-onde="br" hidden>
-                    Os projetos e as leis do Congresso ainda não entram aqui; por enquanto, só as notícias.
+                    Os projetos e as leis do Congresso ainda não entram aqui.
                   </p>
+                  {(['bh', 'mg', 'br'] as const).map(
+                    (onde) =>
+                      radar.contas[onde] && (
+                        <div data-onde={onde} hidden={onde !== 'bh'}>
+                          <Contas onde={onde} />
+                        </div>
+                      ),
+                  )}
                 </Fragment>
               )}
               {e.id === 'cultura' && (
