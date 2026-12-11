@@ -28,7 +28,7 @@ export interface Imagem {
   mini: string;
   grande: string;
   credito: string;
-  /** De 0 a 1: que pedaço da foto a faixa mostra enquanto está fechada. */
+  /** De 0 a 1: que pedaço da foto aparece na fatia. */
   corte: number;
 }
 
