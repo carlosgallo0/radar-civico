@@ -1258,6 +1258,10 @@ i.lei {
     border-bottom: 1px solid var(--linha);
   }
 }
+/* O calendário fica preso só enquanto há agenda ao lado dele. */
+.agenda-margem {
+  align-self: stretch;
+}
 @media (min-width: 1240px) {
   .agenda-grade {
     grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
@@ -1403,21 +1407,183 @@ i.lei {
   color: var(--sobre-tom);
   font-weight: 600;
 }
-/* Duas colunas; se um dos lados some com o filtro, o outro ocupa tudo. */
+/* O filtro que mais importa tem cara de ingresso. */
+.ingresso {
+  display: inline-block;
+  margin-top: 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  user-select: none;
+  --canhoto: 92px;
+  --furo: 8px;
+}
+.ingresso input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ingresso:has(:focus-visible) {
+  outline: 3px solid var(--tom);
+  outline-offset: 3px;
+}
+.papel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
+  padding-right: 20px;
+  border-radius: 12px;
+  background: var(--lombo);
+  color: var(--sobre-lombo);
+  /* Os dois furinhos na linha de destacar. */
+  mask:
+    radial-gradient(circle at var(--canhoto) 0, #0000 var(--furo), #000 calc(var(--furo) + 0.5px)),
+    radial-gradient(circle at var(--canhoto) 100%, #0000 var(--furo), #000 calc(var(--furo) + 0.5px));
+  mask-composite: intersect;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.ingresso:hover .papel {
+  background: light-dark(#ffc83a, #eab02a);
+}
+.ingresso input:checked + .papel {
+  background: light-dark(#0b6e4f, #3fd69a);
+  color: light-dark(#fff, #06281c);
+}
+.canhoto {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: var(--canhoto);
+  border-right: 2px dashed color-mix(in srgb, currentColor 55%, transparent);
+  font: 600 28px/1 var(--titulos);
+  white-space: nowrap;
+}
+.papel b {
+  display: block;
+  font: 600 22px/1.15 var(--titulos);
+}
+.papel small {
+  font-size: 14px;
+}
+.papel svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  padding: 4px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.papel path {
+  opacity: 0;
+}
+.ingresso input:checked + .papel path {
+  opacity: 1;
+}
+.casas {
+  margin-top: 10px;
+  padding-left: 14px;
+  border-left: 4px solid var(--tom);
+}
+.casas button {
+  min-height: 38px;
+  padding-block: 4px;
+  background: var(--cartao);
+  font-weight: 500;
+}
+/* No celular, cada linha de botões corre para o lado em vez de empilhar. */
+@media (max-width: 760px) {
+  .corrida {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -16px;
+    padding: 4px 16px;
+  }
+  .corrida button {
+    flex: none;
+  }
+  .casas {
+    border-left: 0;
+  }
+}
+.grupos {
+  grid-column: 1 / -1;
+}
+.grupos .resto:last-child {
+  border-bottom: 1px solid var(--linha);
+}
+.grupos summary {
+  min-height: 56px;
+}
+.feeds .grupos .lista {
+  margin-bottom: 16px;
+}
+.feeds .grupos .lista ul {
+  max-height: none;
+  border: 0;
+}
 @media (min-width: 900px) {
-  .cinemas {
+  .grupos .lista ul {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+}
+.cinemas {
+  padding-top: clamp(20px, 2.5vw, 32px);
+  border-top: 3px solid var(--tom);
+}
+.cinemas h3 {
+  font-size: 32px;
+  margin-bottom: 20px;
+}
+.salas {
+  display: grid;
+  gap: 28px;
+}
+/* Ao lado do calendário, sem as listas da agenda. */
+.agenda-grade:has(.feeds[hidden]) .cinemas {
+  padding-top: 0;
+  border-top: 0;
+}
+@media (min-width: 1240px) {
+  .cinemas {
+    grid-column: 1 / -1;
+  }
+  .agenda-grade:has(.feeds[hidden]) .cinemas {
+    grid-column: 2;
+  }
+}
+/* Colunas iguais; se uma some com o filtro, as outras ocupam tudo. */
+@media (min-width: 900px) {
+  .salas {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     gap: clamp(28px, 4vw, 56px);
     align-items: start;
   }
 }
+/* Espremido ao lado do calendário, o cinema põe as sessões em cima e os filmes embaixo. */
 @media (min-width: 1240px) {
-  .filmes ul {
-    display: grid;
+  .agenda-grade:has(.feeds[hidden]) .salas {
+    grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
+    > :has(#lista-sessoes) {
+      grid-column: 1 / -1;
+    }
+    #lista-sessoes ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 40px;
+    }
   }
 }
 

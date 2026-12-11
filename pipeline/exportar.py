@@ -202,10 +202,14 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
-    """O que a fonte disse por último sobre cada página, e se a página sumiu de lá."""
+    """O que a fonte disse por último sobre cada página, e se a página sumiu de lá.
+
+    `comecou` é o dia de começo que a fonte já informou, agora ou antes.
+    """
     return cur.execute(
         """
         select distinct on (r.url) r.url, r.payload,
+               max(r.payload ->> 'inicio') over (partition by r.url) as comecou,
                coalesce(i.atualizado_em < ultima.inicio, false) as sumiu
         from civico.raw_item r
         left join civico.item i on i.source_id = r.source_id and i.url = r.url
@@ -272,7 +276,7 @@ def montar(
         "emendas": emendas.preparar(pix),
         "gasto": gasto.preparar(pagamentos),
         "leis": escolher_leis(leis),
-        "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
+        "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),
         "previsao": preparar_previsao(previsao, hoje),
         "filmes": cultura.juntar_filmes(
             cultura.preparar_filmes(filmes, hoje),

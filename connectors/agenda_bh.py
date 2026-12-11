@@ -10,18 +10,23 @@ from collections.abc import Iterator
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlencode, urljoin
 
+import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from selectolax.lexbor import LexborNode as Node
 
 from connectors.base import Item, RawItem
+from connectors.datas import dias_da_semana
 from connectors.feeds import LIMITE_LINHA_FINA, texto_limpo
-from connectors.http import ClienteEducado
+from connectors.http import ClienteEducado, ColetaNaoPermitida
 from connectors.imagens import foto_do_bloco
 
 PORTAL = "https://portalbelohorizonte.com.br"
 BRASILIA = timezone(timedelta(hours=-3))
 JANELA = timedelta(days=90)
+SEMANA = timedelta(days=7)
 MAXIMO_DE_PAGINAS = 40
+# Temporadas cuja página é aberta para saber em que dias da semana acontecem.
+MAXIMO_DE_TEMPORADAS = 25
 GRATUITO = {"field_entrada_social_value[Gratuito]": "Gratuito"}
 
 _DIA = r"(Hoje|Amanhã|\d{2}/\d{2}/\d{4})"
@@ -47,6 +52,7 @@ class ConectorAgendaBH:
         if not eventos:
             raise AgendaMudou("Nenhum evento na agenda")
         gratuitos = self._buscar(hoje, GRATUITO).keys()
+        self._ler_temporadas(eventos)
         return [
             RawItem(source_id=self.name, url=url, payload={**e, "gratis": url in gratuitos})
             for url, e in eventos.items()
@@ -62,6 +68,17 @@ class ConectorAgendaBH:
                 url=raw.url,
             )
         ]
+
+    def _ler_temporadas(self, eventos: dict[str, dict]) -> None:
+        """Uma peça fica semanas em cartaz sem ter sessão todo dia: só a página dela diz quando."""
+        temporadas = [url for url, e in eventos.items() if _e_temporada(e)]
+        for url in temporadas[:MAXIMO_DE_TEMPORADAS]:
+            try:
+                pagina = self._cliente.obter(url).decode("utf-8", "replace")
+            except (httpx.HTTPError, ColetaNaoPermitida):
+                continue  # sem os dias, o site manda conferir
+            if dias := ler_dias(HTMLParser(pagina)):
+                eventos[url]["dias"] = dias
 
     def _buscar(self, hoje: date, filtro: dict[str, str] | None = None) -> dict[str, dict]:
         consulta = {
@@ -79,6 +96,20 @@ class ConectorAgendaBH:
             if pagina >= ultima_pagina(html):
                 break
         return eventos
+
+
+def _e_temporada(evento: dict) -> bool:
+    if evento["formato"] in ("exposicao", "salao") or "programação" in evento["titulo"].lower():
+        return False
+    if evento["inicio"] is None:
+        return True
+    return date.fromisoformat(evento["fim"]) - date.fromisoformat(evento["inicio"]) >= SEMANA
+
+
+def ler_dias(html: HTMLParser) -> list[int]:
+    """Os dias da semana, do campo em que o portal explica os horários."""
+    campo = html.css_first(".business-hours .field--name-field-data-adicional")
+    return dias_da_semana(campo.text()) if campo else []
 
 
 def ultima_pagina(html: HTMLParser) -> int:
