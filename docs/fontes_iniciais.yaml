@@ -9,7 +9,8 @@
 # ativo: true = a nuvem coleta esta fonte. Para pausar uma fonte, troque para false.
 # pago: true | false (preencher à mão)
 # intervalo_horas: pula a rodada se a última coleta boa for mais nova que isso (padrão: 5).
-# feeds, formato (rss | sitemap), secoes, max_dias_sem_novidade: usados pelo conector de notícias.
+# feeds, formato (rss | sitemap), secoes, max_dias_sem_novidade, pular_categorias e
+# pode_vir_vazio: usados pelo conector de notícias.
 
 fontes:
 
@@ -308,6 +309,130 @@ fontes:
     intervalo_horas: 20
     espectro: ""
     cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: bhaz
+    nome: BHAZ
+    url: https://bhaz.com.br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: [bh, mg]
+    coleta: "Sitemap de notícias (48 h). Sem linha fina: no RSS, ela é um pedaço do texto. Fora das seções abaixo há vida de famosos e apelos de família, com dados de gente comum."
+    feeds: [https://bhaz.com.br/sitemap-news.xml]
+    formato: sitemap
+    secoes: [noticias, guia-bhaz, colunas, seguranca-e-justica]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: almg_noticias
+    nome: Assembleia de MG (notícias)
+    url: https://www.almg.gov.br/comunicacao/noticias/
+    tipo: rss
+    pilares: [politica]
+    instancia: mg
+    coleta: "RSS: só as notícias de ontem e de hoje. No fim de semana e no recesso, pode vir vazio."
+    feeds: [https://www.almg.gov.br/rss]
+    pode_vir_vazio: true
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: fjp
+    nome: Fundação João Pinheiro
+    url: https://fjp.mg.gov.br
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: mg
+    coleta: "RSS (48 últimas): PIB, comércio exterior e estudos de Minas. Publica pouco, e quase nada em ano de eleição."
+    feeds: [https://fjp.mg.gov.br/feed/]
+    sem_linha_fina: true   # começa por "Belo Horizonte, 4 de dezembro" e jogaria tudo em BH
+    max_dias_sem_novidade: 150
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: obs_mineracao
+    nome: Observatório da Mineração
+    url: https://observatoriodamineracao.com.br
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: br
+    coleta: "RSS (10 últimas). Permite republicar, com crédito. Sem linha fina: o feed põe nela um pedaço do texto."
+    feeds: [https://observatoriodamineracao.com.br/feed/]
+    sem_linha_fina: true
+    pular_categorias: [English]
+    max_dias_sem_novidade: 45
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: reporter_brasil
+    nome: Repórter Brasil
+    url: https://reporterbrasil.org.br
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: br
+    coleta: "RSS (10 últimas). Licença aberta. Trabalho, cadeias produtivas e direitos. Ficam de fora as versões em inglês e os anexos."
+    feeds: [https://reporterbrasil.org.br/feed/]
+    pular_categorias: [English, Anexos & Posicionamentos]
+    max_dias_sem_novidade: 30
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: agencia_publica
+    nome: Agência Pública
+    url: https://apublica.org
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: br
+    coleta: "RSS (10 últimas). Investigação. Permite republicar, com crédito."
+    feeds: [https://apublica.org/feed/]
+    max_dias_sem_novidade: 30
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  # Os dois olham a cidade de lados diferentes: o primeiro é liberal, o segundo, crítico ao mercado.
+  - id: caos_planejado
+    nome: Caos Planejado
+    url: https://caosplanejado.com
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: "RSS (10 últimas): urbanismo. Termos de uso não encontrados; o robots.txt permite."
+    feeds: [https://caosplanejado.com/feed/]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: labcidade
+    nome: LabCidade (USP)
+    url: https://www.labcidade.fau.usp.br
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: "RSS (10 últimas): moradia e direito à cidade. Sem linha fina: vem cortada. Ficam de fora as vagas de bolsista e as entrevistas a outros veículos."
+    feeds: [https://www.labcidade.fau.usp.br/feed/]
+    sem_linha_fina: true
+    pular_categorias: [Trabalhe Conosco, Na mídia]
+    max_dias_sem_novidade: 60
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
     onda: MVP
     ativo: true
 

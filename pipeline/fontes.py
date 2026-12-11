@@ -59,6 +59,8 @@ class Fonte(BaseModel):
     secoes: list[str] = []
     max_dias_sem_novidade: int = 7
     sem_linha_fina: bool = False
+    pular_categorias: list[str] = []
+    pode_vir_vazio: bool = False
 
 
 def carregar(caminho: Path = CATALOGO) -> list[Fonte]:
@@ -104,6 +106,8 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
             max_dias_sem_novidade=fonte.max_dias_sem_novidade,
             ler_foto=LEITORES.get(fonte.id),
             sem_linha_fina=fonte.sem_linha_fina,
+            pular_categorias=fonte.pular_categorias,
+            pode_vir_vazio=fonte.pode_vir_vazio,
         )
     raise ValueError(f"A fonte {fonte.id} está ativa, mas não tem conector")
 

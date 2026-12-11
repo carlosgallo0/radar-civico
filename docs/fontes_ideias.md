@@ -6,19 +6,11 @@ Testadas em 11/12/2026, com o leitor do projeto e respeitando o robots.txt. **O 
 
 | Fonte | O que traz | Eixo e instância | Observação |
 |---|---|---|---|
-| BHAZ | Cotidiano da cidade, rolês | Economia e Cultura, BH | Muito volume; parte é entretenimento |
-| Assembleia de MG (notícias) | O que foi votado | Política, Minas | Pública |
 | Agência Câmara e Agência Senado | O que foi votado, explicado | Política, Brasil | Públicas |
-| Fundação João Pinheiro | PIB, comércio exterior e estudos de Minas | Economia, Minas | Pública; baixo volume |
 | Agência IBGE | Cada pesquisa nova, explicada | Economia, Brasil | Pública |
 | Banco Central (notas) | Copom, crédito | Economia, Brasil | Público |
 | Defensoria Pública de MG | Direitos, mutirões | Política, Minas | Pública |
-| Observatório da Mineração | Mineração, com foco em Minas | Economia, Minas e Brasil | Permite republicar, com crédito |
-| Repórter Brasil | Trabalho, trabalho escravo, cadeias produtivas | Economia, Brasil | Licença aberta; cobre a lacuna "trabalho e classes sociais" |
-| Agência Pública | Investigação | Política, Brasil | Licença aberta |
 | The Conversation Brasil | Pesquisadores explicam | Todos, Brasil e Mundo | Permite trecho com link |
-| Caos Planejado | Cidade, moradia, mobilidade | Economia, Brasil | Urbanismo liberal |
-| LabCidade (USP) | Moradia, despejos, tarifa zero | Economia, Brasil | Urbanismo crítico; par do Caos Planejado |
 | ArchDaily Brasil | Arquitetura | Cultura, Mundo | Termos por ler |
 | Projeto Colabora | Clima e desigualdade | Economia, Brasil | Termos por ler |
 | ((o))eco | Meio ambiente | Economia, Brasil | Termos por ler |
