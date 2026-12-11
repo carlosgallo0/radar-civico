@@ -12,6 +12,7 @@ def test_catalogo_valido():
         "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma",
         "camara_deputados", "senado",
         "brazil_journal", "metro_quadrado", "pbh_obras", "pbh_noticias", "nobel", "inmet",
+        "siconfi",
     }  # fmt: skip
 
 

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Agenda from '../components/Agenda.astro';
+import Contas from '../components/Contas.astro';
 import Executivo from '../components/Executivo.astro';
 import Leis from '../components/Leis.astro';
 import Noticias from '../components/Noticias.astro';
@@ -174,13 +175,21 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                   </div>
                   {['bh', 'mg', 'br'].filter((l) => !comLeis.includes(l)).map((l) => (
                     <p class="sub" data-onde={l} hidden={l !== 'bh'}>
-                      As leis daqui ainda não foram coletadas; por enquanto, só as notícias.
+                      As leis daqui ainda não foram coletadas.
                     </p>
                   ))}
                   {radar.executivo.length > 0 && (
                     <div data-onde="bh">
                       <Executivo />
                     </div>
+                  )}
+                  {(['bh', 'mg', 'br'] as const).map(
+                    (onde) =>
+                      radar.contas[onde] && (
+                        <div data-onde={onde} hidden={onde !== 'bh'}>
+                          <Contas onde={onde} />
+                        </div>
+                      ),
                   )}
                 </Fragment>
               )}

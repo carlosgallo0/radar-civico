@@ -129,6 +129,17 @@ Fontes pendentes:
 - [ ] Apelido ou título mais claro para uma lei (seção 5)
 - [ ] Mudanças de 2027: nova Mesa Diretora e suplentes que assumem
 
+### Contas públicas
+
+Quanto cada governo arrecada, gasta e deve, em BH, em Minas e no Brasil. Um clique abre o detalhe. Fonte: Siconfi, do Tesouro, que atualiza a cada dois meses (folha e dívida, a cada quatro).
+
+- [x] **Primeira fase**: termômetro do orçamento, para onde foi o dinheiro, investimento, folha contra o limite e dívida
+- [ ] **Segunda fase, tempo e origem**: de onde veio o dinheiro (impostos, repasses, empréstimos); rombo da previdência; "de cada R$ 100"; histórico corrigido pela inflação; dívida do Brasil em % do PIB (Banco Central)
+- [ ] **Terceira fase, seguir o dinheiro**: repasses da União para Minas e BH; emendas Pix (a API do Transferegov respondeu); BH contra outras capitais
+- [ ] **Quarta fase, lupa em BH**: gasto diário e maiores fornecedores. O arquivo da Prefeitura tem 225 MB por ano, acima do limite do nosso leitor
+- [ ] Demais emendas (federais, estaduais e de vereadores): falta fonte. O Portal da Transparência barra robôs, o portal de dados de Minas não permite usar a API e o da Prefeitura não tem
+- [ ] Uma vez por ano: atualizar a população em `pipeline/contas.py`
+
 ## 4. Economia, espaço e vida
 
 O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no espaço, o que acontece. Não é feito só de notícias.

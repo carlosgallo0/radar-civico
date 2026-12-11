@@ -23,6 +23,7 @@ from connectors.inmet import ConectorInmet
 from connectors.nobel import ConectorNobel
 from connectors.palacio_artes import ConectorPalacioArtes
 from connectors.senado import ConectorSenado
+from connectors.siconfi import ConectorSiconfi
 
 CATALOGO = Path(__file__).parent.parent / "docs" / "fontes_iniciais.yaml"
 
@@ -74,6 +75,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "cine_santa_tereza": ConectorCineSantaTereza,
         "nobel": ConectorNobel,
         "inmet": ConectorInmet,
+        "siconfi": ConectorSiconfi,
     }
     if fonte.id in proprios:
         return proprios[fonte.id](fonte.id, cliente)

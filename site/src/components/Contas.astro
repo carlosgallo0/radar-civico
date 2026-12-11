@@ -1,0 +1,207 @@
+---
+// As contas de um governo. Tudo abre e fecha sem script: <details> e :has() no CSS.
+import { dinheiro, porcento, radar, type Contas } from '../lib/dados';
+
+interface Props {
+  onde: keyof Contas;
+}
+const { onde } = Astro.props;
+const { orcamento, areas, folha, divida } = radar.contas[onde]!;
+
+const TOPO = 6;
+const governo = { bh: 'da Prefeitura', mg: 'do governo de Minas', br: 'do governo federal' }[onde];
+const uniao = onde === 'br';
+
+const maior = (lista: { valor: number }[]) => Math.max(...lista.map((a) => a.valor));
+const escala = `--com:${maior(areas)};--sem:${maior(areas.filter((a) => !a.divida))}`;
+const blocos = [areas.slice(0, TOPO), areas.slice(TOPO)].filter((b) => b.length > 0);
+
+const variacao = (agora: number, antes: number) => {
+  const p = Math.round((agora / antes - 1) * 100);
+  if (p === 0) return `igual a ${orcamento.ano - 1}`;
+  return `${Math.abs(p)}% ${p > 0 ? 'a mais' : 'a menos'} que em ${orcamento.ano - 1}`;
+};
+const receita = orcamento.linhas[0].realizado;
+const vendeuMuito = orcamento.venda_de_bens > receita * 0.05;
+
+const situacao =
+  folha.percentual > folha.maximo
+    ? { alerta: true, texto: 'Acima do limite máximo.' }
+    : folha.percentual > folha.prudencial
+      ? {
+          alerta: true,
+          texto: `Acima do limite prudencial: a partir de ${porcento(folha.prudencial, 2)}, a lei trava aumentos e contratações, com exceções.`,
+        }
+      : folha.percentual > folha.alerta
+        ? { alerta: true, texto: `Acima do limite de alerta, de ${porcento(folha.alerta, 2)}.` }
+        : { alerta: false, texto: 'Dentro do limite.' };
+const anos = [
+  ...folha.antes.map((a) => ({ nome: String(a.ano), percentual: a.percentual })),
+  { nome: `${folha.ano}, até ${folha.mes}`, percentual: folha.percentual },
+];
+const topoDosAnos = Math.max(folha.maximo, ...anos.map((a) => a.percentual)) * 1.05;
+const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max(0, (parte / todo) * 100)).toFixed(1)}%`;
+---
+
+<details class="capitulo contas" open>
+  <summary><h3>As contas {governo}</h3></summary>
+
+  <div class="duas iguais">
+    <div>
+      <h4>O ano de {orcamento.ano}, até {orcamento.mes}</h4>
+      {
+        orcamento.linhas.map((l) => (
+          <div class="linha">
+            <span>{l.nome}</span>
+            <b>{porcento((l.realizado / l.previsto) * 100)}</b>
+            <div class="trilho" aria-hidden="true">
+              <i style={largura(l.realizado, l.previsto)} />
+              <u style={`left:${(orcamento.corrido * 100).toFixed(1)}%`} />
+            </div>
+            <small>
+              {dinheiro(l.realizado)} de {dinheiro(l.previsto)} {l.nome === 'Arrecadou' ? 'previstos' : 'autorizados'}
+              {l.antes && <span>{variacao(l.realizado, l.antes)}</span>}
+            </small>
+          </div>
+        ))
+      }
+      <p class="nota">
+        <u aria-hidden="true"></u> Quanto do ano passou: {porcento(orcamento.corrido * 100)}
+      </p>
+      {
+        vendeuMuito && (
+          <p class="nota">
+            A arrecadação inclui {dinheiro(orcamento.venda_de_bens)} de venda de bens, que não se repete todo ano.
+          </p>
+        )
+      }
+      {uniao && <p class="nota">Sem empréstimos, juros nem o pagamento da dívida.</p>}
+    </div>
+
+    <div class="areas" style={escala}>
+      <h4>Para onde foi o dinheiro</h4>
+      <label>
+        <input type="checkbox" class="sem-divida" /> Sem a dívida
+      </label>
+      {
+        blocos.map((bloco, i) => {
+          const linhas = bloco.map((a) => {
+            const miolo = (
+              <Fragment>
+                <span>{a.nome}</span>
+                <b>{dinheiro(a.valor)}</b>
+                <i style={`--v:${a.valor}`} aria-hidden="true" />
+              </Fragment>
+            );
+            return a.partes.length > 0 ? (
+              <details class="resto" data-divida={a.divida ? '' : undefined}>
+                <summary class="linha">{miolo}</summary>
+                {a.partes.map((p) => (
+                  <div class="linha parte">
+                    <span>{p.nome}</span>
+                    <b>{dinheiro(p.valor)}</b>
+                    <i style={`--v:${p.valor}`} aria-hidden="true" />
+                  </div>
+                ))}
+              </details>
+            ) : (
+              <div class="linha sozinha" data-divida={a.divida ? '' : undefined}>
+                {miolo}
+              </div>
+            );
+          });
+          return i === 0 ? (
+            linhas
+          ) : (
+            <details class="resto mais-areas">
+              <summary>Ver mais ({bloco.length})</summary>
+              {linhas}
+            </details>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <div class="duas iguais">
+    <div>
+      <h4>Folha de pagamento</h4>
+      <p class="numero">{porcento(folha.percentual, 1)}</p>
+      <p>
+        da receita de um ano. São {dinheiro(folha.valor)} em 12 meses, até {folha.mes}; o limite é {
+          porcento(folha.maximo, 1)
+        }.
+      </p>
+      <div class="trilho" aria-hidden="true">
+        <i style={largura(folha.percentual, folha.maximo)}></i>
+      </div>
+      <p class:list={[situacao.alerta ? 'atencao' : 'nota']}>{situacao.texto}</p>
+      {
+        folha.antes.length > 0 && (
+          <details class="resto">
+            <summary>Ano a ano</summary>
+            <div class="anos">
+              {anos.map((a) => (
+                <Fragment>
+                  <span>{a.nome}</span>
+                  <div class="trilho" aria-hidden="true">
+                    <i style={largura(a.percentual, topoDosAnos)} />
+                    <u style={`left:${((folha.maximo / topoDosAnos) * 100).toFixed(1)}%`} />
+                  </div>
+                  <b>{porcento(a.percentual, 1)}</b>
+                </Fragment>
+              ))}
+            </div>
+            <p class="nota">
+              <u aria-hidden="true" /> Limite de hoje: {porcento(folha.maximo, 1)}
+            </p>
+          </details>
+        )
+      }
+    </div>
+
+    <div>
+      <h4>Dívida</h4>
+      <p class="numero">{dinheiro(divida.bruta)}</p>
+      <p>
+        {dinheiro(divida.por_habitante)} por habitante. Descontado o que há em caixa e a receber, são{' '}
+        {porcento(divida.percentual, 1)} da receita de um ano.{divida.limite && ` O limite é ${porcento(divida.limite)}.`}
+      </p>
+      {
+        divida.limite ? (
+          <div class="trilho" aria-hidden="true">
+            <i style={largura(divida.percentual, divida.limite)} />
+          </div>
+        ) : (
+          <p class="nota">A dívida da União não tem limite definido.</p>
+        )
+      }
+      <details class="resto" style={`--max:${maior(divida.partes)}`}>
+        <summary>Do que é feita</summary>
+        {
+          divida.partes.map((p) => (
+            <div class="linha parte">
+              <span>{p.nome}</span>
+              <b>{dinheiro(p.valor)}</b>
+              <i style={`--v:${p.valor}`} aria-hidden="true" />
+            </div>
+          ))
+        }
+      </details>
+    </div>
+  </div>
+
+  <details class="resto">
+    <summary>Como ler estes números</summary>
+    <p>
+      Vêm dos relatórios que cada governo entrega ao Tesouro Nacional (<a
+        href="https://siconfi.tesouro.gov.br"
+        target="_blank"
+        rel="noopener">Siconfi</a
+      >): o orçamento, a cada dois meses; a folha e a dívida, a cada quatro. “Gastou” e “investiu” contam o
+      serviço já entregue, mesmo que ainda não pago. A comparação com {orcamento.ano - 1} é com os mesmos meses e
+      não desconta a inflação. A folha é só a do Executivo, em 12 meses, com aposentados.
+      {uniao && ' Em “Para onde foi o dinheiro”, a dívida aparece, mas sem a parte que é paga com dívida nova.'}
+    </p>
+  </details>
+</details>
