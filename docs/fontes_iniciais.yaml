@@ -352,6 +352,7 @@ fontes:
       - https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml
       - https://agenciabrasil.ebc.com.br/rss/politica/feed.xml
       - https://agenciabrasil.ebc.com.br/rss/economia/feed.xml
+      - https://agenciabrasil.ebc.com.br/rss/internacional/feed.xml
     cron: "17 */3 * * *"
     onda: MVP
     ativo: true
@@ -459,6 +460,104 @@ fontes:
     instancia: bh
     coleta: "Previsão oficial para Belo Horizonte, hoje e os 4 dias seguintes: mínima, máxima e resumo. Sem chave."
     cron: "4 vezes por dia"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  # ---------------- MUNDO ----------------
+  # A tabela `source` não tem a instância mundo: o assunto e o idioma ficam em
+  # pipeline/classificar.py (MUNDIAIS). Nenhuma passa por IA: custo zero de tokens.
+  - id: onu_news
+    nome: ONU News
+    url: https://news.un.org/pt/
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS em português da agência de notícias da ONU."
+    feeds: [https://news.un.org/feed/subscribe/pt/news/all/rss.xml]
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: comissao_europeia
+    nome: Comissão Europeia
+    url: https://ec.europa.eu/commission/presscorner/
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS da sala de imprensa, em inglês. Sem linha fina: o feed põe nela o texto inteiro. O RSS do Parlamento Europeu parou em 2023."
+    feeds: [https://ec.europa.eu/commission/presscorner/api/rss]
+    sem_linha_fina: true
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: casa_branca
+    nome: Casa Branca
+    url: https://www.whitehouse.gov/news/
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS oficial, em inglês: decretos, notas e leis sancionadas. É a voz do governo."
+    feeds: [https://www.whitehouse.gov/news/feed/]
+    sem_linha_fina: true
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: cgtn
+    nome: CGTN (China)
+    url: https://www.cgtn.com
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS de política, em inglês. É a TV estatal chinesa: a voz do governo."
+    feeds: [https://www.cgtn.com/subscribe/rss/section/politics.xml]
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: mercopress
+    nome: MercoPress
+    url: https://en.mercopress.com
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS da editoria Mercosul, em inglês. O site do Mercosul recusa leitura automática."
+    feeds: [https://en.mercopress.com/rss/mercosur]
+    max_dias_sem_novidade: 30
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: art_newspaper
+    nome: The Art Newspaper
+    url: https://www.theartnewspaper.com
+    tipo: rss
+    pilares: [cultura]
+    instancia: []
+    coleta: "RSS em inglês: artes visuais, museus e prêmios."
+    feeds: [https://www.theartnewspaper.com/rss.xml]
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: unesco_patrimonio
+    nome: Unesco (Patrimônio Mundial)
+    url: https://whc.unesco.org
+    tipo: rss
+    pilares: [cultura]
+    instancia: []
+    coleta: "RSS em inglês do Centro do Patrimônio Mundial."
+    feeds: [https://whc.unesco.org/en/news/rss/]
+    max_dias_sem_novidade: 60
+    cron: "a cada 6 horas"
     intervalo_horas: 5
     onda: MVP
     ativo: true

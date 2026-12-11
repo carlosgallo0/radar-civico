@@ -18,7 +18,6 @@ const nomes: Record<keyof typeof relevos, [nome: string, x: number, xNoCelular?:
     ['Mantiqueira', 70.5, 77],
     ['Pampa', 93, 93],
   ],
-  // Escondido: aparece com um duplo clique em "Brasil".
   rio: [
     ['Pão de Açúcar', 31, 34.5],
     ['Corcovado', 58.6],
@@ -28,12 +27,46 @@ const nomes: Record<keyof typeof relevos, [nome: string, x: number, xNoCelular?:
     ['Montanhas Rochosas', 26, 33],
     ['Cordilheira dos Andes', 75],
   ],
+  // Os escondidos, que aparecem com um duplo clique no nome do lugar (ver navegacao.ts).
+  piedade: [['Serra da Piedade', 50]],
+  minas: [
+    ['Cavernas do Peruaçu', 14, 16],
+    ['Pico do Itambé', 47.8, 45],
+    ['Pico da Bandeira', 69.5, 68],
+    ['Mantiqueira', 90],
+  ],
+  europa: [
+    ['Alpes', 25.5],
+    ['Cárpatos', 47],
+    ['Cáucaso', 74],
+    ['Urais', 95.5, 94],
+  ],
+  asia: [
+    ['Monte Ararate', 15],
+    ['Himalaia', 47.5],
+    ['Monte Fuji', 92, 91],
+  ],
+  africa: [
+    ['Atlas', 9.7],
+    ['Etiópia', 35],
+    ['Kilimanjaro', 55.8],
+    ['Drakensberg', 91, 90],
+  ],
+  oceanos: [
+    ['Índico', 11],
+    ['Pacífico', 44],
+    ['Andes', 72.5],
+    ['Atlântico', 87],
+  ],
 };
+
+/** Cabem inteiros na tela do celular; os outros mostram só o miolo. */
+const deBarraABarra = ['br', 'mundo', 'minas', 'europa', 'asia', 'africa', 'oceanos'];
 ---
 
 {
   (Object.keys(nomes) as (keyof typeof relevos)[]).map((instancia) => (
-    <div class:list={['serra', { 'de-pe': instancia === 'bh' }]} data-relevo={instancia}>
+    <div class:list={['serra', { 'de-pe': instancia === 'bh', inteiro: deBarraABarra.includes(instancia) }]} data-relevo={instancia}>
       {camadas.map((c) => (
         <svg class={c} viewBox="0 0 1600 420" preserveAspectRatio="none" aria-hidden="true">
           <path d={relevos[instancia][c]} />

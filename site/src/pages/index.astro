@@ -126,6 +126,9 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           <option value="720">30 dias</option>
           <option value="8760">1 ano</option>
         </select>
+        <label class="so-portugues">
+          <input type="checkbox" id="so-portugues" /> Apenas notícias em português
+        </label>
         <details class="mais-filtros">
           <summary>Mais filtros</summary>
           <div>
@@ -205,9 +208,9 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                   </div>
                 </Fragment>
               )}
-              <p class="sub" data-onde="mundo" hidden>
-                Por enquanto, só o que as fontes brasileiras contam do resto do mundo.
-              </p>
+              {e.id === 'politica' && <p class="sub" data-onde="mundo" hidden>
+                As fontes oficiais, como a Casa Branca e a CGTN, contam a versão de cada governo.
+              </p>}
               <Noticias eixo={e.id} noticias={doEixo(e.id)} />
             </div>
           </section>
