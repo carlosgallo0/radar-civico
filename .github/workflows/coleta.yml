@@ -1,7 +1,9 @@
 name: Coleta
 on:
   schedule:
-    - cron: "23 */3 * * *" # a cada 3 horas (UTC), fora da hora cheia, que costuma atrasar
+    # A cada 6 horas: 5h37, 11h37, 17h37 e 23h37 em Brasília, fora da hora cheia, que costuma atrasar.
+    # De 3 em 3 horas, passaria dos 2.000 minutos gratuitos do GitHub por mês.
+    - cron: "37 2,8,14,20 * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,7 +17,7 @@ concurrency:
 jobs:
   coletar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # as casas legislativas pedem 10 s entre acessos
+    timeout-minutes: 30
     env:
       CIVICO_DB_URL: ${{ secrets.CIVICO_DB_URL }}
       CONTATO_COLETA: ${{ secrets.CONTATO_COLETA }}

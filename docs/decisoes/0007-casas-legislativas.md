@@ -16,7 +16,7 @@
 
 **Formulários.** A busca de BH só aceita POST. `ClienteEducado.consultar` faz isso com as mesmas regras de `obter`, só para consultar: nunca para entrar, votar ou gravar.
 
-**Tempo.** As três fontes somam uns 14 minutos. Câmara e Senado rodam uma vez por dia; BH, a cada dois. O limite da coleta passou de 15 para 30 minutos.
+**Tempo.** A coleta corta quem passa de 6 minutos. Por isso cada casa lê só os textos mais novos, e o banco acumula os antigos. Câmara dos Deputados leva uns 4 minutos e Senado, 2, uma vez por dia; BH, uns 5, a cada dois dias. Somam perto de 250 minutos do GitHub por mês.
 
 **Temas.** A API da Câmara e a da Assembleia dão o tema. Nos outros, ele sai das palavras do texto (`classificar.temas_da_lei`), com os nomes que a Câmara usa.
 
