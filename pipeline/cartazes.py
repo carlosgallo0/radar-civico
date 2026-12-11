@@ -1,7 +1,7 @@
-"""Cartazes de filmes, pela API oficial do TMDB (https://www.themoviedb.org).
+"""Cartaz, gêneros e países dos filmes, pela API oficial do TMDB (https://www.themoviedb.org).
 
-Só para o que não tem foto própria. Na dúvida sobre qual é o filme, fica sem cartaz. As condições
-de uso estão em docs/decisoes/0006-fotos-dos-itens.md.
+O cartaz é só para o que não tem foto própria. Na dúvida sobre qual é o filme, fica sem cartaz.
+As condições de uso estão em docs/decisoes/0006-fotos-dos-itens.md.
 """
 
 import json
@@ -16,6 +16,7 @@ from connectors.http import ClienteEducado
 from pipeline import cultura
 
 BUSCA = "https://api.themoviedb.org/3/search/movie"
+FICHA = "https://api.themoviedb.org/3/movie"
 IMAGENS = "https://image.tmdb.org/t/p/w342"
 CREDITO = "Cartaz: TMDB"
 FALHAS_SEGUIDAS = 3
@@ -29,49 +30,48 @@ _SOBRA = re.compile(r"\(.*?\)|\s+e mais \d+$")
 def preencher(
     dados: dict[str, Any], memoria: Path, cliente: ClienteEducado, token: str, hoje: date
 ) -> None:
-    """Põe o endereço do cartaz nos filmes sem foto. `memoria` evita repetir as buscas."""
+    """Põe gêneros e países nos filmes, e o cartaz nos sem foto. `memoria` evita repetições."""
     antigos = json.loads(memoria.read_text(encoding="utf-8")) if memoria.exists() else {}
     novos: dict[str, dict[str, Any]] = {}
     falhas = 0
-    for item in _sem_foto(dados):
+    for item in _filmes(dados):
         chave = f"{item['titulo']}|{item.get('ano') or ''}"
         achado = novos.get(chave) or antigos.get(chave)
         if not achado or _venceu(achado, hoje):
             if falhas >= FALHAS_SEGUIDAS:
                 continue
             try:
-                url = buscar(item["titulo"], item.get("ano"), cliente, token, hoje)
+                ficha = buscar(item["titulo"], item.get("ano"), cliente, token, hoje)
             except Exception as erro:
                 falhas += 1
                 print(f"TMDB: {item['titulo']} ({type(erro).__name__}: {erro})")
                 continue
             falhas = 0
-            achado = {"url": url, "em": hoje.isoformat()}
+            achado = {**(ficha or {"url": None}), "em": hoje.isoformat()}
         novos[chave] = achado
-        if achado["url"]:
+        item |= {c: achado.get(c, []) for c in ("generos", "paises")}
+        if achado["url"] and not item.get("foto"):
             item |= {"foto": achado["url"], "credito": CREDITO}
     memoria.write_text(json.dumps(novos, ensure_ascii=False), encoding="utf-8", newline="\n")
     sem = [chave for chave, achado in novos.items() if not achado["url"]]
     print(f"TMDB: {len(novos) - len(sem)} cartazes. Sem cartaz: {', '.join(sem) or 'nenhum'}")
 
 
-def _sem_foto(dados: dict[str, Any]) -> Iterator[dict[str, Any]]:
-    yield from (f for f in dados["filmes"] if not f.get("foto"))
+def _filmes(dados: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    yield from dados["filmes"]
     # Sessão avulsa pode ser de qualquer época: só com o ano dá para saber qual é o filme.
-    yield from (
-        e
-        for e in dados["eventos"]
-        if e["categoria"] == "cinema" and e.get("ano") and not e.get("foto")
-    )
+    yield from (e for e in dados["eventos"] if e["categoria"] == "cinema" and e.get("ano"))
 
 
 def _venceu(achado: dict[str, Any], hoje: date) -> bool:
+    if achado["url"] and "generos" not in achado:
+        return True  # de antes de guardarmos a ficha
     return hoje - date.fromisoformat(achado["em"]) > VALE_POR[bool(achado["url"])]
 
 
 def buscar(
     titulo: str, ano: int | None, cliente: ClienteEducado, token: str, hoje: date
-) -> str | None:
+) -> dict[str, Any] | None:
     nomes = [_SOBRA.sub("", titulo).strip()]
     if ano:
         # "O Grinch: especial de Natal": com o ano, dá para arriscar cada parte do título.
@@ -90,7 +90,13 @@ def buscar(
         # O nome inteiro guarda o "(Relançamento)", que diz de que época é o filme.
         procurado = titulo if nome == nomes[0] else nome
         if filme := escolher(json.loads(resposta)["results"], procurado, ano, hoje):
-            return IMAGENS + filme["poster_path"]
+            endereco = f"{FICHA}/{filme['id']}?language=pt-BR"
+            ficha = json.loads(cliente.obter(endereco, {"Authorization": f"Bearer {token}"}))
+            return {
+                "url": IMAGENS + filme["poster_path"],
+                "generos": [g["name"] for g in ficha.get("genres", [])],
+                "paises": ficha.get("origin_country", []),
+            }
     return None
 
 
