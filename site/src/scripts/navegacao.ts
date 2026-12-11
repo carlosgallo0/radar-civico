@@ -6,6 +6,7 @@ const faixas = pegar('.faixas');
 const matriz: Record<string, Record<string, number>> = JSON.parse(faixas.dataset.matriz!);
 const eixos = todos('.eixo');
 const instancias = todos('[data-instancia]');
+const relevos = todos('[data-relevo]');
 const barra = pegar('.barra');
 
 const atual = { eixo: 'economia', onde: 'bh' };
@@ -18,6 +19,7 @@ function lerEndereco() {
 
 function mostrar({ eixo, onde }: typeof atual) {
   const trocouDeEixo = eixo !== atual.eixo;
+  const trocouDeLugar = onde !== atual.onde;
   Object.assign(atual, { eixo, onde });
 
   for (const secao of eixos) {
@@ -27,7 +29,8 @@ function mostrar({ eixo, onde }: typeof atual) {
     pegar('[data-total]', secao).textContent = String(matriz[secao.dataset.eixo!][onde]);
   }
   marcar(instancias, (b) => b.dataset.instancia === onde);
-  pegar('.capa').dataset.onde = onde;
+  // O CSS faz o resto: o relevo que sai desce e o que entra sobe.
+  for (const r of relevos) r.classList.toggle('de-pe', r.dataset.relevo === onde);
   const em = instancias.find((b) => b.dataset.instancia === onde)!.dataset.em!;
   for (const el of todos('h2 [data-em]')) el.textContent = em;
   for (const link of todos<HTMLAnchorElement>('.topo [data-ir]')) {
@@ -36,7 +39,9 @@ function mostrar({ eixo, onde }: typeof atual) {
     else link.removeAttribute('aria-current');
   }
   pegar<HTMLAnchorElement>('.marca').href = `#${eixo}-${onde}`;
-  mudarInstancia(onde);
+  // Filtrar a página toda é pesado: espera o relevo começar a se mexer, para ele não engasgar.
+  if (trocouDeLugar) requestAnimationFrame(() => setTimeout(() => mudarInstancia(atual.onde)));
+  else mudarInstancia(onde);
   return trocouDeEixo;
 }
 

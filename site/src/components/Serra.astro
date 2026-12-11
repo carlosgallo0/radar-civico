@@ -1,24 +1,39 @@
 ---
-// O relevo da capa, um por instância, com a altura aumentada. Só aparece o da instância em que se está.
+// O relevo da capa, um por instância, com a altura aumentada. Só fica de pé o da instância em que se está.
 // BH: a serra do Curral vista do Centro (90° a 215°). Os outros saem de ferramentas/relevo.py.
 // Relevo aberto Terrain Tiles (Mapzen/AWS).
 import relevos from '../lib/relevos.json';
 
+// De trás para a frente. Cada camada é um svg à parte: assim a placa de vídeo anima sem redesenhar.
 const camadas = ['longe', 'crista', 'encosta', 'perto'] as const;
+
+/** Os nomes ao pé do relevo e onde ficam, em % da largura. */
+const nomes: Record<keyof typeof relevos, [nome: string, x: number, xNoCelular?: number][]> = {
+  bh: [['Serra do Curral', 47]],
+  mg: [['Pico da Bandeira', 60]],
+  br: [
+    ['Pão de Açúcar', 31, 34.5],
+    ['Corcovado', 58.6],
+  ],
+  mundo: [
+    ['Alasca', 7],
+    ['Montanhas Rochosas', 26, 33],
+    ['Cordilheira dos Andes', 75],
+  ],
+};
 ---
 
 {
-  Object.entries(relevos).map(([instancia, relevo]) => (
-    <svg
-      class="serra"
-      data-relevo={instancia}
-      viewBox="0 0 1600 420"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
+  (Object.keys(nomes) as (keyof typeof relevos)[]).map((instancia) => (
+    <div class:list={['serra', { 'de-pe': instancia === 'bh' }]} data-relevo={instancia}>
       {camadas.map((c) => (
-        <path class={c} d={relevo[c]} />
+        <svg class={c} viewBox="0 0 1600 420" preserveAspectRatio="none" aria-hidden="true">
+          <path d={relevos[instancia][c]} />
+        </svg>
       ))}
-    </svg>
+      {nomes[instancia].map(([nome, x, xNoCelular = x]) => (
+        <i style={`--x: ${x}%; --x-celular: ${xNoCelular}%`}>{nome}</i>
+      ))}
+    </div>
   ))
 }

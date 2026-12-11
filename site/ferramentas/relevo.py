@@ -143,14 +143,6 @@ relevos["mg"] = tracos(minas, 20, 370)
 rio = panorama(-22.906, -43.115, (196, 276), [(13.5, 30), (9, 13.5), (5.2, 9), (3.2, 5.2)], 13)
 relevos["br"] = tracos(rio, 20, 360, (3, 1, 3, 5), minimo=0)
 
-# O Cristo, um pouco maior do que é, no alto do Corcovado. Vai no tom da encosta para destacar.
-pontos = [
-    tuple(map(float, p))
-    for p in zip(*[iter(relevos["br"]["crista"].split("L")[1].split())] * 2, strict=False)
-]
-x, y = min((p for p in pontos if 860 < p[0] < 1010), key=lambda p: p[1])
-relevos["br"]["encosta"] += f"M{x - 2} {y + 3}v-19h-7v-4h7v-6h4v6h7v4h-7v19z"
-
 relevos["mundo"] = tracos(americas(), 20, 385, (1, 1, 1, 1), minimo=0)
 
 SAIDA.write_text(json.dumps(relevos, indent=2) + "\n", "utf-8", newline="\n")
