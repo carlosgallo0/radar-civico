@@ -45,8 +45,9 @@ class Fonte(BaseModel):
     onda: str | None = None
     ativo: bool = False
     coleta: str | None = None
-    # Para o que muda devagar: pula a rodada se a última coleta boa for mais nova que isso.
-    intervalo_horas: int | None = None
+    # Pula a rodada se a última coleta boa for mais nova que isso. O padrão dá umas 4 por dia,
+    # embora o GitHub seja chamado mais vezes (ele costuma perder horários).
+    intervalo_horas: int = 5
 
     # Só para as fontes lidas por ConectorFeeds
     feeds: list[str] = []

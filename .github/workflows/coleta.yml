@@ -1,9 +1,9 @@
 name: Coleta
 on:
   schedule:
-    # A cada 6 horas: 5h37, 11h37, 17h37 e 23h37 em Brasília, fora da hora cheia, que costuma atrasar.
-    # De 3 em 3 horas, passaria dos 2.000 minutos gratuitos do GitHub por mês.
-    - cron: "37 2,8,14,20 * * *"
+    # O GitHub atrasa e perde horários. Por isso tenta a cada 3 horas, mas cada fonte só é lida
+    # de novo depois de 5 (intervalo_horas): as tentativas a mais acabam em um minuto.
+    - cron: "37 2-23/3 * * *"
   workflow_dispatch:
 
 permissions:

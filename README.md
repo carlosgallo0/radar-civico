@@ -2,7 +2,7 @@
 
 Política, economia e cultura de Belo Horizonte, num lugar só.
 
-A cada 6 horas, o GitHub Actions lê as fontes ativas de [docs/fontes_iniciais.yaml](docs/fontes_iniciais.yaml) e grava no Supabase. O resumo do dia fica em [docs/status.md](docs/status.md).
+Umas 4 vezes por dia, o GitHub Actions lê as fontes ativas de [docs/fontes_iniciais.yaml](docs/fontes_iniciais.yaml) e grava no Supabase. O resumo do dia fica em [docs/status.md](docs/status.md).
 
 ## Ligar a nuvem
 
@@ -40,7 +40,7 @@ Em **Actions → Coleta → Run workflow**. Funciona também pelo app do GitHub 
 
 | Workflow | Quando | O que faz |
 |---|---|---|
-| Coleta | A cada 6 h | Lê as fontes. Se uma falha 2 vezes seguidas, abre uma issue; quando volta, fecha. |
+| Coleta | Tenta a cada 3 h; lê cada fonte a cada 5 h ou mais | Lê as fontes. Se uma falha 2 vezes seguidas, abre uma issue; quando volta, fecha. |
 | Site | Depois de cada coleta | Monta o site e o publica no Cloudflare Pages. Sem os secrets do Cloudflare, só monta. |
 | Diário | 7h40 | Testa as fontes de verdade e faz o commit de status. |
 | Backup | Domingo, 3h30 | Guarda uma cópia do esquema `civico` por 90 dias. |
