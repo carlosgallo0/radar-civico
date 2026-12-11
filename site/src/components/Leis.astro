@@ -1,5 +1,7 @@
 ---
+import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
+import { imagemDaLei } from '../lib/fotos';
 import { dia, plural, radar, type Lei } from '../lib/dados';
 
 const { leis } = radar;
@@ -101,6 +103,7 @@ const grupos = [
                 data-autores={l.autores.map((a) => a.nome).join('|')}
                 hidden={l.natureza !== 'regra'}
               >
+                <Faixa imagem={imagemDaLei(l)} />
                 <span class={`selo ${l.especie}`}>{l.rotulo}</span>
                 <a href={l.url} target="_blank" rel="noopener">
                   {l.resumo ?? l.ementa}

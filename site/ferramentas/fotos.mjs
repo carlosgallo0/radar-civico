@@ -17,6 +17,10 @@ for (const arquivo of readdirSync(pasta).filter((a) => /\.jpe?g$/i.test(a))) {
     .linear(1, 8)
     .webp({ quality: 68 })
     .toBuffer();
-  writeFileSync(join('public/fotos', `${parse(arquivo).name}.webp`), foto);
+  const { name } = parse(arquivo);
+  writeFileSync(join('public/fotos', `${name}.webp`), foto);
+  // Para a faixa de cada item.
+  const mini = await sharp(foto).resize(426, 240).webp({ quality: 62 }).toBuffer();
+  writeFileSync(join('public/fotos/mini', `${name}.webp`), mini);
   console.log(arquivo, `${Math.round(foto.length / 1024)} KB`);
 }
