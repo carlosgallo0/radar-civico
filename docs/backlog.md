@@ -92,6 +92,8 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Ordem dos tipos**, para começar: oficinas e encontros, festas e feiras, teatro, shows, exposições, cinema. Vale dentro de cada dia: se valesse para a lista toda, os shows de hoje ficariam depois das oficinas de janeiro
 - [x] **Cinema em duas colunas**, embaixo da agenda: independentes e outros cinemas
 - [x] **Calendário com setas** para os próximos meses. A coleta passa de 30 para 90 dias, o que custa uma página a mais de leitura. Para trás, só até hoje
+- [x] **Dia marcado ou em cartaz**: em cartaz é o que dura mais de uma semana ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)). Cinema com título e bloco próprios; Carnaval e programação das casas em grupos que abrem
+- [x] **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…)
 - [ ] **Cores do calendário mais evidentes**: as bolinhas confundem. Testar ícone com bolinha; pede uma identidade visual, de preferência a mesma do mapa
 - [ ] **Cultura no mundo**, ideias: prêmios (Nobel de Literatura, Booker, Oscar, Cannes, Pritzker); brasileiros e mineiros premiados ou em cartaz lá fora; patrimônio da Unesco, com a Pampulha; o que do mundo passa por BH (filmes, turnês, exposições)
 - [ ] **Mapa estilizado**: só o contorno de BH, fora de escala, com identidade visual de cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si
@@ -136,9 +138,11 @@ Fontes pendentes:
 Quanto cada governo arrecada, gasta e deve, em BH, em Minas e no Brasil. Um clique abre o detalhe. Fonte: Siconfi, do Tesouro, que atualiza a cada dois meses (folha e dívida, a cada quatro).
 
 - [x] **Primeira fase**: termômetro do orçamento, para onde foi o dinheiro, investimento, folha contra o limite e dívida
-- [ ] **Segunda fase, tempo e origem**: de onde veio o dinheiro (impostos, repasses, empréstimos); rombo da previdência; "de cada R$ 100"; histórico corrigido pela inflação; dívida do Brasil em % do PIB (Banco Central)
-- [ ] **Terceira fase, seguir o dinheiro**: repasses da União para Minas e BH; emendas Pix (a API do Transferegov respondeu); BH contra outras capitais
-- [ ] **Quarta fase, lupa em BH**: gasto diário e maiores fornecedores. O arquivo da Prefeitura tem 225 MB por ano, acima do limite do nosso leitor
+- [x] **De onde veio o dinheiro**: impostos, repasses e outras receitas
+- [x] **Emendas Pix**: quem mandou, quem recebeu, para quê e quanto já foi pago (Transferegov)
+- [x] **Gasto diário de BH**: pagamentos por dia e por empresa (dados abertos da Prefeitura, pela API, que entrega só as colunas pedidas)
+- [ ] **Segunda fase, tempo**: rombo da previdência; "de cada R$ 100"; histórico corrigido pela inflação; dívida do Brasil em % do PIB (Banco Central)
+- [ ] **Terceira fase, seguir o dinheiro**: repasses da União para Minas e BH; BH contra outras capitais
 - [ ] Demais emendas (federais, estaduais e de vereadores): falta fonte. O Portal da Transparência barra robôs, o portal de dados de Minas não permite usar a API e o da Prefeitura não tem
 - [ ] Uma vez por ano: atualizar a população em `pipeline/contas.py`
 
@@ -189,6 +193,10 @@ Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
 - [ ] **Painel do PIB global** (a testar: API aberta do Banco Mundial ou do FMI)
 - [ ] **Cultura mais cheia**: ficou pouco para as fontes que há. Mostrar outros indicados dos festivais e o histórico do Nobel de Literatura (a API que já usamos tem todos os anos). Cannes segue à mão, por causa dos termos
 - [ ] **Brainstorm** de outras ideias para cultura no mundo
+
+## Ideias guardadas
+
+- **Agenda com um cabeçalho por dia**: o dia grande ("11, sexta-feira, dezembro") aparece uma vez, e os eventos dele vêm embaixo, só com foto e texto. O dono gostou muito da formatação e da ordem, mas preferiu manter o bilhete na agenda; pode servir em outra lista. O desenho está em [docs/ideias/cabecalho-por-dia.html](ideias/cabecalho-por-dia.html)
 
 ## 8. Depois
 

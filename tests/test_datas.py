@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from connectors.datas import proximas_datas
+from connectors.datas import dias_da_semana, proximas_datas
 
 HOJE = date(2026, 12, 10)
 
@@ -30,3 +30,20 @@ HOJE = date(2026, 12, 10)
 )
 def test_proximas_datas(texto, esperado):
     assert proximas_datas(texto, HOJE) == esperado
+
+
+@pytest.mark.parametrize(
+    ("texto", "dias"),
+    [
+        ("O espetáculo acontece no Teatro I, de quinta a segunda, às 20h.", [0, 1, 4, 5, 6]),
+        ("De sexta-feira a domingo, sempre às 19h", [0, 5, 6]),
+        ("Sextas e sábados, às 20h, e domingos, às 18h", [0, 5, 6]),
+        ("Todas as terças", [2]),
+        ("De terça a domingo, exceto quinta", []),
+        ("sábado, 12/12, às 19h", []),
+        ("sábado, 12 de dezembro", []),
+        ("Às 20h", []),
+    ],
+)
+def test_dias_da_semana(texto, dias):
+    assert dias_da_semana(texto) == dias

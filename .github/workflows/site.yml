@@ -1,7 +1,7 @@
 name: Site
 on:
   pull_request:
-    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/contas.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", ".github/workflows/site.yml"]
   workflow_run:
     workflows: [Coleta]
     branches: [main]
@@ -37,7 +37,9 @@ jobs:
         env:
           CONTATO_COLETA: ${{ secrets.CONTATO_COLETA }}
         run: uv run --no-sync python -m pipeline.fotos
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Mesmo se outra montagem cancelar esta: o que já foi baixado serve para ela.
+      - if: ${{ always() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: site/public/fotos/itens
           key: fotos-${{ github.run_id }}-${{ github.run_attempt }}

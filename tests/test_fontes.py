@@ -16,6 +16,8 @@ def test_catalogo_valido():
         "bcb_sgs", "ibge_sidra",
         "onu_news", "comissao_europeia", "casa_branca", "cgtn", "mercopress",
         "art_newspaper", "unesco_patrimonio",
+        "emendas_pix",
+        "gasto_bh",
     }  # fmt: skip
 
 

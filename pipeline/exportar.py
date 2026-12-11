@@ -18,7 +18,7 @@ from psycopg.rows import dict_row
 from connectors.casas import CASAS
 from connectors.imagens import LEITORES
 from connectors.leis import eh_parlamentar, especie, rotulo
-from pipeline import banco, classificar, contas, cultura
+from pipeline import banco, classificar, contas, cultura, emendas, gasto
 
 BRASILIA = timezone(timedelta(hours=-3))
 # fonte → (lugar, nome da casa quando o lugar tem mais de uma)
@@ -205,6 +205,8 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         nobel = _versoes_atuais(cur, "nobel")
         previsao = _versoes_atuais(cur, "inmet")
         siconfi = _versoes_atuais(cur, "siconfi")
+        pix = _versoes_atuais(cur, "emendas_pix")
+        pagamentos = _versoes_atuais(cur, "gasto_bh")
         numeros = [n for f in ("bcb_sgs", "ibge_sidra") for n in _versoes_atuais(cur, f)]
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
@@ -223,15 +225,21 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         nobel,
         {linha["url"]: linha["payload"] for linha in fotos},
         siconfi,
+        pix,
+        pagamentos,
         numeros,
     )
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
-    """O que a fonte disse por último sobre cada página, e se a página sumiu de lá."""
+    """O que a fonte disse por último sobre cada página, e se a página sumiu de lá.
+
+    `comecou` é o dia de começo que a fonte já informou, agora ou antes.
+    """
     return cur.execute(
         """
         select distinct on (r.url) r.url, r.payload,
+               max(r.payload ->> 'inicio') over (partition by r.url) as comecou,
                coalesce(i.atualizado_em < ultima.inicio, false) as sumiu
         from civico.raw_item r
         left join civico.item i on i.source_id = r.source_id and i.url = r.url
@@ -259,6 +267,8 @@ def montar(
     nobel: list | None = None,
     fotos: dict[str, dict[str, Any]] | None = None,
     siconfi: list | None = None,
+    pix: list | None = None,
+    pagamentos: list | None = None,
     numeros: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
@@ -279,6 +289,8 @@ def montar(
     previsao = legiveis(previsao or [], lambda x: preparar_previsao([x], hoje))
     nobel = legiveis(nobel or [], lambda x: preparar_nobel([x]))
     siconfi = legiveis(siconfi or [], lambda x: contas.preparar([x]))
+    pix = legiveis(pix or [], lambda x: emendas.preparar([x]))
+    pagamentos = legiveis(pagamentos or [], lambda x: gasto.preparar([x]))
     numeros = legiveis(numeros or [], lambda x: preparar_numeros([x]))
 
     agenda = cultura.juntar_casas(
@@ -293,9 +305,11 @@ def montar(
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
         "nobel": preparar_nobel(nobel),
         "contas": contas.preparar(siconfi),
+        "emendas": emendas.preparar(pix),
+        "gasto": gasto.preparar(pagamentos),
         "numeros": preparar_numeros(numeros),
         "leis": escolher_leis(leis),
-        "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
+        "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),
         "previsao": preparar_previsao(previsao, hoje),
         "filmes": cultura.juntar_filmes(
             cultura.preparar_filmes(filmes, hoje),

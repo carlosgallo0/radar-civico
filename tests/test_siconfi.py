@@ -58,6 +58,24 @@ def test_orcamento_sem_uma_conta_avisa():
         siconfi.ler_contas(linhas)
 
 
+def test_receitas():
+    receitas = siconfi.ler_receitas(MINAS["rreo1"])
+    assert round(receitas["ReceitaTributaria"] / 1e9, 1) == 62.7
+    assert round(receitas["AlienacaoDeBens"] / 1e9, 1) == 8.4
+    with pytest.raises(SiconfiMudou):
+        siconfi.ler_receitas([])
+
+
+def test_tributos_so_os_meses_deste_ano():
+    icms = "ICMSLiquidoExcetoTransferenciasEFUNDEB"
+    assert round(siconfi.ler_tributos(MINAS["rreo3"], 5)[icms] / 1e9, 1) == 74.9
+    linhas = [
+        {"cod_conta": icms, "coluna": coluna, "valor": 1}
+        for coluna in ("<MR>", "<MR-1>", "<MR-2>", "TOTAL (ÚLTIMOS 12 MESES)")
+    ]
+    assert siconfi.ler_tributos(linhas, 1) == {icms: 2}
+
+
 def test_areas_somam_o_total():
     areas = siconfi.ler_areas(MINAS["rreo2"], TOTAL)
     assert sum(a["valor"] for a in areas) == pytest.approx(TOTAL)
