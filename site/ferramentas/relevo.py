@@ -1,4 +1,4 @@
-"""Calcula os relevos da capa (Minas, Brasil e Mundo) e grava em site/src/lib/relevos.json.
+"""Calcula os relevos da capa (todos, menos a serra do Curral) e grava em site/src/lib/relevos.json.
 
 Relevo aberto Terrain Tiles (Mapzen/AWS). Os ladrilhos baixados ficam na pasta indicada. Uso:
 uv run --with numpy --with pillow python site/ferramentas/relevo.py <pasta dos ladrilhos>
@@ -19,7 +19,7 @@ from connectors.http import ClienteEducado  # noqa: E402
 SAIDA = RAIZ / "site/src/lib/relevos.json"
 LADRILHOS = "https://elevation-tiles-prod.s3.amazonaws.com/terrarium"
 FRONTEIRA = (
-    "https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR"
+    "https://servicodados.ibge.gov.br/api/v3/malhas/{}"
     "?formato=application/vnd.geo+json&qualidade=intermediaria"
 )
 LARGURA, ALTURA = 1600, 420
@@ -42,8 +42,8 @@ def ladrilho(z: int, x: int, y: int) -> np.ndarray:
     return em_memoria[z, x, y]
 
 
-def altitude(lat, lon, z: int) -> np.ndarray:
-    """Altitude em metros; o mar conta como zero."""
+def altitude(lat, lon, z: int, mar=False) -> np.ndarray:
+    """Altitude em metros; o mar conta como zero, a não ser que se peça a profundidade."""
     lat, lon = np.broadcast_arrays(np.asarray(lat, float), np.asarray(lon, float))
     n = 2**z * 256
     px = ((lon + 180) / 360 * n).astype(int)
@@ -52,7 +52,7 @@ def altitude(lat, lon, z: int) -> np.ndarray:
     for x, y in sorted(set(zip((px // 256).ravel(), (py // 256).ravel(), strict=True))):
         aqui = (px // 256 == x) & (py // 256 == y)
         saida[aqui] = ladrilho(z, int(x), int(y))[py[aqui] % 256, px[aqui] % 256]
-    return np.maximum(saida, 0)
+    return saida if mar else np.maximum(saida, 0)
 
 
 def panorama(lat, lon, azimutes, faixas_km, z, olho=20):
@@ -91,30 +91,99 @@ def americas():
     return [envolver(p, n) for p, n in ((tudo, 25), (costa, 13), (encosta, 25), (perto, 31))]
 
 
-def brasil():
-    """O Brasil visto do oeste, de Roraima (esquerda) ao Chuí (direita). Fronteira: IBGE."""
-    lats = np.linspace(6.2, -34.2, LARGURA + 1)
-    lons = np.arange(-74.2, -34.2, 0.025)
-    arquivo = pasta / "brasil.json"
+def dentro_de(malha, lats, lons) -> np.ndarray:
+    """Quais pontos da grade ficam dentro da fronteira do IBGE, como "paises/BR"."""
+    arquivo = pasta / f"{malha.replace('/', '-')}.json"
     if not arquivo.exists():
-        arquivo.write_bytes(cliente.obter(FRONTEIRA))
+        arquivo.write_bytes(cliente.obter(FRONTEIRA.format(malha)))
     mapa = Image.new("1", (len(lons), len(lats)))
+    por_lon = (len(lons) - 1) / (lons[-1] - lons[0])
+    por_lat = (len(lats) - 1) / (lats[-1] - lats[0])
     for feicao in json.loads(arquivo.read_bytes())["features"]:
         forma = feicao["geometry"]
         poligonos = forma["coordinates"]
         for poligono in poligonos if forma["type"] == "MultiPolygon" else [poligonos]:
             ImageDraw.Draw(mapa).polygon(
-                [((x - lons[0]) / 0.025, (lats[0] - y) / 40.4 * LARGURA) for x, y in poligono[0]],
-                fill=1,
+                [((x - lons[0]) * por_lon, (y - lats[0]) * por_lat) for x, y in poligono[0]], fill=1
             )
-    dentro = np.asarray(mapa)
-    h = altitude(lats[:, None], lons[None, :], 6)
-    perfis = np.zeros((4, len(lats)))
-    for i in range(len(lats)):
+    return np.asarray(mapa)
+
+
+def corte(h, dentro, percentis=(99, 85, 50), janelas=(27, 23, 31, 45)):
+    """Um lugar de ponta a ponta: em cada linha, o ponto mais alto e três níveis abaixo dele."""
+    perfis = np.zeros((4, len(h)))
+    for i in range(len(h)):
         if dentro[i].any():
             faixa = h[i][dentro[i]]
-            perfis[:, i] = faixa.max(), *np.percentile(faixa, (99, 85, 50))
-    return [alisar(envolver(p, n), 3 * n) for p, n in zip(perfis, (27, 23, 31, 45), strict=True)]
+            perfis[:, i] = faixa.max(), *np.percentile(faixa, percentis)
+    return [alisar(envolver(p, n), 3 * n) for p, n in zip(perfis, janelas, strict=True)]
+
+
+def brasil():
+    """O Brasil visto do oeste, de Roraima (esquerda) ao Chuí (direita)."""
+    lats = np.linspace(6.2, -34.2, LARGURA + 1)
+    lons = np.arange(-74.2, -34.2, 0.025)
+    h = altitude(lats[:, None], lons[None, :], 6)
+    return corte(h, dentro_de("paises/BR", lats, lons))
+
+
+def minas_inteira():
+    """Minas vista do oeste, do Peruaçu (esquerda) à Mantiqueira (direita)."""
+    lats = np.linspace(-13.9, -23.3, LARGURA + 1)
+    lons = np.arange(-51.2, -39.7, 0.006)
+    h = altitude(lats[:, None], lons[None, :], 8)
+    return corte(h, dentro_de("estados/31", lats, lons), (98, 80, 45), (17, 13, 21, 31))
+
+
+def europa():
+    """A Europa vista do sul, de Portugal (esquerda) aos Urais (direita)."""
+    lons = np.linspace(-11, 62, LARGURA + 1)[:, None]
+    lats = np.arange(34, 70, 0.04)[None, :]
+    # O limite sul deixa de fora o norte da África e a Turquia.
+    sul = np.interp(
+        lons,
+        [-11, -1.5, -1, 11.5, 12.5, 26, 26.5, 30, 62],
+        [36, 36, 37.6] + [37.6, 34.5, 34.5, 40.5, 41.7, 41.7],
+    )
+    terra = (lats > sul) & ~((lons > 51) & (lats < 50))
+    return corte(altitude(lats, lons, 5), terra, (97, 82, 55), (11, 9, 15, 25))
+
+
+def asia():
+    """A Ásia vista do Índico, da Turquia (esquerda) ao Japão (direita)."""
+    lons = np.linspace(26, 148, LARGURA + 1)[:, None]
+    lats = np.arange(-10, 60, 0.06)[None, :]
+    # Ficam de fora a África, a Europa e a Nova Guiné.
+    terra = (lats > np.interp(lons, [26, 34, 44, 52, 53], [36, 28, 12.6, 12.6, -10])) & (
+        (lons > 60) | (lats < 41.5)
+    )
+    terra &= ~((lons > 128) & (lats < 5))
+    return corte(altitude(lats, lons, 5), terra, (97, 82, 55), (11, 9, 15, 25))
+
+
+def africa():
+    """A África vista do Atlântico, do Atlas (esquerda) ao Cabo (direita)."""
+    lats = np.linspace(38.5, -36, LARGURA + 1)[:, None]
+    lons = np.arange(-18, 52, 0.06)[None, :]
+    # Ficam de fora a Europa, a Arábia e Madagascar.
+    leste = np.interp(
+        lats,
+        [-36, -11, -10, 11.8, 12.5, 30, 31.5, 33, 34],
+        [42, 42, 52, 52, 43.2, 32.5, 32.5, 25, 12],
+    )
+    terra = (lons < leste) & (
+        lats < np.interp(lons, [-18, -1.5, 0, 12], [35.95, 35.95, 37.6, 37.6])
+    )
+    return corte(altitude(lats, lons, 5), terra, (97, 82, 55), (11, 9, 15, 25))
+
+
+def oceanos():
+    """O fundo do mar numa volta ao mundo: Índico, Pacífico e Atlântico, entre 30° S e 22° N."""
+    lons = (np.linspace(30, 390, LARGURA + 1)[:, None] + 180) % 360 - 180
+    h = altitude(np.arange(-30, 22, 0.2)[None, :], lons, 3, mar=True)
+    todos = np.ones(h.shape, dtype=bool)
+    # O zero do desenho fica a 7 km de profundidade.
+    return corte(h + 7000, todos, (90, 60, 20), (13, 11, 11, 11))
 
 
 def alisar(v, n):
@@ -176,5 +245,17 @@ rio = panorama(-22.906, -43.115, (196, 276), [(13.5, 30), (9, 13.5), (5.2, 9), (
 relevos["rio"] = tracos(rio, 20, 360, (3, 1, 3, 5), minimo=0)
 
 relevos["mundo"] = tracos(americas(), 20, 385, (1, 1, 1, 1), minimo=0)
+
+# Os escondidos, que aparecem com um duplo clique no nome do lugar.
+
+# Serra da Piedade, vista de Caeté.
+piedade = panorama(-19.888, -43.672, (-42, 36), [(9, 30), (5.5, 9), (3.5, 5.5), (1.8, 3.5)], 13, 40)
+relevos["piedade"] = tracos(piedade, 20, 370)
+
+relevos["minas"] = tracos(minas_inteira(), 20, 370, (1, 1, 1, 1), minimo=0)
+relevos["europa"] = tracos(europa(), 20, 385, (1, 1, 1, 1), minimo=0)
+relevos["asia"] = tracos(asia(), 20, 385, (1, 1, 1, 1), minimo=0)
+relevos["africa"] = tracos(africa(), 20, 385, (1, 1, 1, 1), minimo=0)
+relevos["oceanos"] = tracos(oceanos(), 20, 400, (1, 1, 1, 1), minimo=0)
 
 SAIDA.write_text(json.dumps(relevos, indent=2) + "\n", "utf-8", newline="\n")

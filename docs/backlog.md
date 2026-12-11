@@ -79,6 +79,8 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [ ] Ideia: trazer o menu de instâncias para dentro da própria faixa
 - [ ] Capa que muda com o eixo: Palácio das Artes (cultura), Praça Sete, Cidade Administrativa (política)
 - [x] **Capa que muda com a instância**: BH, a serra do Curral; Minas, o Pico da Bandeira; Brasil, o país de norte a sul, com o Corcovado escondido num duplo clique em "Brasil"; Mundo, as Américas de ponta a ponta. Para mudar um relevo, ver `site/ferramentas/relevo.py`
+- [x] **Relevos escondidos**: o duplo clique no nome do lugar passa para o próximo. BH: serra da Piedade; Minas: o estado de norte a sul; Brasil: o Corcovado; Mundo: Europa, Ásia, África e o fundo dos oceanos
+- [ ] Ideia: sortear o relevo da capa entre os do lugar marcado, em vez de deixar os outros escondidos
 
 ## 2. Cultura
 
@@ -172,10 +174,25 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] Barra de equilíbrio: quantos veículos de cada lado cobriram (o dono preenche o `espectro`)
 - [ ] Fontes: O Tempo, Itatiaia, Hoje em Dia, Metrópoles MG
 
-## 7. Depois
+## 7. Mundo
+
+Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
+
+- [x] **Primeiros blocos de política**: ONU (em português), União Europeia, Estados Unidos, China e Mercosul, cada um com o seu botão
+- [x] **Primeiras fontes de cultura**: The Art Newspaper e Unesco (Patrimônio Mundial)
+- [x] **"Apenas notícias em português"**: caixinha na barra, desmarcada por padrão
+- [ ] **Grandes temas em discussão** na ONU, na União Europeia e nos Estados Unidos, além das notícias: agenda, resoluções, leis e grandes tratados
+- [ ] **Mais blocos**: os países do Mercosul, a começar pela Argentina; União Africana (o RSS dela parou em 2025, e o da Africanews traz muito do resto do mundo); Ásia além da China
+- [ ] **Inteligência artificial e tecnologia**: os grandes nomes da IA. Relevante "pra caramba"
+- [ ] **Economia global**: indústrias em crescimento, grandes tratados e tendências em gestão de cidades
+- [ ] **Painel de ações**: cotação das grandes empresas
+- [ ] **Painel do PIB global** (a testar: API aberta do Banco Mundial ou do FMI)
+- [ ] **Cultura mais cheia**: ficou pouco para as fontes que há. Mostrar outros indicados dos festivais e o histórico do Nobel de Literatura (a API que já usamos tem todos os anos). Cannes segue à mão, por causa dos termos
+- [ ] **Brainstorm** de outras ideias para cultura no mundo
+
+## 8. Depois
 
 - [ ] Página e link próprios para cada assunto; notas, seguir assuntos, avisos no Telegram
 - [ ] Quem mexe ponteiro; oferta × demanda; gasto fora do padrão; comparação com outras cidades
 - [ ] Eleições (TSE), Instagram, Radar Imobiliário, Estilo de vida
-- [ ] Mundo: leis da União Europeia, dos Estados Unidos e da ONU; inovação; Nobel, livros e tendências
 - [ ] Edição semanal

@@ -125,3 +125,12 @@ def test_temas_da_lei(ementa, esperado):
 )
 def test_etapa_da_obra(titulo, esperado):
     assert classificar.etapa_da_obra(titulo) == esperado
+
+
+def test_fonte_mundial_ignora_as_palavras_do_titulo():
+    n = noticia("Minas e Belo Horizonte no relatório", instancias=[], fonte="onu_news")
+    assert classificar.lugar(n) == "mundo"
+    assert classificar.eixo_e_tema(n) == ("politica", "onu")
+    assert classificar.idioma(n) == "pt"
+    assert classificar.idioma(noticia("Museum", fonte="art_newspaper")) == "en"
+    assert classificar.idioma(noticia("Outra")) == "pt"

@@ -27,6 +27,13 @@ export const temas = {
   seguranca: 'Segurança',
   camara: 'Na Câmara',
   noticias: 'Na imprensa',
+  onu: 'ONU',
+  ue: 'União Europeia',
+  eua: 'Estados Unidos',
+  china: 'China',
+  mercosul: 'Mercosul',
+  artes: 'Artes',
+  patrimonio: 'Patrimônio',
   outros: 'Outros',
   ocorrencias: 'Crimes, acidentes e tempo',
   famosos: 'Famosos',
@@ -43,6 +50,7 @@ export interface Noticia {
   lugar: Instancia;
   eixo: Eixo;
   tema: Tema;
+  idioma: string;
   /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
   foto: string | null;
   credito: string | null;
@@ -211,7 +219,7 @@ export const daSemana = radar.noticias.filter((n) => Date.parse(n.data) >= seman
 export const antigas = radar.noticias.filter((n) => Date.parse(n.data) < semanaPassada);
 
 /** Órgãos públicos que publicam notícias; o resto é jornal. */
-const publicas = new Set(['cmbh_noticias', 'agencia_minas', 'agencia_brasil']);
+const publicas = new Set(['cmbh_noticias', 'agencia_minas', 'agencia_brasil', 'onu_news', 'comissao_europeia', 'casa_branca', 'unesco_patrimonio']);
 const comNoticia = new Set(radar.noticias.map((n) => n.fonte));
 const queNoticiam = radar.fontes.filter((f) => comNoticia.has(f.id));
 export const gruposDeFontes = [
