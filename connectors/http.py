@@ -45,8 +45,8 @@ class ClienteEducado:
         self._pausa = pausa
         self._robots: dict[str, RobotFileParser] = {}
 
-    def obter(self, url: str) -> bytes:
-        return self._pedir("GET", url)
+    def obter(self, url: str, cabecalhos: dict[str, str] | None = None) -> bytes:
+        return self._pedir("GET", url, cabecalhos=cabecalhos)
 
     def consultar(self, url: str, campos: dict[str, str]) -> bytes:
         """Envia um formulário público de busca, com as mesmas regras de `obter`.
@@ -55,10 +55,16 @@ class ClienteEducado:
         """
         return self._pedir("POST", url, campos)
 
-    def _pedir(self, metodo: str, url: str, campos: dict[str, str] | None = None) -> bytes:
+    def _pedir(
+        self,
+        metodo: str,
+        url: str,
+        campos: dict[str, str] | None = None,
+        cabecalhos: dict[str, str] | None = None,
+    ) -> bytes:
         self._exigir_permissao(url)
         self._esperar_o_que_a_fonte_pede(url)
-        resposta = self._requisitar(metodo, url, campos)
+        resposta = self._requisitar(metodo, url, campos, cabecalhos)
         resposta.raise_for_status()
         if str(resposta.url) != url:
             self._exigir_permissao(str(resposta.url))
@@ -73,10 +79,14 @@ class ClienteEducado:
         reraise=True,
     )
     def _requisitar(
-        self, metodo: str, url: str, campos: dict[str, str] | None = None
+        self,
+        metodo: str,
+        url: str,
+        campos: dict[str, str] | None = None,
+        cabecalhos: dict[str, str] | None = None,
     ) -> httpx.Response:
         time.sleep(self._pausa)
-        resposta = self._http.request(metodo, url, data=campos)
+        resposta = self._http.request(metodo, url, data=campos, headers=cabecalhos)
         if resposta.status_code == 429 or resposta.status_code >= 500:
             resposta.raise_for_status()
         return resposta

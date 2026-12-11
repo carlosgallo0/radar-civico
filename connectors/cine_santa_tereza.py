@@ -75,6 +75,7 @@ def ler_sessoes(pagina: str, hoje: date) -> Iterator[dict]:
         if not titulo:
             continue
         outros = len(fichas) - 1
+        ano = re.search(r"\b(?:19|20)\d\d\b", fichas[0][0])
         yield {
             "titulo": titulo + (f" e mais {outros}" if outros else ""),
             "descricao": None,
@@ -85,6 +86,7 @@ def ler_sessoes(pagina: str, hoje: date) -> Iterator[dict]:
             "formato": "cinema",
             "tipo": "audiovisual",
             "gratis": True,
+            "ano": int(ano[0]) if ano else None,
         }
 
 

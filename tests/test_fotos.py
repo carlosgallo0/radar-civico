@@ -33,6 +33,15 @@ def test_miniatura_pequena_e_sem_cor():
         assert pronta.size == fotos.DEITADA
 
 
+def test_cartaz_do_tmdb_fica_inteiro_e_em_cores():
+    vermelho = io.BytesIO()
+    Image.new("RGB", (342, 513), (200, 20, 20)).save(vermelho, "JPEG")
+    with Image.open(io.BytesIO(fotos.so_converter(vermelho.getvalue()))) as pronta:
+        assert (pronta.format, pronta.size) == ("WEBP", (342, 513))
+        r, g, _ = pronta.convert("RGB").getpixel((100, 100))
+        assert r > g + 100
+
+
 def test_troca_o_endereco_pela_miniatura(tmp_path):
     dados = radar(
         "https://a.example/1.jpg", "https://b.example/quebrada.jpg", "https://c.example/pagina"
