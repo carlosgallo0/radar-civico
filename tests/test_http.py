@@ -21,7 +21,7 @@ def cliente(rotas, vistos=None):
 
 @pytest.fixture(autouse=True)
 def sem_espera(monkeypatch):
-    monkeypatch.setattr(ClienteEducado._get.retry, "wait", lambda _: 0)
+    monkeypatch.setattr(ClienteEducado._requisitar.retry, "wait", lambda _: 0)
 
 
 def test_identifica_se_com_contato():
@@ -73,3 +73,13 @@ def test_crawl_delay_longo_demais_nao_coleta():
     c = cliente({"/robots.txt": (200, "User-agent: *\nCrawl-delay: 3600"), "/rss": (200, "x")})
     with pytest.raises(ColetaNaoPermitida):
         c.obter("https://site.example/rss")
+
+
+def test_consulta_envia_o_formulario_com_as_mesmas_regras():
+    vistos = []
+    rotas = {"/robots.txt": (200, "User-agent: *\nDisallow: /votar"), "/busca": (200, "achei")}
+    c = cliente(rotas, vistos)
+    assert c.consultar("https://site.example/busca", {"tipo": "lei"}) == b"achei"
+    assert (vistos[-1].method, vistos[-1].content) == ("POST", b"tipo=lei")
+    with pytest.raises(ColetaNaoPermitida):
+        c.consultar("https://site.example/votar", {})

@@ -15,6 +15,7 @@ from connectors.casas import CASAS, ConectorCasa
 from connectors.cine_santa_tereza import ConectorCineSantaTereza
 from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
+from connectors.cmbh import ConectorCmbh
 from connectors.feeds import ConectorFeeds
 from connectors.http import ClienteEducado
 from connectors.inmet import ConectorInmet
@@ -64,6 +65,7 @@ def ativas(fontes: list[Fonte]) -> list[Fonte]:
 def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
     proprios = {
         "almg": ConectorAlmg,
+        "cmbh": ConectorCmbh,
         "camara_deputados": ConectorCamaraDeputados,
         "senado": ConectorSenado,
         "agenda_bh": ConectorAgendaBH,

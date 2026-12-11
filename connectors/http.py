@@ -45,9 +45,19 @@ class ClienteEducado:
         self._robots: dict[str, RobotFileParser] = {}
 
     def obter(self, url: str) -> bytes:
+        return self._pedir("GET", url)
+
+    def consultar(self, url: str, campos: dict[str, str]) -> bytes:
+        """Envia um formulário público de busca, com as mesmas regras de `obter`.
+
+        Só para consultas: nunca para entrar numa conta, votar ou gravar algo na fonte.
+        """
+        return self._pedir("POST", url, campos)
+
+    def _pedir(self, metodo: str, url: str, campos: dict[str, str] | None = None) -> bytes:
         self._exigir_permissao(url)
         self._esperar_o_que_a_fonte_pede(url)
-        resposta = self._get(url)
+        resposta = self._requisitar(metodo, url, campos)
         resposta.raise_for_status()
         if str(resposta.url) != url:
             self._exigir_permissao(str(resposta.url))
@@ -61,9 +71,11 @@ class ClienteEducado:
         wait=wait_exponential(multiplier=2, max=20),
         reraise=True,
     )
-    def _get(self, url: str) -> httpx.Response:
+    def _requisitar(
+        self, metodo: str, url: str, campos: dict[str, str] | None = None
+    ) -> httpx.Response:
         time.sleep(self._pausa)
-        resposta = self._http.get(url)
+        resposta = self._http.request(metodo, url, data=campos)
         if resposta.status_code == 429 or resposta.status_code >= 500:
             resposta.raise_for_status()
         return resposta
@@ -89,7 +101,7 @@ class ClienteEducado:
 
     def _ler_robots(self, origem: str) -> RobotFileParser:
         robots = RobotFileParser()
-        resposta = self._get(f"{origem}/robots.txt")
+        resposta = self._requisitar("GET", f"{origem}/robots.txt")
         if resposta.status_code in (401, 403):
             robots.disallow_all = True
         elif resposta.status_code >= 400:
