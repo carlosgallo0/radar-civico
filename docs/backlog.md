@@ -26,6 +26,47 @@ Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ond
 3. Câmara de BH: projetos, votações e fichas (seção 3)
 4. Estrela e link pessoal (seção 5)
 
+## Para conversar
+
+Pontos que dependem de uma decisão do dono. Os três primeiros são prioridade, nesta ordem (10/12/2026).
+
+### Prioridade 1: Brazil Journal e Metro Quadrado
+
+- [ ] **Pedir autorização por escrito.** Os termos de uso dos dois sites proíbem a coleta automática sem consentimento expresso, embora o robots.txt permita. Sem a resposta, o conector não é ligado (princípio 3)
+- [ ] Com a autorização, o conector é simples: o Brazil Journal tem RSS (15 últimas notícias) e o Metro Quadrado, sitemap de notícias (48 horas). Guardar só título, linha fina, link e data
+- [ ] Enquanto isso, o capítulo de mercado imobiliário (seção 4) pode começar com as fontes atuais
+
+### Prioridade 2: capítulo do Executivo
+
+Vem depois das leis, na faixa de Política. O formato ainda está em discussão. Fontes testadas em 10/12/2026:
+
+| Fonte | O que traz | Situação |
+|---|---|---|
+| Notícias da Prefeitura | O que a Prefeitura anuncia, por tema | Pronta para usar: o tema Governo tem RSS (10 últimas). Falta achar o dos outros temas |
+| Obras públicas (dados abertos da PBH) | Cada obra e a situação: licitação, execução, concluída | Pronta para usar: CSV mensal, licença aberta. Serve também à seção 4 |
+| Agência Minas | O que o governo de Minas anuncia | Já é coletada; falta separar o que é do Executivo |
+| Agenda de autoridades da PBH | Compromissos do prefeito e dos secretários | A verificar: usa agendas públicas do Google; a do vice-prefeito aparece, a do prefeito não foi encontrada |
+| Diário Oficial de BH | Decretos, nomeações, licitações | Difícil: o site depende de JavaScript, e o serviço de dados recusa a leitura automática. Testar o Querido Diário |
+| Dados abertos e diário de Minas | Decretos e dados do Estado | Difícil: o portal de dados recusa a leitura automática, e o diário falhou no certificado de segurança |
+
+- [ ] Decidir o recorte: só o que muda a cidade (obras, decretos, programas) ou também agenda e nomeações
+- [ ] Decidir se começa por BH (sugestão) ou por Minas
+
+### Prioridade 3: cultura no mundo
+
+O dono gostou de **Nobel, Oscar e Cannes**.
+
+- [ ] **Nobel**: pronto para usar. Dados oficiais livres (CC0) e RSS em inglês
+- [ ] **Cannes**: o robots.txt permite, mas não há RSS funcionando; seria preciso ler a página de notícias, em inglês ou francês. Ler os termos de uso antes
+- [ ] **Oscar**: o site oficial recusa a leitura automática. Saída: notícias em português das fontes que já temos
+- [ ] Sugestão de formato: um quadro de prêmios do ano (quem ganhou e a data do próximo), com as notícias embaixo
+
+### Sem prioridade ainda
+
+- [ ] **Montanhas com as cores dos eixos**: 2 ou 3 versões para o dono escolher (seção 1)
+- [ ] **Ícones do calendário**: pedem uma identidade visual, de preferência a mesma do mapa (seção 2)
+- [ ] **Separar economia de vida** em Minas, Brasil e Mundo: falta decidir os grupos (seção 4)
+
 ## 1. Estrutura
 
 - [x] Três faixas verticais, uma por eixo: ao abrir uma, as outras duas se recolhem
