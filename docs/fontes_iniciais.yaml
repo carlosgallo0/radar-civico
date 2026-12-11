@@ -425,6 +425,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: gasto_bh
+    nome: Prefeitura de BH (despesas, dados abertos)
+    url: https://dados.pbh.gov.br/dataset/despesas-orcamentarias
+    tipo: api
+    pilares: [politica]
+    instancia: bh
+    coleta: "Pagamentos do ano, por dia e por empresa. Nomes de cidadãos são descartados na leitura. São uns 45 MB por leitura. Licença Creative Commons, com atribuição."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: inmet
     nome: INMET (previsão do tempo)
     url: https://portal.inmet.gov.br

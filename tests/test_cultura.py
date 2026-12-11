@@ -33,6 +33,8 @@ def filme(titulo="Duna", semana="2026-12-10", estreia=None, genero="Fantasia | A
         ("festival", "musica", "Qualquer", "musica"),
         ("apresentacao-artistica", "cultural", "Samba no quintal", "musica"),
         ("apresentacao-artistica", "danca", "O Quebra-Nozes", "teatro"),
+        ("exibicao", "audiovisual", "Curtas", "cinema"),
+        ("exibicao", "comedia", "Corrida das Blogueiras", "teatro"),
         ("", "", "Qualquer", "encontros"),
     ],
 )
@@ -159,3 +161,98 @@ def test_juntar_casas_sem_repetir(mudancas, repetido):
     cidade = cultura.preparar_eventos([evento()], HOJE)
     da_casa = cultura.preparar_eventos([evento(**mudancas)], HOJE)
     assert len(cultura.juntar_casas(cidade, da_casa)) == (1 if repetido else 2)
+
+
+def preparado(**mudancas):
+    return {
+        "titulo": "Peça", "categoria": "teatro", "inicio": "2026-12-10", "fim": "2026-12-10",
+        "hora": "20:00", "casa": "CCBB", **mudancas,
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("mudancas", "secao"),
+    [
+        ({}, "dia"),
+        ({"fim": "2026-12-16"}, "dia"),
+        ({"fim": "2026-12-17"}, "cartaz"),
+        ({"inicio": "2026-12-11", "fim": "2026-12-21"}, "dia"),  # ainda não estreou
+        ({"inicio": None, "fim": "2026-12-12"}, "cartaz"),
+        ({"inicio": None, "fim": None}, "cartaz"),
+        ({"categoria": "cinema", "fim": "2026-12-30"}, "cinema"),
+        ({"categoria": "cinema", "titulo": "Programação Dezembro 2026"}, "cinema"),
+        ({"titulo": "Programação de Dezembro - Centro Cultural X"}, "programacao"),
+        ({"titulo": "Programação educativa de dezembro"}, "programacao"),
+        ({"titulo": "Lançamento da programação"}, "dia"),
+        ({"titulo": "Ensaio Batuque de Saia", "categoria": "festas"}, "carnaval"),
+        ({"titulo": "Ensaio Blocokebrae", "categoria": "festas"}, "carnaval"),
+        ({"titulo": "Ensaio aberto do quarteto", "categoria": "musica"}, "dia"),
+    ],
+)
+def test_secao(mudancas, secao):
+    assert cultura.secao(preparado(**mudancas), HOJE) == secao
+
+
+def test_programacao_do_mes_leva_o_nome_da_casa():
+    mes = {"inicio": None, "fim": "2026-12-31"}
+    eventos = [
+        preparado(titulo="Programação Dezembro 2026 - Centro Cultural X", casa="Rua Y", **mes),
+        preparado(titulo="Biblioteca Z - Programação de Dezembro - 2026", casa="Rua W", **mes),
+        preparado(titulo="Programação educativa de dezembro", casa="Palácio das Artes", **mes),
+    ]
+    prontos = cultura.organizar(eventos, HOJE)
+    assert [(e["titulo"], e["casa"], e["grupo"]) for e in prontos] == [
+        ("Centro Cultural X", "Centro Cultural X", "centros"),
+        ("Biblioteca Z", "Biblioteca Z", "museus"),
+        ("Programação educativa de dezembro", "Palácio das Artes", "teatros"),
+    ]
+
+
+def test_programacao_do_cinema_some_quando_ha_sessoes():
+    cine = {"categoria": "cinema", "casa": "Cine Santa Tereza"}
+    mes = preparado(titulo="Cine Santa Tereza - Programação Dezembro 2026", **cine)
+    assert len(cultura.organizar([mes], HOJE)) == 1
+    prontos = cultura.organizar([mes, preparado(titulo="Kevin", **cine)], HOJE)
+    assert [e["titulo"] for e in prontos] == ["Kevin"]
+
+
+@pytest.mark.parametrize(
+    ("casa", "grupo"),
+    [
+        ("Cine Santa Tereza", "cinemas"),
+        ("Cine Theatro Brasil", "teatros"),
+        ("Palácio das Artes", "teatros"),
+        ("Parque do Palácio", "rua"),
+        ("Museu e Bar Clube da Esquina", "museus"),
+        ("Centro Cultural UFMG", "centros"),
+        ("Clube de Jazz", "shows"),
+        ("Edifício Maletta", "outros"),
+        (None, "outros"),
+    ],
+)
+def test_grupo_do_lugar(casa, grupo):
+    assert cultura.grupo_do_lugar(casa) == grupo
+
+
+def test_dia_em_que_comecou_vem_do_que_a_agenda_dizia_antes():
+    linha = evento(titulo="Orquestra", inicio=None, fim="2026-12-12")
+    [e] = cultura.preparar_eventos([{**linha, "comecou": "2026-12-09"}], HOJE)
+    assert e["inicio"] == "2026-12-09"
+    assert cultura.secao(e, HOJE) == "dia"
+    [e] = cultura.preparar_eventos([{**linha, "comecou": "2026-12-11"}], HOJE)
+    assert e["inicio"] is None
+
+
+def test_reveillon_acaba_no_dia_seguinte():
+    [e] = cultura.preparar_eventos(
+        [evento(titulo="Réveillon 2027", inicio="2026-12-31", fim="2027-12-01")], HOJE
+    )
+    assert e["fim"] == "2027-01-01"
+
+
+def test_mesmo_evento_com_as_palavras_em_outra_ordem():
+    linhas = [
+        evento(titulo="Corrida das Blogueiras - Turnê 8"),
+        evento(titulo="Turnê: Corrida das Blogueiras 8"),
+    ]
+    assert len(cultura.preparar_eventos(linhas, HOJE)) == 1

@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import httpx
 import pytest
 from selectolax.lexbor import LexborHTMLParser
 
@@ -78,7 +79,8 @@ def test_fetch_le_todas_as_paginas_e_marca_os_gratuitos():
 
     assert len(raws) == 3
     assert [r.payload["gratis"] for r in raws] == [True, False, False]
-    assert [c["page"] for c in cliente.consultas] == ["0", "1", "0"]
+    # As duas páginas da busca, a dos gratuitos e as das duas temporadas.
+    assert [c.get("page") for c in cliente.consultas] == ["0", "1", "0", None, None]
     hoje = datetime.now(BRASILIA).date()
     assert cliente.consultas[0]["field_data_end_value"] == hoje.isoformat()
     assert cliente.consultas[0]["field_data_value"] == (hoje + timedelta(days=90)).isoformat()
@@ -91,3 +93,22 @@ def test_fetch_le_todas_as_paginas_e_marca_os_gratuitos():
 def test_agenda_vazia_avisa():
     with pytest.raises(AgendaMudou):
         ConectorAgendaBH("agenda_bh", ClienteFalso(lambda c: "<p>oi</p>")).fetch(None)
+
+
+def test_dias_da_temporada_vem_da_pagina_dela():
+    horarios = """<section class="business-hours"><div class="field--name-field-data-adicional">
+        De quinta a segunda, às 20h.</div></section>"""
+    cliente = ClienteFalso(lambda c: PAGINA if c else horarios)
+    raws = ConectorAgendaBH("agenda_bh", cliente).fetch(None)
+    assert [r.payload.get("dias") for r in raws] == [[0, 1, 4, 5, 6], None, [0, 1, 4, 5, 6]]
+
+
+def test_pagina_da_temporada_fora_do_ar_nao_derruba_a_agenda():
+    def responder(consulta):
+        if not consulta:
+            raise httpx.ConnectError("fora do ar")
+        return PAGINA
+
+    raws = ConectorAgendaBH("agenda_bh", ClienteFalso(responder)).fetch(None)
+    assert len(raws) == 3
+    assert "dias" not in raws[0].payload

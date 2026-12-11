@@ -1,34 +1,67 @@
 ---
 import Eventos from './Eventos.astro';
 import Filmes from './Filmes.astro';
-import { nomeDaCategoria, plural, radar, type Categoria, type Evento } from '../lib/dados';
+import {
+  hoje, nomeDaCategoria, nomeDoGrupo, plural, radar, type Categoria, type Evento, type Grupo,
+} from '../lib/dados';
 
 const { eventos, filmes } = radar;
+const daSecao = (secao: Evento['secao']) => eventos.filter((e) => e.secao === secao);
 // A hierarquia dos tipos vale dentro de cada dia.
 const ordem: Categoria[] = ['encontros', 'festas', 'teatro', 'musica', 'exposicoes', 'cinema'];
 const porTipo = (a: Evento, b: Evento) => ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria);
-const marcados = eventos
-  .filter((e) => e.inicio)
-  .sort(
-    (a, b) =>
-      a.inicio!.localeCompare(b.inicio!) || porTipo(a, b) || (a.hora ?? '').localeCompare(b.hora ?? ''),
-  );
+/** O que já começou vale por hoje; sem data, por último. */
+const quando = (e: Evento) => (!e.inicio ? (e.fim ? hoje : '9999') : e.inicio < hoje ? hoje : e.inicio);
+const porDia = (a: Evento, b: Evento) =>
+  quando(a).localeCompare(quando(b)) || porTipo(a, b) || (a.hora ?? '').localeCompare(b.hora ?? '');
 // Primeiro o que sai de cartaz antes; sem data de fim, por último.
-const emCartaz = eventos
-  .filter((e) => !e.inicio)
-  .sort((a, b) => (a.fim ?? '9999').localeCompare(b.fim ?? '9999') || porTipo(a, b));
-const quantos = (c: Categoria) => eventos.filter((e) => e.categoria === c).length;
+const porFim = (a: Evento, b: Evento) =>
+  (a.fim ?? '9999').localeCompare(b.fim ?? '9999') || porTipo(a, b);
 
-// Casas com mais de um evento, fora as que são só um endereço.
-const porCasa = new Map<string, number>();
-for (const { casa } of eventos) if (casa) porCasa.set(casa, (porCasa.get(casa) ?? 0) + 1);
-for (const { casas } of filmes) for (const c of casas) porCasa.set(c, (porCasa.get(c) ?? 0) + 1);
-const casas = [...porCasa]
-  .filter(([nome, n]) => n > 1 && !/^(Rua|Av|Avenida|Praça|Redes)\b/.test(nome))
-  .map(([nome]) => nome)
-  .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const marcados = daSecao('dia').sort(porDia);
+const emCartaz = daSecao('cartaz').sort(porFim);
+const sessoes = daSecao('cinema').sort(porDia);
 const independentes = filmes.filter((f) => f.casas.length > 0);
 const dasRedes = filmes.filter((f) => f.casas.length === 0);
+const grupos = [
+  {
+    id: 'carnaval',
+    nome: 'Carnaval',
+    icone: '🎉',
+    sub: 'Ensaios dos blocos. Os que se repetem toda semana nem sempre dizem o dia.',
+    eventos: daSecao('carnaval').sort(porDia),
+  },
+  {
+    id: 'programacao',
+    nome: 'Programação das casas',
+    icone: '🗓️',
+    sub: 'Cada link abre a programação completa de um centro cultural, teatro ou museu.',
+    eventos: daSecao('programacao').sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR')),
+  },
+];
+
+const anunciados = [...marcados, ...emCartaz];
+const quantos = (c: Categoria) => anunciados.filter((e) => e.categoria === c).length;
+
+// Os lugares, por grupo: primeiro os que têm mais programas.
+const porGrupo = new Map<Grupo, Map<string, number>>();
+const anotar = (grupo: Grupo, casa: string) => {
+  const casas = porGrupo.get(grupo) ?? new Map<string, number>();
+  porGrupo.set(grupo, casas.set(casa, (casas.get(casa) ?? 0) + 1));
+};
+for (const { grupo, casa } of eventos) anotar(grupo, casa ?? '');
+for (const { casas } of filmes) for (const c of casas.length > 0 ? casas : ['']) anotar('cinemas', c);
+const MUITOS = 14;
+const lugares = (Object.keys(nomeDoGrupo) as Grupo[])
+  .filter((id) => porGrupo.has(id))
+  .map((id) => {
+    const casas = [...porGrupo.get(id)!]
+      // Endereço e conta de rede social não são um lugar para escolher.
+      .filter(([nome]) => nome && !/^(Rua|Av|Avenida|Alameda|Redes)\b/.test(nome))
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
+    // Num grupo grande, só os que têm mais de um programa; o botão do grupo mostra todos.
+    return { id, casas: casas.length > MUITOS ? casas.filter(([, n]) => n > 1) : casas };
+  });
 const quandos = [
   ['', 'Qualquer dia'],
   ['hoje', 'Hoje'],
@@ -42,7 +75,18 @@ const quandos = [
     {plural(quantos('musica'), 'show', 'shows')}, {plural(quantos('teatro'), 'espetáculo', 'espetáculos')} e{' '}
     {plural(quantos('exposicoes'), 'exposição', 'exposições')} nos próximos 3 meses
   </h3>
-  <div class="botoes tipos" role="group" aria-label="Tipo de programa">
+  <label class="ingresso">
+    <input type="checkbox" id="gratis" role="switch" />
+    <span class="papel">
+      <span class="canhoto" aria-hidden="true">R$ 0</span>
+      <span>
+        <b>Só o que é grátis</b>
+        <small><span id="conta-gratis">{eventos.filter((e) => e.gratis).length}</span> programas</small>
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7" /></svg>
+    </span>
+  </label>
+  <div class="botoes corrida tipos" role="group" aria-label="Tipo de programa">
     <button type="button" data-categoria-botao="" aria-pressed="true">Tudo</button>
     {
       Object.entries(nomeDaCategoria).map(([id, nome]) => (
@@ -52,54 +96,93 @@ const quandos = [
       ))
     }
   </div>
+  <div class="botoes corrida" role="group" aria-label="Grupo de lugares">
+    <button type="button" data-grupo-botao="" aria-pressed="true">Todos os lugares</button>
+    {
+      lugares.map(({ id }) => (
+        <button type="button" data-grupo-botao={id} aria-pressed="false">
+          {nomeDoGrupo[id]}
+        </button>
+      ))
+    }
+  </div>
+  {
+    lugares.map(({ id, casas }) => (
+      <div class="botoes corrida casas" data-casas-de={id} role="group" aria-label={nomeDoGrupo[id]} hidden>
+        {casas.map(([nome, n]) => (
+          <button type="button" data-casa-botao={nome} aria-pressed="false">
+            {nome} <b>{n}</b>
+          </button>
+        ))}
+      </div>
+    ))
+  }
   <div class="agenda-grade">
-    <div class="agenda-lado">
-      <div class="calendario" role="group" aria-label="Calendário de eventos">
-        <div class="calendario-mes">
-          <button type="button" id="mes-antes" aria-label="Mês anterior">‹</button>
-          <b id="mes" aria-live="polite"></b>
-          <button type="button" id="mes-depois" aria-label="Próximo mês">›</button>
+    <div class="agenda-margem">
+      <div class="agenda-lado">
+        <div class="calendario" role="group" aria-label="Calendário de eventos">
+          <div class="calendario-mes">
+            <button type="button" id="mes-antes" aria-label="Mês anterior">‹</button>
+            <b id="mes" aria-live="polite"></b>
+            <button type="button" id="mes-depois" aria-label="Próximo mês">›</button>
+          </div>
+          <div class="calendario-dias" id="calendario"></div>
         </div>
-        <div class="calendario-dias" id="calendario"></div>
-      </div>
-      <div class="botoes" role="group" aria-label="Quando">
-        {
-          quandos.map(([v, nome]) => (
-            <button type="button" data-quando={v} aria-pressed={v === '' ? 'true' : 'false'}>
-              {nome}
-            </button>
-          ))
-        }
-      </div>
-      <div class="botoes">
-        <select id="casa" aria-label="Onde">
-          <option value="">Todos os lugares</option>
-          {casas.map((nome) => <option value={nome}>{nome}</option>)}
-        </select>
-        <label><input type="checkbox" id="gratis" /> Só grátis</label>
+        <div class="botoes" role="group" aria-label="Quando">
+          {
+            quandos.map(([v, nome]) => (
+              <button type="button" data-quando={v} aria-pressed={v === '' ? 'true' : 'false'}>
+                {nome}
+              </button>
+            ))
+          }
+        </div>
       </div>
     </div>
     <div class="feeds">
       <div>
         <h4>Com dia marcado <span class="conta" data-conta="lista-marcados"></span></h4>
         <p class="sub">Um dia de cada vez, a começar por hoje.</p>
-        <Eventos id="lista-marcados" eventos={marcados} mostrar={8} />
+        <Eventos id="lista-marcados" eventos={marcados} mostrar={8} rolagem />
       </div>
       <div>
         <h4>Em cartaz <span class="conta" data-conta="lista-cartaz"></span></h4>
-        <p class="sub">Já começou. Primeiro, o que acaba antes.</p>
-        <Eventos id="lista-cartaz" eventos={emCartaz} mostrar={8} />
+        <p class="sub">Temporadas e exposições. Primeiro, o que acaba antes.</p>
+        <Eventos id="lista-cartaz" eventos={emCartaz} mostrar={8} rolagem />
+      </div>
+      <div class="grupos">
+        {
+          grupos.map((g) => (
+            <details class="resto" data-some-vazio>
+              <summary>
+                <h4>
+                  <span aria-hidden="true">{g.icone}</span> {g.nome}{' '}
+                  <span class="conta" data-conta={`lista-${g.id}`} />
+                </h4>
+              </summary>
+              <p class="sub">{g.sub}</p>
+              <Eventos id={`lista-${g.id}`} eventos={g.eventos} mostrar={10} />
+            </details>
+          ))
+        }
       </div>
     </div>
-  </div>
-  <div class="bloco cinemas" data-some-vazio>
-    <div data-some-vazio>
-      <h4>Nos cinemas independentes <span class="conta" data-conta="lista-independentes"></span></h4>
-      <Filmes id="lista-independentes" filmes={independentes} mostrar={10} />
-    </div>
-    <div data-some-vazio>
-      <h4>Nos outros cinemas <span class="conta" data-conta="lista-redes"></span></h4>
-      <Filmes id="lista-redes" filmes={dasRedes} mostrar={10} />
-    </div>
+    <section class="cinemas" data-some-vazio>
+      <h3><span aria-hidden="true">🎬</span> Cinema</h3>
+      <div class="salas">
+        <div data-some-vazio>
+          <h4>Sessões com dia e hora <span class="conta" data-conta="lista-sessoes"></span></h4>
+          <Eventos id="lista-sessoes" eventos={sessoes} mostrar={8} tipo={false} />
+        </div>
+        <div data-some-vazio>
+          <h4>Nos independentes <span class="conta" data-conta="lista-independentes"></span></h4>
+          <Filmes id="lista-independentes" filmes={independentes} mostrar={10} />
+        </div>
+        <div data-some-vazio>
+          <h4>Nos outros cinemas <span class="conta" data-conta="lista-redes"></span></h4>
+          <Filmes id="lista-redes" filmes={dasRedes} mostrar={10} />
+        </div>
+      </div>
+    </section>
   </div>
 </div>

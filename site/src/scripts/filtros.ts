@@ -1,6 +1,6 @@
 // Filtros da página: quase tudo já vem pronto no HTML; aqui se esconde ou se mostra.
 import {
-  acender, daquiA, diaDe, diasDoCalendario, montarCalendario, pintarCalendario, semanaDe,
+  acender, daquiA, diaDe, diasDoCalendario, diasEntre, montarCalendario, pintarCalendario, semanaDe,
 } from './calendario';
 import type { Imagem } from '../lib/fotos';
 import { comTransicao, marcar, pegar, todos } from './dom';
@@ -16,8 +16,8 @@ const fonte = pegar<HTMLSelectElement>('#fonte');
 const periodo = pegar<HTMLSelectElement>('#periodo');
 const casaLegislativa = pegar<HTMLSelectElement>('#casa-legislativa');
 const autores = todos<HTMLSelectElement>('[data-autor]');
-const casa = pegar<HTMLSelectElement>('#casa');
 const gratis = pegar<HTMLInputElement>('#gratis');
+const contaGratis = pegar('#conta-gratis');
 const soPortugues = pegar<HTMLInputElement>('#so-portugues');
 const limpar = pegar<HTMLButtonElement>('#limpar');
 const caixaDosTemas = pegar('#temas');
@@ -30,6 +30,8 @@ const escolha = {
   natureza: 'regra',
   temaDaLei: '',
   categoria: '',
+  grupo: '',
+  casa: '',
   /** '', 'hoje', 'fds', '7' ou um dia, como "2026-12-11". */
   quando: '',
   temaDaNoticia: {} as Record<string, string>,
@@ -75,7 +77,8 @@ const tipos: Record<string, (el: HTMLElement) => boolean> = {
   filme: ({ dataset: d }) =>
     (!escolha.categoria || escolha.categoria === 'cinema') &&
     !gratis.checked &&
-    (!casa.value || d.casas!.split('|').includes(casa.value)) &&
+    (!escolha.grupo || escolha.grupo === 'cinemas') &&
+    (!escolha.casa || d.casas!.split('|').includes(escolha.casa)) &&
     d.estreia! <= intervalo()[1],
 
   evento: (el) => {
@@ -84,7 +87,8 @@ const tipos: Record<string, (el: HTMLElement) => boolean> = {
     // Sem data conhecida, só aparece quando não se escolhe um dia.
     if (!d.fim) return !escolha.quando;
     const [de, ate] = intervalo();
-    return d.fim >= de && d.inicio! <= ate;
+    if (d.fim < de || d.inicio! > ate) return false;
+    return !escolha.quando || !d.dias || diasEntre(de, ate).some((dia) => aconteceEm(d, dia));
   },
 
   noticia: (el) => {
@@ -102,9 +106,14 @@ const passaLei = (d: DOMStringMap) =>
   (!casaLegislativa.value || !d.casaLegislativa || d.casaLegislativa === casaLegislativa.value) &&
   (!deAutor() || d.autores!.split('|').includes(deAutor()));
 
+/** Uma temporada de quinta a segunda não acontece na terça. */
+const aconteceEm = ({ inicio, fim, dias }: DOMStringMap, dia: string) =>
+  inicio! <= dia && fim! >= dia && (!dias || dias.includes(String(semanaDe(dia))));
+
 const passaEvento = ({ dataset: d }: HTMLElement) =>
   (!escolha.categoria || d.categoria === escolha.categoria) &&
-  (!casa.value || d.casa === casa.value) &&
+  (!escolha.grupo || d.grupo === escolha.grupo) &&
+  (!escolha.casa || d.casa === escolha.casa) &&
   (!gratis.checked || !!d.gratis);
 
 const passaNoticia = ({ dataset: d }: HTMLElement) =>
@@ -146,6 +155,11 @@ export function aplicar() {
   for (const bloco of todos('[data-some-vazio]')) {
     bloco.hidden = !bloco.querySelector('[data-item]:not([hidden])');
   }
+  // Quem quer cinema não precisa das duas listas vazias da agenda.
+  pegar('.feeds').hidden = escolha.categoria === 'cinema' && !pegar('.cinemas').hidden;
+  contaGratis.textContent = String(
+    doTipo('evento').filter((i) => i.el.dataset.gratis && temPalavras(i) && tipos.evento(i.el)).length,
+  );
   for (const el of todos('[data-onde]')) {
     el.hidden = !el.dataset.onde!.split(' ').includes(escolha.onde);
   }
@@ -156,7 +170,7 @@ export function aplicar() {
   desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
 
   limpar.hidden = !(
-    busca.value || fonte.value || deAutor() || casaLegislativa.value || casa.value || gratis.checked ||
+    busca.value || fonte.value || deAutor() || casaLegislativa.value || escolha.grupo || gratis.checked ||
     soPortugues.checked ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
     escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean)
@@ -278,8 +292,8 @@ function desenharCalendario(eventos: Entrada[]) {
   for (const dia of diasDoCalendario()) {
     const tiposDoDia = new Map<string, number>();
     for (const { el } of eventos) {
-      const { inicio, fim, categoria } = el.dataset;
-      if (inicio && inicio <= dia && fim! >= dia) {
+      const { inicio, categoria } = el.dataset;
+      if (inicio && aconteceEm(el.dataset, dia)) {
         tiposDoDia.set(categoria!, (tiposDoDia.get(categoria!) ?? 0) + 1);
       }
     }
@@ -377,7 +391,7 @@ for (const lista of listas) {
 }
 cabeRolagem.addEventListener('change', aplicar);
 busca.addEventListener('input', () => recomecar({ animar: false }));
-for (const campo of [fonte, casaLegislativa, ...autores, casa, gratis, soPortugues]) {
+for (const campo of [fonte, casaLegislativa, ...autores, gratis, soPortugues]) {
   campo.addEventListener('change', () => recomecar());
 }
 periodo.addEventListener('change', async () => {
@@ -410,6 +424,36 @@ for (const botao of deCategoria) {
   });
 }
 
+const deGrupo = todos('[data-grupo-botao]');
+const deCasa = todos('[data-casa-botao]');
+function escolherCasa(nome: string) {
+  escolha.casa = nome;
+  marcar(deCasa, (b) => nome !== '' && b.dataset.casaBotao === nome);
+}
+/** Escolher um grupo abre os lugares dele. */
+function escolherGrupo(grupo: string) {
+  escolha.grupo = grupo;
+  escolherCasa('');
+  marcar(deGrupo, (b) => b.dataset.grupoBotao === grupo);
+  for (const casas of todos('[data-casas-de]')) {
+    casas.hidden = casas.dataset.casasDe !== grupo || !casas.querySelector('button');
+  }
+}
+for (const botao of deGrupo) {
+  botao.addEventListener('click', () => {
+    const { grupoBotao } = botao.dataset;
+    escolherGrupo(escolha.grupo === grupoBotao ? '' : grupoBotao!);
+    recomecar();
+  });
+}
+for (const botao of deCasa) {
+  botao.addEventListener('click', () => {
+    const { casaBotao } = botao.dataset;
+    escolherCasa(escolha.casa === casaBotao ? '' : casaBotao!);
+    recomecar();
+  });
+}
+
 for (const grupo of todos('[data-temas-de]')) {
   const botoes = todos('button', grupo);
   for (const botao of botoes) {
@@ -437,7 +481,8 @@ agenda.addEventListener('mouseover', (e) => {
 agenda.addEventListener('mouseleave', () => acender(undefined));
 
 limpar.addEventListener('click', () => {
-  busca.value = fonte.value = casaLegislativa.value = casa.value = '';
+  busca.value = fonte.value = casaLegislativa.value = '';
+  escolherGrupo('');
   for (const s of autores) s.value = '';
   periodo.value = String(SEMANA);
   gratis.checked = soPortugues.checked = false;

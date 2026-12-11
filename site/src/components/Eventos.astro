@@ -2,32 +2,47 @@
 import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
 import { imagemDoEvento } from '../lib/fotos';
-import { cartela, dia, horaCurta, nomeDaCategoria, type Evento } from '../lib/dados';
+import {
+  cartela, dia, diasPorExtenso, hoje, horaCurta, nomeDaCategoria, type Evento,
+} from '../lib/dados';
 
 interface Props {
   eventos: Evento[];
   id: string;
   mostrar: number;
+  /** A lista rola dentro da própria coluna. */
+  rolagem?: boolean;
+  /** Dizer o tipo de programa; dispensável onde só há um. */
+  tipo?: boolean;
 }
-const { eventos, id, mostrar } = Astro.props;
+const { eventos, id, mostrar, rolagem = false, tipo = true } = Astro.props;
 // Fim muito distante é o jeito da agenda dizer que é permanente.
+// Nas temporadas e nos ensaios, nem todo dia tem; nas exposições, quase sempre.
+const pedeConferir = (e: Evento) =>
+  e.secao === 'carnaval' || (e.secao === 'cartaz' && ['teatro', 'musica'].includes(e.categoria));
 const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
 ---
 
-<div class="lista agenda" data-lista data-rolagem data-mostrar={mostrar} id={id}>
+<div class="lista agenda" data-lista data-rolagem={rolagem} data-mostrar={mostrar} id={id}>
   <ul>
     {
       eventos.map((e, i) => {
-        const data = e.inicio ? cartela(e.inicio) : null;
-        // Em cartaz, a folhinha diz até quando vai.
-        const limite = !e.inicio && e.fim && e.fim < umAno ? cartela(e.fim) : null;
+        const comecou = !e.inicio || e.inicio < hoje || e.secao === 'cartaz';
+        const data = !comecou && e.inicio ? cartela(e.inicio) : null;
+        // Depois que começa, a folhinha diz até quando vai.
+        const limite = comecou && e.fim && e.fim < umAno ? cartela(e.fim) : null;
+        const dias = e.dias.length > 0 ? diasPorExtenso(e.dias) : comecou && pedeConferir(e) ? 'confira os dias' : '';
+        // Sem saber os dias, pintar todos no calendário enganaria.
+        const naoPinta = e.secao === 'cartaz' && e.dias.length === 0;
         return (
           <li
             data-item="evento"
             data-categoria={e.categoria}
-            data-inicio={e.inicio ?? ''}
+            data-inicio={naoPinta ? '' : (e.inicio ?? '')}
             data-fim={e.fim ?? ''}
+            data-dias={e.dias.join('') || undefined}
             data-casa={e.casa ?? ''}
+            data-grupo={e.grupo}
             data-gratis={e.gratis ? '1' : undefined}
             hidden={i >= mostrar}
           >
@@ -50,7 +65,7 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
               {!data && !limite && (
                 <span class="cartela sem-data">{e.fim ? 'sem prazo' : 'data no site'}</span>
               )}
-              {e.inicio && e.hora && <time class="hora">{horaCurta(e.hora)}</time>}
+              {(!comecou || e.dias.length > 0) && e.hora && <time class="hora">{horaCurta(e.hora)}</time>}
               {e.gratis && <span class="gratis">Grátis</span>}
             </div>
             <div>
@@ -63,11 +78,14 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
                 </p>
               )}
               <small>
-                {e.casa && <b>{e.casa}</b>}
-                {e.inicio && e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
-                <span class="tipo">
-                  <i class="pinta" /> {nomeDaCategoria[e.categoria]}
-                </span>
+                {e.casa && e.casa !== e.titulo && <b>{e.casa}</b>}
+                {dias && <span>{dias}</span>}
+                {data && e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
+                {tipo && (
+                  <span class="tipo">
+                    <i class="pinta" /> {nomeDaCategoria[e.categoria]}
+                  </span>
+                )}
               </small>
               {e.descricao && <p class="descricao">{e.descricao}</p>}
             </div>
