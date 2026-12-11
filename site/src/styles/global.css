@@ -1,6 +1,6 @@
 /* VOZ     cívica e do dia a dia, com alegria de cidade
    IDEIA   uma matriz: três faixas (eixos) que abrem e recolhem; as instâncias mandam em todas
-   FIGURA  o perfil real da serra do Curral, o belo horizonte, na capa
+   FIGURA  o perfil real do relevo na capa: em BH, a serra do Curral, o belo horizonte
    COR     rosa de ipê = política; azul de azulejo = economia, espaço e vida; ipê-amarelo = cultura.
            Instância nunca tem cor.
    TIPO    Jost (modernismo dos anos 40) e Instrument Sans */
@@ -242,6 +242,13 @@ a {
   inset: auto 0 0;
   width: 100%;
   height: 56%;
+}
+/* Um relevo por instância; ao trocar, o novo nasce de baixo. */
+.capa:not([data-onde='bh']) [data-relevo='bh'],
+.capa:not([data-onde='mg']) [data-relevo='mg'],
+.capa:not([data-onde='br']) [data-relevo='br'],
+.capa:not([data-onde='mundo']) [data-relevo='mundo'] {
+  display: none;
 }
 .serra .longe {
   fill: light-dark(#86a9dd, #6a4f86);
@@ -1056,6 +1063,11 @@ i.lei {
     width: 200%;
     left: -55%;
     height: 50%;
+  }
+  /* As Américas aparecem de ponta a ponta. */
+  [data-relevo='mundo'] {
+    width: 100%;
+    left: 0;
   }
   .barra {
     display: contents;

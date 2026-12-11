@@ -81,7 +81,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
       </button>
     </header>
 
-    <div class="capa">
+    <div class="capa" data-onde="bh">
       <Serra />
       <div class="capa-texto">
         <h1>Radar Cívico</h1>
@@ -195,8 +195,9 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
         Assembleia, os mais recentes.
       </p>
       <p>
-        A serra do Curral da capa é o perfil real, visto do Centro, com a altura aumentada (relevo: Terrain
-        Tiles, Mapzen/AWS).
+        O relevo da capa muda com o lugar e é sempre o perfil real, com a altura aumentada: a serra do Curral
+        vista do Centro de BH; o Pico da Bandeira visto do lado mineiro; o Corcovado visto de Niterói; e as
+        Américas vistas do Pacífico, do Alasca à Terra do Fogo (relevo: Terrain Tiles, Mapzen/AWS).
       </p>
       <details>
         <summary>Créditos das fotos</summary>

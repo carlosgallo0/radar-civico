@@ -41,6 +41,7 @@ Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ond
 - [x] Foto na cor do eixo (rosa, azul, amarelo) na notícia principal: 22 fotos livres de BH, Minas e Brasil, escolhidas pelo título e pelo tema. Para acrescentar uma, ver `site/ferramentas/fotos.mjs`
 - [ ] Mais fotos no banco: saúde, obras, segurança, mineração, Câmara dos Deputados; e as do dono
 - [ ] Foto da própria notícia, quando a fonte permite: a Agência Minas aceita uso sem fins lucrativos com crédito; confirmar com a Agência Brasil e a Câmara de BH se a foto pode ser recolorida. Jornais ficam de fora, por direitos autorais e pelo princípio 3
+- [ ] **Miniatura em cada notícia** (nova passada nas fotos): o estilo está aprovado, com o filtro na cor do eixo. Falta cada notícia ter uma foto pequena, vinda dela mesma e não ilustrativa: uma faixa vertical da foto, cortada até meio torta, só para dar cor e diferenciar. A foto grande atual (a do Mercado Central) agradou como foto de capa. A resolver antes: jornais (item acima)
 - [x] **Capa: título, subtítulo e data.** "Radar Cívico" bem grande; embaixo, "Ocupar espaço na cidade e no mundo" e a data
 - [ ] **Sol e lua atrás da serra**: animação na troca entre claro e escuro, com um sol ou uma lua no desenho do ícone do botão. Só anotado: não implementar agora
 - [ ] **Montanhas com as cores dos eixos**: a serra da capa em rosa, azul e amarelo, uma cor por eixo. A explorar: mostrar 2 ou 3 versões antes de escolher
@@ -50,6 +51,7 @@ Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ond
 - [ ] Código de cores: hoje é um tom por eixo. Conversar sobre o que mais deve ter cor (tipo, relevância, novidade)
 - [ ] Ideia: trazer o menu de instâncias para dentro da própria faixa
 - [ ] Capa que muda com o eixo: Palácio das Artes (cultura), Praça Sete, Cidade Administrativa (política)
+- [x] **Capa que muda com a instância**: BH, a serra do Curral; Minas, o Pico da Bandeira; Brasil, o Corcovado (por enquanto; o dono vai repensar); Mundo, as Américas de ponta a ponta. Para mudar um relevo, ver `site/ferramentas/relevo.py`
 
 ## 2. Cultura
 
@@ -105,6 +107,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [x] Temas dentro do eixo: economia, obras e moradia, transporte, saúde, educação, meio ambiente, segurança
 - [x] Crimes, acidentes e tempo recolhidos num botão, sem destaque
 - [ ] **Hierarquia de temas**: transporte, saúde e segurança são infraestrutura; definir os dois níveis. Em Minas, Brasil e Mundo, separar economia de vida sem gastar muito: as palavras-chave que já dão o tema servem de base, sem custo
+- [ ] **Revisitar a classificação dos filtros iniciais**: faltam trabalho e classes sociais. Exemplo do dono: uma greve de ônibus não é só transporte, é também conflito de classes, operariado, CLT
 - [ ] **Capítulo de mercado imobiliário**, com tema próprio (hoje está dentro de "Obras e moradia")
 - [ ] **Brazil Journal e Metro Quadrado** (do mesmo grupo): o robots.txt permite a leitura, mas os termos de uso do Brazil Journal proíbem a coleta sem autorização por escrito. Pedir a autorização antes de ligar
 - [ ] **Painel de números**, com fonte e data: dólar, Selic, inflação, mercado imobiliário de BH, minério, emprego (Novo Caged), população
