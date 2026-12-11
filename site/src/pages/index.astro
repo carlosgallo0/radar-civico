@@ -8,7 +8,7 @@ import Premios from '../components/Premios.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
 import { fotos } from '../lib/fotos';
-import { daSemana, eixos, gruposDeFontes, instancias, plural, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
+import { daSemana, eixos, gruposDeFontes, instancias, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
 
 const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
 
@@ -203,26 +203,25 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     </main>
 
     <footer class="rodape">
-      <p>
-        <b>Atualizado em {quando(radar.atualizado_em)}.</b> As notícias são guardadas desde 10/12/2026, então o
-        mês e o ano vão se completar aos poucos. A agenda cobre os próximos 3 meses; confirme data e preço
-        antes de sair.
-      </p>
-      <p>
-        O eixo, o tema e o lugar de cada notícia ainda são definidos por palavras e pela seção do jornal, e
-        podem errar. Cada título leva ao site de quem publicou. {plural(radar.leis.length, 'texto', 'textos')} da
-        Assembleia, os mais recentes.
-      </p>
-      <p>
-        O relevo da capa muda com o lugar e é sempre o perfil real, com a altura aumentada: a serra do Curral
-        vista do Centro de BH; o Pico da Bandeira visto do lado mineiro; o Brasil de norte a sul; e as
-        Américas vistas do Pacífico, do Alasca à Terra do Fogo (relevo: Terrain Tiles, Mapzen/AWS; fronteira: IBGE).
-      </p>
+      <div class="notas">
+        <p>
+          <b>Atualizado em {quando(radar.atualizado_em)}.</b> As notícias são guardadas desde 10/12/2026, então o
+          mês e o ano vão se completar aos poucos. A agenda cobre os próximos 3 meses; confirme data e preço
+          antes de sair.
+        </p>
+        <p>
+          O relevo da capa muda com o lugar e é sempre o perfil real, com a altura aumentada: a serra do Curral
+          vista do Centro de BH; o Pico da Bandeira visto do lado mineiro; o Brasil de norte a sul; e as
+          Américas vistas do Pacífico, do Alasca à Terra do Fogo (relevo: Terrain Tiles, Mapzen/AWS; fronteira: IBGE).
+        </p>
+      </div>
       <details>
         <summary>Créditos das fotos</summary>
         <p>
-          São ilustrações, e não fotos do que a notícia conta. Vêm da Wikimedia Commons e foram recortadas e
-          recoloridas; as versões daqui seguem a licença de cada uma.
+          Para ver de quem é uma foto, deixe o mouse parado sobre ela. As da Agência Minas e da Agência Brasil
+          vêm da própria notícia; as de eventos e filmes, da divulgação de cada casa. As demais são ilustrações,
+          e não fotos do que o texto conta: vêm da Wikimedia Commons e seguem a licença de cada uma, também nas
+          versões daqui. Todas foram recortadas e recoloridas.
         </p>
         <ul>
           {
@@ -241,19 +240,20 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           }
         </ul>
       </details>
-      <p>
-        Fontes:{' '}
-        {
-          radar.fontes.map((f, i) => (
-            <Fragment>
-              {i > 0 && ', '}
-              <a href={f.url ?? '#'} target="_blank" rel="noopener">
-                {f.nome}
-              </a>
-            </Fragment>
-          ))
-        }
-      </p>
+      <details>
+        <summary>Fontes</summary>
+        <ul>
+          {
+            radar.fontes.map((f) => (
+              <li>
+                <a href={f.url ?? '#'} target="_blank" rel="noopener">
+                  {f.nome}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
     </footer>
 
     <script src="../scripts/navegacao.ts"></script>

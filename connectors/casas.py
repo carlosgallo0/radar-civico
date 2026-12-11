@@ -15,6 +15,7 @@ from selectolax.lexbor import LexborNode as Node
 from connectors.base import Item, RawItem
 from connectors.feeds import LIMITE_LINHA_FINA, texto_limpo
 from connectors.http import ClienteEducado
+from connectors.imagens import foto_do_bloco
 
 _DIA_POR_EXTENSO = re.compile(r"(\d{1,2}) (\w+), (\d{4})")
 _MESES = [
@@ -88,6 +89,7 @@ def ler_clube_de_jazz(html: HTMLParser) -> list[dict]:
                 "hora": _hora(_texto(show, ".gig__hora")),
                 "formato": "curso" if "escola" in categorias else "show",
                 "gratis": False,
+                **foto_do_bloco(show, ".gig__foto img", "https://clubedejazzdocafe.com"),
                 "link": link.attributes["href"],
             }
         )
@@ -133,6 +135,7 @@ def ler_teatro_feluma(html: HTMLParser) -> list[dict]:
                 # A casa não diz o tipo; o título costuma começar por ele.
                 "formato": titulo.split()[0].lower().replace("á", "a"),
                 "gratis": False,
+                **foto_do_bloco(bloco, ".mec-event-img img", "https://teatrofeluma.org.br"),
                 "link": link.attributes["href"],
             }
         )

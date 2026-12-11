@@ -1,5 +1,7 @@
 ---
+import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
+import { imagemDoEvento } from '../lib/fotos';
 import { cartela, dia, horaCurta, nomeDaCategoria, type Evento } from '../lib/dados';
 
 interface Props {
@@ -29,6 +31,7 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
             data-gratis={e.gratis ? '1' : undefined}
             hidden={i >= mostrar}
           >
+            <Faixa imagem={imagemDoEvento(e)} />
             {data && (
               <time class="cartela" datetime={e.inicio}>
                 <span>{data.semana}</span>
