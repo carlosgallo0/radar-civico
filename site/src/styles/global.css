@@ -1223,6 +1223,7 @@ i.lei {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding-inline: 10px;
   background: var(--cartao);
 }
 .tipos [data-categoria][aria-pressed='true'] {
@@ -1428,85 +1429,39 @@ i.lei {
   color: var(--sobre-tom);
   font-weight: 600;
 }
-/* O filtro que mais importa tem cara de ingresso. */
-.ingresso {
-  display: inline-block;
-  margin-top: 18px;
-  border-radius: 12px;
+/* O filtro que mais importa é o primeiro da linha, em amarelo. */
+.botoes .so-gratis {
+  flex: none;
+  position: relative;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--lombo);
+  color: var(--sobre-lombo);
+  font-weight: 700;
   cursor: pointer;
   user-select: none;
-  --canhoto: 92px;
-  --furo: 8px;
 }
-.ingresso input {
+.so-gratis input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
-.ingresso:has(:focus-visible) {
-  outline: 3px solid var(--tom);
-  outline-offset: 3px;
+.so-gratis span {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
-.papel {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 68px;
-  padding-right: 20px;
-  border-radius: 12px;
-  background: var(--lombo);
-  color: var(--sobre-lombo);
-  /* Os dois furinhos na linha de destacar. */
-  mask:
-    radial-gradient(circle at var(--canhoto) 0, #0000 var(--furo), #000 calc(var(--furo) + 0.5px)),
-    radial-gradient(circle at var(--canhoto) 100%, #0000 var(--furo), #000 calc(var(--furo) + 0.5px));
-  mask-composite: intersect;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-}
-.ingresso:hover .papel {
+.so-gratis:hover {
   background: light-dark(#ffc83a, #eab02a);
 }
-.ingresso input:checked + .papel {
-  background: light-dark(#0b6e4f, #3fd69a);
-  color: light-dark(#fff, #06281c);
+.so-gratis:has(:checked) {
+  box-shadow: inset 0 0 0 2px light-dark(var(--sobre-lombo), #fff);
 }
-.canhoto {
-  align-self: stretch;
-  display: grid;
-  place-items: center;
-  width: var(--canhoto);
-  border-right: 2px dashed color-mix(in srgb, currentColor 55%, transparent);
-  font: 600 28px/1 var(--titulos);
-  white-space: nowrap;
+.so-gratis:has(:checked)::before {
+  content: '✓' / '';
 }
-.papel b {
-  display: block;
-  font: 600 22px/1.15 var(--titulos);
-}
-.papel small {
-  font-size: 14px;
-}
-.papel svg {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  margin-left: 4px;
-  padding: 4px;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.papel path {
-  opacity: 0;
-}
-.ingresso input:checked + .papel path {
-  opacity: 1;
+.so-gratis:has(:focus-visible) {
+  outline: 3px solid var(--tom);
+  outline-offset: 3px;
 }
 .casas {
   margin-top: 10px;
