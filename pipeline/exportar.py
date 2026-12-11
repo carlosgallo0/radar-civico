@@ -18,7 +18,7 @@ from psycopg.rows import dict_row
 from connectors.casas import CASAS
 from connectors.imagens import LEITORES
 from connectors.leis import eh_parlamentar, especie, rotulo
-from pipeline import banco, classificar, contas, cultura
+from pipeline import banco, classificar, contas, cultura, emendas
 
 BRASILIA = timezone(timedelta(hours=-3))
 # fonte → (lugar, nome da casa quando o lugar tem mais de uma)
@@ -177,6 +177,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         nobel = _versoes_atuais(cur, "nobel")
         previsao = _versoes_atuais(cur, "inmet")
         siconfi = _versoes_atuais(cur, "siconfi")
+        pix = _versoes_atuais(cur, "emendas_pix")
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
@@ -194,6 +195,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         nobel,
         {linha["url"]: linha["payload"] for linha in fotos},
         siconfi,
+        pix,
     )
 
 
@@ -229,6 +231,7 @@ def montar(
     nobel: list | None = None,
     fotos: dict[str, dict[str, Any]] | None = None,
     siconfi: list | None = None,
+    pix: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -248,6 +251,7 @@ def montar(
     previsao = legiveis(previsao or [], lambda x: preparar_previsao([x], hoje))
     nobel = legiveis(nobel or [], lambda x: preparar_nobel([x]))
     siconfi = legiveis(siconfi or [], lambda x: contas.preparar([x]))
+    pix = legiveis(pix or [], lambda x: emendas.preparar([x]))
 
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
@@ -261,6 +265,7 @@ def montar(
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
         "nobel": preparar_nobel(nobel),
         "contas": contas.preparar(siconfi),
+        "emendas": emendas.preparar(pix),
         "leis": escolher_leis(leis),
         "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
         "previsao": preparar_previsao(previsao, hoje),

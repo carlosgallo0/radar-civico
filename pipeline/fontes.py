@@ -17,6 +17,7 @@ from connectors.cine_santa_tereza import ConectorCineSantaTereza
 from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.cmbh import ConectorCmbh
+from connectors.emendas_pix import ConectorEmendasPix
 from connectors.feeds import ConectorFeeds
 from connectors.http import ClienteEducado
 from connectors.imagens import LEITORES
@@ -79,6 +80,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "nobel": ConectorNobel,
         "inmet": ConectorInmet,
         "siconfi": ConectorSiconfi,
+        "emendas_pix": ConectorEmendasPix,
     }
     if fonte.id in proprios:
         return proprios[fonte.id](fonte.id, cliente)

@@ -176,6 +176,17 @@ interface ContasDeUmGoverno {
 /** Falta a instância que ainda não foi coletada. */
 export type Contas = Partial<Record<'bh' | 'mg' | 'br', ContasDeUmGoverno>>;
 
+interface EmendasDeUmLugar {
+  ano: number;
+  total: number;
+  pago: number;
+  impedido: number;
+  quem: Barra[];
+  destino: Barra[];
+  areas: Barra[];
+}
+export type Emendas = Partial<Record<'bh' | 'mg' | 'br', EmendasDeUmLugar>>;
+
 export interface DiaDePrevisao {
   dia: string;
   maxima: number;
@@ -195,6 +206,7 @@ interface Radar {
   executivo: Anuncio[];
   nobel: Nobel[];
   contas: Contas;
+  emendas: Emendas;
 }
 
 export const radar = bruto as unknown as Radar;
