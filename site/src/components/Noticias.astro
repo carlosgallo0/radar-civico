@@ -46,13 +46,14 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
           data-lugar={n.lugar}
           data-tema={n.tema}
           data-fonte={n.fonte}
+          data-idioma={n.idioma}
           data-ms={Date.parse(n.data)}
           class:list={[{ primeira: n === primeira }]}
           hidden={!iniciais.has(n)}
         >
           <Faixa imagem={imagens.get(n) ?? null} />
           {n === primeira && <Foto imagem={imagens.get(n) ?? null} />}
-          <a href={n.url} target="_blank" rel="noopener">
+          <a href={n.url} target="_blank" rel="noopener" lang={n.idioma === 'pt' ? undefined : n.idioma}>
             {n.titulo}
           </a>
           {n.linha_fina && <p>{n.linha_fina}</p>}

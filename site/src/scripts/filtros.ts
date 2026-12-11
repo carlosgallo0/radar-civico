@@ -17,6 +17,7 @@ const periodo = pegar<HTMLSelectElement>('#periodo');
 const autor = pegar<HTMLSelectElement>('#autor');
 const casa = pegar<HTMLSelectElement>('#casa');
 const gratis = pegar<HTMLInputElement>('#gratis');
+const soPortugues = pegar<HTMLInputElement>('#so-portugues');
 const limpar = pegar<HTMLButtonElement>('#limpar');
 const caixaDosTemas = pegar('#temas');
 const SEMANA = 168;
@@ -99,6 +100,7 @@ const passaEvento = ({ dataset: d }: HTMLElement) =>
 
 const passaNoticia = ({ dataset: d }: HTMLElement) =>
   d.lugar === escolha.onde &&
+  (!soPortugues.checked || d.idioma === 'pt') &&
   // Um grupo de fontes vem como "uma|outra".
   (!fonte.value || fonte.value.split('|').includes(d.fonte!)) &&
   Number(d.ms) >= Date.now() - Number(periodo.value) * 3_600_000;
@@ -142,7 +144,7 @@ export function aplicar() {
   desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
 
   limpar.hidden = !(
-    busca.value || fonte.value || autor.value || casa.value || gratis.checked ||
+    busca.value || fonte.value || autor.value || casa.value || gratis.checked || soPortugues.checked ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
     escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean)
   );
@@ -274,7 +276,7 @@ function escolherQuando(quando: string) {
 
 // Notícias com mais de uma semana -----------------------------------------------------------
 
-interface Antiga extends Record<'titulo' | 'url' | 'fonte' | 'data' | 'lugar' | 'eixo' | 'tema' | 'nome' | 'quando', string> {
+interface Antiga extends Record<'titulo' | 'url' | 'fonte' | 'data' | 'lugar' | 'eixo' | 'tema' | 'idioma' | 'nome' | 'quando', string> {
   imagem: Imagem | null;
 }
 
@@ -292,11 +294,12 @@ async function buscarAntigas() {
       if (!lista || !modelo) continue;
       const li = modelo.cloneNode(true) as HTMLElement;
       Object.assign(li.dataset, {
-        lugar: n.lugar, tema: n.tema, fonte: n.fonte, ms: String(Date.parse(n.data)),
+        lugar: n.lugar, tema: n.tema, fonte: n.fonte, idioma: n.idioma, ms: String(Date.parse(n.data)),
       });
       const link = pegar<HTMLAnchorElement>('a', li);
       link.href = n.url;
       link.textContent = n.titulo;
+      link.lang = n.idioma;
       li.querySelector('.foto')?.remove();
       porFaixa(pegar('.faixa', li), n.imagem);
       li.querySelector('p')?.remove();
@@ -350,7 +353,7 @@ for (const lista of listas) {
 }
 cabeRolagem.addEventListener('change', aplicar);
 busca.addEventListener('input', () => recomecar({ animar: false }));
-for (const campo of [fonte, autor, casa, gratis]) {
+for (const campo of [fonte, autor, casa, gratis, soPortugues]) {
   campo.addEventListener('change', () => recomecar());
 }
 periodo.addEventListener('change', async () => {
@@ -413,7 +416,7 @@ agenda.addEventListener('mouseleave', () => acender(undefined));
 limpar.addEventListener('click', () => {
   busca.value = fonte.value = autor.value = casa.value = '';
   periodo.value = String(SEMANA);
-  gratis.checked = false;
+  gratis.checked = soPortugues.checked = false;
   escolha.temaDaLei = escolha.quando = '';
   escolherCategoria('');
   escolherNatureza('regra');

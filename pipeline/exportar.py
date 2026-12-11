@@ -54,6 +54,7 @@ def preparar_noticia(
         "lugar": classificar.lugar(n),
         "eixo": eixo,
         "tema": tema,
+        "idioma": classificar.idioma(n),
         **cultura.foto({} if tema in SEM_FOTO else (fotos or {}).get(n["url"], {})),
     }
 

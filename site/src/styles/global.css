@@ -463,6 +463,21 @@ button:hover,
 summary:hover {
   border-color: currentColor;
 }
+.busca .so-portugues {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.busca .so-portugues input {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  width: auto;
+}
 .mais-filtros {
   position: relative;
 }

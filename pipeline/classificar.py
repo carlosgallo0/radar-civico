@@ -7,6 +7,24 @@ import re
 from typing import Any
 from urllib.parse import urlsplit
 
+# --- Mundo -------------------------------------------------------------------------------
+
+# Estas fontes só falam do mundo: eixo, tema e idioma já vêm decididos.
+MUNDIAIS = {
+    "onu_news": ("politica", "onu", "pt"),
+    "comissao_europeia": ("politica", "ue", "en"),
+    "casa_branca": ("politica", "eua", "en"),
+    "cgtn": ("politica", "china", "en"),
+    "mercopress": ("politica", "mercosul", "en"),
+    "art_newspaper": ("cultura", "artes", "en"),
+    "unesco_patrimonio": ("cultura", "patrimonio", "en"),
+}
+
+
+def idioma(noticia: dict[str, Any]) -> str:
+    return MUNDIAIS.get(noticia["source_id"], ("", "", "pt"))[2]
+
+
 # --- Instância ---------------------------------------------------------------------------
 
 # BH e o entorno contam como uma coisa só.
@@ -46,6 +64,8 @@ def _fala_de_bh(texto: str) -> bool:
 
 def lugar(noticia: dict[str, Any]) -> str:
     """`bh`, `mg`, `br` ou `mundo`, pelo que a própria notícia diz; a fonte só desempata."""
+    if noticia["source_id"] in MUNDIAIS:
+        return "mundo"
     texto = f"{noticia['titulo']} {noticia['linha_fina'] or ''}"
     url = noticia["url"].lower()
     if noticia["instancias"] == ["bh"] or _fala_de_bh(texto) or _BH_NA_URL.search(url):
@@ -161,6 +181,9 @@ def _tema(titulo: str, padrao: str = "outros") -> str:
 def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
     """Um dos três eixos e, dentro dele, um tema. `ocorrencias` e `famosos` ficam recolhidos."""
     titulo, fonte, onde = noticia["titulo"], noticia["source_id"], secao(noticia["url"])
+    if fonte in MUNDIAIS:
+        eixo, tema, _ = MUNDIAIS[fonte]
+        return eixo, tema
     if fonte == "cmbh_noticias":
         return "politica", "camara"
     if fonte == "metro_quadrado":
