@@ -13,7 +13,7 @@ from psycopg.rows import dict_row
 
 from connectors.almg import rotulo
 from connectors.casas import CASAS
-from pipeline import banco, classificar, cultura
+from pipeline import banco, classificar, contas, cultura
 
 BRASILIA = timezone(timedelta(hours=-3))
 DESTINO = Path(__file__).parent.parent / "site" / "src" / "data" / "radar.json"
@@ -103,6 +103,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         }
         nobel = _versoes_atuais(cur, "nobel")
         previsao = _versoes_atuais(cur, "inmet")
+        siconfi = _versoes_atuais(cur, "siconfi")
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
@@ -118,6 +119,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         datetime.now(UTC),
         previsao,
         nobel,
+        siconfi,
     )
 
 
@@ -151,6 +153,7 @@ def montar(
     agora: datetime,
     previsao: list | None = None,
     nobel: list | None = None,
+    siconfi: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     agenda = cultura.juntar_casas(
@@ -163,6 +166,7 @@ def montar(
         "noticias": [preparar_noticia(n) for n in noticias if n["source_id"] not in EXECUTIVO],
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
         "nobel": preparar_nobel(nobel or []),
+        "contas": contas.preparar(siconfi or []),
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
         "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
         "previsao": preparar_previsao(previsao or [], hoje),

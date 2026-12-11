@@ -885,6 +885,129 @@ i.lei {
   text-decoration: underline;
 }
 
+/* Contas públicas ------------------------------------------------------- */
+.contas > .duas + .duas {
+  margin: clamp(28px, 3vw, 44px) 0 28px;
+  row-gap: 36px;
+}
+.contas .duas p {
+  margin: 4px 0 12px;
+}
+.contas .linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  padding: 10px 0;
+  font-weight: 500;
+}
+.contas b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.contas small,
+.contas .duas .nota {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--fraca);
+}
+.contas small {
+  grid-column: 1 / -1;
+}
+.contas small span {
+  display: block;
+}
+.contas .numero {
+  margin: 10px 0 0;
+  font: 600 48px/1 var(--titulos);
+}
+.trilho {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 14px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tom) 18%, transparent);
+}
+.trilho i,
+.linha > i {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--tom);
+}
+.trilho u {
+  position: absolute;
+  inset-block: -4px;
+  border-left: 2px dashed var(--tinta);
+}
+.nota u {
+  display: inline-block;
+  height: 14px;
+  margin-right: 6px;
+  border-left: 2px dashed var(--tinta);
+  vertical-align: -2px;
+}
+.areas {
+  --max: var(--com);
+}
+.areas:has(.sem-divida:checked) {
+  --max: var(--sem);
+}
+.areas:has(.sem-divida:checked) [data-divida] {
+  display: none;
+}
+.areas label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.linha > i {
+  grid-column: 1 / -1;
+  height: 14px;
+  width: calc(var(--v) / var(--max) * 100%);
+  min-width: 2px;
+  transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* O nome de quem não abre alinha com o de quem abre. */
+.areas .sozinha,
+.areas .resto > summary.linha {
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  border: 0;
+  border-top: 1px solid var(--linha);
+  border-radius: 0;
+}
+.areas .sozinha::before {
+  content: '';
+}
+.areas .resto:has(> .linha) {
+  border-top: 0;
+}
+.areas .sozinha > i,
+.areas summary.linha > i {
+  grid-column: 2 / -1;
+}
+.contas .parte {
+  padding: 6px 0 6px 18px;
+  font-size: 15px;
+}
+.contas .parte b {
+  font-weight: 500;
+}
+.parte > i {
+  height: 8px;
+  background: var(--tom-claro);
+}
+.anos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 4px 0 10px;
+}
+.anos .trilho {
+  grid-column: auto;
+}
+
 /* Cultura --------------------------------------------------------------- */
 [data-categoria='musica'] {
   --cor: light-dark(#6a4ce2, #9887ef);
