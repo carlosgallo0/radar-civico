@@ -143,13 +143,16 @@ fontes:
     ativo: true
 
   - id: senado
-    nome: Senado — dados abertos
-    url: https://legis.senado.leg.br/dadosabertos
-    tipo: api
+    nome: Senado
+    url: https://www25.senado.leg.br/web/atividade/materias
+    tipo: html
     pilares: [politica]
     instancia: br
-    coleta: "API oficial; senadores de MG."
+    coleta: "Páginas do portal: projetos (PL, PLP, PEC) da última semana, com autores. O robots.txt pede 10 s entre acessos. A API (legis.senado.leg.br) recusa nossos acessos: não usar (ver docs/decisoes/0007-casas-legislativas.md)."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
     onda: V3
+    ativo: true
 
   # ---------------- NOTÍCIAS ----------------
   - id: google_news_bh

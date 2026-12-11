@@ -10,7 +10,7 @@ def test_catalogo_valido():
         "brasil_de_fato_mg", "agencia_brasil", "agencia_minas", "almg", "cmbh_noticias",
         "agenda_bh", "cineart", "palacio_artes", "belas_artes", "cinema_minas",
         "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma",
-        "camara_deputados",
+        "camara_deputados", "senado",
         "brazil_journal", "metro_quadrado", "pbh_obras", "pbh_noticias", "nobel", "inmet",
     }  # fmt: skip
 
