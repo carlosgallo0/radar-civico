@@ -12,6 +12,7 @@ from connectors.base import Item, RawItem
 from connectors.cineart import BRASILIA, CartazMudou, semana_de_cinema
 from connectors.feeds import texto_limpo
 from connectors.http import ClienteEducado
+from connectors.imagens import foto_do_bloco
 
 BELAS_ARTES = "https://www.belasartescine.com.br/"
 MINAS = "https://minastenisclube.com.br/cultura/cinema/"
@@ -86,6 +87,7 @@ def ler_minas(html: HTMLParser) -> Iterator[tuple[str, dict[str, Any]]]:
                 {
                     "titulo": re.sub(r"(\w)- ", r"\1 - ", texto_limpo(titulo.text())),
                     "genero": texto_limpo(genero.text()).replace("/", ", ") if genero else None,
+                    **foto_do_bloco(filme, ".filme-poster img", MINAS),
                 },
             )
 

@@ -16,6 +16,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from connectors.casas import CASAS
+from connectors.imagens import LEITORES
 from connectors.leis import eh_parlamentar, especie, rotulo
 from pipeline import banco, classificar, cultura
 
@@ -46,7 +47,13 @@ def legiveis(linhas: list[dict], preparar: Callable[[dict], Any]) -> list[dict]:
     return boas
 
 
-def preparar_noticia(n: dict[str, Any]) -> dict[str, Any]:
+# Crime, acidente e fofoca não ganham foto: expõem gente comum.
+SEM_FOTO = {"ocorrencias", "famosos"}
+
+
+def preparar_noticia(
+    n: dict[str, Any], fotos: dict[str, dict[str, Any]] | None = None
+) -> dict[str, Any]:
     eixo, tema = classificar.eixo_e_tema(n)
     return {
         "titulo": n["titulo"],
@@ -57,6 +64,7 @@ def preparar_noticia(n: dict[str, Any]) -> dict[str, Any]:
         "lugar": classificar.lugar(n),
         "eixo": eixo,
         "tema": tema,
+        **cultura.foto({} if tema in SEM_FOTO else (fotos or {}).get(n["url"], {})),
     }
 
 
@@ -141,6 +149,16 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             order by i.publicado_em desc
             """
         ).fetchall()
+        # O site só mostra foto nas notícias da semana.
+        fotos = cur.execute(
+            """
+            select distinct on (url) url, payload from civico.raw_item
+            where source_id = any(%s) and payload ->> 'foto' is not null
+              and coletado_em > now() - interval '10 days'
+            order by url, coletado_em desc, id desc
+            """,
+            (list(LEITORES),),
+        ).fetchall()
         leis = [
             {**linha, "fonte": fonte}
             for fonte in CASAS_LEGISLATIVAS
@@ -172,6 +190,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         datetime.now(UTC),
         previsao,
         nobel,
+        {linha["url"]: linha["payload"] for linha in fotos},
     )
 
 
@@ -205,6 +224,7 @@ def montar(
     agora: datetime,
     previsao: list | None = None,
     nobel: list | None = None,
+    fotos: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -230,7 +250,9 @@ def montar(
     return {
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
-        "noticias": [preparar_noticia(n) for n in noticias if n["source_id"] not in EXECUTIVO],
+        "noticias": [
+            preparar_noticia(n, fotos) for n in noticias if n["source_id"] not in EXECUTIVO
+        ],
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
         "nobel": preparar_nobel(nobel),
         "leis": escolher_leis(leis),
