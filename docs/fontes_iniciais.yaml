@@ -197,10 +197,12 @@ fontes:
     tipo: rss
     pilares: [economia, politica]
     instancia: [bh, mg]
-    coleta: "RSS, duas páginas (20 últimas). Só a primeira cobre menos que as 3 h entre as coletas."
+    coleta: "RSS, quatro páginas (40 últimas), para cobrir as 6 h entre as coletas."
     feeds:
       - https://diariodocomercio.com.br/feed/
       - https://diariodocomercio.com.br/feed/?paged=2
+      - https://diariodocomercio.com.br/feed/?paged=3
+      - https://diariodocomercio.com.br/feed/?paged=4
     espectro: ""
     cron: "17 */3 * * *"
     onda: MVP

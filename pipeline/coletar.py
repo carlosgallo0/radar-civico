@@ -5,8 +5,11 @@ uv run python -m pipeline.coletar o_fator      # só uma
 """
 
 import os
+import signal
 import sys
 import traceback
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 import httpx
 import psycopg
@@ -16,6 +19,33 @@ from pipeline import banco, fontes
 
 # Se sumirem mais que isso de uma vez, é a fonte que está com problema, não os eventos.
 MAXIMO_DE_SUMIDOS = 30
+# A fonte mais lenta leva uns 4 minutos. Quem passa disso não pode segurar as outras.
+LIMITE_POR_FONTE = 6 * 60  # segundos
+# Banco fora do ar: depois de tantas fontes seguidas sem conexão, não adianta insistir.
+QUEDAS_SEGUIDAS = 3
+
+
+class TempoEsgotado(BaseException):
+    """A fonte estourou o limite. Não é `Exception`, para nenhum conector a engolir sem querer."""
+
+
+@contextmanager
+def limite_de_tempo(segundos: int) -> Iterator[None]:
+    """Interrompe o que estiver rodando. No Windows, que não tem SIGALRM, não faz nada."""
+    if not hasattr(signal, "SIGALRM"):
+        yield
+        return
+
+    def estourou(*_):
+        raise TempoEsgotado(f"passou de {segundos} s")
+
+    anterior = signal.signal(signal.SIGALRM, estourou)
+    signal.alarm(segundos)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, anterior)
 
 
 def coletar_fonte(conn: psycopg.Connection, fonte: fontes.Fonte, cliente: ClienteEducado) -> dict:
@@ -23,16 +53,17 @@ def coletar_fonte(conn: psycopg.Connection, fonte: fontes.Fonte, cliente: Client
     run_id = banco.iniciar_run(conn, fonte.id)
     resultado = {"fonte": fonte.id, "lidos": 0, "novos": 0, "erro": None}
     try:
-        conector = fontes.criar_conector(fonte, cliente)
-        raws = conector.fetch(banco.desde_quando(conn, fonte.id))
-        itens = [item for raw in raws for item in conector.parse(raw)]
-        resultado["lidos"] = len(itens)
-        resultado["novos"] = banco.gravar(conn, raws, itens)
-        if getattr(conector, "reverifica", False):
-            reverificar(conn, fonte.id, run_id, cliente)
+        with limite_de_tempo(LIMITE_POR_FONTE):
+            conector = fontes.criar_conector(fonte, cliente)
+            raws = conector.fetch(banco.desde_quando(conn, fonte.id))
+            itens = [item for raw in raws for item in conector.parse(raw)]
+            resultado["lidos"] = len(itens)
+            resultado["novos"] = banco.gravar(conn, raws, itens)
+            if getattr(conector, "reverifica", False):
+                reverificar(conn, fonte.id, run_id, cliente)
     except psycopg.OperationalError:
-        raise  # sem banco não há o que continuar
-    except Exception as erro:
+        raise  # a conexão caiu: quem chamou abre outra para a próxima fonte
+    except (Exception, TempoEsgotado) as erro:
         traceback.print_exc()
         resultado["erro"] = f"{type(erro).__name__}: {erro}"[:1000]
     banco.finalizar_run(
@@ -68,6 +99,29 @@ def _pagina_existe(cliente: ClienteEducado, url: str) -> bool:
     return True
 
 
+def coletar_todas(
+    escolhidas: list[fontes.Fonte], cliente: ClienteEducado, *, forcar: bool = False
+) -> list[dict]:
+    """Uma conexão por fonte: se o banco cai no meio de uma, a próxima começa do zero."""
+    resultados = []
+    quedas = 0
+    for fonte in escolhidas:
+        try:
+            with banco.conectar() as conn:
+                if forcar or not banco.coletada_ha_pouco(conn, fonte.id, fonte.intervalo_horas):
+                    resultados.append(coletar_fonte(conn, fonte, cliente))
+            quedas = 0
+        except Exception as erro:
+            traceback.print_exc()
+            texto = f"{type(erro).__name__}: {erro}"[:1000]
+            resultados.append({"fonte": fonte.id, "lidos": 0, "novos": 0, "erro": texto})
+            quedas = quedas + 1 if isinstance(erro, psycopg.OperationalError) else 0
+            if quedas == QUEDAS_SEGUIDAS:
+                print("Banco fora do ar: coleta interrompida.", file=sys.stderr)
+                break
+    return resultados
+
+
 def relatorio(resultados: list[dict]) -> str:
     linhas = ["| Fonte | Lidos | Novos | Situação |", "|---|---:|---:|---|"]
     for r in resultados:
@@ -83,14 +137,13 @@ def main(pedidas: list[str]) -> int:
         return 2
 
     cliente = ClienteEducado()
-    with banco.conectar() as conn:
-        fontes.sincronizar(conn, catalogo)
-        # Pedir a fonte pelo nome ignora o intervalo dela.
-        resultados = [
-            coletar_fonte(conn, f, cliente)
-            for f in escolhidas
-            if pedidas or not banco.coletada_ha_pouco(conn, f.id, f.intervalo_horas)
-        ]
+    try:
+        with banco.conectar() as conn:
+            fontes.sincronizar(conn, catalogo)
+    except psycopg.Error:
+        traceback.print_exc()  # o cadastro é só um espelho: o da última vez serve
+    # Pedir a fonte pelo nome ignora o intervalo dela.
+    resultados = coletar_todas(escolhidas, cliente, forcar=bool(pedidas))
 
     texto = relatorio(resultados)
     print(texto)
