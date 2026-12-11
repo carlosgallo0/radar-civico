@@ -28,7 +28,7 @@ BUSCA = f"{PORTAL}/sites/all/modules/consulta_normas"
 NORMAS = {
     "LEI": ("2c907f78064b443701064b444c020008", 2, 14),
     "ELO": ("2c907f78064b443701064b444bb80006", 1, 2),
-    "DEC": ("2c907f7809dba21a0109df3553190007", 1, 4),
+    "DEC": ("2c907f7809dba21a0109df3553190007", 2, 4),
 }
 # Decretos que só mexem no orçamento ou nos cargos são a maioria: nem vale abrir a página deles.
 _SEM_INTERESSE = re.compile(r"^Abre créditos? |cargos de provimento em comissão", re.IGNORECASE)
