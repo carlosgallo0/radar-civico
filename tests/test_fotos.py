@@ -28,7 +28,9 @@ def radar(*urls):
 def test_miniatura_pequena_e_sem_cor():
     for formato, modo in (("JPEG", "RGB"), ("PNG", "RGBA"), ("PNG", "P")):
         with Image.open(io.BytesIO(fotos.reduzir(imagem(formato, modo)))) as pronta:
-            assert (pronta.format, pronta.size) == ("WEBP", fotos.TAMANHO)
+            assert (pronta.format, pronta.size) == ("WEBP", fotos.EM_PE)
+    with Image.open(io.BytesIO(fotos.reduzir(imagem(tamanho=(1400, 900))))) as pronta:
+        assert pronta.size == fotos.DEITADA
 
 
 def test_troca_o_endereco_pela_miniatura(tmp_path):
