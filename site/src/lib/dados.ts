@@ -173,7 +173,19 @@ export interface DiaDePrevisao {
   tempo: 'sol' | 'parcial' | 'nublado' | 'chuva' | 'trovoada';
 }
 
+export interface Numero {
+  indicador: 'selic' | 'dolar' | 'inflacao' | 'desemprego';
+  lugar: 'bh' | 'mg' | 'br';
+  valor: number;
+  /** O mesmo número no Brasil, para comparar. */
+  brasil: number | null;
+  /** Um dia, como "2026-12-04", ou o período, como "3º trimestre 2026". */
+  referencia: string;
+  url: string;
+}
+
 interface Radar {
+  numeros?: Numero[];
   previsao?: DiaDePrevisao[];
   atualizado_em: string;
   fontes: { id: string; nome: string; url: string | null; espectro: string | null }[];

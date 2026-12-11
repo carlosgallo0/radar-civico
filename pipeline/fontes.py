@@ -11,6 +11,7 @@ from pydantic import BaseModel, BeforeValidator
 from connectors.agenda_bh import ConectorAgendaBH
 from connectors.almg import ConectorAlmg
 from connectors.base import Conector
+from connectors.bcb import ConectorBcb
 from connectors.camara_deputados import ConectorCamaraDeputados
 from connectors.casas import CASAS, ConectorCasa
 from connectors.cine_santa_tereza import ConectorCineSantaTereza
@@ -19,6 +20,7 @@ from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.cmbh import ConectorCmbh
 from connectors.feeds import ConectorFeeds
 from connectors.http import ClienteEducado
+from connectors.ibge import ConectorIbge
 from connectors.imagens import LEITORES
 from connectors.inmet import ConectorInmet
 from connectors.nobel import ConectorNobel
@@ -79,6 +81,8 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "nobel": ConectorNobel,
         "inmet": ConectorInmet,
         "siconfi": ConectorSiconfi,
+        "bcb_sgs": ConectorBcb,
+        "ibge_sidra": ConectorIbge,
     }
     if fonte.id in proprios:
         return proprios[fonte.id](fonte.id, cliente)

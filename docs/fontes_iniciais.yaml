@@ -395,8 +395,11 @@ fontes:
     tipo: api
     pilares: [economia]
     instancia: [bh, rmbh]
-    coleta: "PIB dos municípios (anual), IPCA da RM de Belo Horizonte (mensal), população. BH = código 3106200."
+    coleta: "Inflação em 12 meses (Grande BH e Brasil; mensal) e desemprego (BH, Minas e Brasil; trimestral). Sem chave. Dá para somar: PIB dos municípios, população, aluguel. BH = código 3106200."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
     onda: MVP
+    ativo: true
 
   - id: cnpj_receita
     nome: CNPJ — dados abertos da Receita Federal
@@ -412,9 +415,12 @@ fontes:
     url: https://api.bcb.gov.br
     tipo: api
     pilares: [economia]
-    instancia: [mg, br]
-    coleta: "Séries de juros, crédito e inflação."
+    instancia: br
+    coleta: "Taxa Selic e dólar. Sem chave. Dá para somar: crédito, endividamento das famílias, prévia do PIB de Minas."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
     onda: V2
+    ativo: true
 
   - id: base_dos_dados
     nome: Base dos Dados

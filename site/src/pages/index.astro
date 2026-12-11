@@ -5,6 +5,7 @@ import Contas from '../components/Contas.astro';
 import Executivo from '../components/Executivo.astro';
 import Leis from '../components/Leis.astro';
 import Noticias from '../components/Noticias.astro';
+import Numeros from '../components/Numeros.astro';
 import Premios from '../components/Premios.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
@@ -193,6 +194,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                   )}
                 </Fragment>
               )}
+              {e.id === 'economia' && <Numeros />}
               {e.id === 'cultura' && (
                 <Fragment>
                   <div data-onde="bh">

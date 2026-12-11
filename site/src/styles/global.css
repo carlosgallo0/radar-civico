@@ -1027,6 +1027,29 @@ i.lei {
   text-decoration: underline;
 }
 
+/* Painel de números ---------------------------------------------------- */
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 24px clamp(20px, 3vw, 40px);
+  margin: 0;
+}
+.numeros dt {
+  font-weight: 600;
+}
+.numeros dd {
+  margin: 4px 0 0;
+}
+.numeros .numero {
+  font: 600 40px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+.numeros small {
+  display: block;
+  font-size: 14px;
+  color: var(--fraca);
+}
+
 /* Contas públicas ------------------------------------------------------- */
 .contas > .duas + .duas {
   margin: clamp(28px, 3vw, 44px) 0 28px;
