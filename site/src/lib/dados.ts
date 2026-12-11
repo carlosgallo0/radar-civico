@@ -125,6 +125,46 @@ export interface Nobel {
   url: string;
 }
 
+interface Parte {
+  nome: string;
+  valor: number;
+}
+interface ContasDeUmGoverno {
+  orcamento: {
+    ano: number;
+    mes: string;
+    /** Quanto do ano já passou, de 0 a 1. */
+    corrido: number;
+    linhas: { nome: string; previsto: number; realizado: number; antes: number | null }[];
+    venda_de_bens: number;
+  };
+  areas: (Parte & { divida: boolean; partes: Parte[] })[];
+  /** Em % da receita de um ano, menos `valor`. */
+  folha: {
+    ano: number;
+    mes: string;
+    valor: number;
+    percentual: number;
+    maximo: number;
+    prudencial: number;
+    alerta: number;
+    antes: { ano: number; percentual: number }[];
+  };
+  divida: {
+    ano: number;
+    mes: string;
+    bruta: number;
+    liquida: number;
+    por_habitante: number;
+    /** A líquida, em % da receita de um ano. */
+    percentual: number;
+    limite: number | null;
+    partes: Parte[];
+  };
+}
+/** Falta a instância que ainda não foi coletada. */
+export type Contas = Partial<Record<'bh' | 'mg' | 'br', ContasDeUmGoverno>>;
+
 export interface DiaDePrevisao {
   dia: string;
   maxima: number;
@@ -143,6 +183,7 @@ interface Radar {
   filmes: Filme[];
   executivo: Anuncio[];
   nobel: Nobel[];
+  contas: Contas;
 }
 
 export const radar = bruto as unknown as Radar;
@@ -194,6 +235,21 @@ export const cartela = (iso: string) => ({
 });
 /** "20:00" → "20h"; "20:30" → "20h30" */
 export const horaCurta = (hora: string) => hora.replace(/^0/, '').replace(':', 'h').replace(/h00$/, 'h');
+
+const UNIDADES: [number, string][] = [
+  [1e12, ' tri'],
+  [1e9, ' bi'],
+  [1e6, ' mi'],
+];
+/** 17957420981 → "R$ 18,0 bi"; 1557.17 → "R$ 1.557" */
+export const dinheiro = (valor: number) => {
+  const [divisor, sufixo] = UNIDADES.find(([u]) => Math.abs(valor) >= u) ?? [1, ''];
+  const n = valor / divisor;
+  const casas = sufixo && Math.abs(n) < 100 ? 1 : 0;
+  return `R$ ${n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}${sufixo}`;
+};
+export const porcento = (valor: number, casas = 0) =>
+  `${valor.toLocaleString('pt-BR', { maximumFractionDigits: casas })}%`;
 
 export const plural = (n: number, um: string, varios: string) =>
   `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
