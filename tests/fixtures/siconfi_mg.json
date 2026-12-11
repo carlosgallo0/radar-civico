@@ -20,7 +20,19 @@
     {"rotulo": "Padrão", "cod_conta": "AmortizacaoDaDivida", "conta": "AMORTIZAÇÃO DA DÍVIDA", "coluna": "DESPESAS LIQUIDADAS ATÉ O BIMESTRE (h)", "valor": 3925145245.57},
     {"rotulo": "Padrão", "cod_conta": "TotalDespesas", "conta": "TOTAL DAS DESPESAS (XII) = (X + XI)", "coluna": "DOTAÇÃO ATUALIZADA (e)", "valor": 154410589886.89},
     {"rotulo": "Padrão", "cod_conta": "TotalDespesas", "conta": "TOTAL DAS DESPESAS (XII) = (X + XI)", "coluna": "DESPESAS LIQUIDADAS NO BIMESTRE", "valor": 20952903480.74},
-    {"rotulo": "Padrão", "cod_conta": "TotalDespesas", "conta": "TOTAL DAS DESPESAS (XII) = (X + XI)", "coluna": "DESPESAS LIQUIDADAS ATÉ O BIMESTRE (h)", "valor": 106680352251.31}
+    {"rotulo": "Padrão", "cod_conta": "TotalDespesas", "conta": "TOTAL DAS DESPESAS (XII) = (X + XI)", "coluna": "DESPESAS LIQUIDADAS ATÉ O BIMESTRE (h)", "valor": 106680352251.31},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributaria", "conta": "IMPOSTOS, TAXAS E CONTRIBUIÇÕES DE MELHORIA", "coluna": "Até o Bimestre (c)", "valor": 62700370989.94},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaDeContribuicoes", "conta": "CONTRIBUIÇÕES", "coluna": "Até o Bimestre (c)", "valor": 4881948196.71},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaPatrimonial", "conta": "RECEITA PATRIMONIAL", "coluna": "Até o Bimestre (c)", "valor": 9133973458.97},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaAgropecuaria", "conta": "RECEITA AGROPECUÁRIA", "coluna": "Até o Bimestre (c)", "valor": 8928031.59},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaIndustrial", "conta": "RECEITA INDUSTRIAL", "coluna": "Até o Bimestre (c)", "valor": 439736588.42},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaDeServicos", "conta": "RECEITA DE SERVIÇOS", "coluna": "Até o Bimestre (c)", "valor": 1410182549.06},
+    {"rotulo": "Padrão", "cod_conta": "TransferenciasCorrentesDaUniaoEDeSuasEntidades", "conta": "Transferências da União e de suas Entidades", "coluna": "Até o Bimestre (c)", "valor": 9920005937.82},
+    {"rotulo": "Padrão", "cod_conta": "TransferenciasCorrentesDosEstadosEDoDistritoFederalEDeSuasEntidades", "conta": "Transferências dos Estados e do Distrito Federal e de suas Entidades", "coluna": "Até o Bimestre (c)", "valor": 9586116.08},
+    {"rotulo": "Padrão", "cod_conta": "TransferenciasCorrentesDeOutrasInstituicoesPublicas", "conta": "Transferências de Outras Instituições Públicas", "coluna": "Até o Bimestre (c)", "valor": 10813387932.56},
+    {"rotulo": "Padrão", "cod_conta": "ReceitasDeOperacoesDeCredito", "conta": "OPERAÇÕES DE CRÉDITO", "coluna": "Até o Bimestre (c)", "valor": 2312806.68},
+    {"rotulo": "Padrão", "cod_conta": "TransferenciasDeCapitalDaUniaoEDeSuasEntidades", "conta": "Transferências da União e de suas Entidades", "coluna": "Até o Bimestre (c)", "valor": 96515146.01},
+    {"rotulo": "Padrão", "cod_conta": "TransferenciasDeCapitalDosEstadosEDoDistritoFederalEDeSuasEntidades", "conta": "Transferências dos Estados e do Distrito Federal e de suas Entidades", "coluna": "Até o Bimestre (c)", "valor": 2925155.68}
   ],
   "rreo2": [
     {"rotulo": "Total das Despesas Exceto Intra-Orçamentárias", "cod_conta": "RREO2TotalDespesas", "conta": "DESPESAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)", "coluna": "DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d)", "valor": 95138493516.47},
@@ -339,5 +351,31 @@
     {"rotulo": "Padrão", "cod_conta": "RGF2DividaConsolidadaPrevidenciariaPassivoAtuarial", "conta": "Passivo Atuarial", "coluna": "Até o 2º Quadrimestre", "valor": 261983981955.6},
     {"rotulo": "Padrão", "cod_conta": "RPNaoProcessadosDeExerciciosAnteriores", "conta": "RP Não-Processados", "coluna": "Até o 1º Quadrimestre", "valor": 4080948247.19},
     {"rotulo": "Padrão", "cod_conta": "RPNaoProcessadosDeExerciciosAnteriores", "conta": "RP Não-Processados", "coluna": "Até o 2º Quadrimestre", "valor": 3002233708.5}
+  ],
+  "rreo3": [
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-11>", "valor": 9372871655.79},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-10>", "valor": 10464897607.73},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-9>", "valor": 10256512437.83},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-8>", "valor": 12100666997.85},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-7>", "valor": 10474363383.16},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-6>", "valor": 10808735246.78},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-5>", "valor": 9334344770.73},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-4>", "valor": 9215650118.7},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-3>", "valor": 9911911939.84},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-2>", "valor": 9535600752.53},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR-1>", "valor": 9499684786.1},
+    {"rotulo": "Padrão", "cod_conta": "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "conta": "Impostos, Taxas e Contribuições de Melhoria", "coluna": "<MR>", "valor": 9497020428.6},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-11>", "valor": 7656333848.85},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-10>", "valor": 8121824760.05},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-9>", "valor": 7361292703.96},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-8>", "valor": 6482680727.4},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-7>", "valor": 7091797158.42},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-6>", "valor": 7707660317.67},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-5>", "valor": 7335111190.37},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-4>", "valor": 7400686543.84},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-3>", "valor": 8037272026.54},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-2>", "valor": 7865198234.86},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR-1>", "valor": 7774218811.62},
+    {"rotulo": "Padrão", "cod_conta": "ICMSLiquidoExcetoTransferenciasEFUNDEB", "conta": "ICMS", "coluna": "<MR>", "valor": 7875596501.72}
   ]
 }

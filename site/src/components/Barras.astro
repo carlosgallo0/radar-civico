@@ -1,0 +1,51 @@
+---
+// Uma barra por linha; a que tem partes abre. A escala vem de --max, em quem usa.
+import { dinheiro, type Barra } from '../lib/dados';
+
+interface Props {
+  itens: Barra[];
+  topo?: number;
+}
+const { itens, topo = 6 } = Astro.props;
+// Um "ver mais" que só esconde uma linha não ajuda ninguém.
+const corte = itens.length === topo + 1 ? itens.length : topo;
+const blocos = [itens.slice(0, corte), itens.slice(corte)].filter((b) => b.length > 0);
+---
+
+{
+  blocos.map((bloco, i) => {
+    const linhas = bloco.map((a) => {
+      const miolo = (
+        <Fragment>
+          <span>{a.nome}</span>
+          <b>{dinheiro(a.valor)}</b>
+          <i style={`--v:${a.valor}`} aria-hidden="true" />
+        </Fragment>
+      );
+      return a.partes.length > 0 ? (
+        <details class="resto" data-divida={a.divida ? '' : undefined}>
+          <summary class="linha">{miolo}</summary>
+          {a.partes.map((p) => (
+            <div class="linha parte">
+              <span>{p.nome}</span>
+              <b>{dinheiro(p.valor)}</b>
+              <i style={`--v:${p.valor}`} aria-hidden="true" />
+            </div>
+          ))}
+        </details>
+      ) : (
+        <div class="linha sozinha" data-divida={a.divida ? '' : undefined}>
+          {miolo}
+        </div>
+      );
+    });
+    return i === 0 ? (
+      linhas
+    ) : (
+      <details class="resto mais-areas">
+        <summary>Ver mais ({bloco.length})</summary>
+        {linhas}
+      </details>
+    );
+  })
+}
