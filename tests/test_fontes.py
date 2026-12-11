@@ -14,6 +14,7 @@ def test_catalogo_valido():
         "brazil_journal", "metro_quadrado", "pbh_obras", "pbh_noticias", "nobel", "inmet",
         "siconfi",
         "emendas_pix",
+        "gasto_bh",
     }  # fmt: skip
 
 

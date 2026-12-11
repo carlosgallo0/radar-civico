@@ -177,6 +177,12 @@ interface EmendasDeUmLugar {
   destino: Barra[];
   areas: Barra[];
 }
+interface Gasto {
+  ano: number;
+  ate: string;
+  dias: { dia: string; valor: number; partes: Parte[] }[];
+  empresas: Barra[];
+}
 export type Emendas = Partial<Record<'bh' | 'mg' | 'br', EmendasDeUmLugar>>;
 
 export interface DiaDePrevisao {
@@ -199,6 +205,8 @@ interface Radar {
   nobel: Nobel[];
   contas: Contas;
   emendas: Emendas;
+  /** Só de BH. */
+  gasto: Gasto | null;
 }
 
 export const radar = bruto as unknown as Radar;

@@ -134,9 +134,11 @@ Fontes pendentes:
 Quanto cada governo arrecada, gasta e deve, em BH, em Minas e no Brasil. Um clique abre o detalhe. Fonte: Siconfi, do Tesouro, que atualiza a cada dois meses (folha e dívida, a cada quatro).
 
 - [x] **Primeira fase**: termômetro do orçamento, para onde foi o dinheiro, investimento, folha contra o limite e dívida
-- [ ] **Segunda fase, tempo e origem**: de onde veio o dinheiro (impostos, repasses, empréstimos); rombo da previdência; "de cada R$ 100"; histórico corrigido pela inflação; dívida do Brasil em % do PIB (Banco Central)
-- [ ] **Terceira fase, seguir o dinheiro**: repasses da União para Minas e BH; emendas Pix (a API do Transferegov respondeu); BH contra outras capitais
-- [ ] **Quarta fase, lupa em BH**: gasto diário e maiores fornecedores. O arquivo da Prefeitura tem 225 MB por ano, acima do limite do nosso leitor
+- [x] **De onde veio o dinheiro**: impostos, repasses e outras receitas
+- [x] **Emendas Pix**: quem mandou, quem recebeu, para quê e quanto já foi pago (Transferegov)
+- [x] **Gasto diário de BH**: pagamentos por dia e por empresa (dados abertos da Prefeitura, pela API, que entrega só as colunas pedidas)
+- [ ] **Segunda fase, tempo**: rombo da previdência; "de cada R$ 100"; histórico corrigido pela inflação; dívida do Brasil em % do PIB (Banco Central)
+- [ ] **Terceira fase, seguir o dinheiro**: repasses da União para Minas e BH; BH contra outras capitais
 - [ ] Demais emendas (federais, estaduais e de vereadores): falta fonte. O Portal da Transparência barra robôs, o portal de dados de Minas não permite usar a API e o da Prefeitura não tem
 - [ ] Uma vez por ano: atualizar a população em `pipeline/contas.py`
 

@@ -1,7 +1,7 @@
 name: Site
 on:
   pull_request:
-    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/contas.py", "pipeline/emendas.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", ".github/workflows/site.yml"]
   workflow_run:
     workflows: [Coleta]
     branches: [main]
