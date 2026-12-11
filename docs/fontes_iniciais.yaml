@@ -340,6 +340,18 @@ fontes:
     coleta: "Leitura direta do banco (outro esquema no mesmo Supabase)."
     onda: V2
 
+  - id: inmet
+    nome: INMET (previsão do tempo)
+    url: https://portal.inmet.gov.br
+    tipo: api
+    pilares: [economia]
+    instancia: bh
+    coleta: "Previsão oficial para Belo Horizonte, hoje e os 4 dias seguintes: mínima, máxima e resumo. Sem chave."
+    cron: "4 vezes por dia"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
   # ---------------- CULTURA ----------------
   - id: agenda_bh
     nome: Agenda cultural de BH (Prefeitura)
@@ -347,7 +359,7 @@ fontes:
     tipo: html
     pilares: [cultura]
     instancia: bh
-    coleta: "Busca do portal: eventos culturais dos próximos 30 dias, de casas públicas e privadas (Palácio das Artes, Filarmônica, CCBB, Sesc, centros culturais)."
+    coleta: "Busca do portal: eventos culturais dos próximos 90 dias, de casas públicas e privadas (Palácio das Artes, Filarmônica, CCBB, Sesc, centros culturais)."
     cron: "uma vez por dia"
     intervalo_horas: 20
     onda: MVP

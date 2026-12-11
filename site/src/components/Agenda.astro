@@ -40,7 +40,7 @@ const quandos = [
 <div id="agenda">
   <h3>
     {plural(quantos('musica'), 'show', 'shows')}, {plural(quantos('teatro'), 'espetáculo', 'espetáculos')} e{' '}
-    {plural(quantos('exposicoes'), 'exposição', 'exposições')} nos próximos 30 dias
+    {plural(quantos('exposicoes'), 'exposição', 'exposições')} nos próximos 3 meses
   </h3>
   <div class="botoes tipos" role="group" aria-label="Tipo de programa">
     <button type="button" data-categoria-botao="" aria-pressed="true">Tudo</button>
@@ -54,7 +54,14 @@ const quandos = [
   </div>
   <div class="agenda-grade">
     <div class="agenda-lado">
-      <div class="calendario" id="calendario" role="group" aria-label="Calendário de eventos"></div>
+      <div class="calendario" role="group" aria-label="Calendário de eventos">
+        <div class="calendario-mes">
+          <button type="button" id="mes-antes" aria-label="Mês anterior">‹</button>
+          <b id="mes" aria-live="polite"></b>
+          <button type="button" id="mes-depois" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="calendario-dias" id="calendario"></div>
+      </div>
       <div class="botoes" role="group" aria-label="Quando">
         {
           quandos.map(([v, nome]) => (

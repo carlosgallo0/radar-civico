@@ -81,7 +81,7 @@ def test_fetch_le_todas_as_paginas_e_marca_os_gratuitos():
     assert [c["page"] for c in cliente.consultas] == ["0", "1", "0"]
     hoje = datetime.now(BRASILIA).date()
     assert cliente.consultas[0]["field_data_end_value"] == hoje.isoformat()
-    assert cliente.consultas[0]["field_data_value"] == (hoje + timedelta(days=30)).isoformat()
+    assert cliente.consultas[0]["field_data_value"] == (hoje + timedelta(days=90)).isoformat()
 
     [item] = conector.parse(raws[1])
     assert (item.tipo, item.publicado_em) == ("evento", None)

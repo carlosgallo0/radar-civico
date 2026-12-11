@@ -28,7 +28,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --papel: light-dark(#ffffff, #0b1630);
   --tinta: light-dark(#0f1f3d, #e8eefb);
   --fraca: light-dark(#4d5d7c, #a9b8d8);
@@ -42,9 +42,6 @@
   /* O que fica preso no alto da tela. */
   --fixo: calc(var(--topo) + var(--barra));
   --tira: 76px;
-}
-:root[data-theme='light'] {
-  color-scheme: light;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -331,6 +328,63 @@ h1 {
   margin-top: 10px;
   font: 500 clamp(22px, 2.6vw, 34px) / 1.15 var(--titulos);
   text-wrap: balance;
+}
+
+.previsao ul {
+  display: flex;
+  gap: 4px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.previsao li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1.1;
+}
+.previsao svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.previsao b {
+  font-weight: 600;
+}
+.previsao i {
+  font-style: normal;
+  opacity: 0.8;
+}
+/* Com espaço, fica à direita do título. */
+@media (max-width: 1000px) {
+  .capa {
+    min-height: 400px;
+  }
+  .previsao {
+    margin-top: 14px;
+  }
+}
+@media (min-width: 1001px) {
+  .previsao {
+    position: absolute;
+    top: clamp(18px, 4vh, 48px);
+    right: max(3vw, 16px);
+  }
+  .previsao li:first-child {
+    font-size: 18px;
+  }
+  .previsao li:first-child svg {
+    width: 52px;
+    height: 52px;
+  }
+  .previsao ul {
+    align-items: end;
+  }
 }
 
 /* Barra: instâncias e busca --------------------------------------------- */
@@ -895,20 +949,42 @@ i.lei {
   }
 }
 .calendario {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
   padding: 12px;
   border-radius: 14px;
   background: var(--cartao);
 }
-.calendario > span {
+.calendario-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font: 500 19px/1 var(--titulos);
+}
+.calendario-mes b {
+  font-weight: 600;
+}
+.calendario-mes button {
+  width: 44px;
+  padding: 0 0 4px;
+  border-color: transparent;
+  font: 400 30px/1 var(--titulos);
+}
+.calendario-mes button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.calendario-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.calendario-dias > span {
   text-align: center;
   font-size: 13px;
   color: var(--fraca);
   padding-bottom: 4px;
 }
-.calendario button {
+.calendario-dias button {
   display: grid;
   justify-items: center;
   align-content: start;
@@ -921,11 +997,11 @@ i.lei {
     scale 0.18s,
     background-color 0.18s;
 }
-.calendario button b {
+.calendario-dias button b {
   font: 500 17px/1 var(--titulos);
   font-variant-numeric: tabular-nums;
 }
-.calendario button span {
+.calendario-dias button span {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -936,14 +1012,17 @@ i.lei {
   width: 8px;
   height: 8px;
 }
-.calendario button:disabled {
+.calendario-dias button:disabled {
   opacity: 0.35;
   cursor: default;
+}
+.calendario-dias .fora:not(:disabled) {
+  opacity: 0.6;
 }
 .calendario .hoje {
   border-color: var(--tom);
 }
-.calendario button:not(:disabled):hover,
+.calendario-dias button:not(:disabled):hover,
 .calendario .aceso {
   scale: 1.15;
   background: var(--campo);
@@ -1091,7 +1170,11 @@ i.lei {
     display: none;
   }
   .capa {
-    height: 330px;
+    height: 400px;
+  }
+  .previsao ul {
+    justify-content: space-between;
+    gap: 4px;
   }
   .serra {
     width: 200%;
