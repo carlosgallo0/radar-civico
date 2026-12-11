@@ -261,7 +261,6 @@ a {
   height: 100%;
   transform: translateY(101%);
   visibility: hidden;
-  will-change: transform;
   transition:
     transform 0.28s cubic-bezier(0.5, 0, 0.85, 0.5),
     visibility 0s 0.28s;
@@ -269,6 +268,7 @@ a {
 .serra.de-pe svg {
   transform: none;
   visibility: visible;
+  will-change: transform; /* só no que está à vista: são muitos relevos */
   transition:
     transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(0.22s + var(--espera)),
     visibility 0s 0.22s;
@@ -1475,9 +1475,8 @@ i.lei {
     left: -55%;
     height: 50%;
   }
-  /* O Brasil e as Américas aparecem de ponta a ponta. */
-  [data-relevo='br'],
-  [data-relevo='mundo'] {
+  /* Os cortes de ponta a ponta aparecem inteiros. */
+  .serra.inteiro {
     width: 100%;
     left: 0;
   }
