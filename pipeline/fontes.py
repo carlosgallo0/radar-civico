@@ -22,6 +22,7 @@ from connectors.imagens import LEITORES
 from connectors.inmet import ConectorInmet
 from connectors.nobel import ConectorNobel
 from connectors.palacio_artes import ConectorPalacioArtes
+from connectors.senado import ConectorSenado
 from connectors.siconfi import ConectorSiconfi
 
 CATALOGO = Path(__file__).parent.parent / "docs" / "fontes_iniciais.yaml"
@@ -67,6 +68,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
     proprios = {
         "almg": ConectorAlmg,
         "camara_deputados": ConectorCamaraDeputados,
+        "senado": ConectorSenado,
         "agenda_bh": ConectorAgendaBH,
         "cineart": ConectorCineart,
         "palacio_artes": ConectorPalacioArtes,
