@@ -194,7 +194,7 @@ export const daSemana = radar.noticias.filter((n) => Date.parse(n.data) >= seman
 export const antigas = radar.noticias.filter((n) => Date.parse(n.data) < semanaPassada);
 
 /** Órgãos públicos que publicam notícias; o resto é jornal. */
-const publicas = new Set(['cmbh_noticias', 'agencia_minas', 'agencia_brasil']);
+const publicas = new Set(['cmbh_noticias', 'pbh_cultura', 'agencia_minas', 'agencia_brasil']);
 const comNoticia = new Set(radar.noticias.map((n) => n.fonte));
 const queNoticiam = radar.fontes.filter((f) => comNoticia.has(f.id));
 export const gruposDeFontes = [

@@ -58,6 +58,31 @@ CULTURA = "https://www.em.com.br/cultura/2026/12/1-x.html"
         (noticia("Fiemg prevê alta", fonte="diario_do_comercio"), ("economia", "economia")),
         (noticia("Avante pede liminar", fonte="o_fator"), ("politica", "noticias")),
         (noticia("Dólar cai", fonte="brazil_journal"), ("economia", "economia")),
+        (noticia("Teatro abre inscrições", fonte="pbh_cultura"), ("cultura", "noticias")),
+        (
+            noticia("Bloco cancela desfile", url="https://x.example/carnaval/1"),
+            ("cultura", "noticias"),
+        ),
+        # No Nexo, o assunto está na linha fina.
+        (
+            noticia(
+                "Quais brigas o governo compra",
+                fonte="nexo",
+                linha_fina="Congresso avança em votações",
+            ),
+            ("politica", "noticias"),
+        ),
+        (
+            noticia(
+                "Uma história para além dos nomes",
+                fonte="nexo",
+                linha_fina="Em livro, pesquisadores revisitam a arte",
+            ),
+            ("cultura", "noticias"),
+        ),
+        (noticia("O que explica as mortes por calor", fonte="nexo"), ("economia", "outros")),
+        (noticia("Eleições e quilombismo", fonte="nexo_pp"), ("politica", "noticias")),
+        (noticia("Como garantir vagas nas escolas", fonte="nexo_pp"), ("economia", "educacao")),
         # Só fala de mercado imobiliário, mesmo quando o título não diz.
         (noticia("A Accor vai testar", fonte="metro_quadrado"), ("economia", "obras")),
     ],
