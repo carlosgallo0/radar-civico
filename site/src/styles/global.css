@@ -1195,6 +1195,7 @@ i.lei {
   }
   .serra i {
     left: var(--x-celular);
+    font-size: 10px;
   }
   .barra {
     display: contents;
