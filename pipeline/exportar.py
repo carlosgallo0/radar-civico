@@ -18,7 +18,7 @@ from psycopg.rows import dict_row
 from connectors.casas import CASAS
 from connectors.imagens import LEITORES
 from connectors.leis import eh_parlamentar, especie, rotulo
-from pipeline import banco, classificar, cultura
+from pipeline import banco, classificar, contas, cultura
 
 BRASILIA = timezone(timedelta(hours=-3))
 # fonte → (lugar, nome da casa quando o lugar tem mais de uma)
@@ -175,6 +175,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         }
         nobel = _versoes_atuais(cur, "nobel")
         previsao = _versoes_atuais(cur, "inmet")
+        siconfi = _versoes_atuais(cur, "siconfi")
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
@@ -191,6 +192,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         previsao,
         nobel,
         {linha["url"]: linha["payload"] for linha in fotos},
+        siconfi,
     )
 
 
@@ -225,6 +227,7 @@ def montar(
     previsao: list | None = None,
     nobel: list | None = None,
     fotos: dict[str, dict[str, Any]] | None = None,
+    siconfi: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -243,6 +246,7 @@ def montar(
     }
     previsao = legiveis(previsao or [], lambda x: preparar_previsao([x], hoje))
     nobel = legiveis(nobel or [], lambda x: preparar_nobel([x]))
+    siconfi = legiveis(siconfi or [], lambda x: contas.preparar([x]))
 
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
@@ -255,6 +259,7 @@ def montar(
         ],
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
         "nobel": preparar_nobel(nobel),
+        "contas": contas.preparar(siconfi),
         "leis": escolher_leis(leis),
         "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
         "previsao": preparar_previsao(previsao, hoje),

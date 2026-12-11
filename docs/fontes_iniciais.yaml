@@ -396,6 +396,18 @@ fontes:
     coleta: "Leitura direta do banco (outro esquema no mesmo Supabase)."
     onda: V2
 
+  - id: siconfi
+    nome: Siconfi (contas públicas, Tesouro Nacional)
+    url: https://siconfi.tesouro.gov.br
+    tipo: api
+    pilares: [politica, economia]
+    instancia: [bh, mg, br]
+    coleta: "Relatórios fiscais de BH, Minas e União: orçamento e gasto por área (a cada 2 meses), folha e dívida (a cada 4). Sem chave."
+    cron: "uma vez por semana"
+    intervalo_horas: 160
+    onda: MVP
+    ativo: true
+
   - id: inmet
     nome: INMET (previsão do tempo)
     url: https://portal.inmet.gov.br
