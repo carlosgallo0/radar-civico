@@ -27,6 +27,7 @@ function mostrar({ eixo, onde }: typeof atual) {
     pegar('[data-total]', secao).textContent = String(matriz[secao.dataset.eixo!][onde]);
   }
   marcar(instancias, (b) => b.dataset.instancia === onde);
+  pegar('.capa').dataset.onde = onde;
   const em = instancias.find((b) => b.dataset.instancia === onde)!.dataset.em!;
   for (const el of todos('h2 [data-em]')) el.textContent = em;
   for (const link of todos<HTMLAnchorElement>('.topo [data-ir]')) {
