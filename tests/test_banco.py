@@ -175,3 +175,9 @@ def test_sumico_em_massa_nao_gera_alarme(civico, monkeypatch):
     muitos = [f"e{i}" for i in range(coletar.MAXIMO_DE_SUMIDOS + 2)]
     coletar_agenda(civico, monkeypatch, muitos)
     assert not any(coletar_agenda(civico, monkeypatch, muitos[:1]).values())
+
+
+def test_fonte_mal_cadastrada_nao_atrapalha_as_outras(conn):
+    ruim = fontes.Fonte(id="ruim", nome="Ruim", tipo="rss", instancia="marte", ativo=True)
+    fontes.sincronizar(conn, [ruim, FONTE])
+    assert conn.execute("select id from civico.source where ativo").fetchall() == [("o_fator",)]

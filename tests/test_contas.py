@@ -103,3 +103,13 @@ def test_do_banco_ao_site(conn):
 def test_sem_coleta_fica_vazio():
     agora = datetime(2026, 12, 10, 20, tzinfo=UTC)
     assert exportar.montar([], [], [], [], {}, [], [], [], agora)["contas"] == {}
+
+
+def test_relatorio_estragado_nao_derruba_os_outros():
+    linhas = [
+        {"url": "https://x.example/1", "payload": {"ente": "bh"}},
+        {"url": "https://x.example/2", "payload": ler("mg")},
+    ]
+    agora = datetime(2026, 12, 10, 20, tzinfo=UTC)
+    dados = exportar.montar([], [], [], [], {}, [], [], [], agora, siconfi=linhas)
+    assert dados["contas"].keys() == {"mg"}

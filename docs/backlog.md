@@ -63,7 +63,7 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] Período: 24 horas, 3 dias, 7 dias, 30 dias e 1 ano; a fonte virou filtro secundário
 - [x] Capa com o perfil real da serra do Curral
 - [x] Endereço público, refeito a cada coleta
-- [ ] Confirmar que a coleta dispara sozinha a cada 3 horas. Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
+- [ ] Confirmar que a coleta dispara sozinha (agora a cada 6 horas). Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
 - [x] Botão discreto de modo claro e escuro; o site abre sempre no claro
 - [x] Foto na cor do eixo (rosa, azul, amarelo) na notícia principal: 22 fotos livres de BH, Minas e Brasil, escolhidas pelo título e pelo tema. Para acrescentar uma, ver `site/ferramentas/fotos.mjs`
 - [ ] Mais fotos no banco: saúde, obras, segurança, mineração, Câmara dos Deputados; e as do dono
@@ -78,7 +78,7 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [ ] Código de cores: hoje é um tom por eixo. Conversar sobre o que mais deve ter cor (tipo, relevância, novidade)
 - [ ] Ideia: trazer o menu de instâncias para dentro da própria faixa
 - [ ] Capa que muda com o eixo: Palácio das Artes (cultura), Praça Sete, Cidade Administrativa (política)
-- [x] **Capa que muda com a instância**: BH, a serra do Curral; Minas, o Pico da Bandeira; Brasil, o Corcovado (por enquanto; o dono vai repensar); Mundo, as Américas de ponta a ponta. Para mudar um relevo, ver `site/ferramentas/relevo.py`
+- [x] **Capa que muda com a instância**: BH, a serra do Curral; Minas, o Pico da Bandeira; Brasil, o país de norte a sul, com o Corcovado escondido num duplo clique em "Brasil"; Mundo, as Américas de ponta a ponta. Para mudar um relevo, ver `site/ferramentas/relevo.py`
 
 ## 2. Cultura
 
