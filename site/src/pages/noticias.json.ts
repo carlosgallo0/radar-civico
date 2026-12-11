@@ -13,6 +13,7 @@ export const GET = () =>
         lugar: n.lugar,
         eixo: n.eixo,
         tema: n.tema,
+        idioma: n.idioma,
         nome: nomeDaFonte(n.fonte),
         quando: quando(n.data),
         imagem: imagemDaNoticia(n),

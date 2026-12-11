@@ -72,11 +72,20 @@ for (const botao of instancias) {
     ir({ ...atual, onde: botao.dataset.instancia! }, { rolar: scrollY > barra.offsetTop }),
   );
 }
-// Escondido: o duplo clique em "Brasil" troca o relevo do país pelo do Rio, e de volta.
-instancias.find((b) => b.dataset.instancia === 'br')!.addEventListener('dblclick', () => {
-  const noRio = pegar('[data-relevo="rio"]').classList.contains('de-pe');
-  mostrarRelevo(noRio ? 'br' : 'rio');
-});
+// Escondido: o duplo clique no nome do lugar passa para o próximo relevo dele, e no fim volta ao primeiro.
+const relevosDe: Record<string, string[]> = {
+  bh: ['bh', 'piedade'],
+  mg: ['mg', 'minas'],
+  br: ['br', 'rio'],
+  mundo: ['mundo', 'europa', 'asia', 'africa', 'oceanos'],
+};
+for (const botao of instancias) {
+  botao.addEventListener('dblclick', () => {
+    const fila = relevosDe[botao.dataset.instancia!];
+    const agora = relevos.find((r) => r.classList.contains('de-pe'))!.dataset.relevo!;
+    mostrarRelevo(fila[(fila.indexOf(agora) + 1) % fila.length]);
+  });
+}
 for (const link of todos<HTMLAnchorElement>('.topo nav a')) {
   link.addEventListener('click', (e) => {
     e.preventDefault();
