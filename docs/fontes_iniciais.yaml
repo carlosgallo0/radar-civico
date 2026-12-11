@@ -20,10 +20,11 @@ fontes:
     tipo: html
     pilares: [politica]
     instancia: bh
-    coleta: "Raspagem: vereadores, proposições, pauta e resultado do plenário. Não achei API pública."
-    cron: "0 7,19 * * *"
+    coleta: "Busca de legislação do portal: leis, emendas à Lei Orgânica e decretos, com autores. O robots.txt pede 10 s entre acessos. A busca de projetos recusa robôs: não usar (ver docs/decisoes/0007-casas-legislativas.md)."
+    cron: "a cada 2 dias"
+    intervalo_horas: 44
     onda: MVP
-    verificar: true
+    ativo: true
 
   - id: cmbh_noticias
     nome: Câmara de BH (notícias)
