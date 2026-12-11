@@ -4,14 +4,17 @@ As datas quase sempre estão só na imagem; quando aparecem também no texto, s�
 evento vale enquanto continuar na página de programação.
 """
 
+import html
 import json
 import re
 from datetime import date, datetime, timedelta, timezone
+from itertools import zip_longest
 
 from connectors.base import Item, RawItem
 from connectors.datas import proximas_datas
 from connectors.feeds import texto_limpo
 from connectors.http import ClienteEducado
+from connectors.imagens import foto
 
 SITE = "https://fcs.mg.gov.br"
 BRASILIA = timezone(timedelta(hours=-3))
@@ -19,6 +22,7 @@ BRASILIA = timezone(timedelta(hours=-3))
 NAO_SAO_EVENTOS = {"destaque", "outros"}
 
 _EVENTO = re.compile(r"\bpost-(\d+) evento [^\"]*")
+_IMAGEM = re.compile(r'<img\b[^>]*?\ssrc="([^"]+)"')
 _CATEGORIA = re.compile(r"categoria_evento-([\w-]+)")
 
 
@@ -37,6 +41,7 @@ class ConectorPalacioArtes:
         categorias = ler_programacao(pagina)
         if not categorias:
             raise ProgramacaoMudou("Nenhum evento na programação")
+        fotos = ler_fotos(pagina)
         numeros = ",".join(sorted(categorias))
         endereco = f"{SITE}/wp-json/wp/v2/evento?include={numeros}&per_page=100"
         eventos = json.loads(self._cliente.obter(f"{endereco}&_fields=id,title,link,content"))
@@ -52,6 +57,7 @@ class ConectorPalacioArtes:
                     "titulo": texto_limpo(e["title"]["rendered"]),
                     "categorias": categorias[str(e["id"])],
                     "visto": hoje.isoformat(),
+                    **foto(fotos.get(str(e["id"])), SITE),
                     **_quando(e["content"]["rendered"], hoje),
                 },
             )
@@ -76,6 +82,17 @@ def _quando(conteudo: str, hoje: date) -> dict[str, str | None]:
         return {"inicio": None, "fim": None, "hora": None}
     inicio, fim, hora = datas
     return {"inicio": inicio.isoformat(), "fim": fim.isoformat(), "hora": hora}
+
+
+def ler_fotos(pagina: str) -> dict[str, str]:
+    """Número do evento → endereço da primeira imagem do bloco dele."""
+    fotos = {}
+    inicios = list(_EVENTO.finditer(pagina))
+    for achado, proximo in zip_longest(inicios, inicios[1:]):
+        trecho = pagina[achado.end() : proximo.start() if proximo else None]
+        if img := _IMAGEM.search(trecho):
+            fotos.setdefault(achado[1], html.unescape(img[1]))
+    return fotos
 
 
 def ler_programacao(pagina: str) -> dict[str, list[str]]:

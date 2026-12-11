@@ -6,7 +6,7 @@ Portal pessoal sobre política, economia e cultura de Belo Horizonte. O briefing
 
 1. **Tudo que é recorrente roda na nuvem.** O computador é só para desenvolver.
 2. **Custo baixo.** Serviços gratuitos; Haiku para volume, modelo maior só na síntese semanal. Registrar tokens em `run.tokens_estimados`.
-3. **Respeito às fontes.** Nunca contornar paywall, login ou captcha: pare e pergunte. Obedecer ao robots.txt e aos termos de uso. Toda requisição passa por `connectors/http.py`. De veículos, guardar só título, linha fina, link e data.
+3. **Respeito às fontes.** Nunca contornar paywall, login ou captcha: pare e pergunte. Obedecer ao robots.txt e aos termos de uso. Toda requisição passa por `connectors/http.py`. De veículos, guardar só título, linha fina, link e data. Quando a fonte autoriza, também o endereço e o crédito da foto, que o site mostra em miniatura ([ADR 0006](docs/decisoes/0006-fotos-dos-itens.md)); na dúvida, foto geral.
 4. **Pilares são lentes, não gavetas.** A fonte sugere; o conteúdo decide, com peso de 0 a 1.
 5. **Conectores independentes.** Um quebra, os outros seguem, e há aviso.
 6. **Equilíbrio editorial.** Espectros diferentes lado a lado; boas notícias também. O `espectro` de cada fonte é preenchido à mão pelo dono do projeto, nunca por você.
@@ -21,6 +21,7 @@ uv run ruff format . && uv run ruff check .
 uv run python -m pipeline.coletar    # grava no banco de verdade
 uv run python -m pipeline.smoke      # só lê as fontes
 uv run python -m pipeline.exportar   # banco → site/src/data/radar.json
+uv run python -m pipeline.fotos      # baixa e reduz as fotos citadas no radar.json
 npm --prefix site run dev            # site (precisa do radar.json)
 ```
 

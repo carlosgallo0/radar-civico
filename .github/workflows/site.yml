@@ -1,7 +1,7 @@
 name: Site
 on:
   pull_request:
-    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", ".github/workflows/site.yml"]
   workflow_run:
     workflows: [Coleta]
     branches: [main]
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   construir:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -27,6 +27,20 @@ jobs:
         env:
           CIVICO_DB_URL: ${{ secrets.CIVICO_DB_URL }}
         run: uv run --no-sync python -m pipeline.exportar
+      # As miniaturas passam de uma montagem para a outra: só as fotos novas são baixadas.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: site/public/fotos/itens
+          key: fotos-${{ github.run_id }}
+          restore-keys: fotos-
+      - name: Baixar e reduzir as fotos
+        env:
+          CONTATO_COLETA: ${{ secrets.CONTATO_COLETA }}
+        run: uv run --no-sync python -m pipeline.fotos
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: site/public/fotos/itens
+          key: fotos-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24

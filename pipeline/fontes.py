@@ -18,6 +18,7 @@ from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.feeds import ConectorFeeds
 from connectors.http import ClienteEducado
+from connectors.imagens import LEITORES
 from connectors.inmet import ConectorInmet
 from connectors.nobel import ConectorNobel
 from connectors.palacio_artes import ConectorPalacioArtes
@@ -88,6 +89,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
             formato=fonte.formato,
             secoes=fonte.secoes,
             max_dias_sem_novidade=fonte.max_dias_sem_novidade,
+            ler_foto=LEITORES.get(fonte.id),
             sem_linha_fina=fonte.sem_linha_fina,
         )
     raise ValueError(f"A fonte {fonte.id} está ativa, mas não tem conector")
