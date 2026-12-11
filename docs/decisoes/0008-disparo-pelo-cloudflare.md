@@ -1,0 +1,13 @@
+# 0008 — Disparo automático pelo Cloudflare
+
+**Data:** 11/12/2026
+
+**Problema.** O agendador do GitHub nunca disparou neste repositório: os seis primeiros horários da coleta passaram em branco, com tudo configurado certo. No Radar Imobiliário, da mesma conta, ele cumpriu 54 de 118 horários em um mês, com atraso típico de 2 horas. Há relatos iguais de outros repositórios privados, sem solução.
+
+**Decisão.** Um Worker do Cloudflare (`disparador/`), sem endereço público, chama as rotinas Coleta, Diário e Backup nos horários certos. Cabe no plano gratuito.
+
+**Por que não o Supabase.** O projeto é compartilhado, e seria preciso instalar extensões no banco.
+
+**A chave.** É do GitHub, do tipo *fine-grained*: só este repositório, só *Actions: write*. Fica guardada como segredo do Worker, e quem a cria é o dono do projeto. Quando vencer, o disparo para: é preciso criar outra.
+
+**Os horários do GitHub continuam ligados, de reserva.** A repetição não pesa: a coleta pula o que leu há menos de 5 horas.
