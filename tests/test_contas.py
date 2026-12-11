@@ -45,6 +45,50 @@ def test_sem_o_ano_anterior_nao_compara():
     assert {x["antes"] for x in contas._orcamento("bh", CONTAS, None)} == {None}
 
 
+def test_de_onde_veio_o_dinheiro():
+    origens = contas.preparar_ente(ler("mg"))["origens"]
+    assert origens["fontes"][0]["nome"] == "Impostos e taxas"
+    total = sum(f["valor"] for f in origens["fontes"])
+    assert total == pytest.approx(113053897936.95)
+    # O imposto a imposto de Minas vem sem descontar a parte das cidades: não soma, não abre.
+    assert origens["fontes"][0]["partes"] == []
+    assert round(origens["icms"], 2) == 0.74
+
+
+def test_imposto_que_soma_abre():
+    dados = {
+        "ente": "bh",
+        "contas": CONTAS,
+        "receitas": {"ReceitaTributaria": 500, "ReceitasDeOperacoesDeCredito": 4},
+        "tributos": {
+            "ISSLiquidoExcetoTransferenciasEFUNDEB": 300, "OutrasReceitasTributarias": 200,
+        },
+    }  # fmt: skip
+    origens = contas.preparar_origens(dados)
+    assert [(f["nome"], f["valor"]) for f in origens["fontes"]] == [
+        ("Impostos e taxas", 500), ("Outras fontes", 300),
+    ]  # fmt: skip
+    assert [p["valor"] for p in origens["fontes"][0]["partes"]] == [300, 200]
+
+
+def test_uniao_nao_conta_emprestimo_como_receita():
+    receitas = {"ReceitaTributaria": 200, "ReceitaDeContribuicoes": 250,
+                "ReceitasDeOperacoesDeCredito": 300}  # fmt: skip
+    tributos = {"ContribuicaoEmpregadoresETrabalhadoresParaSeguridadeSocial": 100}
+    dados = {"ente": "br", "contas": CONTAS, "receitas": receitas, "tributos": tributos}
+    fontes_ = contas.preparar_origens(dados)["fontes"]
+    assert [(f["nome"], f["valor"]) for f in fontes_] == [
+        ("Contribuições", 250), ("Impostos e taxas", 200), ("Outras fontes", 50),
+    ]  # fmt: skip
+    assert [p["nome"] for p in fontes_[0]["partes"]] == ["Cofins e outras", "INSS"]
+
+
+def test_leitura_antiga_sem_receitas():
+    dados = ler("mg")
+    del dados["receitas"], dados["tributos"]
+    assert contas.preparar_ente(dados)["origens"] is None
+
+
 def area(nome, **partes):
     partes = [{"nome": n, "valor": v} for n, v in partes.items()]
     return {"nome": nome, "valor": sum(p["valor"] for p in partes), "partes": partes}

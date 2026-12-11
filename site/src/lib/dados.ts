@@ -137,6 +137,7 @@ interface Parte {
   nome: string;
   valor: number;
 }
+export type Barra = Parte & { divida?: boolean; partes: Parte[] };
 interface ContasDeUmGoverno {
   orcamento: {
     ano: number;
@@ -146,7 +147,9 @@ interface ContasDeUmGoverno {
     linhas: { nome: string; previsto: number; realizado: number; antes: number | null }[];
     venda_de_bens: number;
   };
-  areas: (Parte & { divida: boolean; partes: Parte[] })[];
+  /** `icms`: fatia dos impostos e taxas, de 0 a 1, antes da parte das cidades. Só em Minas. */
+  origens: { fontes: Barra[]; icms: number | null } | null;
+  areas: Barra[];
   /** Em % da receita de um ano, menos `valor`. */
   folha: {
     ano: number;

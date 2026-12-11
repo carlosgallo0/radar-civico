@@ -53,6 +53,17 @@ _FOLHA = {
     "alerta": "LimiteDeAlertaDespesaComPessoalTotal",
 }
 
+# De onde vem o dinheiro. O que faltar para o total vira "outras fontes" na hora de mostrar.
+_RECEITAS = {
+    "ReceitaTributaria", "ReceitaDeContribuicoes", "ReceitaPatrimonial", "ReceitaAgropecuaria",
+    "ReceitaIndustrial", "ReceitaDeServicos", "ReceitasDeOperacoesDeCredito", "AlienacaoDeBens",
+    "TransferenciasCorrentesDaUniaoEDeSuasEntidades",
+    "TransferenciasDeCapitalDaUniaoEDeSuasEntidades",
+    "TransferenciasCorrentesDosEstadosEDoDistritoFederalEDeSuasEntidades",
+    "TransferenciasDeCapitalDosEstadosEDoDistritoFederalEDeSuasEntidades",
+    "TransferenciasCorrentesDeOutrasInstituicoesPublicas",
+}  # fmt: skip
+
 Linhas = list[dict[str, Any]]
 
 
@@ -108,6 +119,8 @@ class ConectorSiconfi:
             "rreo": {"ano": ano, "bimestre": bimestre},
             "contas": contas,
             "contas_do_ano_anterior": ler_contas(antes) if antes else None,
+            "receitas": ler_receitas(orcamento),
+            "tributos": ler_tributos(self._rreo(codigo, ano, bimestre, 3), bimestre),
             "areas": ler_areas(areas, contas["DespesasExcetoIntraOrcamentarias"]["realizado"]),
             "rgf": {"ano": ano_rgf, "quadrimestre": quadrimestre},
             "folha": folha,
@@ -183,6 +196,35 @@ def ler_contas(linhas: Linhas) -> dict[str, dict[str, float]]:
         if contas.get(conta, {}).keys() != {"previsto", "realizado"}:
             raise SiconfiMudou(f"Orçamento sem {conta}")
     return contas
+
+
+def ler_receitas(linhas: Linhas) -> dict[str, float]:
+    """O que entrou até agora, por origem."""
+    receitas = {
+        linha["cod_conta"]: linha["valor"]
+        for linha in linhas
+        if linha["cod_conta"] in _RECEITAS
+        and linha["coluna"].startswith("Até o Bimestre")
+        and linha["valor"] is not None
+    }
+    if "ReceitaTributaria" not in receitas:
+        raise SiconfiMudou("Orçamento sem a receita de impostos")
+    return receitas
+
+
+def ler_tributos(linhas: Linhas, bimestre: int) -> dict[str, float]:
+    """Imposto por imposto, somando os meses do ano.
+
+    O relatório traz 12 meses: <MR> é o último, <MR-1> o anterior, e assim por diante.
+    Nos estados, vem antes de descontar a parte das cidades e do Fundeb.
+    """
+    meses = {"<MR>", *(f"<MR-{n}>" for n in range(1, bimestre * 2))}
+    tributos: dict[str, float] = {}
+    for linha in linhas:
+        if linha["coluna"] in meses and linha["valor"] is not None:
+            conta = linha["cod_conta"]
+            tributos[conta] = tributos.get(conta, 0) + linha["valor"]
+    return tributos
 
 
 def ler_areas(linhas: Linhas, total: float) -> list[dict[str, Any]]:

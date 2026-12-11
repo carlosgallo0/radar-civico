@@ -1043,12 +1043,19 @@ i.lei {
 }
 
 /* Contas públicas ------------------------------------------------------- */
+.contas > .ano + .duas,
 .contas > .duas + .duas {
   margin: clamp(28px, 3vw, 44px) 0 28px;
   row-gap: 36px;
 }
+.contas .ano p,
 .contas .duas p {
   margin: 4px 0 12px;
+}
+.medidores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  column-gap: clamp(20px, 3vw, 40px);
 }
 .contas .linha {
   display: grid;
@@ -1062,7 +1069,9 @@ i.lei {
   font-variant-numeric: tabular-nums;
 }
 .contas small,
-.contas .duas .nota {
+.contas .ano .nota,
+.contas .duas .nota,
+.contas > .nota {
   font-size: 14px;
   font-weight: 400;
   color: var(--fraca);
@@ -1103,8 +1112,15 @@ i.lei {
   border-left: 2px dashed var(--tinta);
   vertical-align: -2px;
 }
+.trilho u.limite,
+.nota u.limite {
+  border-left-style: solid;
+}
 .areas {
   --max: var(--com);
+}
+.origens {
+  margin-top: 28px;
 }
 .areas:has(.sem-divida:checked) {
   --max: var(--sem);
