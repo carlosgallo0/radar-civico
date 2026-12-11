@@ -163,6 +163,10 @@ def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
     titulo, fonte, onde = noticia["titulo"], noticia["source_id"], secao(noticia["url"])
     if fonte == "cmbh_noticias":
         return "politica", "camara"
+    if fonte == "metro_quadrado":
+        return "economia", "obras"
+    if fonte == "brazil_journal":
+        return "economia", _tema(titulo, "economia")
     if onde in _SECAO_POLITICA and fonte != "diario_do_comercio":
         return "politica", "noticias"
     if onde == "cultura":

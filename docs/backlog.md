@@ -32,9 +32,8 @@ Pontos que dependem de uma decisão do dono. Os três primeiros são prioridade,
 
 ### Prioridade 1: Brazil Journal e Metro Quadrado
 
-- [ ] **Pedir autorização por escrito.** Os termos de uso dos dois sites proíbem a coleta automática sem consentimento expresso, embora o robots.txt permita. Sem a resposta, o conector não é ligado (princípio 3)
-- [ ] Com a autorização, o conector é simples: o Brazil Journal tem RSS (15 últimas notícias) e o Metro Quadrado, sitemap de notícias (48 horas). Guardar só título, linha fina, link e data
-- [ ] Enquanto isso, o capítulo de mercado imobiliário (seção 4) pode começar com as fontes atuais
+- [x] **Leitura uma vez por dia**, por decisão do dono, apesar dos termos de uso ([ADR 0006](decisoes/0006-brazil-journal.md)). Só título, linha fina, link e data
+- [ ] Pedir a autorização por escrito, que resolve a pendência dos termos
 
 ### Prioridade 2: capítulo do Executivo
 
@@ -150,7 +149,6 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] **Hierarquia de temas**: transporte, saúde e segurança são infraestrutura; definir os dois níveis. Em Minas, Brasil e Mundo, separar economia de vida sem gastar muito: as palavras-chave que já dão o tema servem de base, sem custo
 - [ ] **Revisitar a classificação dos filtros iniciais**: faltam trabalho e classes sociais. Exemplo do dono: uma greve de ônibus não é só transporte, é também conflito de classes, operariado, CLT
 - [ ] **Capítulo de mercado imobiliário**, com tema próprio (hoje está dentro de "Obras e moradia")
-- [ ] **Brazil Journal e Metro Quadrado** (do mesmo grupo): o robots.txt permite a leitura, mas os termos de uso do Brazil Journal proíbem a coleta sem autorização por escrito. Pedir a autorização antes de ligar
 - [ ] **Painel de números**, com fonte e data: dólar, Selic, inflação, mercado imobiliário de BH, minério, emprego (Novo Caged), população
 - [ ] **Obras públicas**: o que está em obra, quanto custa, em que pé está; revitalizações
 - [ ] **Bairros**: filtro por bairro, a começar por Santo Antônio; construção civil, lançamentos, fachadas ativas, associações de bairro
