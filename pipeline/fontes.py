@@ -16,6 +16,7 @@ from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.feeds import ConectorFeeds
 from connectors.http import ClienteEducado
+from connectors.imagens import LEITORES
 from connectors.palacio_artes import ConectorPalacioArtes
 
 CATALOGO = Path(__file__).parent.parent / "docs" / "fontes_iniciais.yaml"
@@ -78,6 +79,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
             formato=fonte.formato,
             secoes=fonte.secoes,
             max_dias_sem_novidade=fonte.max_dias_sem_novidade,
+            ler_foto=LEITORES.get(fonte.id),
         )
     raise ValueError(f"A fonte {fonte.id} está ativa, mas não tem conector")
 

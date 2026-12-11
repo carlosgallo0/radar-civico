@@ -1,0 +1,17 @@
+---
+// A fatia de foto à esquerda de cada item: abre quando o mouse passa.
+import type { Imagem } from '../lib/fotos';
+
+interface Props {
+  imagem: Imagem | null;
+}
+const { imagem } = Astro.props;
+---
+
+<span
+  class="faixa"
+  aria-hidden="true"
+  data-grande={imagem?.grande}
+  data-credito={imagem?.credito}
+  style={imagem && `--corte:${imagem.corte.toFixed(2)}`}
+  >{imagem && <img src={imagem.mini} alt="" loading="lazy" decoding="async" />}</span>

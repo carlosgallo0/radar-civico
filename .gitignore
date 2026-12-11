@@ -11,3 +11,4 @@ dist/
 .astro/
 site/src/data/
 .claude/settings.local.json
+site/public/fotos/itens/

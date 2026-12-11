@@ -16,6 +16,7 @@ from selectolax.lexbor import LexborNode as Node
 from connectors.base import Item, RawItem
 from connectors.feeds import LIMITE_LINHA_FINA, texto_limpo
 from connectors.http import ClienteEducado
+from connectors.imagens import foto_do_bloco
 
 PORTAL = "https://portalbelohorizonte.com.br"
 BRASILIA = timezone(timedelta(hours=-3))
@@ -120,6 +121,7 @@ def _ler_evento(bloco: Node, hoje: date) -> tuple[str, dict] | None:
         "local": (marcador.attributes.get("data-local") or "").strip() if marcador else "",
         "formato": formato,
         "tipo": tipo,
+        **foto_do_bloco(bloco, ".item-image img", PORTAL),
     }
 
 

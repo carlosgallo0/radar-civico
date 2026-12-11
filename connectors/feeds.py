@@ -1,13 +1,14 @@
 """Conector genérico de notícias: RSS/Atom e sitemap de notícias.
 
-Guarda só título, linha fina, data, link e categorias. Texto completo e autores, mesmo quando
-vêm no feed, são descartados.
+Guarda só título, linha fina, data, link e categorias, mais o endereço da foto quando a fonte
+autoriza. Texto completo e autores, mesmo quando vêm no feed, são descartados.
 """
 
 import html
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from urllib.parse import urlsplit
 
 import feedparser
@@ -41,7 +42,9 @@ def texto_limpo(bruto: str | None, limite: int | None = None) -> str | None:
     return texto or None
 
 
-def ler_rss(conteudo: bytes) -> Iterator[dict]:
+def ler_rss(
+    conteudo: bytes, ler_foto: Callable[[feedparser.FeedParserDict], dict] | None = None
+) -> Iterator[dict]:
     for entrada in feedparser.parse(conteudo).entries:
         data = entrada.get("published_parsed") or entrada.get("updated_parsed")
         yield {
@@ -50,6 +53,7 @@ def ler_rss(conteudo: bytes) -> Iterator[dict]:
             "linha_fina": texto_limpo(entrada.get("summary"), LIMITE_LINHA_FINA),
             "publicado_em": datetime(*data[:6], tzinfo=UTC) if data else None,
             "categorias": [t.term for t in entrada.get("tags", []) if t.get("term")],
+            "foto": ler_foto(entrada) if ler_foto else {},
         }
 
 
@@ -65,6 +69,7 @@ def ler_sitemap(conteudo: bytes) -> Iterator[dict]:
             "linha_fina": None,
             "publicado_em": publicado_em,
             "categorias": [],
+            "foto": {},
         }
 
 
@@ -77,11 +82,12 @@ class ConectorFeeds:
         formato: str = "rss",
         secoes: list[str] | None = None,
         max_dias_sem_novidade: int = 7,
+        ler_foto: Callable[[feedparser.FeedParserDict], dict] | None = None,
     ):
         self.name = name
         self._feeds = feeds
         self._cliente = cliente
-        self._ler = {"rss": ler_rss, "sitemap": ler_sitemap}[formato]
+        self._ler = {"rss": partial(ler_rss, ler_foto=ler_foto), "sitemap": ler_sitemap}[formato]
         self._secoes = set(secoes or [])
         self._max_dias = max_dias_sem_novidade
 
@@ -107,6 +113,7 @@ class ConectorFeeds:
                             "linha_fina": entrada["linha_fina"],
                             "publicado_em": publicado_em.isoformat() if publicado_em else None,
                             "categorias": entrada["categorias"][:LIMITE_CATEGORIAS],
+                            **entrada["foto"],
                         },
                     ),
                 )

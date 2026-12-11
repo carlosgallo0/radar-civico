@@ -49,6 +49,11 @@ _PREFIXO = re.compile(
 )
 
 
+def foto(payload: dict[str, Any]) -> dict[str, str | None]:
+    """O cartaz, quando a página traz um."""
+    return {"foto": payload.get("foto"), "credito": payload.get("foto_credito")}
+
+
 def categoria(formato: str, tipo: str, titulo: str) -> str:
     if formato in _FORMATOS:
         return _FORMATOS[formato]
@@ -94,6 +99,7 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             "gratis": e["gratis"],
             "atencao": linha["sumiu"] or bool(_CANCELADO.search(e["titulo"])),
             "url": linha["url"],
+            **foto(e),
         }
         chave = (_chave(titulo), e["inicio"])
         outro = eventos.get(chave)
@@ -160,6 +166,7 @@ def juntar_palacio(
                 "gratis": False,
                 "atencao": False,
                 "url": linha["url"],
+                **foto(p),
             }
         )
     return sorted(
@@ -183,6 +190,8 @@ def juntar_filmes(
                 juntos.append({**filme, "casas": [casa_]})
             elif casa_ not in igual["casas"]:
                 igual["casas"].append(casa_)
+                if not igual["foto"]:
+                    igual |= {c: filme[c] for c in ("foto", "credito")}
     return sorted(juntos, key=lambda f: (f["estreia"] or "", _chave(f["titulo"])))
 
 
@@ -210,6 +219,7 @@ def preparar_filmes(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, 
                 "classificacao": f["classificacao"],
                 "estreia": f["estreia"] if futura else None,
                 "url": linha["url"],
+                **foto(f),
             }
         )
     return sorted(filmes, key=lambda f: (f["estreia"] or "", _chave(f["titulo"])))

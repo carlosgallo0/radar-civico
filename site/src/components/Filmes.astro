@@ -1,5 +1,7 @@
 ---
+import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
+import { imagemDoFilme } from '../lib/fotos';
 import { dia, type Filme } from '../lib/dados';
 
 interface Props {
@@ -20,6 +22,7 @@ const { filmes, id, mostrar } = Astro.props;
           data-casas={f.casas.join('|')}
           hidden={i >= mostrar}
         >
+          <Faixa imagem={imagemDoFilme(f)} />
           <a href={f.url} target="_blank" rel="noopener">
             {f.titulo}
           </a>

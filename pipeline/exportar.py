@@ -13,13 +13,20 @@ from psycopg.rows import dict_row
 
 from connectors.almg import rotulo
 from connectors.casas import CASAS
+from connectors.imagens import LEITORES
 from pipeline import banco, classificar, cultura
 
 BRASILIA = timezone(timedelta(hours=-3))
 DESTINO = Path(__file__).parent.parent / "site" / "src" / "data" / "radar.json"
 
 
-def preparar_noticia(n: dict[str, Any]) -> dict[str, Any]:
+# Crime, acidente e fofoca não ganham foto: expõem gente comum.
+SEM_FOTO = {"ocorrencias", "famosos"}
+
+
+def preparar_noticia(
+    n: dict[str, Any], fotos: dict[str, dict[str, Any]] | None = None
+) -> dict[str, Any]:
     eixo, tema = classificar.eixo_e_tema(n)
     return {
         "titulo": n["titulo"],
@@ -30,6 +37,7 @@ def preparar_noticia(n: dict[str, Any]) -> dict[str, Any]:
         "lugar": classificar.lugar(n),
         "eixo": eixo,
         "tema": tema,
+        **cultura.foto({} if tema in SEM_FOTO else (fotos or {}).get(n["url"], {})),
     }
 
 
@@ -60,6 +68,16 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             order by i.publicado_em desc
             """
         ).fetchall()
+        # O site só mostra foto nas notícias da semana.
+        fotos = cur.execute(
+            """
+            select distinct on (url) url, payload from civico.raw_item
+            where source_id = any(%s) and payload ->> 'foto' is not null
+              and coletado_em > now() - interval '10 days'
+            order by url, coletado_em desc, id desc
+            """,
+            (list(LEITORES),),
+        ).fetchall()
         leis, eventos, filmes, palacio = (
             _versoes_atuais(cur, f) for f in ("almg", "agenda_bh", "cineart", "palacio_artes")
         )
@@ -73,8 +91,9 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
     return montar(
-        noticias, leis, eventos, filmes, independentes, palacio, casas, fontes, datetime.now(UTC)
-    )
+        noticias, leis, eventos, filmes, independentes, palacio, casas, fontes, datetime.now(UTC),
+        {linha["url"]: linha["payload"] for linha in fotos},
+    )  # fmt: skip
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
@@ -105,6 +124,7 @@ def montar(
     casas: list,
     fontes: list,
     agora: datetime,
+    fotos: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     agenda = cultura.juntar_casas(
@@ -114,7 +134,7 @@ def montar(
     return {
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
-        "noticias": [preparar_noticia(n) for n in noticias],
+        "noticias": [preparar_noticia(n, fotos) for n in noticias],
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
         "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
         "filmes": cultura.juntar_filmes(
