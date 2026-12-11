@@ -50,3 +50,30 @@ def test_ler_do_banco(conn):
 def test_montar_sem_nada_no_banco():
     dados = exportar.montar([], [], [], [], {}, [], [], [], datetime(2026, 12, 10, 20, tzinfo=UTC))
     assert [dados[p] for p in ("noticias", "leis", "eventos", "filmes")] == [[], [], [], []]
+
+
+def test_executivo_fica_fora_das_noticias():
+    noticias = [
+        {"source_id": fonte, "titulo": titulo, "linha_fina": None, "url": f"https://x.example/{i}",
+         "publicado_em": AGORA, "instancias": ["bh"]}
+        for i, (fonte, titulo) in enumerate([
+            ("pbh_obras", "PBH abre licitação para obras de drenagem"),
+            ("pbh_noticias", "Prefeitura paga o 13º"),
+            ("o_fator", "Vereador muda de partido"),
+        ])
+    ]  # fmt: skip
+    dados = exportar.montar(noticias, [], [], [], {}, [], [], [], AGORA)
+    assert [(e["tipo"], e["etapa"]) for e in dados["executivo"]] == [
+        ("obra", "Em licitação"), ("governo", None),
+    ]  # fmt: skip
+    assert [n["fonte"] for n in dados["noticias"]] == ["o_fator"]
+
+
+def test_nobel_so_do_ultimo_ano_com_literatura_na_frente():
+    def premio(ano, categoria):
+        payload = {"ano": ano, "categoria": categoria, "premiados": ["Alguém"]}
+        return {"url": f"https://x.example/{ano}/{categoria}", "payload": payload}
+
+    nobel = [premio(2025, "Literatura"), premio(2026, "Física"), premio(2026, "Literatura")]
+    nomes = [(p["ano"], p["categoria"]) for p in exportar.preparar_nobel(nobel)]
+    assert nomes == [(2026, "Literatura"), (2026, "Física")]

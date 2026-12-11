@@ -37,28 +37,20 @@ Pontos que dependem de uma decisão do dono. Os três primeiros são prioridade,
 
 ### Prioridade 2: capítulo do Executivo
 
-Vem depois das leis, na faixa de Política. O formato ainda está em discussão. Fontes testadas em 10/12/2026:
+Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada, e o resto recolhido.
 
-| Fonte | O que traz | Situação |
-|---|---|---|
-| Notícias da Prefeitura | O que a Prefeitura anuncia, por tema | Pronta para usar: o tema Governo tem RSS (10 últimas). Falta achar o dos outros temas |
-| Obras públicas (dados abertos da PBH) | Cada obra e a situação: licitação, execução, concluída | Pronta para usar: CSV mensal, licença aberta. Serve também à seção 4 |
-| Agência Minas | O que o governo de Minas anuncia | Já é coletada; falta separar o que é do Executivo |
-| Agenda de autoridades da PBH | Compromissos do prefeito e dos secretários | A verificar: usa agendas públicas do Google; a do vice-prefeito aparece, a do prefeito não foi encontrada |
-| Diário Oficial de BH | Decretos, nomeações, licitações | Difícil: o site depende de JavaScript, e o serviço de dados recusa a leitura automática. Testar o Querido Diário |
-| Dados abertos e diário de Minas | Decretos e dados do Estado | Difícil: o portal de dados recusa a leitura automática, e o diário falhou no certificado de segurança |
-
-- [ ] Decidir o recorte: só o que muda a cidade (obras, decretos, programas) ou também agenda e nomeações
-- [ ] Decidir se começa por BH (sugestão) ou por Minas
+- [x] **Primeira versão, em BH**: obras (com a etapa, quando o título diz) e notícias de governo da Prefeitura; as agendas do prefeito e do vice, recolhidas, são só links
+- [ ] **Grandes obras**, com valor e andamento. Os dados abertos da Prefeitura não servem: só trazem as 598 já concluídas, sem valor nem data. Procurar outra fonte
+- [ ] **Diário Oficial de BH**: o site recusa a leitura automática e o Querido Diário parou em 25/03/2026. Caminho que resta: pedir os dados à Prefeitura (Lei de Acesso à Informação)
+- [ ] **Compromissos do prefeito e do vice na página**: o Google não permite a leitura automática da agenda do vice, e a do prefeito não foi encontrada
+- [ ] Governo de Minas: separar, na Agência Minas, o que é do Executivo. O portal de dados abertos do Estado recusa a leitura automática
+- [ ] Incluir o Executivo na busca
 
 ### Prioridade 3: cultura no mundo
 
-O dono gostou de **Nobel, Oscar e Cannes**.
-
-- [ ] **Nobel**: pronto para usar. Dados oficiais livres (CC0) e RSS em inglês
-- [ ] **Cannes**: o robots.txt permite, mas não há RSS funcionando; seria preciso ler a página de notícias, em inglês ou francês. Ler os termos de uso antes
-- [ ] **Oscar**: o site oficial recusa a leitura automática. Saída: notícias em português das fontes que já temos
-- [ ] Sugestão de formato: um quadro de prêmios do ano (quem ganhou e a data do próximo), com as notícias embaixo
+- [x] **Nobel**: API oficial, dados livres
+- [x] **Cannes**: atualizado à mão uma vez por ano (`site/src/lib/cannes.ts`), porque os termos do festival proíbem até o link sem autorização
+- Oscar: o dono deixou de fora
 
 ### Sem prioridade ainda
 

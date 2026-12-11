@@ -1,0 +1,81 @@
+---
+// Compacto de propósito: três de cada, e o resto recolhido.
+import { quando, radar } from '../lib/dados';
+
+const TOPO = 3;
+const colunas = [
+  { tipo: 'obra', nome: 'Obras' },
+  { tipo: 'governo', nome: 'Governo' },
+]
+  .map((c) => ({
+    ...c,
+    // Na frente, as obras que dizem em que pé estão; o resto é notícia sobre o tema.
+    itens: radar.executivo
+      .filter((a) => a.tipo === c.tipo)
+      .sort((a, b) => Number(!!b.etapa) - Number(!!a.etapa)),
+  }))
+  .filter((c) => c.itens.length > 0);
+const agendas = [
+  {
+    nome: 'Agenda do prefeito',
+    url: 'https://prefeitura.pbh.gov.br/agendadeautoridades',
+    onde: 'Abrir a página de agendas da Prefeitura',
+  },
+  {
+    nome: 'Agenda do vice-prefeito',
+    url: 'https://calendar.google.com/calendar/embed?src=agenda.viceprefeito%40pbh.gov.br&ctz=America%2FSao_Paulo',
+    onde: 'Abrir o calendário público do vice',
+  },
+];
+---
+
+<details class="capitulo" open>
+  <summary><h3>O que a Prefeitura faz</h3></summary>
+  <div class="duas iguais">
+    {
+      colunas.map((c) => {
+        const partes = [c.itens.slice(0, TOPO), c.itens.slice(TOPO)].map((itens) => (
+          <ul>
+            {itens.map((a) => (
+              <li>
+                {a.etapa && <span class={`selo ${a.etapa === 'Concluída' ? 'lei' : ''}`}>{a.etapa}</span>}
+                <a href={a.url} target="_blank" rel="noopener">
+                  {a.titulo}
+                </a>
+                <small>
+                  <time datetime={a.data}>{quando(a.data)}</time>
+                </small>
+              </li>
+            ))}
+          </ul>
+        ));
+        return (
+          <div class="lista">
+            <h4>{c.nome}</h4>
+            {partes[0]}
+            {c.itens.length > TOPO && (
+              <details class="resto">
+                <summary>Ver mais ({c.itens.length - TOPO})</summary>
+                {partes[1]}
+              </details>
+            )}
+          </div>
+        );
+      })
+    }
+  </div>
+  <div class="duas iguais">
+    {
+      agendas.map((a) => (
+        <details class="resto">
+          <summary>{a.nome}</summary>
+          <p>
+            <a href={a.url} target="_blank" rel="noopener">
+              {a.onde}
+            </a>
+          </p>
+        </details>
+      ))
+    }
+  </div>
+</details>

@@ -96,6 +96,23 @@ export interface Filme {
   url: string;
 }
 
+/** O que a Prefeitura anuncia: obras e atos de governo. */
+export interface Anuncio {
+  tipo: 'obra' | 'governo';
+  titulo: string;
+  url: string;
+  data: string;
+  /** Só nas obras, quando o título diz. */
+  etapa: string | null;
+}
+
+export interface Nobel {
+  ano: number;
+  categoria: string;
+  premiados: string[];
+  url: string;
+}
+
 interface Radar {
   atualizado_em: string;
   fontes: { id: string; nome: string; url: string | null; espectro: string | null }[];
@@ -103,6 +120,8 @@ interface Radar {
   leis: Lei[];
   eventos: Evento[];
   filmes: Filme[];
+  executivo: Anuncio[];
+  nobel: Nobel[];
 }
 
 export const radar = bruto as unknown as Radar;

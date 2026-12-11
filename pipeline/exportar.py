@@ -49,6 +49,29 @@ def preparar_lei(url: str, dados: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# As fontes do Executivo têm um bloco só delas, fora da lista de notícias.
+EXECUTIVO = {"pbh_obras": "obra", "pbh_noticias": "governo"}
+
+
+def preparar_executivo(n: dict[str, Any]) -> dict[str, Any]:
+    tipo = EXECUTIVO[n["source_id"]]
+    return {
+        "tipo": tipo,
+        "titulo": n["titulo"],
+        "url": n["url"],
+        "data": n["publicado_em"].isoformat(),
+        "etapa": classificar.etapa_da_obra(n["titulo"]) if tipo == "obra" else None,
+    }
+
+
+def preparar_nobel(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Só o ano mais recente, com o de Literatura na frente."""
+    premios = [{**linha["payload"], "url": linha["url"]} for linha in linhas]
+    ultimo = max((p["ano"] for p in premios), default=None)
+    do_ano = [p for p in premios if p["ano"] == ultimo]
+    return sorted(do_ano, key=lambda p: (p["categoria"] != "Literatura", p["categoria"]))
+
+
 def ler(conn: psycopg.Connection) -> dict[str, Any]:
     with conn.cursor(row_factory=dict_row) as cur:
         noticias = cur.execute(
@@ -69,12 +92,14 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             nome: _versoes_atuais(cur, fonte)
             for fonte, nome in cultura.CINEMAS_INDEPENDENTES.items()
         }
+        nobel = _versoes_atuais(cur, "nobel")
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
     return montar(
-        noticias, leis, eventos, filmes, independentes, palacio, casas, fontes, datetime.now(UTC)
-    )
+        noticias, leis, eventos, filmes, independentes, palacio, casas, fontes,
+        datetime.now(UTC), nobel,
+    )  # fmt: skip
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
@@ -105,6 +130,7 @@ def montar(
     casas: list,
     fontes: list,
     agora: datetime,
+    nobel: list = (),
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     agenda = cultura.juntar_casas(
@@ -114,7 +140,9 @@ def montar(
     return {
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
-        "noticias": [preparar_noticia(n) for n in noticias],
+        "noticias": [preparar_noticia(n) for n in noticias if n["source_id"] not in EXECUTIVO],
+        "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
+        "nobel": preparar_nobel(nobel),
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
         "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
         "filmes": cultura.juntar_filmes(

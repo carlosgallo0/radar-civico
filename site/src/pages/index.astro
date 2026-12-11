@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css';
 import Agenda from '../components/Agenda.astro';
+import Executivo from '../components/Executivo.astro';
 import Leis from '../components/Leis.astro';
 import Noticias from '../components/Noticias.astro';
+import Premios from '../components/Premios.astro';
 import Serra from '../components/Serra.astro';
 import { fotos } from '../lib/fotos';
 import { daSemana, eixos, instancias, plural, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
@@ -13,6 +15,7 @@ const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
 const contar = (eixo: Eixo, onde: Instancia) => {
   const n = doEixo(eixo).filter((x) => x.lugar === onde && !recolhidos.includes(x.tema)).length;
   if (eixo === 'politica' && onde === 'mg') return n + radar.leis.length;
+  if (eixo === 'politica' && onde === 'bh') return n + radar.executivo.length;
   if (eixo === 'cultura' && onde === 'bh') return n + radar.eventos.length + radar.filmes.length;
   return n;
 };
@@ -163,15 +166,25 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                   <p class="sub" data-onde="bh">
                     Os projetos e as votações dos vereadores ainda não entram aqui; por enquanto, só as notícias.
                   </p>
+                  {radar.executivo.length > 0 && (
+                    <div data-onde="bh">
+                      <Executivo />
+                    </div>
+                  )}
                   <p class="sub" data-onde="br" hidden>
                     Os projetos e as leis do Congresso ainda não entram aqui; por enquanto, só as notícias.
                   </p>
                 </Fragment>
               )}
               {e.id === 'cultura' && (
-                <div data-onde="bh">
-                  <Agenda />
-                </div>
+                <Fragment>
+                  <div data-onde="bh">
+                    <Agenda />
+                  </div>
+                  <div data-onde="mundo" hidden>
+                    <Premios />
+                  </div>
+                </Fragment>
               )}
               <p class="sub" data-onde="mundo" hidden>
                 Por enquanto, só o que as fontes brasileiras contam do resto do mundo.

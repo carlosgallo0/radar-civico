@@ -193,6 +193,21 @@ def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
     return "economia", _tema(titulo)
 
 
+# --- Obras -------------------------------------------------------------------------------
+
+# A ordem importa: "obra concluída" também fala de obra.
+_ETAPAS = {
+    "Em licitação": re.compile(r"\blicitaç|\bedital\b", re.I),
+    "Concluída": re.compile(r"\bconclu[íi]|\bentreg|\binaugur|\bé revitalizad", re.I),
+    "Em obra": re.compile(r"\binicia|\bcomeça|\betapa de obras|\bem andamento\b", re.I),
+}
+
+
+def etapa_da_obra(titulo: str) -> str | None:
+    """Em que pé está, pelo título; `None` quando ele não diz."""
+    return next((etapa for etapa, p in _ETAPAS.items() if p.search(titulo)), None)
+
+
 # --- Leis --------------------------------------------------------------------------------
 
 # Não mudam regra nenhuma: dão nome, data, título ou reconhecimento.
