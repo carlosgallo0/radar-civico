@@ -78,6 +78,18 @@ def test_preenche_so_o_que_falta_e_lembra(tmp_path):
     assert "segredo" not in url and "segredo" not in memoria.read_text(encoding="utf-8")
 
 
+def test_procura_por_partes_do_titulo_so_com_o_ano():
+    class Exigente(ClienteFalso):
+        def obter(self, url, cabecalhos):
+            resposta = super().obter(url, cabecalhos)
+            return resposta if "query=O+Grinch&" in url else b'{"results": []}'
+
+    cliente = Exigente(achado("O Grinch", "2000-11-17"))
+    nome = "O Grinch: especial de Natal"
+    assert cartazes.buscar(nome, 2000, cliente, "x", HOJE)
+    assert not cartazes.buscar(nome, None, cliente, "x", HOJE)
+
+
 def test_tmdb_fora_do_ar_nao_derruba(tmp_path):
     class Quebrado:
         pedidos = 0

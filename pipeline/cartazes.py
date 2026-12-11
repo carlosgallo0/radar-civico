@@ -72,15 +72,26 @@ def _venceu(achado: dict[str, Any], hoje: date) -> bool:
 def buscar(
     titulo: str, ano: int | None, cliente: ClienteEducado, token: str, hoje: date
 ) -> str | None:
-    consulta = {
-        "query": _SOBRA.sub("", titulo).strip(),
-        "language": "pt-BR",
-        "region": "BR",
-        **({"year": ano} if ano else {}),
-    }
-    resposta = cliente.obter(f"{BUSCA}?{urlencode(consulta)}", {"Authorization": f"Bearer {token}"})
-    filme = escolher(json.loads(resposta)["results"], titulo, ano, hoje)
-    return IMAGENS + filme["poster_path"] if filme else None
+    nomes = [_SOBRA.sub("", titulo).strip()]
+    if ano:
+        # "O Grinch: especial de Natal": com o ano, dá para arriscar cada parte do título.
+        partes = re.split(r":\s|\s[-–]\s", nomes[0])
+        nomes += partes if len(partes) > 1 else []
+    for nome in nomes:
+        consulta = {
+            "query": nome,
+            "language": "pt-BR",
+            "region": "BR",
+            **({"year": ano} if ano else {}),
+        }
+        resposta = cliente.obter(
+            f"{BUSCA}?{urlencode(consulta)}", {"Authorization": f"Bearer {token}"}
+        )
+        # O nome inteiro guarda o "(Relançamento)", que diz de que época é o filme.
+        procurado = titulo if nome == nomes[0] else nome
+        if filme := escolher(json.loads(resposta)["results"], procurado, ano, hoje):
+            return IMAGENS + filme["poster_path"]
+    return None
 
 
 def escolher(
