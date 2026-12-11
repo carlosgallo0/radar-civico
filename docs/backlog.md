@@ -63,7 +63,7 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] Período: 24 horas, 3 dias, 7 dias, 30 dias e 1 ano; a fonte virou filtro secundário
 - [x] Capa com o perfil real da serra do Curral
 - [x] Endereço público, refeito a cada coleta
-- [ ] Confirmar que a coleta dispara sozinha (agora a cada 6 horas). Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
+- [ ] Confirmar que a coleta dispara sozinha (tenta a cada 3 horas; cada fonte é lida a cada 5 ou mais). Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
 - [x] Botão discreto de modo claro e escuro; o site abre sempre no claro
 - [x] Foto na cor do eixo (rosa, azul, amarelo) na notícia principal: 22 fotos livres de BH, Minas e Brasil, escolhidas pelo título e pelo tema. Para acrescentar uma, ver `site/ferramentas/fotos.mjs`
 - [x] Mais fotos no banco, por tema. Continuam faltando as do dono
@@ -120,8 +120,10 @@ Fontes pendentes:
 - [x] **Filtro "quem propõe"**: comissões e órgãos em cima; embaixo, deputados agrupados por partido. Partidos e deputados com mais textos vêm primeiro
 - [ ] **Dois capítulos, Legislativo e Executivo**: primeiro as leis, como hoje; depois o que a Prefeitura e o governo de Minas estão fazendo. Fontes: Diário Oficial, notícias da Prefeitura, agenda do prefeito, Agência Minas
 - Aprovado pelo dono, a repetir em BH e no Brasil: projetos e decretos lado a lado, com as notícias embaixo
-- [ ] Projetos, leis e votações da Câmara de BH
-- [ ] Projetos e leis do Brasil (Câmara e Senado, dados abertos; as duas fontes já foram testadas)
+- [x] Leis e decretos de BH, pela busca do site da Câmara
+- [ ] Projetos e votações da Câmara de BH: a busca de projetos recusa a leitura automática ([ADR 0007](decisoes/0007-casas-legislativas.md)). Pedir autorização à Câmara ou ler os arquivos da pauta do plenário
+- [x] Projetos e leis do Brasil, da Câmara e do Senado
+- [ ] Situação atual dos projetos federais: hoje só se sabe quando chegaram. A API do Senado recusa nossos acessos
 - [ ] **Ficha do político**, nesta ordem: o que propõe, como vota, o que dizem dele
 - [ ] **Plenário ilustrado**: uma cabecinha por cadeira (ficha ao passar o mouse), que se reorganiza com animação por partido, por esquerda, centro e direita, ou por homens e mulheres. Começa pelas 41 cadeiras da Câmara de BH; a mesma peça serve à Assembleia, à Câmara, ao Senado e, na ONU, a países e continentes. A posição política de cada um é preenchida pelo dono. Ele vai mandar exemplos
 - [ ] Apelido ou título mais claro para uma lei (seção 5)

@@ -235,22 +235,102 @@ def etapa_da_obra(titulo: str) -> str | None:
 
 # Não mudam regra nenhuma: dão nome, data, título ou reconhecimento.
 _HOMENAGEM = re.compile(
-    r"^(?:Declara de utilidade pública|Dá (?:nova )?denominação|Denomina\b|Dá nome"
-    r"|Altera a denominação|Institui (?:o|a) (?:Dia|Semana|Mês|Medalha|Comenda|Prêmio)\b"
-    r"|Reconhece como de relevante|Declara (?:patrimônio|como patrimônio)"
-    r"|(?:Concede|Confere)\b.*\btítulo\b)",
+    r"^(?:Declara de utilidade pública|Dá (?:nova )?denominação|Denomina\b|Dá (?:o )?nome"
+    r"|Altera a denominação"
+    r"|Institui\b.{0,60}?\b(?:Dia|Semana|Mês|Medalha|Comenda|Prêmio|Mobilização)\b"
+    r"|Inscreve o nome|Inclui\b.*\b(?:Calendário|Livro dos Heróis)"
+    r"|Reconhece (?:como de relevante|.*\b(?:manifestação da cultura|patrimônio|título)\b)"
+    r"|Declara (?:patrimônio|como patrimônio|.*\bpatron[oa]\b)"
+    r"|(?:Concede|Confere)\b.*\btítulo\b)"
+    r"|^Altera\b.*\binstitui datas comemorativas\b",
     re.IGNORECASE,
 )
-# Atos que valem para um caso só.
+# Atos que valem para um caso só, ou que só mexem em verbas e cargos do próprio governo.
 _ROTINA = re.compile(
     r"\bautoriza o Poder Executivo a (?:doar|ceder|permutar|alienar|reverter)\b|\bdesafetação\b"
-    r"|\breversão do imóvel\b|\babre crédito\b",
+    r"|\breversão do imóvel\b|^abre\b.*\bcréditos?\b|\babre crédito\b"
+    r"|\bpara (?:fins de )?desapropriação\b"
+    r"|\b(?:quantitativo|distribuição)\b.*\bcargos de provimento em comissão\b"
+    r"|\bquadro demonstrativo dos cargos\b",
     re.IGNORECASE,
 )
+
+# Para os textos que a casa publica sem tema. Os nomes são os que a Câmara dos Deputados usa.
+TEMAS_DAS_LEIS = {
+    "Saúde": _p(
+        r"saúde", r"hospita", r"medicament", r"vacina", r"doença", r"câncer", r"médic", r"pacient",
+        r"sus\b", r"enferm", r"farmác",
+    ),
+    "Educação": _p(
+        r"educação", r"educacion", r"escola", r"ensino", r"estudant", r"universi", r"professor",
+        r"aluno", r"creche",
+    ),
+    "Meio Ambiente e Desenvolvimento Sustentável": _p(
+        r"ambienta", r"meio ambiente", r"florest", r"climátic", r"resíduo", r"animai?s\b", r"fauna",
+        r"área verde", r"ecológic", r"sustentáve", r"reciclag", r"saneamento",
+    ),
+    "Viação, Transporte e Mobilidade": _p(
+        r"trânsito", r"transporte", r"rodovi", r"ferrovi", r"veículo", r"mobilidade", r"aére",
+        r"aeroport", r"ônibus", r"motociclist", r"ciclovia",
+    ),
+    "Direito Penal e Processual Penal": _p(r"código penal", r"crime", r"penal\b", r"pena\b"),
+    "Defesa e Segurança": _p(
+        r"segurança (?:pública|das|nas)", r"polici", r"polícia", r"arma de fogo",
+        r"guarda (?:civil )?municipal", r"bombeiro", r"defesa civil",
+    ),
+    "Direitos Humanos e Minorias": _p(
+        r"mulher", r"criança", r"adolescent", r"idos[oa]", r"deficiência", r"racia", r"racismo",
+        r"indígena", r"quilombol", r"autis", r"direitos humanos", r"população (?:lgbt|em situação)",
+    ),
+    "Trabalho e Emprego": _p(
+        r"trabalho", r"trabalhador", r"trabalhista", r"emprego", r"salári", r"fgts\b", r"aprendiz",
+        r"licença-", r"servidor",
+    ),
+    "Finanças Públicas e Orçamento": _p(
+        r"tribut", r"impost", r"orçament", r"créditos?\b", r"fisca(?:l|is)\b", r"icms\b", r"iptu\b",
+        r"issqn\b", r"fundo (?:nacional|municipal|especial)", r"declaração eletrônica",
+    ),
+    "Previdência e Assistência Social": _p(
+        r"previdênc", r"previdenci", r"assistência social", r"benefício de prestação", r"inss\b",
+        r"aposentad", r"vulnerabilidade social",
+    ),
+    "Arte, Cultura e Religião": _p(
+        r"cultur", r"patrimônio (?:cultural|histórico|imaterial|artístico)", r"museu", r"religi",
+        r"músic", r"artístic", r"artes\b",
+    ),
+    "Cidades e Desenvolvimento Urbano": _p(
+        r"urban", r"moradia", r"habitaç", r"habitacion", r"edifica", r"imóve", r"loteament",
+        r"plano diretor", r"uso do solo", r"próprio público", r"logradouro",
+    ),
+    "Administração Pública": _p(
+        r"administração (?:pública|direta|indireta)", r"cargos?\b", r"concurso", r"licitaç",
+        r"autarquia", r"estrutura regimental", r"organização administrativa", r"contratos? públic",
+    ),
+    "Direito e Defesa do Consumidor": _p(r"consumidor"),
+    "Agricultura, Pecuária, Pesca e Extrativismo": _p(
+        r"agrícola", r"agropecuári", r"agricult", r"rura(?:l|is)\b", r"pesca\b", r"pecuári",
+    ),
+    "Energia, Recursos Hídricos e Minerais": _p(
+        r"energia", r"energétic", r"elétric", r"minera", r"petróleo", r"recursos hídricos",
+        r"gás\b",
+    ),
+    "Comunicações": _p(
+        r"telecomunicaç", r"internet", r"radiodifusão", r"redes? socia", r"digita(?:l|is)\b",
+    ),
+    "Esporte e Lazer": _p(r"esport", r"desport", r"futebol", r"lazer"),
+    "Turismo": _p(r"turis"),
+    "Economia": _p(r"econom", r"empresa", r"comérci", r"indústri", r"empreended"),
+}  # fmt: skip
+
+
+def temas_da_lei(texto: str) -> list[str]:
+    """Os assuntos de uma lei, pelas palavras que aparecem nela."""
+    return [tema for tema, palavras in TEMAS_DAS_LEIS.items() if palavras.search(texto)]
 
 
 def natureza(ementa: str) -> str:
     """`homenagem`, `rotina` ou `regra`: todo texto cai em exatamente um."""
-    if _HOMENAGEM.match(ementa):
-        return "homenagem"
-    return "rotina" if _ROTINA.search(ementa) else "regra"
+    # A rotina vem antes: desapropriar também começa por "declara de utilidade pública".
+    if _ROTINA.search(ementa):
+        return "rotina"
+    return "homenagem" if _HOMENAGEM.search(ementa) else "regra"

@@ -807,34 +807,27 @@ input[type='checkbox'] {
   }
 }
 
-/* A fatia de foto de cada item: fechada, é uma faixa torta; com o mouse, abre e empurra o texto. */
+/* A foto de cada item: uma fatia levemente torta, à esquerda. */
 .lista {
-  --fechada: 30px;
-  --aberta: 116px;
-  --torto: 7px;
-  --avanco: calc(var(--aberta) - var(--fechada));
-  /* O quanto o texto precisa deixar livre à direita para poder andar sem passar da coluna. */
-  --reserva: 68px;
+  --foto: 100px;
+  --torto: 14px;
+  --respiro: 16px;
 }
 .lista li[data-item] {
   position: relative;
-  padding-left: calc(var(--fechada) + 14px);
+  min-height: 112px;
+  padding-left: calc(var(--foto) + var(--respiro));
 }
 .faixa {
   position: absolute;
   left: 0;
   top: 13px;
   bottom: 13px;
-  width: var(--aberta);
+  width: var(--foto);
   overflow: hidden;
   isolation: isolate;
   background: var(--foto-clara);
-  clip-path: polygon(
-    var(--torto) 0,
-    var(--fechada) 0,
-    calc(var(--fechada) - var(--torto)) 100%,
-    0 100%
-  );
+  clip-path: polygon(var(--torto) 0, 100% 0, calc(100% - var(--torto)) 100%, 0 100%);
 }
 .faixa:empty {
   background: var(--linha);
@@ -844,8 +837,8 @@ input[type='checkbox'] {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: calc(var(--corte, 0.5) * 100%) 30%;
   mix-blend-mode: multiply;
-  translate: calc(var(--avanco) * -1 * var(--corte, 0.5));
 }
 .faixa:not(:empty)::after {
   content: '';
@@ -857,7 +850,7 @@ input[type='checkbox'] {
 .faixa::before {
   content: attr(data-credito);
   overflow-wrap: anywhere;
-  padding: 3px 12px 4px 6px;
+  padding: 3px 14px 4px 6px;
   font-size: 11px;
 }
 /* A notícia principal já tem a foto grande. */
@@ -865,72 +858,22 @@ input[type='checkbox'] {
   display: none;
 }
 .noticias .primeira:has(.foto:not([hidden])) {
+  min-height: 0;
   padding-left: 0;
 }
-@media (hover: hover) {
-  .lista li[data-item] {
-    padding-right: var(--reserva);
-    transform-origin: left center;
-    transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .noticias li.primeira {
-    padding-right: 0;
-  }
-  .faixa,
-  .faixa img,
-  .faixa ~ * {
-    transition:
-      clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-      translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .lista li[data-item]:has(.faixa:not(:empty)):is(:hover, :has(a:focus-visible)):not(
-      .primeira:has(.foto:not([hidden]))
-    ) {
-    z-index: 1;
-    scale: var(--cresce, 1.02);
-    .faixa {
-      clip-path: polygon(
-        var(--torto) 0,
-        var(--aberta) 0,
-        calc(var(--aberta) - var(--torto)) 100%,
-        0 100%
-      );
-    }
-    .faixa img {
-      translate: 0;
-    }
-    .faixa ~ * {
-      translate: var(--anda, var(--avanco));
-    }
-    /* Quem só atravessa a lista com o mouse não faz tudo se mexer. */
-    &,
-    .faixa,
-    .faixa img,
-    .faixa ~ * {
-      transition-delay: 0.12s;
-    }
-  }
-}
-/* Nas colunas estreitas da agenda, a foto abre por cima da folhinha e o texto quase não anda. */
-.agenda {
-  --fechada: 20px;
-  --aberta: 88px;
-  --torto: 5px;
-  --reserva: 6px;
-  --anda: 6px;
-  --cresce: 1;
-}
-.agenda .faixa {
-  z-index: 1;
-}
+/* Na agenda, a folhinha fica por cima da foto. */
 .agenda li[data-item] {
-  padding-left: calc(var(--fechada) + 10px);
+  min-height: 136px;
 }
-.filmes {
-  --fechada: 24px;
-  --aberta: 60px;
-  --torto: 5px;
-  --reserva: 4px;
+.agenda .cartela {
+  position: absolute;
+  z-index: 1;
+  top: 13px;
+  left: 0;
+  width: 48px;
+}
+.filmes li[data-item] {
+  min-height: 136px;
 }
 
 /* Política -------------------------------------------------------------- */
@@ -942,8 +885,19 @@ input[type='checkbox'] {
   line-clamp: 4;
   overflow: hidden;
 }
-.leis #autor {
+.leis [data-autor] {
   width: min(280px, 100%);
+}
+/* Onde só há leis, a lista ocupa as duas colunas. */
+@media (min-width: 900px) {
+  .iguais:has(> [hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iguais:has(> [hidden]) ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
 }
 .painel-temas {
   margin: 28px 0 36px;

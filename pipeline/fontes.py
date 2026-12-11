@@ -11,16 +11,19 @@ from pydantic import BaseModel, BeforeValidator
 from connectors.agenda_bh import ConectorAgendaBH
 from connectors.almg import ConectorAlmg
 from connectors.base import Conector
+from connectors.camara_deputados import ConectorCamaraDeputados
 from connectors.casas import CASAS, ConectorCasa
 from connectors.cine_santa_tereza import ConectorCineSantaTereza
 from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
+from connectors.cmbh import ConectorCmbh
 from connectors.feeds import ConectorFeeds
 from connectors.http import ClienteEducado
 from connectors.imagens import LEITORES
 from connectors.inmet import ConectorInmet
 from connectors.nobel import ConectorNobel
 from connectors.palacio_artes import ConectorPalacioArtes
+from connectors.senado import ConectorSenado
 from connectors.siconfi import ConectorSiconfi
 
 CATALOGO = Path(__file__).parent.parent / "docs" / "fontes_iniciais.yaml"
@@ -42,8 +45,9 @@ class Fonte(BaseModel):
     onda: str | None = None
     ativo: bool = False
     coleta: str | None = None
-    # Para o que muda devagar: pula a rodada se a última coleta boa for mais nova que isso.
-    intervalo_horas: int | None = None
+    # Pula a rodada se a última coleta boa for mais nova que isso. O padrão dá umas 4 por dia,
+    # embora o GitHub seja chamado mais vezes (ele costuma perder horários).
+    intervalo_horas: int = 5
 
     # Só para as fontes lidas por ConectorFeeds
     feeds: list[str] = []
@@ -65,6 +69,9 @@ def ativas(fontes: list[Fonte]) -> list[Fonte]:
 def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
     proprios = {
         "almg": ConectorAlmg,
+        "cmbh": ConectorCmbh,
+        "camara_deputados": ConectorCamaraDeputados,
+        "senado": ConectorSenado,
         "agenda_bh": ConectorAgendaBH,
         "cineart": ConectorCineart,
         "palacio_artes": ConectorPalacioArtes,

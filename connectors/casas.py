@@ -15,7 +15,7 @@ from selectolax.lexbor import LexborNode as Node
 from connectors.base import Item, RawItem
 from connectors.feeds import LIMITE_LINHA_FINA, texto_limpo
 from connectors.http import ClienteEducado
-from connectors.imagens import foto_do_bloco
+from connectors.imagens import Foto, foto_do_bloco
 
 _DIA_POR_EXTENSO = re.compile(r"(\d{1,2}) (\w+), (\d{4})")
 _MESES = [
@@ -36,12 +36,15 @@ class ConectorCasa:
         pagina: str,
         local: str,
         ler: Callable[[HTMLParser], list[dict]],
+        foto: str | None = None,
     ):
         self.name = name
         self._cliente = cliente
         self._pagina = pagina
         self._local = local
         self._ler = ler
+        # Onde está a foto na página do evento, quando a agenda não traz nenhuma.
+        self._foto = foto
 
     def fetch(self, since: datetime) -> list[RawItem]:
         # `since` não é usado: interessa o que está na agenda agora.
@@ -50,15 +53,29 @@ class ConectorCasa:
         )
         if not eventos:
             raise AgendaMudou(f"Nenhum evento em {self._pagina}")
+        for e in eventos:
+            e["link"] = urljoin(self._pagina, e["link"])
+        if self._foto:
+            fotos = {link: self._foto_da_pagina(link) for link in {e["link"] for e in eventos}}
+            eventos = [{**e, **fotos[e["link"]]} for e in eventos]
         return [
             RawItem(
                 source_id=self.name,
                 # Um artista que volta outro dia tem o mesmo link: a data separa os dois.
-                url=f"{urljoin(self._pagina, e.pop('link'))}#{e['inicio']}",
+                url=f"{e.pop('link')}#{e['inicio']}",
                 payload={**e, "fim": e["inicio"], "local": self._local, "tipo": ""},
             )
             for e in eventos
         ]
+
+    def _foto_da_pagina(self, link: str) -> Foto:
+        try:
+            pagina = self._cliente.obter(link).decode("utf-8", "replace")
+        except Exception as erro:  # sem foto o evento ainda vale
+            print(f"{self.name}: sem foto de {link} ({erro})")
+            return {}
+        corpo = HTMLParser(pagina).body
+        return foto_do_bloco(corpo, self._foto, link) if corpo else {}
 
     def parse(self, raw: RawItem) -> list[Item]:
         return [
@@ -163,6 +180,7 @@ CASAS = {
         "pagina": "https://www.cafecomletras.com.br/programacao",
         "local": "Café com Letras",
         "ler": ler_cafe_com_letras,
+        "foto": "figure.foto img[src^='/img/destaques/']",
     },
     "teatro_feluma": {
         "pagina": "https://teatrofeluma.org.br/",

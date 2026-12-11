@@ -6,6 +6,7 @@ O site lê esse arquivo só na hora de ser construído: o banco continua fechado
 import json
 import sys
 import traceback
+from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
@@ -14,12 +15,21 @@ from typing import Any
 import psycopg
 from psycopg.rows import dict_row
 
-from connectors.almg import rotulo
 from connectors.casas import CASAS
 from connectors.imagens import LEITORES
+from connectors.leis import eh_parlamentar, especie, rotulo
 from pipeline import banco, classificar, contas, cultura
 
 BRASILIA = timezone(timedelta(hours=-3))
+# fonte → (lugar, nome da casa quando o lugar tem mais de uma)
+CASAS_LEGISLATIVAS = {
+    "cmbh": ("bh", None),
+    "almg": ("mg", None),
+    "camara_deputados": ("br", "Câmara"),
+    "senado": ("br", "Senado"),
+}
+# O site mostra duas colunas por lugar: projetos, e leis com decretos.
+LEIS_POR_COLUNA = 100
 DESTINO = Path(__file__).parent.parent / "site" / "src" / "data" / "radar.json"
 
 
@@ -59,20 +69,42 @@ def preparar_noticia(
     }
 
 
-def preparar_lei(url: str, dados: dict[str, Any]) -> dict[str, Any]:
-    especie = {"LEI": "lei", "LCP": "lei", "DEC": "decreto"}.get(dados["sigla"], "projeto")
+def preparar_lei(linha: dict[str, Any]) -> dict[str, Any]:
+    dados = linha["payload"]
+    lugar, casa = CASAS_LEGISLATIVAS[linha["fonte"]]
+    texto = f"{dados['ementa']} {dados.get('palavras_chave', '')}"
     return {
         "rotulo": rotulo(dados),
-        "especie": especie,
+        "especie": especie(dados["sigla"]),
+        "lugar": lugar,
+        "casa": casa if especie(dados["sigla"]) == "projeto" else None,
         "ementa": dados["ementa"],
         "resumo": dados["resumo"],
-        "autores": dados["autores"],
+        "autores": [
+            {**a, "parlamentar": a.get("parlamentar", eh_parlamentar(a["nome"]))}
+            for a in dados["autores"]
+        ],
         "situacao": dados["situacao"],
-        "temas": dados["temas"],
+        "temas": dados["temas"] or classificar.temas_da_lei(texto),
         "data": date.fromisoformat(dados["data"]).isoformat(),
-        "url": url,
+        "url": linha["url"],
         "natureza": classificar.natureza(dados["ementa"]),
     }
+
+
+def escolher_leis(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Os textos mais recentes de cada lugar, sem repetir o que passou por duas casas."""
+    textos: dict[tuple, dict[str, Any]] = {}
+    quantos: Counter[tuple] = Counter()
+    for linha in sorted(linhas, key=lambda linha: linha["payload"]["data"], reverse=True):
+        lei = preparar_lei(linha)
+        # Um projeto que vai do Senado para a Câmara leva o número junto: vale a última notícia.
+        chave = (lei["lugar"], lei["rotulo"])
+        coluna = (lei["lugar"], lei["especie"] == "projeto")
+        if chave not in textos and quantos[coluna] < LEIS_POR_COLUNA:
+            textos[chave] = lei
+            quantos[coluna] += 1
+    return list(textos.values())
 
 
 # As fontes do Executivo têm um bloco só delas, fora da lista de notícias.
@@ -128,8 +160,13 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             """,
             (list(LEITORES),),
         ).fetchall()
-        leis, eventos, filmes, palacio = (
-            _versoes_atuais(cur, f) for f in ("almg", "agenda_bh", "cineart", "palacio_artes")
+        leis = [
+            {**linha, "fonte": fonte}
+            for fonte in CASAS_LEGISLATIVAS
+            for linha in _versoes_atuais(cur, fonte)
+        ]
+        eventos, filmes, palacio = (
+            _versoes_atuais(cur, f) for f in ("agenda_bh", "cineart", "palacio_artes")
         )
         eventos += _versoes_atuais(cur, "cine_santa_tereza")
         casas = [linha for casa in CASAS for linha in _versoes_atuais(cur, casa)]
@@ -197,7 +234,7 @@ def montar(
     noticias = legiveis(
         [n for n in noticias if n["source_id"] not in EXECUTIVO], preparar_noticia
     ) + legiveis([n for n in noticias if n["source_id"] in EXECUTIVO], preparar_executivo)
-    leis = legiveis(leis, lambda x: preparar_lei(x["url"], x["payload"]))
+    leis = legiveis(leis, preparar_lei)
     eventos, casas = (
         legiveis(linhas, lambda x: cultura.preparar_eventos([x], hoje))
         for linhas in (eventos, casas)
@@ -215,7 +252,6 @@ def montar(
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
     )
-    recentes = sorted(leis, key=lambda linha: linha["payload"]["data"], reverse=True)[:150]
     return {
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
@@ -225,7 +261,7 @@ def montar(
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
         "nobel": preparar_nobel(nobel),
         "contas": contas.preparar(siconfi),
-        "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
+        "leis": escolher_leis(leis),
         "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
         "previsao": preparar_previsao(previsao, hoje),
         "filmes": cultura.juntar_filmes(

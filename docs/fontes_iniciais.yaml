@@ -8,7 +8,7 @@
 # Este arquivo manda: a cada coleta, a tabela civico.source é atualizada a partir dele.
 # ativo: true = a nuvem coleta esta fonte. Para pausar uma fonte, troque para false.
 # pago: true | false (preencher à mão)
-# intervalo_horas: pula a rodada se a última coleta boa for mais nova que isso.
+# intervalo_horas: pula a rodada se a última coleta boa for mais nova que isso (padrão: 5).
 # feeds, formato (rss | sitemap), secoes, max_dias_sem_novidade: usados pelo conector de notícias.
 
 fontes:
@@ -20,10 +20,11 @@ fontes:
     tipo: html
     pilares: [politica]
     instancia: bh
-    coleta: "Raspagem: vereadores, proposições, pauta e resultado do plenário. Não achei API pública."
-    cron: "0 7,19 * * *"
+    coleta: "Busca de legislação do portal: leis, emendas à Lei Orgânica e decretos, com autores. O robots.txt pede 10 s entre acessos. A busca de projetos recusa robôs: não usar (ver docs/decisoes/0007-casas-legislativas.md)."
+    cron: "a cada 2 dias"
+    intervalo_horas: 44
     onda: MVP
-    verificar: true
+    ativo: true
 
   - id: cmbh_noticias
     nome: Câmara de BH (notícias)
@@ -136,17 +137,23 @@ fontes:
     tipo: api
     pilares: [politica]
     instancia: br
-    coleta: "API oficial; começar pela bancada mineira."
+    coleta: "API: projetos (PL, PLP, PEC, MPV) mais recentes, com autores e temas. Busca de legislação do portal: leis e decretos federais."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
     onda: V3
+    ativo: true
 
   - id: senado
-    nome: Senado — dados abertos
-    url: https://legis.senado.leg.br/dadosabertos
-    tipo: api
+    nome: Senado
+    url: https://www25.senado.leg.br/web/atividade/materias
+    tipo: html
     pilares: [politica]
     instancia: br
-    coleta: "API oficial; senadores de MG."
+    coleta: "Páginas do portal: projetos (PL, PLP, PEC) da última semana, com autores. O robots.txt pede 10 s entre acessos. A API (legis.senado.leg.br) recusa nossos acessos: não usar (ver docs/decisoes/0007-casas-legislativas.md)."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
     onda: V3
+    ativo: true
 
   # ---------------- NOTÍCIAS ----------------
   - id: google_news_bh
