@@ -192,6 +192,10 @@ Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
 - [ ] **Cultura mais cheia**: ficou pouco para as fontes que há. Mostrar outros indicados dos festivais e o histórico do Nobel de Literatura (a API que já usamos tem todos os anos). Cannes segue à mão, por causa dos termos
 - [ ] **Brainstorm** de outras ideias para cultura no mundo
 
+## Ideias guardadas
+
+- **Agenda com um cabeçalho por dia**: o dia grande ("11, sexta-feira, dezembro") aparece uma vez, e os eventos dele vêm embaixo, só com foto e texto. O dono gostou muito da formatação e da ordem, mas preferiu manter o bilhete na agenda; pode servir em outra lista. O desenho está em [docs/ideias/cabecalho-por-dia.html](ideias/cabecalho-por-dia.html)
+
 ## 8. Depois
 
 - [ ] Página e link próprios para cada assunto; notas, seguir assuntos, avisos no Telegram

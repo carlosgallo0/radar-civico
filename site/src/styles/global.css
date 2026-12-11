@@ -861,16 +861,24 @@ input[type='checkbox'] {
   min-height: 0;
   padding-left: 0;
 }
-/* Na agenda, a folhinha fica por cima da foto. */
 .agenda li[data-item] {
   min-height: 136px;
 }
-.agenda .cartela {
-  position: absolute;
-  z-index: 1;
-  top: 13px;
-  left: 0;
-  width: 48px;
+/* O texto do evento só cabe onde a coluna é larga. */
+.agenda {
+  container-type: inline-size;
+}
+@container (max-width: 480px) {
+  .agenda .descricao {
+    display: none;
+  }
+}
+@container (max-width: 360px) {
+  .agenda li[data-item] {
+    --foto: 84px;
+    --respiro: 10px;
+    gap: 10px;
+  }
 }
 .filmes li[data-item] {
   min-height: 136px;
@@ -1361,17 +1369,30 @@ i.lei {
   display: flex;
   gap: 14px;
 }
-.cartela {
+/* Como um ingresso: a data em cima, a hora e o preço no canhoto. */
+.bilhete {
   flex: none;
-  width: 54px;
   align-self: flex-start;
-  padding: 5px 0 6px;
+  width: 54px;
+  overflow: hidden;
   border-radius: 8px;
   border-top: 6px solid var(--cor);
   background: var(--cartao);
   text-align: center;
   font-size: 13px;
   line-height: 1.15;
+}
+.cartela {
+  display: block;
+  padding: 5px 2px 6px;
+}
+.bilhete .hora {
+  display: block;
+  padding: 4px 0 5px;
+  border-top: 2px dashed var(--linha);
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
 }
 .sem-data {
   color: var(--fraca);
@@ -1400,9 +1421,9 @@ i.lei {
 .atencao b {
   color: light-dark(#b3261e, #ff8a80);
 }
-.lista small .gratis {
-  padding: 0 8px;
-  border-radius: 99px;
+.bilhete .gratis {
+  display: block;
+  padding: 3px 0 4px;
   background: var(--tom);
   color: var(--sobre-tom);
   font-weight: 600;
