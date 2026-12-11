@@ -1,0 +1,37 @@
+---
+import { cartela, radar } from '../lib/dados';
+
+// A coleta pode ter sido ontem: o que já passou não aparece.
+const hoje = new Date(radar.atualizado_em).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+const dias = (radar.previsao ?? []).filter((d) => d.dia >= hoje);
+const nuvem = 'M7 17.5h9.5a3.8 3.8 0 0 0 .4-7.6 5.5 5.5 0 0 0-10.5 1.2A3.3 3.3 0 0 0 7 17.5Z';
+const desenhos = {
+  sol: ['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z', 'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4'],
+  parcial: ['M8 18.5h8.5a3.4 3.4 0 0 0 .4-6.8 4.9 4.9 0 0 0-9.4 1.1A2.9 2.9 0 0 0 8 18.5Z', 'M5 11.3a4 4 0 0 1 6.6-4M8 2.5v1.8M2.2 9.5H4M3.9 4.6l1.3 1.3'],
+  nublado: [nuvem],
+  chuva: ['M7 14.5h9.5a3.8 3.8 0 0 0 .4-7.6A5.5 5.5 0 0 0 6.4 8.100A3.3 3.3 0 0 0 7 14.500Z', 'M8 18l-1 3M12.5 18l-1 3M17 18l-1 3'],
+  trovoada: ['M7 14.500h9.500a3.8 3.8 0 0 0 .4-7.600A5.5 5.5 0 0 0 6.4 8.100A3.3 3.3 0 0 0 7 14.500Z', 'M12.8 13.500l-2.8 4h3.500l-2.2 4'],
+} as const;
+---
+
+{
+  dias.length > 0 && (
+    <section class="previsao" aria-label="Previsão do tempo em Belo Horizonte">
+      <ul>
+        {dias.map((d) => (
+          <li title={`${d.resumo} (INMET)`}>
+            <span>{d.dia === hoje ? 'Hoje em BH' : cartela(d.dia).semana}</span>
+            <svg viewBox="0 0 24 24" role="img" aria-label={d.resumo}>
+              {desenhos[d.tempo].map((p) => (
+                <path d={p} />
+              ))}
+            </svg>
+            <span>
+              <b>{d.maxima}°</b> <i>{d.minima}°</i>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

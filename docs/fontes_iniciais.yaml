@@ -391,13 +391,25 @@ fontes:
     coleta: "Leitura direta do banco (outro esquema no mesmo Supabase)."
     onda: V2
 
+  - id: inmet
+    nome: INMET (previsão do tempo)
+    url: https://portal.inmet.gov.br
+    tipo: api
+    pilares: [economia]
+    instancia: bh
+    coleta: "Previsão oficial para Belo Horizonte, hoje e os 4 dias seguintes: mínima, máxima e resumo. Sem chave."
+    cron: "4 vezes por dia"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
   # ---------------- CULTURA ----------------
   - id: nobel
     nome: Prêmio Nobel
     url: https://www.nobelprize.org
     tipo: api
     pilares: [cultura]
-    instancia: mundo
+    instancia: []   # a tabela `source` não tem a instância mundo
     coleta: "API oficial, dados livres (CC0): os premiados do ano."
     cron: "uma vez por dia"
     intervalo_horas: 20
@@ -410,7 +422,7 @@ fontes:
     tipo: html
     pilares: [cultura]
     instancia: bh
-    coleta: "Busca do portal: eventos culturais dos próximos 30 dias, de casas públicas e privadas (Palácio das Artes, Filarmônica, CCBB, Sesc, centros culturais)."
+    coleta: "Busca do portal: eventos culturais dos próximos 90 dias, de casas públicas e privadas (Palácio das Artes, Filarmônica, CCBB, Sesc, centros culturais)."
     cron: "uma vez por dia"
     intervalo_horas: 20
     onda: MVP

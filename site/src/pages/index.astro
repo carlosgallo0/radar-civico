@@ -5,9 +5,10 @@ import Executivo from '../components/Executivo.astro';
 import Leis from '../components/Leis.astro';
 import Noticias from '../components/Noticias.astro';
 import Premios from '../components/Premios.astro';
+import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
 import { fotos } from '../lib/fotos';
-import { daSemana, eixos, instancias, plural, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
+import { daSemana, eixos, gruposDeFontes, instancias, plural, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
 
 const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
 
@@ -23,7 +24,6 @@ const matriz = Object.fromEntries(
   eixos.map((e) => [e.id, Object.fromEntries(instancias.map((i) => [i.id, contar(e.id, i.id)]))]),
 );
 
-const comNoticia = new Set(radar.noticias.map((n) => n.fonte));
 const hoje = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
   day: 'numeric',
@@ -40,10 +40,8 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     <meta name="robots" content="noindex" />
     <title>Radar Cívico</title>
     <script is:inline>
-      // Antes de a página aparecer, para não piscar: o que a pessoa escolheu ou o que o aparelho usa.
-      document.documentElement.dataset.theme =
-        localStorage.getItem('aparencia') ??
-        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      // Antes de a página aparecer, para não piscar: o que a pessoa escolheu; sem escolha, claro.
+      document.documentElement.dataset.theme = localStorage.getItem('aparencia') ?? 'light';
     </script>
     <meta
       name="description"
@@ -90,6 +88,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
         <h1>Radar Cívico</h1>
         <p class="subtitulo">Ocupar espaço na cidade e no mundo</p>
         <p>{hoje.replace(/^./, (l) => l.toUpperCase())}</p>
+        <Previsao />
       </div>
     </div>
 
@@ -130,9 +129,16 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
               <select id="fonte">
                 <option value="">Todas as fontes</option>
                 {
-                  radar.fontes
-                    .filter((f) => comNoticia.has(f.id))
-                    .map((f) => <option value={f.id}>{f.nome}</option>)
+                  gruposDeFontes.map((g) => (
+                    <optgroup label={g.nome}>
+                      {g.fontes.length > 1 && (
+                        <option value={g.fontes.map((f) => f.id).join('|')}>{g.todas}</option>
+                      )}
+                      {g.fontes.map((f) => (
+                        <option value={f.id}>{f.nome}</option>
+                      ))}
+                    </optgroup>
+                  ))
                 }
               </select>
             </label>
@@ -199,7 +205,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     <footer class="rodape">
       <p>
         <b>Atualizado em {quando(radar.atualizado_em)}.</b> As notícias são guardadas desde 10/12/2026, então o
-        mês e o ano vão se completar aos poucos. A agenda cobre os próximos 30 dias; confirme data e preço
+        mês e o ano vão se completar aos poucos. A agenda cobre os próximos 3 meses; confirme data e preço
         antes de sair.
       </p>
       <p>

@@ -72,6 +72,15 @@ def preparar_nobel(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(do_ano, key=lambda p: (p["categoria"] != "Literatura", p["categoria"]))
 
 
+def preparar_previsao(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
+    return [
+        dia
+        for linha in linhas
+        for dia in linha["payload"]["dias"]
+        if dia["dia"] >= hoje.isoformat()
+    ]
+
+
 def ler(conn: psycopg.Connection) -> dict[str, Any]:
     with conn.cursor(row_factory=dict_row) as cur:
         noticias = cur.execute(
@@ -93,13 +102,23 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             for fonte, nome in cultura.CINEMAS_INDEPENDENTES.items()
         }
         nobel = _versoes_atuais(cur, "nobel")
+        previsao = _versoes_atuais(cur, "inmet")
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
     return montar(
-        noticias, leis, eventos, filmes, independentes, palacio, casas, fontes,
-        datetime.now(UTC), nobel,
-    )  # fmt: skip
+        noticias,
+        leis,
+        eventos,
+        filmes,
+        independentes,
+        palacio,
+        casas,
+        fontes,
+        datetime.now(UTC),
+        previsao,
+        nobel,
+    )
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
@@ -130,7 +149,8 @@ def montar(
     casas: list,
     fontes: list,
     agora: datetime,
-    nobel: list = (),
+    previsao: list | None = None,
+    nobel: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     agenda = cultura.juntar_casas(
@@ -142,9 +162,10 @@ def montar(
         "fontes": fontes,
         "noticias": [preparar_noticia(n) for n in noticias if n["source_id"] not in EXECUTIVO],
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
-        "nobel": preparar_nobel(nobel),
+        "nobel": preparar_nobel(nobel or []),
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
         "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
+        "previsao": preparar_previsao(previsao or [], hoje),
         "filmes": cultura.juntar_filmes(
             cultura.preparar_filmes(filmes, hoje),
             {nome: cultura.preparar_filmes(f, hoje) for nome, f in independentes.items()},

@@ -113,7 +113,16 @@ export interface Nobel {
   url: string;
 }
 
+export interface DiaDePrevisao {
+  dia: string;
+  maxima: number;
+  minima: number;
+  resumo: string;
+  tempo: 'sol' | 'parcial' | 'nublado' | 'chuva' | 'trovoada';
+}
+
 interface Radar {
+  previsao?: DiaDePrevisao[];
   atualizado_em: string;
   fontes: { id: string; nome: string; url: string | null; espectro: string | null }[];
   noticias: Noticia[];
@@ -130,6 +139,15 @@ export const radar = bruto as unknown as Radar;
 const semanaPassada = Date.parse(radar.atualizado_em) - 7 * 86_400_000;
 export const daSemana = radar.noticias.filter((n) => Date.parse(n.data) >= semanaPassada);
 export const antigas = radar.noticias.filter((n) => Date.parse(n.data) < semanaPassada);
+
+/** Órgãos públicos que publicam notícias; o resto é jornal. */
+const publicas = new Set(['cmbh_noticias', 'agencia_minas', 'agencia_brasil']);
+const comNoticia = new Set(radar.noticias.map((n) => n.fonte));
+const queNoticiam = radar.fontes.filter((f) => comNoticia.has(f.id));
+export const gruposDeFontes = [
+  { nome: 'Páginas públicas', todas: 'Todas as páginas públicas', fontes: queNoticiam.filter((f) => publicas.has(f.id)) },
+  { nome: 'Jornais', todas: 'Todos os jornais', fontes: queNoticiam.filter((f) => !publicas.has(f.id)) },
+].filter((g) => g.fontes.length > 0);
 
 const nomes = new Map(radar.fontes.map((f) => [f.id, f.nome]));
 export const nomeDaFonte = (id: string) => nomes.get(id) ?? id;
