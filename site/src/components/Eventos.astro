@@ -32,23 +32,27 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
             hidden={i >= mostrar}
           >
             <Faixa imagem={imagemDoEvento(e)} />
-            {data && (
-              <time class="cartela" datetime={e.inicio}>
-                <span>{data.semana}</span>
-                <b>{data.numero}</b>
-                <span>{data.mes}</span>
-              </time>
-            )}
-            {limite && (
-              <time class="cartela" datetime={e.fim}>
-                <span>até</span>
-                <b>{limite.numero}</b>
-                <span>{limite.mes}</span>
-              </time>
-            )}
-            {!data && !limite && (
-              <span class="cartela sem-data">{e.fim ? 'sem prazo' : 'data no site'}</span>
-            )}
+            <div class="bilhete">
+              {data && (
+                <time class="cartela" datetime={e.inicio}>
+                  <span>{data.semana}</span>
+                  <b>{data.numero}</b>
+                  <span>{data.mes}</span>
+                </time>
+              )}
+              {limite && (
+                <time class="cartela" datetime={e.fim}>
+                  <span>até</span>
+                  <b>{limite.numero}</b>
+                  <span>{limite.mes}</span>
+                </time>
+              )}
+              {!data && !limite && (
+                <span class="cartela sem-data">{e.fim ? 'sem prazo' : 'data no site'}</span>
+              )}
+              {e.inicio && e.hora && <time class="hora">{horaCurta(e.hora)}</time>}
+              {e.gratis && <span class="gratis">Grátis</span>}
+            </div>
             <div>
               <a href={e.url} target="_blank" rel="noopener">
                 {e.titulo}
@@ -60,13 +64,12 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
               )}
               <small>
                 {e.casa && <b>{e.casa}</b>}
-                {e.inicio && e.hora && <span>{horaCurta(e.hora)}</span>}
                 {e.inicio && e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
                 <span class="tipo">
                   <i class="pinta" /> {nomeDaCategoria[e.categoria]}
                 </span>
-                {e.gratis && <span class="gratis">Grátis</span>}
               </small>
+              {e.descricao && <p class="descricao">{e.descricao}</p>}
             </div>
           </li>
         );
