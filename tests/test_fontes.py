@@ -13,6 +13,7 @@ def test_catalogo_valido():
         "cmbh", "camara_deputados", "senado",
         "brazil_journal", "metro_quadrado", "pbh_obras", "pbh_noticias", "nobel", "inmet",
         "siconfi",
+        "emendas_pix",
     }  # fmt: skip
 
 

@@ -412,6 +412,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: emendas_pix
+    nome: Transferegov (emendas Pix)
+    url: https://www.gov.br/transferegov/pt-br
+    tipo: api
+    pilares: [politica]
+    instancia: [bh, mg, br]
+    coleta: "Emendas Pix do ano: quem mandou, quem recebeu, para quê e quanto já foi pago. Sem chave. Os dados bancários que a API traz não são pedidos."
+    cron: "uma vez por semana"
+    intervalo_horas: 160
+    onda: MVP
+    ativo: true
+
   - id: inmet
     nome: INMET (previsão do tempo)
     url: https://portal.inmet.gov.br
