@@ -3,7 +3,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from connectors.almg import ConectorAlmg, RespostaInesperada
+from connectors.almg import ConectorAlmg
+from connectors.leis import RespostaInesperada
 
 DESDE = datetime(2026, 12, 8, tzinfo=UTC)
 

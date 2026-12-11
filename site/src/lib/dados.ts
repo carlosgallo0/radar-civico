@@ -48,9 +48,12 @@ export interface Noticia {
 export interface Lei {
   rotulo: string;
   especie: 'lei' | 'decreto' | 'projeto';
+  lugar: Instancia;
+  /** Só para projetos, onde há mais de uma casa: "Câmara" ou "Senado". */
+  casa: string | null;
   ementa: string;
   resumo: string | null;
-  autores: { nome: string; partido: string | null }[];
+  autores: { nome: string; partido: string | null; parlamentar: boolean }[];
   situacao: string | null;
   temas: string[];
   data: string;
@@ -166,6 +169,9 @@ const soDia = new Intl.DateTimeFormat('pt-BR', { ...FUSO, day: '2-digit', month:
 export const quando = (iso: string) => comHora.format(new Date(iso));
 /** Data sem hora, como "2026-12-04": meio-dia evita cair na véspera. */
 export const dia = (iso: string) => soDia.format(new Date(`${iso}T12:00:00-03:00`));
+/** Com o ano, quando não é o atual: "25/11" ou "25/11/2023". */
+export const diaEAno = (iso: string) =>
+  radar.atualizado_em.startsWith(iso.slice(0, 4)) ? dia(iso) : `${dia(iso)}/${iso.slice(0, 4)}`;
 
 const pedaco = (iso: string, opcoes: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('pt-BR', { ...FUSO, ...opcoes })

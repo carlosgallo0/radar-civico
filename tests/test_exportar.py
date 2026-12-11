@@ -14,11 +14,58 @@ def lei(**mudancas):
     }  # fmt: skip
 
 
+def linha(fonte="almg", url="https://x.example/1", **mudancas):
+    return {"fonte": fonte, "url": url, "payload": lei(**mudancas)}
+
+
 def test_especie():
     especies = {
-        s: exportar.preparar_lei("u", lei(sigla=s))["especie"] for s in ("PL", "LEI", "DEC")
+        s: exportar.preparar_lei(linha(sigla=s))["especie"] for s in ("PL", "MPV", "LEI", "DEC")
     }
-    assert especies == {"PL": "projeto", "LEI": "lei", "DEC": "decreto"}
+    assert especies == {"PL": "projeto", "MPV": "projeto", "LEI": "lei", "DEC": "decreto"}
+
+
+def test_lugar_e_casa_de_cada_fonte():
+    achados = {f: exportar.preparar_lei(linha(f)) for f in exportar.CASAS_LEGISLATIVAS}
+    assert {f: (x["lugar"], x["casa"]) for f, x in achados.items()} == {
+        "cmbh": ("bh", None), "almg": ("mg", None),
+        "camara_deputados": ("br", "Câmara"), "senado": ("br", "Senado"),
+    }  # fmt: skip
+    # Uma lei já passou pelas duas casas.
+    assert exportar.preparar_lei(linha("camara_deputados", sigla="LEI"))["casa"] is None
+
+
+def test_autor_antigo_sem_a_marca_de_parlamentar():
+    autores = [
+        {"nome": "Deputada Fulana", "partido": "PXX"},
+        {"nome": "Governador", "partido": None},
+    ]
+    preparados = exportar.preparar_lei(linha(autores=autores))["autores"]
+    assert [a["parlamentar"] for a in preparados] == [True, False]
+
+
+def test_tema_vem_da_casa_ou_das_palavras():
+    assert exportar.preparar_lei(linha(temas=["Da casa"]))["temas"] == ["Da casa"]
+    sem_tema = linha("cmbh", ementa="Cria um programa.", palavras_chave="escola, aluno")
+    assert exportar.preparar_lei(sem_tema)["temas"] == ["Educação"]
+
+
+def test_projeto_que_passou_pelas_duas_casas_aparece_uma_vez():
+    leis = exportar.escolher_leis(
+        [
+            linha("senado", "https://senado.example/1", data="2026-12-01"),
+            linha("camara_deputados", "https://camara.example/1", data="2026-12-09"),
+            linha("almg", "https://almg.example/1"),  # mesmo número, outro lugar
+        ]
+    )
+    assert [(x["lugar"], x["casa"]) for x in leis] == [("br", "Câmara"), ("mg", None)]
+
+
+def test_projetos_nao_tiram_o_lugar_das_leis(monkeypatch):
+    monkeypatch.setattr(exportar, "LEIS_POR_COLUNA", 2)
+    projetos = [linha(numero=str(n), data="2026-12-09") for n in range(5)]
+    leis = exportar.escolher_leis([*projetos, linha(sigla="LEI", data="2026-01-01")])
+    assert [x["especie"] for x in leis] == ["projeto", "projeto", "lei"]
 
 
 def test_ler_do_banco(conn):

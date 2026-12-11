@@ -1,48 +1,100 @@
 ---
 import MaisMenos from './MaisMenos.astro';
-import { dia, plural, radar, type Lei } from '../lib/dados';
+import { diaEAno, plural, radar, type Lei } from '../lib/dados';
 
 const { leis } = radar;
-const quantas = (n: Lei['natureza']) => leis.filter((l) => l.natureza === n).length;
 const naturezas = [
-  { id: 'regra', nome: 'Mudam regras', n: quantas('regra'), explica: 'Criam ou alteram uma lei, um programa ou um direito.' },
-  { id: 'homenagem', nome: 'Homenagens', n: quantas('homenagem'), explica: 'Dão nome, data ou título, ou declaram uma entidade de utilidade pública. Não mudam regra nenhuma.' },
-  { id: 'rotina', nome: 'Rotina', n: quantas('rotina'), explica: 'Valem para um caso só, como doar um terreno a uma cidade.' },
-  { id: '', nome: 'Tudo', n: leis.length, explica: 'Tudo o que a coleta trouxe da Assembleia.' },
+  { id: 'regra', nome: 'Mudam regras', explica: 'Criam ou alteram uma lei, um programa ou um direito.' },
+  { id: 'homenagem', nome: 'Homenagens', explica: 'Dão nome, data ou título, ou declaram uma entidade de utilidade pública. Não mudam regra nenhuma.' },
+  { id: 'rotina', nome: 'Rotina', explica: 'Valem para um caso só, como doar um terreno, ou mexem em verbas e cargos do governo.' },
+  { id: '', nome: 'Tudo', explica: 'Tudo o que a coleta trouxe.' },
 ];
+const lugares = [
+  { id: 'bh', titulo: 'O que a Câmara de BH aprova', pessoas: 'Vereadores' },
+  { id: 'mg', titulo: 'O que a Assembleia de Minas propõe e aprova', pessoas: 'Deputados' },
+  { id: 'br', titulo: 'O que o Congresso propõe e aprova', pessoas: 'Deputados e senadores' },
+].map((l) => ({ ...l, autores: agruparAutores(l.id, l.pessoas) }));
+
+const temProjeto = (lugar: string) => leis.some((l) => l.lugar === lugar && l.especie === 'projeto');
 const colunas = [
-  { id: 'lista-projetos', nome: 'Projetos', leis: leis.filter((l) => l.especie === 'projeto') },
+  {
+    id: 'lista-projetos',
+    nome: 'Projetos',
+    leis: leis.filter((l) => l.especie === 'projeto'),
+    // Onde não há projetos, a coluna some.
+    onde: lugares.map((l) => l.id).filter(temProjeto).join(' '),
+  },
   { id: 'lista-leis', nome: 'Leis e decretos', leis: leis.filter((l) => l.especie !== 'projeto') },
 ];
 
-const contagem = new Map<string, { partido: string | null; n: number }>();
-const porPartido = new Map<string, number>();
-for (const { autores } of leis) {
-  // Um texto de vários deputados do mesmo partido conta uma vez só para o partido.
-  for (const p of new Set(autores.map((a) => a.partido))) {
-    if (p) porPartido.set(p, (porPartido.get(p) ?? 0) + 1);
+/** Quem assina os textos do lugar: comissões em cima; depois, as pessoas por partido. */
+function agruparAutores(lugar: string, quem: string) {
+  const contagem = new Map<string, { partido: string | null; parlamentar: boolean; n: number }>();
+  const porPartido = new Map<string, number>();
+  for (const { autores } of leis.filter((l) => l.lugar === lugar)) {
+    // Um texto de várias pessoas do mesmo partido conta uma vez só para o partido.
+    for (const p of new Set(autores.map((a) => sigla(a.partido)))) {
+      if (p) porPartido.set(p, (porPartido.get(p) ?? 0) + 1);
+    }
+    for (const { nome, partido, parlamentar } of autores) {
+      contagem.set(nome, { partido, parlamentar, n: (contagem.get(nome)?.n ?? 0) + 1 });
+    }
   }
-  for (const { nome, partido } of autores) {
-    contagem.set(nome, { partido, n: (contagem.get(nome)?.n ?? 0) + 1 });
-  }
+  // Sempre quem tem mais textos primeiro.
+  const todos = [...contagem].sort(
+    (a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'pt-BR'),
+  );
+  const pessoas = todos.filter(([, a]) => a.parlamentar);
+  const partidos = [...porPartido].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
+  return [
+    { nome: 'Comissões e órgãos', autores: todos.filter(([, a]) => !a.parlamentar) },
+    ...partidos.map(([p, n]) => ({
+      nome: `${p} – ${plural(n, 'texto', 'textos')}`,
+      autores: pessoas.filter(([, a]) => sigla(a.partido) === p),
+    })),
+    // A Câmara de BH não informa o partido de ninguém.
+    {
+      nome: partidos.length > 0 ? 'Sem partido informado' : quem,
+      autores: pessoas.filter(([, a]) => !a.partido),
+    },
+  ].filter((g) => g.autores.length > 0);
 }
-const autores = [...contagem].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'pt-BR'));
-const ehPessoa = (nome: string) => /^Deputad[oa] /.test(nome);
-// Comissões em cima; depois, os deputados por partido. Sempre quem tem mais textos primeiro.
-const pessoas = autores.filter(([nome]) => ehPessoa(nome));
-const partidos = [...porPartido].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
-const grupos = [
-  { nome: 'Comissões e órgãos', autores: autores.filter(([nome]) => !ehPessoa(nome)) },
-  ...partidos.map(([p, n]) => ({
-    nome: `${p} – ${plural(n, 'texto', 'textos')}`,
-    autores: pessoas.filter(([, a]) => a.partido === p),
-  })),
-  { nome: 'Sem partido', autores: pessoas.filter(([, a]) => !a.partido) },
-].filter((g) => g.autores.length > 0);
+/** Do Congresso, o partido vem com o estado: "MDB/AM". */
+function sigla(partido: string | null) {
+  return partido?.split('/')[0] ?? null;
+}
+const semCargo = (nome: string) => nome.replace(/^(?:Deputad[oa]|Senadora?) /, '');
+
+/** "Apresentado", ou "Chegou ao Senado" onde há mais de uma casa. */
+const situacao = ({ casa, situacao }: Lei) =>
+  casa ? `Chegou ${casa === 'Senado' ? 'ao' : 'à'} ${casa}` : situacao;
 ---
 
 <div class="leis" id="leis">
-  <h3>O que a Assembleia de Minas propõe e aprova</h3>
+  <h3>
+    {
+      lugares.map((l) => (
+        <span data-onde={l.id} hidden={l.id !== 'bh'}>
+          {l.titulo}
+        </span>
+      ))
+    }
+  </h3>
+  {
+    !temProjeto('bh') && (
+      <p class="sub" data-onde="bh">
+        Os projetos dos vereadores ficam no{' '}
+        <a
+          href="https://www.cmbh.mg.gov.br/atividade-legislativa/pesquisar-proposicoes"
+          target="_blank"
+          rel="noopener"
+        >
+          site da Câmara
+        </a>
+        , que não permite a leitura automática deles. Aqui entram as leis e os decretos.
+      </p>
+    )
+  }
   <div class="botoes" role="group" aria-label="Tipo de texto">
     {
       naturezas.map((t) => (
@@ -52,25 +104,33 @@ const grupos = [
           data-explica={t.explica}
           aria-pressed={t.id === 'regra' ? 'true' : 'false'}
         >
-          {t.nome} <b>{t.n}</b>
+          {t.nome} <b></b>
         </button>
       ))
     }
-    <select id="autor" aria-label="Quem propõe">
-      <option value="">Quem propõe: todos</option>
-      {
-        grupos.map((g) => (
-          <optgroup label={g.nome}>
-            {g.autores.map(([nome, { n }]) => (
-              <option value={nome}>
-                {nome.replace(/^Deputad[oa] /, '')}
-                {' – '}{plural(n, 'texto', 'textos')}
-              </option>
-            ))}
-          </optgroup>
-        ))
-      }
+    <select id="casa-legislativa" data-onde="br" hidden aria-label="Casa do Congresso">
+      <option value="">Projetos das duas casas</option>
+      <option value="Câmara">Projetos da Câmara</option>
+      <option value="Senado">Projetos do Senado</option>
     </select>
+    {
+      lugares.map((l) => (
+        <select data-autor data-onde={l.id} hidden={l.id !== 'bh'} aria-label="Quem propõe">
+          <option value="">Quem propõe: todos</option>
+          {l.autores.map((g) => (
+            <optgroup label={g.nome}>
+              {g.autores.map(([nome, { partido, n }]) => (
+                <option value={nome}>
+                  {semCargo(nome)}
+                  {partido?.includes('/') && ` (${partido.split('/')[1]})`}
+                  {' – '}{plural(n, 'texto', 'textos')}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      ))
+    }
   </div>
   <p class="sub" id="explica">{naturezas[0].explica}</p>
 
@@ -87,7 +147,14 @@ const grupos = [
   <div class="duas iguais">
     {
       colunas.map((c) => (
-        <div class="lista" data-lista data-mostrar="6" id={c.id}>
+        <div
+          class="lista"
+          data-lista
+          data-mostrar="6"
+          id={c.id}
+          data-onde={c.onde}
+          hidden={c.onde !== undefined && !c.onde.split(' ').includes('bh')}
+        >
           <h4>
             {c.nome} <span class="conta" data-conta={c.id} />
           </h4>
@@ -98,16 +165,18 @@ const grupos = [
                 data-especie={l.especie === 'projeto' ? 'projeto' : 'lei'}
                 data-temas={l.temas.join('|')}
                 data-natureza={l.natureza}
+                data-lugar={l.lugar}
+                data-casa-legislativa={l.casa}
                 data-autores={l.autores.map((a) => a.nome).join('|')}
-                hidden={l.natureza !== 'regra'}
+                hidden={l.natureza !== 'regra' || l.lugar !== 'bh'}
               >
                 <span class={`selo ${l.especie}`}>{l.rotulo}</span>
                 <a href={l.url} target="_blank" rel="noopener">
                   {l.resumo ?? l.ementa}
                 </a>
                 <small>
-                  <time datetime={l.data}>{dia(l.data)}</time>
-                  {l.situacao && <b>{l.situacao}</b>}
+                  <time datetime={l.data}>{diaEAno(l.data)}</time>
+                  {l.situacao && <b>{situacao(l)}</b>}
                   {l.autores.length > 0 && (
                     <span>
                       {l.autores[0].nome}

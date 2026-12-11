@@ -12,11 +12,14 @@ import { daSemana, eixos, gruposDeFontes, instancias, plural, quando, radar, rec
 
 const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
 
+const comLeis = [...new Set(radar.leis.map((l) => l.lugar as string))];
 // A matriz: quanto há em cada cruzamento de eixo e instância.
 const contar = (eixo: Eixo, onde: Instancia) => {
   const n = doEixo(eixo).filter((x) => x.lugar === onde && !recolhidos.includes(x.tema)).length;
-  if (eixo === 'politica' && onde === 'mg') return n + radar.leis.length;
-  if (eixo === 'politica' && onde === 'bh') return n + radar.executivo.length;
+  if (eixo === 'politica') {
+    const leis = radar.leis.filter((l) => l.lugar === onde).length;
+    return n + leis + (onde === 'bh' ? radar.executivo.length : 0);
+  }
   if (eixo === 'cultura' && onde === 'bh') return n + radar.eventos.length + radar.filmes.length;
   return n;
 };
@@ -166,20 +169,19 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
               </h2>
               {e.id === 'politica' && (
                 <Fragment>
-                  <div data-onde="mg" hidden>
+                  <div data-onde={comLeis.join(' ')} hidden={!comLeis.includes('bh')}>
                     <Leis />
                   </div>
-                  <p class="sub" data-onde="bh">
-                    Os projetos e as votações dos vereadores ainda não entram aqui; por enquanto, só as notícias.
-                  </p>
+                  {['bh', 'mg', 'br'].filter((l) => !comLeis.includes(l)).map((l) => (
+                    <p class="sub" data-onde={l} hidden={l !== 'bh'}>
+                      As leis daqui ainda não foram coletadas; por enquanto, só as notícias.
+                    </p>
+                  ))}
                   {radar.executivo.length > 0 && (
                     <div data-onde="bh">
                       <Executivo />
                     </div>
                   )}
-                  <p class="sub" data-onde="br" hidden>
-                    Os projetos e as leis do Congresso ainda não entram aqui; por enquanto, só as notícias.
-                  </p>
                 </Fragment>
               )}
               {e.id === 'cultura' && (
@@ -211,7 +213,8 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
       <p>
         O eixo, o tema e o lugar de cada notícia ainda são definidos por palavras e pela seção do jornal, e
         podem errar. Cada título leva ao site de quem publicou. {plural(radar.leis.length, 'texto', 'textos')} da
-        Assembleia, os mais recentes.
+        Câmara de BH, da Assembleia de Minas e do Congresso, os mais recentes; o tema dos que a casa não
+        classifica também vem das palavras.
       </p>
       <p>
         O relevo da capa muda com o lugar e é sempre o perfil real, com a altura aumentada: a serra do Curral

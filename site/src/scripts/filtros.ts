@@ -14,11 +14,13 @@ const normalizar = (texto: string) =>
 const busca = pegar<HTMLInputElement>('#busca');
 const fonte = pegar<HTMLSelectElement>('#fonte');
 const periodo = pegar<HTMLSelectElement>('#periodo');
-const autor = pegar<HTMLSelectElement>('#autor');
+const casaLegislativa = pegar<HTMLSelectElement>('#casa-legislativa');
+const autores = todos<HTMLSelectElement>('[data-autor]');
 const casa = pegar<HTMLSelectElement>('#casa');
 const gratis = pegar<HTMLInputElement>('#gratis');
 const limpar = pegar<HTMLButtonElement>('#limpar');
 const caixaDosTemas = pegar('#temas');
+const deNatureza = todos<HTMLElement>('button[data-natureza]');
 const SEMANA = 168;
 
 /** O que está escolhido, fora o que já mora nos campos da página. */
@@ -67,8 +69,7 @@ function intervalo(): [string, string] {
 
 const tipos: Record<string, (el: HTMLElement) => boolean> = {
   lei: ({ dataset: d }) =>
-    (!escolha.natureza || d.natureza === escolha.natureza) &&
-    (!autor.value || d.autores!.split('|').includes(autor.value)),
+    passaLei(d) && (!escolha.natureza || d.natureza === escolha.natureza),
 
   filme: ({ dataset: d }) =>
     (!escolha.categoria || escolha.categoria === 'cinema') &&
@@ -91,6 +92,14 @@ const tipos: Record<string, (el: HTMLElement) => boolean> = {
     return passaNoticia(el) && (tema ? d.tema === tema : !recolhidos.has(d.tema));
   },
 };
+
+const deAutor = () => autores.find((s) => s.dataset.onde === escolha.onde)?.value ?? '';
+
+const passaLei = (d: DOMStringMap) =>
+  d.lugar === escolha.onde &&
+  // As leis passam pelas duas casas: só os projetos têm uma.
+  (!casaLegislativa.value || !d.casaLegislativa || d.casaLegislativa === casaLegislativa.value) &&
+  (!deAutor() || d.autores!.split('|').includes(deAutor()));
 
 const passaEvento = ({ dataset: d }: HTMLElement) =>
   (!escolha.categoria || d.categoria === escolha.categoria) &&
@@ -135,14 +144,17 @@ export function aplicar() {
   for (const bloco of todos('[data-some-vazio]')) {
     bloco.hidden = !bloco.querySelector('[data-item]:not([hidden])');
   }
-  for (const el of todos('[data-onde]')) el.hidden = el.dataset.onde !== escolha.onde;
+  for (const el of todos('[data-onde]')) {
+    el.hidden = !el.dataset.onde!.split(' ').includes(escolha.onde);
+  }
 
   desenharTemas(doTipo('lei').filter((i) => temPalavras(i) && tipos.lei(i.el)));
+  contarNaturezas(doTipo('lei').filter((i) => temPalavras(i) && passaLei(i.el.dataset)));
   contarTemasDasNoticias(doTipo('noticia').filter((i) => temPalavras(i) && passaNoticia(i.el)));
   desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
 
   limpar.hidden = !(
-    busca.value || fonte.value || autor.value || casa.value || gratis.checked ||
+    busca.value || fonte.value || deAutor() || casaLegislativa.value || casa.value || gratis.checked ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
     escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean)
   );
@@ -171,7 +183,15 @@ function porFoto(figura: HTMLElement, noticia: HTMLElement | undefined) {
   pegar('figcaption', figura).textContent = `Foto ilustrativa: ${foto.legenda}`;
 }
 
-// Leis: barras por tema ---------------------------------------------------------------------
+// Leis: botões de tipo e barras por tema ---------------------------------------------------------------------
+
+function contarNaturezas(leis: Entrada[]) {
+  for (const botao of deNatureza) {
+    const { natureza } = botao.dataset;
+    const n = leis.filter((i) => !natureza || i.el.dataset.natureza === natureza).length;
+    pegar('b', botao).textContent = String(n);
+  }
+}
 
 /** As barras contam antes do filtro de tema, para dar para trocar de um tema para outro. */
 function desenharTemas(leis: Entrada[]) {
@@ -317,7 +337,10 @@ export function recomecar({ animar = true } = {}) {
 }
 
 export function mudarInstancia(onde: string) {
-  if (escolha.onde !== onde) escolha.temaDaNoticia = {};
+  if (escolha.onde !== onde) {
+    escolha.temaDaNoticia = {};
+    escolha.temaDaLei = casaLegislativa.value = '';
+  }
   escolha.onde = onde;
   for (const grupo of todos('[data-temas-de]')) {
     marcar(todos('button', grupo), (b) => b.dataset.temaBotao === '');
@@ -341,7 +364,7 @@ for (const lista of listas) {
 }
 cabeRolagem.addEventListener('change', aplicar);
 busca.addEventListener('input', () => recomecar({ animar: false }));
-for (const campo of [fonte, autor, casa, gratis]) {
+for (const campo of [fonte, casaLegislativa, ...autores, casa, gratis]) {
   campo.addEventListener('change', () => recomecar());
 }
 periodo.addEventListener('change', async () => {
@@ -349,7 +372,6 @@ periodo.addEventListener('change', async () => {
   recomecar();
 });
 
-const deNatureza = todos('[data-natureza]').filter((b) => b.tagName === 'BUTTON');
 function escolherNatureza(natureza: string) {
   escolha.natureza = natureza;
   marcar(deNatureza, (b) => b.dataset.natureza === natureza);
@@ -402,7 +424,8 @@ agenda.addEventListener('mouseover', (e) => {
 agenda.addEventListener('mouseleave', () => acender(undefined));
 
 limpar.addEventListener('click', () => {
-  busca.value = fonte.value = autor.value = casa.value = '';
+  busca.value = fonte.value = casaLegislativa.value = casa.value = '';
+  for (const s of autores) s.value = '';
   periodo.value = String(SEMANA);
   gratis.checked = false;
   escolha.temaDaLei = escolha.quando = '';
