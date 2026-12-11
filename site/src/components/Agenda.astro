@@ -75,18 +75,11 @@ const quandos = [
     {plural(quantos('musica'), 'show', 'shows')}, {plural(quantos('teatro'), 'espetáculo', 'espetáculos')} e{' '}
     {plural(quantos('exposicoes'), 'exposição', 'exposições')} nos próximos 3 meses
   </h3>
-  <label class="ingresso">
-    <input type="checkbox" id="gratis" role="switch" />
-    <span class="papel">
-      <span class="canhoto" aria-hidden="true">R$ 0</span>
-      <span>
-        <b>Só o que é grátis</b>
-        <small><span id="conta-gratis">{eventos.filter((e) => e.gratis).length}</span> programas</small>
-      </span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7" /></svg>
-    </span>
-  </label>
-  <div class="botoes corrida tipos" role="group" aria-label="Tipo de programa">
+  <div class="botoes corrida tipos" role="group" aria-label="Preço e tipo de programa">
+    <label class="so-gratis">
+      <input type="checkbox" id="gratis" role="switch" />
+      Só grátis <span id="conta-gratis">{eventos.filter((e) => e.gratis).length}</span>
+    </label>
     <button type="button" data-categoria-botao="" aria-pressed="true">Tudo</button>
     {
       Object.entries(nomeDaCategoria).map(([id, nome]) => (
