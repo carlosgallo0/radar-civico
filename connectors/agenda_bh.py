@@ -19,7 +19,7 @@ from connectors.http import ClienteEducado
 
 PORTAL = "https://portalbelohorizonte.com.br"
 BRASILIA = timezone(timedelta(hours=-3))
-JANELA = timedelta(days=30)
+JANELA = timedelta(days=90)
 MAXIMO_DE_PAGINAS = 40
 GRATUITO = {"field_entrada_social_value[Gratuito]": "Gratuito"}
 

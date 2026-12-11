@@ -49,6 +49,15 @@ def preparar_lei(url: str, dados: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def preparar_previsao(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
+    return [
+        dia
+        for linha in linhas
+        for dia in linha["payload"]["dias"]
+        if dia["dia"] >= hoje.isoformat()
+    ]
+
+
 def ler(conn: psycopg.Connection) -> dict[str, Any]:
     with conn.cursor(row_factory=dict_row) as cur:
         noticias = cur.execute(
@@ -69,11 +78,21 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             nome: _versoes_atuais(cur, fonte)
             for fonte, nome in cultura.CINEMAS_INDEPENDENTES.items()
         }
+        previsao = _versoes_atuais(cur, "inmet")
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
     return montar(
-        noticias, leis, eventos, filmes, independentes, palacio, casas, fontes, datetime.now(UTC)
+        noticias,
+        leis,
+        eventos,
+        filmes,
+        independentes,
+        palacio,
+        casas,
+        fontes,
+        datetime.now(UTC),
+        previsao,
     )
 
 
@@ -105,6 +124,7 @@ def montar(
     casas: list,
     fontes: list,
     agora: datetime,
+    previsao: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     agenda = cultura.juntar_casas(
@@ -117,6 +137,7 @@ def montar(
         "noticias": [preparar_noticia(n) for n in noticias],
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
         "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
+        "previsao": preparar_previsao(previsao or [], hoje),
         "filmes": cultura.juntar_filmes(
             cultura.preparar_filmes(filmes, hoje),
             {nome: cultura.preparar_filmes(f, hoje) for nome, f in independentes.items()},

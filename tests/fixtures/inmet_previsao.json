@@ -1,0 +1,80 @@
+{
+ "3106200": {
+  "10/12/2026": {
+   "manha": {
+    "uf": "MG",
+    "entidade": "Belo Horizonte",
+    "resumo": "Muitas nuvens com possibilidade de chuva isolada",
+    "temp_max": 32,
+    "temp_min": 18,
+    "cod_icone": "36"
+   },
+   "tarde": {
+    "uf": "MG",
+    "entidade": "Belo Horizonte",
+    "resumo": "Muitas nuvens com pancadas de chuva e trovoadas",
+    "temp_max": 32,
+    "temp_min": 18,
+    "cod_icone": "87"
+   },
+   "noite": {
+    "uf": "MG",
+    "entidade": "Belo Horizonte",
+    "resumo": "Muitas nuvens com pancadas de chuva e trovoadas",
+    "temp_max": 32,
+    "temp_min": 18,
+    "cod_icone": "60"
+   }
+  },
+  "11/12/2026": {
+   "manha": {
+    "uf": "MG",
+    "entidade": "Belo Horizonte",
+    "resumo": "Muitas nuvens com possibilidade de chuva isolada",
+    "temp_max": 32,
+    "temp_min": 21,
+    "cod_icone": "36"
+   },
+   "tarde": {
+    "uf": "MG",
+    "entidade": "Belo Horizonte",
+    "resumo": "Nublado com pancadas de chuva e trovoadas isoladas",
+    "temp_max": 32,
+    "temp_min": 21,
+    "cod_icone": "88"
+   },
+   "noite": {
+    "uf": "MG",
+    "entidade": "Belo Horizonte",
+    "resumo": "Muitas nuvens com pancadas de chuva isoladas",
+    "temp_max": 32,
+    "temp_min": 21,
+    "cod_icone": "59"
+   }
+  },
+  "12/12/2026": {
+   "uf": "MG",
+   "entidade": "Belo Horizonte",
+   "resumo": "Muitas nuvens com pancadas de chuva e trovoadas isoladas",
+   "temp_max": 32,
+   "temp_min": 19,
+   "cod_icone": "87"
+  },
+  "13/12/2026": {
+   "uf": "MG",
+   "entidade": "Belo Horizonte",
+   "resumo": "Muitas nuvens com pancadas de chuva e trovoadas isoladas",
+   "temp_max": 32,
+   "temp_min": 19,
+   "cod_icone": "87"
+  },
+  "14/12/2026": {
+   "uf": "MG",
+   "entidade": "Belo Horizonte",
+   "resumo": "Muitas nuvens com pancadas de chuva isoladas",
+   "temp_max": 30,
+   "temp_min": 21,
+   "cod_icone": "37"
+  }
+ }
+}

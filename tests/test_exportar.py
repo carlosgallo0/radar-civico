@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from connectors.base import Item, RawItem
 from pipeline import banco, exportar, fontes
@@ -45,6 +45,13 @@ def test_ler_do_banco(conn):
     assert [n["url"] for n in dados["noticias"]] == ["https://x.example/nova"]
     assert dados["noticias"][0]["eixo"] == "politica"
     assert [x["situacao"] for x in dados["leis"]] == ["Arquivado"]  # só a versão mais recente
+
+
+def test_previsao_nao_mostra_o_que_passou():
+    dias = [{"dia": f"2026-12-{n}"} for n in (9, 10, 11)]
+    dias[0]["dia"] = "2026-12-09"
+    linhas = [{"payload": {"dias": dias}}]
+    assert exportar.preparar_previsao(linhas, date(2026, 12, 10)) == dias[1:]
 
 
 def test_montar_sem_nada_no_banco():

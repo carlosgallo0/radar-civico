@@ -16,17 +16,29 @@ const colunas = [
 ];
 
 const contagem = new Map<string, { partido: string | null; n: number }>();
+const porPartido = new Map<string, number>();
 for (const { autores } of leis) {
+  // Um texto de vários deputados do mesmo partido conta uma vez só para o partido.
+  for (const p of new Set(autores.map((a) => a.partido))) {
+    if (p) porPartido.set(p, (porPartido.get(p) ?? 0) + 1);
+  }
   for (const { nome, partido } of autores) {
     contagem.set(nome, { partido, n: (contagem.get(nome)?.n ?? 0) + 1 });
   }
 }
 const autores = [...contagem].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'pt-BR'));
 const ehPessoa = (nome: string) => /^Deputad[oa] /.test(nome);
+// Comissões em cima; depois, os deputados por partido. Sempre quem tem mais textos primeiro.
+const pessoas = autores.filter(([nome]) => ehPessoa(nome));
+const partidos = [...porPartido].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
 const grupos = [
-  { nome: 'Deputados', autores: autores.filter(([nome]) => ehPessoa(nome)) },
   { nome: 'Comissões e órgãos', autores: autores.filter(([nome]) => !ehPessoa(nome)) },
-];
+  ...partidos.map(([p, n]) => ({
+    nome: `${p} – ${plural(n, 'texto', 'textos')}`,
+    autores: pessoas.filter(([, a]) => a.partido === p),
+  })),
+  { nome: 'Sem partido', autores: pessoas.filter(([, a]) => !a.partido) },
+].filter((g) => g.autores.length > 0);
 ---
 
 <div class="leis" id="leis">
@@ -49,10 +61,10 @@ const grupos = [
       {
         grupos.map((g) => (
           <optgroup label={g.nome}>
-            {g.autores.map(([nome, { partido, n }]) => (
+            {g.autores.map(([nome, { n }]) => (
               <option value={nome}>
                 {nome.replace(/^Deputad[oa] /, '')}
-                {partido && ` (${partido})`} – {plural(n, 'texto', 'textos')}
+                {' – '}{plural(n, 'texto', 'textos')}
               </option>
             ))}
           </optgroup>

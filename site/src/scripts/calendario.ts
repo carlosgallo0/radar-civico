@@ -7,36 +7,65 @@ export const daquiA = (dias: number) => diaDe(new Date(Date.now() + dias * 86_40
 /** 0 é domingo. */
 export const semanaDe = (dia: string) => new Date(`${dia}T12:00:00Z`).getUTCDay();
 
-const SEMANAS = 5;
+/** Quantos meses dá para avançar: até onde a agenda é coletada. */
+const MESES_A_FRENTE = 3;
 const caixa = pegar('#calendario');
+const antes = pegar<HTMLButtonElement>('#mes-antes');
+const depois = pegar<HTMLButtonElement>('#mes-depois');
 const celulas = new Map<string, HTMLButtonElement>();
 
-/** Cinco semanas corridas, a começar do domingo desta. */
-export function montarCalendario(aoEscolher: (dia: string) => void) {
+const UTC = { timeZone: 'UTC' } as const;
+const mesLongo = new Intl.DateTimeFormat('pt-BR', { ...UTC, month: 'long', year: 'numeric' });
+/** A conta é toda em UTC: aqui só interessa o dia, não a hora. */
+const texto = (data: Date) => data.toISOString().slice(0, 10);
+
+/** Um mês por vez, em semanas inteiras, com setas para avançar e voltar até hoje. */
+export function montarCalendario(aoEscolher: (dia: string) => void, aoVirar: () => void) {
+  let mes = 0;
+  const virar = (passo: number) => {
+    mes += passo;
+    desenharMes(mes, aoEscolher);
+    aoVirar();
+  };
+  antes.addEventListener('click', () => virar(-1));
+  depois.addEventListener('click', () => virar(1));
+  desenharMes(mes, aoEscolher);
+}
+
+function desenharMes(mes: number, aoEscolher: (dia: string) => void) {
   const hoje = diaDe(new Date());
-  const inicio = -semanaDe(hoje);
-  for (const nome of ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']) {
+  const [a, m] = hoje.split('-').map(Number);
+  const primeiro = new Date(Date.UTC(a, m - 1 + mes, 1));
+  const ultimo = new Date(Date.UTC(a, m + mes, 0));
+  pegar('#mes').textContent = mesLongo.format(primeiro).replace(/^./, (l) => l.toUpperCase());
+  antes.disabled = mes === 0;
+  depois.disabled = mes === MESES_A_FRENTE;
+
+  celulas.clear();
+  const titulos = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map((nome) => {
     const titulo = document.createElement('span');
     titulo.textContent = nome;
-    caixa.append(titulo);
-  }
-  for (let i = 0; i < SEMANAS * 7; i++) {
-    const dia = daquiA(inicio + i);
+    return titulo;
+  });
+  // Do domingo da primeira semana ao sábado da última.
+  const vez = new Date(primeiro);
+  vez.setUTCDate(1 - primeiro.getUTCDay());
+  while (vez <= ultimo || vez.getUTCDay() !== 0) {
+    const dia = texto(vez);
     const celula = document.createElement('button');
     celula.type = 'button';
     celula.dataset.dia = dia;
     celula.disabled = dia < hoje;
     celula.classList.toggle('hoje', dia === hoje);
+    celula.classList.toggle('fora', vez.getUTCMonth() !== primeiro.getUTCMonth());
     const numero = document.createElement('b');
-    const doMes = Number(dia.slice(8));
-    const mes = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
-    numero.textContent =
-      doMes === 1 ? `1 ${mes.format(new Date(dia)).replace('.', '')}` : String(doMes);
+    numero.textContent = String(vez.getUTCDate());
     celula.append(numero, document.createElement('span'));
     celula.addEventListener('click', () => aoEscolher(dia));
     celulas.set(dia, celula);
-    caixa.append(celula);
+    vez.setUTCDate(vez.getUTCDate() + 1);
   }
+  caixa.replaceChildren(...titulos, ...celulas.values());
 }
 
 /** `porDia` diz, para cada dia, quantos eventos há de cada tipo. */
