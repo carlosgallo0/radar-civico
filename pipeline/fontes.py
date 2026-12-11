@@ -1,5 +1,6 @@
 """Catálogo de fontes: docs/fontes_iniciais.yaml é a verdade; a tabela `source` é o espelho."""
 
+import traceback
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -91,23 +92,30 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
 
 
 def sincronizar(conn: psycopg.Connection, fontes: list[Fonte]) -> None:
-    with conn.transaction():
-        for f in fontes:
-            conn.execute(
-                """
-                insert into civico.source (id, nome, tipo, url, pilares_padrao, instancias,
-                                           espectro, pago, cron, onda, ativo, notas)
-                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                on conflict (id) do update set
-                  nome = excluded.nome, tipo = excluded.tipo, url = excluded.url,
-                  pilares_padrao = excluded.pilares_padrao, instancias = excluded.instancias,
-                  espectro = excluded.espectro, pago = excluded.pago, cron = excluded.cron,
-                  onda = excluded.onda, ativo = excluded.ativo, notas = excluded.notas,
-                  atualizado_em = now()
-                """,
-                (f.id, f.nome, f.tipo, f.url, f.pilares, f.instancia,
-                 f.espectro, f.pago, f.cron, f.onda, f.ativo, f.coleta),
-            )  # fmt: skip
-        conn.execute(
-            "update civico.source set ativo = false where id <> all(%s)", ([f.id for f in fontes],)
-        )
+    """Uma fonte mal cadastrada não atrapalha as outras: só ela fica como estava."""
+    for f in fontes:
+        try:
+            _gravar_fonte(conn, f)
+        except (psycopg.IntegrityError, psycopg.DataError):
+            traceback.print_exc()
+    conn.execute(
+        "update civico.source set ativo = false where id <> all(%s)", ([f.id for f in fontes],)
+    )
+
+
+def _gravar_fonte(conn: psycopg.Connection, f: Fonte) -> None:
+    conn.execute(
+        """
+        insert into civico.source (id, nome, tipo, url, pilares_padrao, instancias,
+                                   espectro, pago, cron, onda, ativo, notas)
+        values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        on conflict (id) do update set
+          nome = excluded.nome, tipo = excluded.tipo, url = excluded.url,
+          pilares_padrao = excluded.pilares_padrao, instancias = excluded.instancias,
+          espectro = excluded.espectro, pago = excluded.pago, cron = excluded.cron,
+          onda = excluded.onda, ativo = excluded.ativo, notas = excluded.notas,
+          atualizado_em = now()
+        """,
+        (f.id, f.nome, f.tipo, f.url, f.pilares, f.instancia,
+         f.espectro, f.pago, f.cron, f.onda, f.ativo, f.coleta),
+    )  # fmt: skip

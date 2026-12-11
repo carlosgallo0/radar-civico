@@ -41,11 +41,19 @@ def gh(*args: str) -> str:
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
 
+def tentar(*args: str) -> None:
+    """Um aviso que falha não impede os outros."""
+    try:
+        gh(*args)
+    except subprocess.CalledProcessError as erro:
+        print(f"gh {args[0]} {args[1]} falhou: {erro.stderr}", file=sys.stderr)
+
+
 def main() -> int:
     with banco.conectar() as conn:
         problemas = falhando(conn)
 
-    gh("label", "create", ETIQUETA, "--color", "B60205", "--force")
+    tentar("label", "create", ETIQUETA, "--color", "B60205", "--force")
     abertas = json.loads(
         gh("issue", "list", "--label", ETIQUETA, "--state", "open", "--json", "number,title")
     )
@@ -54,13 +62,17 @@ def main() -> int:
     for fonte, erro in problemas.items():
         if titulo(fonte) not in titulos_abertos:
             corpo = f"Último erro:\n\n```\n{erro}\n```\n\nFecha sozinha quando a fonte voltar."
-            gh("issue", "create", "--title", titulo(fonte), "--label", ETIQUETA, "--body", corpo)
+            tentar(
+                "issue", "create", "--title", titulo(fonte), "--label", ETIQUETA, "--body", corpo
+            )
             print(f"Issue aberta: {fonte}")
 
     ainda_quebradas = {titulo(f) for f in problemas}
     for issue in abertas:
         if issue["title"] not in ainda_quebradas:
-            gh("issue", "close", str(issue["number"]), "--comment", "A fonte voltou a funcionar.")
+            tentar(
+                "issue", "close", str(issue["number"]), "--comment", "A fonte voltou a funcionar."
+            )
             print(f"Issue fechada: {issue['title']}")
     return 0
 

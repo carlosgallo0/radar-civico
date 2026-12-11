@@ -4,6 +4,9 @@ O site lê esse arquivo só na hora de ser construído: o banco continua fechado
 """
 
 import json
+import sys
+import traceback
+from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -18,6 +21,20 @@ from pipeline import banco, classificar, cultura
 
 BRASILIA = timezone(timedelta(hours=-3))
 DESTINO = Path(__file__).parent.parent / "site" / "src" / "data" / "radar.json"
+
+
+def legiveis(linhas: list[dict], preparar: Callable[[dict], Any]) -> list[dict]:
+    """Só as linhas que dá para preparar: um registro estragado não derruba o site inteiro."""
+    boas = []
+    for linha in linhas:
+        try:
+            preparar(linha)
+        except Exception:
+            print(f"Registro ilegível, ignorado: {linha.get('url')}", file=sys.stderr)
+            traceback.print_exc()
+        else:
+            boas.append(linha)
+    return boas
 
 
 # Crime, acidente e fofoca não ganham foto: expõem gente comum.
@@ -173,6 +190,23 @@ def montar(
     fotos: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
+    noticias = legiveis(
+        [n for n in noticias if n["source_id"] not in EXECUTIVO], preparar_noticia
+    ) + legiveis([n for n in noticias if n["source_id"] in EXECUTIVO], preparar_executivo)
+    leis = legiveis(leis, lambda x: preparar_lei(x["url"], x["payload"]))
+    eventos, casas = (
+        legiveis(linhas, lambda x: cultura.preparar_eventos([x], hoje))
+        for linhas in (eventos, casas)
+    )
+    palacio = legiveis(palacio, lambda x: cultura.juntar_palacio([], [x], hoje))
+    filmes = legiveis(filmes, lambda x: cultura.preparar_filmes([x], hoje))
+    independentes = {
+        nome: legiveis(f, lambda x: cultura.preparar_filmes([x], hoje))
+        for nome, f in independentes.items()
+    }
+    previsao = legiveis(previsao or [], lambda x: preparar_previsao([x], hoje))
+    nobel = legiveis(nobel or [], lambda x: preparar_nobel([x]))
+
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
     )
@@ -184,10 +218,10 @@ def montar(
             preparar_noticia(n, fotos) for n in noticias if n["source_id"] not in EXECUTIVO
         ],
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
-        "nobel": preparar_nobel(nobel or []),
+        "nobel": preparar_nobel(nobel),
         "leis": [preparar_lei(linha["url"], linha["payload"]) for linha in recentes],
         "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
-        "previsao": preparar_previsao(previsao or [], hoje),
+        "previsao": preparar_previsao(previsao, hoje),
         "filmes": cultura.juntar_filmes(
             cultura.preparar_filmes(filmes, hoje),
             {nome: cultura.preparar_filmes(f, hoje) for nome, f in independentes.items()},
@@ -198,6 +232,9 @@ def montar(
 if __name__ == "__main__":
     with banco.conectar() as conn:
         dados = ler(conn)
+    if not dados["noticias"]:
+        # Melhor o site de ontem no ar que um site vazio.
+        sys.exit("Nenhuma notícia no banco: o site não foi refeito.")
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
     DESTINO.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8", newline="\n")
     partes = ("noticias", "leis", "eventos", "filmes")

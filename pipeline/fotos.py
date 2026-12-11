@@ -20,7 +20,7 @@ from pipeline.exportar import DESTINO
 
 PASTA = Path(__file__).parent.parent / "site" / "public" / "fotos" / "itens"
 TAMANHO = (480, 360)
-TEMPO_MAXIMO = 240  # segundos; o que faltar fica para a próxima montagem
+TEMPO_MAXIMO = 120  # segundos, porque os minutos do GitHub são contados; o resto fica para depois
 FALHAS_SEGUIDAS = 4  # depois disso, deixa a fonte em paz
 PARTES = ("noticias", "eventos", "filmes")
 

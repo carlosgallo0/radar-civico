@@ -14,4 +14,4 @@ Jornais ficam de fora, e a Câmara de BH também: ela [libera as fotos do Flickr
 
 **Por que não mostrar a foto direto do site de origem.** Pesaria na banda da fonte, entregaria a ela o endereço de quem visita o Radar e quebraria a cada mudança de lá.
 
-**Custo.** A primeira montagem baixa umas 250 fotos, com pausa entre elas e no máximo 4 minutos por vez; o que faltar fica para a seguinte. Depois, só as novas: as outras vêm do cache do GitHub.
+**Custo.** A primeira montagem baixa umas 250 fotos, com pausa entre elas e no máximo 2 minutos por vez, para poupar os minutos do GitHub; o que faltar fica para a seguinte. Depois, só as novas: as outras vêm do cache do GitHub.

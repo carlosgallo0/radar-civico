@@ -63,7 +63,7 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] Período: 24 horas, 3 dias, 7 dias, 30 dias e 1 ano; a fonte virou filtro secundário
 - [x] Capa com o perfil real da serra do Curral
 - [x] Endereço público, refeito a cada coleta
-- [ ] Confirmar que a coleta dispara sozinha a cada 3 horas. Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
+- [ ] Confirmar que a coleta dispara sozinha (agora a cada 6 horas). Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
 - [x] Botão discreto de modo claro e escuro; o site abre sempre no claro
 - [x] Foto na cor do eixo (rosa, azul, amarelo) na notícia principal: 22 fotos livres de BH, Minas e Brasil, escolhidas pelo título e pelo tema. Para acrescentar uma, ver `site/ferramentas/fotos.mjs`
 - [x] Mais fotos no banco, por tema. Continuam faltando as do dono
