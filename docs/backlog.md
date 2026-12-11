@@ -172,10 +172,25 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] Barra de equilíbrio: quantos veículos de cada lado cobriram (o dono preenche o `espectro`)
 - [ ] Fontes: O Tempo, Itatiaia, Hoje em Dia, Metrópoles MG
 
-## 7. Depois
+## 7. Mundo
+
+Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
+
+- [x] **Primeiros blocos de política**: ONU (em português), União Europeia, Estados Unidos, China e Mercosul, cada um com o seu botão
+- [x] **Primeiras fontes de cultura**: The Art Newspaper e Unesco (Patrimônio Mundial)
+- [x] **"Apenas notícias em português"**: caixinha na barra, desmarcada por padrão
+- [ ] **Grandes temas em discussão** na ONU, na União Europeia e nos Estados Unidos, além das notícias: agenda, resoluções, leis e grandes tratados
+- [ ] **Mais blocos**: os países do Mercosul, a começar pela Argentina; União Africana (o RSS dela parou em 2025, e o da Africanews traz muito do resto do mundo); Ásia além da China
+- [ ] **Inteligência artificial e tecnologia**: os grandes nomes da IA. Relevante "pra caramba"
+- [ ] **Economia global**: indústrias em crescimento, grandes tratados e tendências em gestão de cidades
+- [ ] **Painel de ações**: cotação das grandes empresas
+- [ ] **Painel do PIB global** (a testar: API aberta do Banco Mundial ou do FMI)
+- [ ] **Cultura mais cheia**: ficou pouco para as fontes que há. Mostrar outros indicados dos festivais e o histórico do Nobel de Literatura (a API que já usamos tem todos os anos). Cannes segue à mão, por causa dos termos
+- [ ] **Brainstorm** de outras ideias para cultura no mundo
+
+## 8. Depois
 
 - [ ] Página e link próprios para cada assunto; notas, seguir assuntos, avisos no Telegram
 - [ ] Quem mexe ponteiro; oferta × demanda; gasto fora do padrão; comparação com outras cidades
 - [ ] Eleições (TSE), Instagram, Radar Imobiliário, Estilo de vida
-- [ ] Mundo: leis da União Europeia, dos Estados Unidos e da ONU; inovação; Nobel, livros e tendências
 - [ ] Edição semanal
