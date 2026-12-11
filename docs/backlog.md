@@ -90,6 +90,8 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Ordem dos tipos**, para começar: oficinas e encontros, festas e feiras, teatro, shows, exposições, cinema. Vale dentro de cada dia: se valesse para a lista toda, os shows de hoje ficariam depois das oficinas de janeiro
 - [x] **Cinema em duas colunas**, embaixo da agenda: independentes e outros cinemas
 - [x] **Calendário com setas** para os próximos meses. A coleta passa de 30 para 90 dias, o que custa uma página a mais de leitura. Para trás, só até hoje
+- [x] **Dia marcado ou em cartaz**: em cartaz é o que dura mais de uma semana ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)). Cinema com título e bloco próprios; Carnaval e programação das casas em grupos que abrem
+- [x] **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…)
 - [ ] **Cores do calendário mais evidentes**: as bolinhas confundem. Testar ícone com bolinha; pede uma identidade visual, de preferência a mesma do mapa
 - [ ] **Cultura no mundo**, ideias: prêmios (Nobel de Literatura, Booker, Oscar, Cannes, Pritzker); brasileiros e mineiros premiados ou em cartaz lá fora; patrimônio da Unesco, com a Pampulha; o que do mundo passa por BH (filmes, turnês, exposições)
 - [ ] **Mapa estilizado**: só o contorno de BH, fora de escala, com identidade visual de cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si

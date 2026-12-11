@@ -8,7 +8,7 @@ from typing import Any
 # Formato e tipo vêm do endereço do evento no portal; o primeiro que combinar vale.
 _FORMATOS = {
     "exposicao": "exposicoes", "salao": "exposicoes",
-    "cinema": "cinema", "filmes": "cinema", "exibicao": "cinema",
+    "cinema": "cinema", "filmes": "cinema",
     "teatro": "teatro", "espetaculo": "teatro", "circo": "teatro", "performance": "teatro",
     "temporada": "teatro",
     "show": "musica", "concerto": "musica", "sarau": "musica",
@@ -41,7 +41,23 @@ _CASAS = {
     "Teatro Marília": r"Teatro Marília",
     "Teatro Feluma": r"Teatro Feluma",
     "Clube de Jazz": r"Clube de Jazz",
+    "Sesiminas": r"\bSesiminas\b",
+    "Parque Municipal": r"Renn[ée] Giannetti",
 }
+# O primeiro que combinar vale. Os nomes dos grupos ficam em site/src/lib/dados.ts.
+_GRUPOS = {
+    "cinemas": r"^Cine (?!The?atro)|^Cinema\b|Belas Artes",
+    "rua": r"^(?:Rua|Av\.?|Avenida|Praça|Parque|Aglomerado|Alameda|Viaduto (?!das Artes))\b",
+    "teatros": r"Teatro|Theatro|^Palácio das Artes$|Sala Minas Gerais|Sesc Palladium|Sesiminas"
+    r"|Conservatório|Auditório",
+    "museus": r"Museu|Galeria|Gerdau|Biblioteca|Palácio da Liberdade|Est[úu]dio",
+    "shows": r"\b(?:Jazz|Café|Bar|Gastrobar|Pub|Cervejaria|Lounge|Club|Clube|Hall|Rock|Arena"
+    r"|Mineirinho|Minascentro|Expominas|Serraria|Distrital|Autêntica|Buri|Sapucaí|Buffet"
+    r"|Recepções|Restaurante|Praia)\b",
+    "centros": r"Centro|CCBB|Casa Fiat|Casa do Baile|Plug Minas|^Sesc\b|Viaduto das Artes|Cultura",
+}
+_ENDERECO = re.compile(r"^(?:Rua|Av\.?|Avenida|Alameda)\b", re.I)
+
 _PREFIXO = re.compile(
     r"^(?:Shows?|Espetáculos?|Exposição|Teatro|Concerto|Cinema|Apresentação|Evento|Encontro|Musical"
     r"|Oficina|Palestra|Mostra)\s*:\s*",
@@ -72,11 +88,22 @@ def casa(local: str, titulo: str = "") -> str | None:
     return nome or None
 
 
+def grupo_do_lugar(nome: str | None) -> str:
+    achados = (g for g, padrao in _GRUPOS.items() if nome and re.search(padrao, nome, re.I))
+    return next(achados, "outros")
+
+
 def _chave(titulo: str) -> str:
     sem_acento = unicodedata.normalize("NFD", titulo.lower())
     return re.sub(r"[^a-z0-9]", "", sem_acento)
 
 
+def _palavras(titulo: str) -> tuple[str, ...]:
+    """Para ver que "Turnê: Corrida 8" e "Corrida - Turnê 8" são a mesma coisa."""
+    return tuple(sorted(filter(None, map(_chave, re.split(r"[\W_]+", titulo)))))
+
+
+_REVEILLON = re.compile(r"\br[ée]veillon\b", re.I)
 _CANCELADO = re.compile(r"\b(?:cancelad|adiad|suspens)[oa]s?\b", re.I)
 
 
@@ -88,20 +115,28 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
         if e["fim"] < hoje.isoformat():
             continue
         titulo = _PREFIXO.sub("", e["titulo"])
+        inicio, fim = e["inicio"], e["fim"]
+        # Depois que começa, a agenda só diz "Hoje até…": vale o dia que ela dizia antes.
+        comecou = linha.get("comecou")
+        if inicio is None and comecou and comecou <= hoje.isoformat():
+            inicio = comecou
+        if inicio and _REVEILLON.search(titulo):
+            fim = min(fim, (date.fromisoformat(inicio) + timedelta(days=1)).isoformat())
         evento = {
             "titulo": titulo,
             "descricao": e["descricao"],
             "categoria": categoria(e["formato"], e["tipo"], e["titulo"]),
-            "inicio": e["inicio"],
-            "fim": e["fim"],
+            "inicio": inicio,
+            "fim": fim,
             "hora": e["hora"],
+            "dias": e.get("dias") or [],
             "casa": casa(e["local"], titulo),
             "gratis": e["gratis"],
             "atencao": linha["sumiu"] or bool(_CANCELADO.search(e["titulo"])),
             "url": linha["url"],
             **foto(e),
         }
-        chave = (_chave(titulo), e["inicio"])
+        chave = (_palavras(titulo), inicio)
         outro = eventos.get(chave)
         # Entre dois iguais, vale o que continua na agenda e, depois, o que vai até mais tarde.
         if not outro or (not evento["atencao"], evento["fim"]) > (
@@ -162,6 +197,7 @@ def juntar_palacio(
                 "inicio": p.get("inicio"),
                 "fim": p.get("fim"),
                 "hora": p.get("hora"),
+                "dias": [],
                 "casa": "Palácio das Artes",
                 "gratis": False,
                 "atencao": False,
@@ -173,6 +209,59 @@ def juntar_palacio(
         eventos + novos,
         key=lambda e: (e["inicio"] or "", e["hora"] or "99", e["fim"] or "", e["titulo"]),
     )
+
+
+_MESES = "janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro"
+_PROGRAMACAO = re.compile(rf"\bprogramação\b.*\b(?:{_MESES})\b", re.I)
+_PROGRAMACAO_DO_MES = re.compile(
+    rf"\bprogramação\s+(?:de\s+)?(?:{_MESES})\b(?:\s*(?:de|/|[-–])?\s*\d{{4}})?", re.I
+)
+_CARNAVAL = re.compile(r"\b(?:carnaval|bloco|ensaio)", re.I)
+_SEMANA = timedelta(days=7)
+
+
+def secao(evento: dict[str, Any], hoje: date) -> str:
+    """Em que parte da agenda o evento aparece; a regra está no ADR 0008."""
+    if evento["categoria"] == "cinema":
+        return "cinema"
+    if _PROGRAMACAO.search(evento["titulo"]):
+        return "programacao"
+    if evento["categoria"] == "festas" and _CARNAVAL.search(evento["titulo"]):
+        return "carnaval"
+    inicio, fim = evento["inicio"], evento["fim"]
+    if not inicio:
+        return "cartaz"
+    # Quem perde uma temporada hoje pode ver na semana que vem; antes da estreia, ela é uma data.
+    longa = fim and date.fromisoformat(fim) - date.fromisoformat(inicio) >= _SEMANA
+    return "cartaz" if longa and inicio <= hoje.isoformat() else "dia"
+
+
+def organizar(eventos: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
+    """Diz a seção e o grupo do lugar de cada evento."""
+    prontos = []
+    for evento in eventos:
+        e = {**evento, "secao": secao(evento, hoje)}
+        if e["secao"] == "programacao":
+            nome = _PROGRAMACAO_DO_MES.sub("", e["titulo"]).strip(" -–|")
+            if nome and nome != e["titulo"]:
+                e["titulo"] = nome
+                if e["casa"] and _ENDERECO.match(e["casa"]):
+                    e["casa"] = nome
+        prontos.append({**e, "grupo": grupo_do_lugar(e["casa"])})
+
+    # Se o cinema já diz sessão por sessão, a programação do mês dele só repete.
+    com_sessoes = {
+        e["casa"]
+        for e in prontos
+        if e["secao"] == "cinema" and not _PROGRAMACAO.search(e["titulo"])
+    }
+    return [
+        e
+        for e in prontos
+        if e["secao"] != "cinema"
+        or e["casa"] not in com_sessoes
+        or not _PROGRAMACAO.search(e["titulo"])
+    ]
 
 
 CINEMAS_INDEPENDENTES = {"belas_artes": "Belas Artes", "cinema_minas": "Cinema do Minas"}

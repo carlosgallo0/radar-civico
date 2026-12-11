@@ -75,6 +75,18 @@ export const nomeDaCategoria = {
 } as const;
 export type Categoria = keyof typeof nomeDaCategoria;
 
+/** Na ordem em que aparecem; pipeline/cultura.py diz o grupo de cada lugar. */
+export const nomeDoGrupo = {
+  teatros: 'Teatros e concertos',
+  centros: 'Centros culturais',
+  museus: 'Museus e galerias',
+  shows: 'Bares e casas de show',
+  cinemas: 'Cinemas',
+  rua: 'Parques e ruas',
+  outros: 'Outros lugares',
+} as const;
+export type Grupo = keyof typeof nomeDoGrupo;
+
 export interface Evento {
   titulo: string;
   descricao: string | null;
@@ -84,7 +96,12 @@ export interface Evento {
   /** Vazio quando o site da casa não diz até quando vai. */
   fim: string | null;
   hora: string | null;
+  /** Dias da semana das temporadas, quando a agenda diz; domingo é 0. */
+  dias: number[];
   casa: string | null;
+  grupo: Grupo;
+  /** Em que parte da agenda aparece. */
+  secao: 'dia' | 'cartaz' | 'cinema' | 'programacao' | 'carnaval';
   gratis: boolean;
   /** Saiu da agenda oficial ou foi anunciado como cancelado. */
   atencao: boolean;
@@ -217,6 +234,8 @@ const soDia = new Intl.DateTimeFormat('pt-BR', { ...FUSO, day: '2-digit', month:
 
 /** "10/12, 11:58" */
 export const quando = (iso: string) => comHora.format(new Date(iso));
+/** O dia em que os dados foram lidos, como "2026-12-11". */
+export const hoje = new Date(radar.atualizado_em).toLocaleDateString('sv-SE', FUSO);
 /** Data sem hora, como "2026-12-04": meio-dia evita cair na véspera. */
 export const dia = (iso: string) => soDia.format(new Date(`${iso}T12:00:00-03:00`));
 /** Com o ano, quando não é o atual: "25/11" ou "25/11/2023". */
@@ -233,6 +252,17 @@ export const cartela = (iso: string) => ({
   numero: pedaco(iso, { day: 'numeric' }),
   mes: pedaco(iso, { month: 'short' }),
 });
+const diasCurtos = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/** [0, 1, 4, 5, 6] → "qui a seg"; [5, 6] → "sex e sáb" */
+export function diasPorExtenso(dias: number[]): string {
+  if (dias.length === 7) return 'todo dia';
+  const comeco = dias.filter((d) => !dias.includes((d + 6) % 7));
+  if (comeco.length === 1 && dias.length > 2) {
+    return `${diasCurtos[comeco[0]]} a ${diasCurtos[(comeco[0] + dias.length - 1) % 7]}`;
+  }
+  const nomes = dias.map((d) => diasCurtos[d]);
+  return [nomes.slice(0, -1).join(', '), ...nomes.slice(-1)].filter(Boolean).join(' e ');
+}
 /** "20:00" → "20h"; "20:30" → "20h30" */
 export const horaCurta = (hora: string) => hora.replace(/^0/, '').replace(':', 'h').replace(/h00$/, 'h');
 

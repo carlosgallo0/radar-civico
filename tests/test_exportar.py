@@ -147,3 +147,15 @@ def test_registro_estragado_nao_derruba_o_site():
     assert [x["url"] for x in dados["leis"]] == ["https://x.example/lei"]
     partes = ("eventos", "filmes", "previsao", "nobel")
     assert [dados[p] for p in partes] == [[], [], [], []]
+
+
+def test_dia_em_que_o_evento_comecou_sobrevive_no_banco(conn):
+    fontes.sincronizar(conn, fontes.carregar())
+    url = "https://portalbelohorizonte.example/peca"
+    base = {"titulo": "Peça", "descricao": None, "fim": "2999-12-31", "hora": None, "local": "CCBB",
+            "formato": "teatro", "tipo": "", "gratis": False}  # fmt: skip
+    for inicio in ("2026-01-01", None):
+        raw = RawItem(source_id="agenda_bh", url=url, payload={**base, "inicio": inicio})
+        banco.gravar(conn, [raw], [])
+    [e] = exportar.ler(conn)["eventos"]
+    assert (e["inicio"], e["secao"]) == ("2026-01-01", "cartaz")
