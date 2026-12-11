@@ -43,6 +43,9 @@ export interface Noticia {
   lugar: Instancia;
   eixo: Eixo;
   tema: Tema;
+  /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
+  foto: string | null;
+  credito: string | null;
 }
 
 export interface Lei {
@@ -86,6 +89,9 @@ export interface Evento {
   /** Saiu da agenda oficial ou foi anunciado como cancelado. */
   atencao: boolean;
   url: string;
+  /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
+  foto: string | null;
+  credito: string | null;
 }
 
 export interface Filme {
@@ -97,6 +103,9 @@ export interface Filme {
   /** Só para os que ainda vão estrear. */
   estreia: string | null;
   url: string;
+  /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
+  foto: string | null;
+  credito: string | null;
 }
 
 /** O que a Prefeitura anuncia: obras e atos de governo. */

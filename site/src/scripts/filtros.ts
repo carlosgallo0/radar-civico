@@ -2,7 +2,7 @@
 import {
   acender, daquiA, diaDe, diasDoCalendario, montarCalendario, pintarCalendario, semanaDe,
 } from './calendario';
-import { enderecoDaFoto, escolherFoto } from '../lib/fotos';
+import type { Imagem } from '../lib/fotos';
 import { comTransicao, marcar, pegar, todos } from './dom';
 
 const normalizar = (texto: string) =>
@@ -163,24 +163,28 @@ export function aplicar() {
 // Notícias: a foto da principal --------------------------------------------------------------
 
 function porFoto(figura: HTMLElement, noticia: HTMLElement | undefined) {
-  const link = noticia?.querySelector<HTMLAnchorElement>('a');
-  const foto =
-    noticia && link
-      ? escolherFoto({
-          eixo: noticia.dataset.eixo!,
-          lugar: noticia.dataset.lugar!,
-          tema: noticia.dataset.tema!,
-          titulo: link.textContent!.trim(),
-          url: link.getAttribute('href')!,
-        })
-      : null;
-  figura.hidden = !foto;
-  if (!foto || !noticia) return;
+  const { grande, credito } = noticia?.querySelector<HTMLElement>('.faixa')?.dataset ?? {};
+  figura.hidden = !grande;
+  if (!grande || !noticia) return;
   if (figura.parentElement !== noticia) noticia.prepend(figura);
   const imagem = pegar<HTMLImageElement>('img', figura);
-  const endereco = enderecoDaFoto(foto);
-  if (imagem.getAttribute('src') !== endereco) imagem.src = endereco;
-  pegar('figcaption', figura).textContent = `Foto ilustrativa: ${foto.legenda}`;
+  if (imagem.getAttribute('src') !== grande) imagem.src = grande;
+  pegar('figcaption', figura).textContent = credito ?? '';
+}
+
+function porFaixa(faixa: HTMLElement, imagem: Imagem | null) {
+  faixa.replaceChildren();
+  delete faixa.dataset.grande;
+  delete faixa.dataset.credito;
+  if (!imagem) return;
+  faixa.dataset.grande = imagem.grande;
+  faixa.dataset.credito = imagem.credito;
+  faixa.style.setProperty('--corte', String(imagem.corte));
+  const img = new Image();
+  img.loading = 'lazy';
+  img.alt = '';
+  img.src = imagem.mini;
+  faixa.append(img);
 }
 
 // Leis: botões de tipo e barras por tema ---------------------------------------------------------------------
@@ -290,6 +294,10 @@ function escolherQuando(quando: string) {
 
 // Notícias com mais de uma semana -----------------------------------------------------------
 
+interface Antiga extends Record<'titulo' | 'url' | 'fonte' | 'data' | 'lugar' | 'eixo' | 'tema' | 'nome' | 'quando', string> {
+  imagem: Imagem | null;
+}
+
 let buscouAntigas = false;
 
 /** O mês e o ano não vêm na página: são buscados só quando alguém pede. */
@@ -297,7 +305,7 @@ async function buscarAntigas() {
   if (buscouAntigas || Number(periodo.value) <= SEMANA) return;
   buscouAntigas = true;
   try {
-    const antigas: Record<string, string>[] = await (await fetch('noticias.json')).json();
+    const antigas: Antiga[] = await (await fetch('noticias.json')).json();
     for (const n of antigas) {
       const lista = listas.find((l) => l.el.id === `lista-${n.eixo}`);
       const modelo = lista?.el.querySelector<HTMLElement>('[data-item]');
@@ -310,6 +318,7 @@ async function buscarAntigas() {
       link.href = n.url;
       link.textContent = n.titulo;
       li.querySelector('.foto')?.remove();
+      porFaixa(pegar('.faixa', li), n.imagem);
       li.querySelector('p')?.remove();
       pegar('small b', li).textContent = n.nome;
       const hora = pegar<HTMLTimeElement>('time', li);
