@@ -72,6 +72,25 @@ def test_cafe_com_letras():
     assert [e.payload["formato"] for e in (piano, livro)] == ["show", "leitura"]
 
 
+def test_cafe_com_letras_busca_a_foto_na_pagina_do_evento():
+    class Cliente(ClienteFalso):
+        def obter(self, url):
+            if "emilio" in url:
+                return b'<figure class="foto"><img src="/img/destaques/e-720.webp"></figure>'
+            if "/artistas/" in url:
+                raise OSError("fora do ar")
+            return self.pagina
+
+    casa = ConectorCasa(
+        "cafe_com_letras",
+        Cliente((FIXTURES / "cafe_com_letras.html").read_bytes()),
+        **CASAS["cafe_com_letras"],
+    )
+    piano, choro, _ = casa.fetch(datetime(2026, 12, 10, tzinfo=UTC))
+    assert piano.payload["foto"] == "https://www.cafecomletras.com.br/img/destaques/e-720.webp"
+    assert "foto" not in choro.payload
+
+
 def test_teatro_feluma_ignora_evento_sem_data():
     danca, sarau = coletar("teatro_feluma")
     assert danca.url == "https://bileto.sympla.com.br/event/131135#2026-12-11"
