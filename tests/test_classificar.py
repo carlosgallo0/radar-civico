@@ -83,6 +83,15 @@ CULTURA = "https://www.em.com.br/cultura/2026/12/1-x.html"
         (noticia("O que explica as mortes por calor", fonte="nexo"), ("economia", "outros")),
         (noticia("Eleições e quilombismo", fonte="nexo_pp"), ("politica", "noticias")),
         (noticia("Como garantir vagas nas escolas", fonte="nexo_pp"), ("economia", "educacao")),
+        (noticia("Audiência em Arinos", fonte="almg_noticias"), ("politica", "noticias")),
+        (noticia("PIB de Minas cresce", fonte="fjp"), ("economia", "economia")),
+        (noticia("Governo revê benefícios", fonte="obs_mineracao"), ("economia", "ambiente")),
+        (noticia("O viaduto que mata quarteirões", fonte="caos_planejado"), ("economia", "obras")),
+        (noticia("Mortes no campo", fonte="reporter_brasil"), ("economia", "outros")),
+        (
+            noticia("Emicida é confirmado", url="https://bhaz.com.br/guia-bhaz/x"),
+            ("cultura", "noticias"),
+        ),
         # Só fala de mercado imobiliário, mesmo quando o título não diz.
         (noticia("A Accor vai testar", fonte="metro_quadrado"), ("economia", "obras")),
     ],

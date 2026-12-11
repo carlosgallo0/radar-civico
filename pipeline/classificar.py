@@ -178,6 +178,10 @@ def _tema(titulo: str, padrao: str = "outros") -> str:
     return next((t for t, p in TEMAS.items() if p.search(titulo)), padrao)
 
 
+# Explicam ou investigam, em vez de dar a notícia do dia.
+ANALITICAS = {"nexo", "reporter_brasil", "agencia_publica"}
+
+
 def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
     """Um dos três eixos e, dentro dele, um tema. `ocorrencias` e `famosos` ficam recolhidos."""
     titulo, fonte, onde = noticia["titulo"], noticia["source_id"], secao(noticia["url"])
@@ -190,9 +194,19 @@ def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
         return "economia", "obras"
     if fonte == "pbh_cultura":
         return "cultura", "noticias"
-    if fonte == "nexo":
-        # O título costuma ser uma pergunta: quem diz o assunto é a linha fina. E, como o Nexo
-        # explica em vez de noticiar, uma morte no título não é ocorrência.
+    if fonte == "almg_noticias":
+        return "politica", "noticias"
+    if fonte == "fjp":
+        return "economia", _tema(titulo, "economia")
+    if fonte == "obs_mineracao":
+        return "economia", "ambiente"
+    if fonte in ("caos_planejado", "labcidade"):
+        return "economia", _tema(titulo, "obras")
+    if onde == "guia-bhaz":
+        return "cultura", "noticias"
+    if fonte in ANALITICAS:
+        # O título costuma ser uma pergunta: quem diz o assunto é a linha fina. E, como elas
+        # explicam em vez de noticiar, uma morte no título não é ocorrência.
         assunto = f"{titulo} {noticia['linha_fina'] or ''}"
         if _POLITICA.search(assunto):
             return "politica", "noticias"

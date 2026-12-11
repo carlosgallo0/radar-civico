@@ -84,6 +84,8 @@ class ConectorFeeds:
         max_dias_sem_novidade: int = 7,
         ler_foto: Callable[[feedparser.FeedParserDict], dict] | None = None,
         sem_linha_fina: bool = False,
+        pular_categorias: list[str] | None = None,
+        pode_vir_vazio: bool = False,
     ):
         self.name = name
         self._feeds = feeds
@@ -92,13 +94,20 @@ class ConectorFeeds:
         self._secoes = set(secoes or [])
         self._max_dias = max_dias_sem_novidade
         self._sem_linha_fina = sem_linha_fina
+        self._pular = set(pular_categorias or [])
+        self._pode_vir_vazio = pode_vir_vazio
 
     def fetch(self, since: datetime) -> list[RawItem]:
         encontrados: dict[str, RawItem] = {}
         for feed in self._feeds:
-            entradas = [e for e in self._ler(self._cliente.obter(feed)) if e["url"] and e["titulo"]]
-            self._conferir(feed, entradas)
+            conteudo = self._cliente.obter(feed)
+            entradas = [e for e in self._ler(conteudo) if e["url"] and e["titulo"]]
+            # Vazio só vale se for mesmo um feed: página de erro continua sendo erro.
+            if not (self._pode_vir_vazio and not entradas and b"<rss" in conteudo[:1000]):
+                self._conferir(feed, entradas)
             for entrada in entradas:
+                if self._pular.intersection(entrada["categorias"]):
+                    continue
                 publicado_em = entrada["publicado_em"]
                 if publicado_em and publicado_em < since:
                     continue

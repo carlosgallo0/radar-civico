@@ -83,3 +83,19 @@ def test_texto_limpo_corta_em_palavra_inteira():
 def test_sem_linha_fina(fixture):
     [raw] = conector(fixture("wordpress.xml"), sem_linha_fina=True).fetch(DESDE)
     assert raw.payload["linha_fina"] is None
+
+
+def test_pula_categoria():
+    feed = b"""<rss><channel>
+      <item><title>News</title><link>https://x.example/1</link><category>English</category></item>
+      <item><title>Noticia</title><link>https://x.example/2</link></item>
+    </channel></rss>"""
+    raws = conector(feed, pular_categorias=["English"]).fetch(DESDE)
+    assert [r.url for r in raws] == ["https://x.example/2"]
+
+
+def test_feed_que_pode_vir_vazio():
+    vazio = b"<?xml version='1.0'?><rss><channel><title>X</title></channel></rss>"
+    assert conector(vazio, pode_vir_vazio=True).fetch(DESDE) == []
+    with pytest.raises(FeedSuspeito):
+        conector(b"<html>erro</html>", pode_vir_vazio=True).fetch(DESDE)
