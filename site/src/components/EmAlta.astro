@@ -1,0 +1,122 @@
+---
+// Em alta: os assuntos mais citados, numa linha que vai do mais forte ao mais fraco.
+// A contagem vem pronta de pipeline/em_alta.py; aqui só se desenha.
+import { eixos, instancias, plural, radar, type Assunto } from '../lib/dados';
+
+const janelas = [
+  { id: '24h', nome: '24 horas', nas: 'nas últimas 24 horas', horas: 24, casa: 'duas horas' },
+  { id: '7d', nome: '7 dias', nas: 'nos últimos 7 dias', horas: 168, casa: 'um dia' },
+  { id: '60d', nome: '60 dias', nas: 'nos últimos 60 dias', horas: 1440, casa: 'seis dias' },
+] as const;
+const contagens = [
+  { id: 'tudo', nome: 'Título e linha fina' },
+  { id: 'titulo', nome: 'Só título' },
+] as const;
+const emAlta = radar.em_alta;
+
+const vezes = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+/** Só aparece quando há com o que comparar e a mudança é grande. */
+function mudanca({ n, antes }: Assunto): string | null {
+  if (antes === null) return null;
+  if (antes === 0) return n >= 3 ? 'novo' : null;
+  if (n >= 1.5 * antes) return `↑ ${vezes(n / antes)}×`;
+  if (n <= antes / 1.5) return '↓';
+  return null;
+}
+
+/** "77 notícias, 52 no título. 40 em Economia, espaço e vida e 37 em Política. Na janela anterior: 12." */
+function explicar(a: Assunto): string {
+  const porEixo = eixos
+    .map((e, i) => [e.nome, a.eixos[i]] as const)
+    .filter(([, n]) => n > 0)
+    .sort((x, y) => y[1] - x[1])
+    .map(([nome, n]) => `${n} em ${nome}`);
+  const antes = a.antes === null ? '' : ` Na janela anterior: ${a.antes}.`;
+  return `${plural(a.n, 'notícia', 'notícias')}, ${a.titulo} no título. ${porEixo.join('; ')}.${antes}`;
+}
+
+/** Tamanho pela contagem, cor pela posição: a linha vai clareando até sumir. */
+function estilo(termos: Assunto[], a: Assunto) {
+  const ordem = (lista: Assunto[]) => lista.indexOf(a);
+  const porTitulo = [...termos].sort((x, y) => y.titulo - x.titulo || y.n - x.n);
+  const ultimo = Math.max(1, termos.length - 1);
+  const maior = { tudo: termos[0].n, titulo: Math.max(1, porTitulo[0].titulo) };
+  return [
+    `--o-tudo:${ordem(termos)}`,
+    `--o-titulo:${ordem(porTitulo)}`,
+    `--s-tudo:${((a.n / maior.tudo) ** 0.7).toFixed(3)}`,
+    `--s-titulo:${((a.titulo / maior.titulo) ** 0.7).toFixed(3)}`,
+    `--g-tudo:${(1 - ordem(termos) / ultimo).toFixed(3)}`,
+    `--g-titulo:${(1 - ordem(porTitulo) / ultimo).toFixed(3)}`,
+  ].join(';');
+}
+---
+
+{
+  emAlta && (
+    <section class="em-alta" data-janela="7d" data-contar="tudo" aria-labelledby="em-alta-titulo">
+      <div class="em-alta-topo">
+        <h2 id="em-alta-titulo">Em alta</h2>
+        <div class="abas" role="group" aria-label="Janela de tempo">
+          {janelas.map((j) => (
+            <button type="button" data-janela-botao={j.id} data-horas={j.horas} aria-pressed={j.id === '7d' ? 'true' : 'false'}>
+              {j.nome}
+            </button>
+          ))}
+        </div>
+        <div class="abas" role="group" aria-label="Onde contar">
+          {contagens.map((c) => (
+            <button type="button" data-contar-botao={c.id} aria-pressed={c.id === 'tudo' ? 'true' : 'false'}>
+              {c.nome}
+            </button>
+          ))}
+        </div>
+      </div>
+      {instancias.map((i) => (
+        <div data-onde={i.id} hidden={i.id !== 'bh'}>
+          {janelas.map((j) => {
+            const { total, termos } = emAlta[j.id][i.id];
+            return (
+              <div class="janela" data-janela={j.id}>
+                {termos.length > 0 ? (
+                  <ol>
+                    {termos.map((a) => {
+                      const pico = Math.max(...a.calor);
+                      const muda = mudanca(a);
+                      return (
+                        <li style={estilo(termos, a)}>
+                          <button type="button" data-assunto={a.termo} aria-pressed="false" title={explicar(a)}>
+                            <span class="termo">{a.termo}</span>
+                            <span class="vezes">
+                              <b data-mostra="tudo">{a.n}</b>
+                              <b data-mostra="titulo">{a.titulo}</b>
+                              {muda && <small>{muda}</small>}
+                            </span>
+                            <span class="calor" aria-hidden="true">
+                              {a.calor.map((c) => (
+                                <i style={`--c:${(c / pico).toFixed(2)}`} />
+                              ))}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : (
+                  <p class="sub">Nenhum assunto se repetiu nas notícias {i.em} {j.nas}.</p>
+                )}
+                <p class="nota">
+                  Palavras e expressões que mais aparecem em {plural(total, 'notícia', 'notícias')} {i.em}{' '}
+                  {j.nas}, sem crimes nem famosos. Cada quadradinho é um intervalo de {j.casa}, do
+                  mais antigo ao mais recente; mais escuro, mais notícias. Clique num assunto para filtrar o radar.
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </section>
+  )
+}
+
+<script src="../scripts/em-alta.ts"></script>

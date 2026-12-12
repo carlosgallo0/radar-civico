@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Agenda from '../components/Agenda.astro';
 import Contas from '../components/Contas.astro';
 import Emendas from '../components/Emendas.astro';
+import EmAlta from '../components/EmAlta.astro';
 import Gasto from '../components/Gasto.astro';
 import Executivo from '../components/Executivo.astro';
 import Leis from '../components/Leis.astro';
@@ -129,6 +130,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           <option value="72">3 dias</option>
           <option value="168" selected>7 dias</option>
           <option value="720">30 dias</option>
+          <option value="1440">60 dias</option>
           <option value="8760">1 ano</option>
         </select>
         <label class="so-portugues">
@@ -160,6 +162,8 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
         <button type="button" id="limpar" hidden>Limpar</button>
       </div>
     </div>
+
+    <EmAlta />
 
     <main class="faixas" data-matriz={JSON.stringify(matriz)}>
       {
