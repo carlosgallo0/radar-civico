@@ -1,6 +1,6 @@
 ---
 // Compacto de propósito: três de cada, e o resto recolhido.
-import { quando, radar } from '../lib/dados';
+import { cartela, dia, hoje, horaCurta, quando, radar } from '../lib/dados';
 
 const TOPO = 3;
 const colunas = [
@@ -15,18 +15,15 @@ const colunas = [
       .sort((a, b) => Number(!!b.etapa) - Number(!!a.etapa)),
   }))
   .filter((c) => c.itens.length > 0);
-const agendas = [
-  {
-    nome: 'Agenda do prefeito',
-    url: 'https://prefeitura.pbh.gov.br/agendadeautoridades',
-    onde: 'Abrir a página de agendas da Prefeitura',
-  },
-  {
-    nome: 'Agenda do vice-prefeito',
-    url: 'https://calendar.google.com/calendar/embed?src=agenda.viceprefeito%40pbh.gov.br&ctz=America%2FSao_Paulo',
-    onde: 'Abrir o calendário público do vice',
-  },
-];
+// A agenda do prefeito: hoje e os próximos dias com compromisso; o resto, recolhido.
+const agenda = radar.agenda_prefeito ?? null;
+const DIAS_A_MOSTRAR = 2;
+const amanha = new Date(Date.parse(`${hoje}T12:00:00-03:00`) + 86_400_000).toISOString().slice(0, 10);
+const nomeDoDia = (iso: string) =>
+  iso === hoje ? 'Hoje' : iso === amanha ? 'Amanhã' : `${cartela(iso).semana}, ${dia(iso)}`;
+const horario = (c: { hora: string | null; fim: string | null }) =>
+  c.hora ? (c.fim ? `${horaCurta(c.hora)} às ${horaCurta(c.fim)}` : horaCurta(c.hora)) : 'Dia todo';
+const PAGINA = 'https://prefeitura.pbh.gov.br/agendadeautoridades';
 ---
 
 <details class="capitulo" open>
@@ -64,18 +61,89 @@ const agendas = [
       })
     }
   </div>
-  <div class="duas iguais">
+  <div class="lista agenda-prefeito">
+    <h4>{agenda ? `Agenda do prefeito ${agenda.prefeito}` : 'Agenda do prefeito'}</h4>
     {
-      agendas.map((a) => (
-        <details class="resto">
-          <summary>{a.nome}</summary>
-          <p>
-            <a href={a.url} target="_blank" rel="noopener">
-              {a.onde}
-            </a>
-          </p>
-        </details>
-      ))
+      agenda && agenda.dias.length > 0 ? (
+        [agenda.dias.slice(0, DIAS_A_MOSTRAR), agenda.dias.slice(DIAS_A_MOSTRAR)].map((dias, i) => {
+          const bloco = dias.map((d) => (
+            <section class="dia-do-prefeito">
+              <h5>{nomeDoDia(d.dia)}</h5>
+              <ul>
+                {d.compromissos.map((c) => (
+                  <li>
+                    <span class="hora">{horario(c)}</span>
+                    <span>
+                      <b>{c.titulo}</b>
+                      {c.local && <small>{c.local}</small>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ));
+          return i === 0 ? (
+            bloco
+          ) : (
+            dias.length > 0 && (
+              <details class="resto">
+                <summary>Ver os próximos dias ({dias.length})</summary>
+                {bloco}
+              </details>
+            )
+          );
+        })
+      ) : (
+        <p class="vazio">
+          {agenda ? 'Nenhum compromisso público marcado para os próximos dias.' : 'A agenda ainda não foi coletada.'}
+        </p>
+      )
     }
+    <p class="credito">
+      Fonte:{' '}
+      <a href={agenda?.url ?? PAGINA} target="_blank" rel="noopener">
+        agenda de autoridades da Prefeitura
+      </a>
+      {agenda && `, lida em ${dia(agenda.lido_em)}`}. A Prefeitura pode mudar a agenda no próprio dia.
+    </p>
   </div>
 </details>
+
+<style>
+  .agenda-prefeito {
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  .dia-do-prefeito h5 {
+    margin: 18px 0 0;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fraca);
+  }
+  .dia-do-prefeito ul {
+    margin-top: 6px;
+  }
+  .dia-do-prefeito li {
+    display: grid;
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 0;
+  }
+  .dia-do-prefeito .hora {
+    font-variant-numeric: tabular-nums;
+    color: var(--fraca);
+  }
+  .dia-do-prefeito b {
+    font-weight: 600;
+    line-height: 1.32;
+    text-wrap: pretty;
+  }
+  .dia-do-prefeito small {
+    margin-top: 3px;
+  }
+  .credito {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: var(--fraca);
+  }
+</style>

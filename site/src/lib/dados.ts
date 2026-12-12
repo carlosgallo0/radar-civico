@@ -264,6 +264,23 @@ export interface Assunto {
 type Janela = '24h' | '7d' | '60d';
 export type EmAlta = Record<Janela, Record<Instancia, { total: number; termos: Assunto[] }>>;
 
+export interface Compromisso {
+  titulo: string;
+  local: string | null;
+  /** "08:30"; vazio quando é o dia todo. */
+  hora: string | null;
+  /** Vazio quando é o dia todo ou passa da meia-noite. */
+  fim: string | null;
+}
+export interface AgendaDoPrefeito {
+  prefeito: string;
+  /** O dia em que a agenda foi lida, como "2026-12-11". */
+  lido_em: string;
+  url: string;
+  /** Só os dias com compromisso, de hoje em diante. */
+  dias: { dia: string; compromissos: Compromisso[] }[];
+}
+
 interface Radar {
   em_alta?: EmAlta;
   numeros?: Numero[];
@@ -280,6 +297,8 @@ interface Radar {
   emendas: Emendas;
   /** Só de BH. */
   gasto: Gasto | null;
+  /** Vazio enquanto a agenda não foi coletada. */
+  agenda_prefeito?: AgendaDoPrefeito | null;
 }
 
 export const radar = bruto as unknown as Radar;

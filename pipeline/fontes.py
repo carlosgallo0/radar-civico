@@ -9,6 +9,7 @@ import yaml
 from pydantic import BaseModel, BeforeValidator
 
 from connectors.agenda_bh import ConectorAgendaBH
+from connectors.agenda_prefeito import ConectorAgendaPrefeito
 from connectors.almg import ConectorAlmg
 from connectors.base import Conector
 from connectors.bcb import ConectorBcb
@@ -87,6 +88,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "siconfi": ConectorSiconfi,
         "emendas_pix": ConectorEmendasPix,
         "gasto_bh": ConectorGastoBH,
+        "pbh_agenda_prefeito": ConectorAgendaPrefeito,
         "bcb_sgs": ConectorBcb,
         "ibge_sidra": ConectorIbge,
     }

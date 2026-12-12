@@ -18,7 +18,17 @@ from psycopg.rows import dict_row
 from connectors.casas import CASAS
 from connectors.imagens import LEITORES
 from connectors.leis import eh_parlamentar, especie, rotulo
-from pipeline import banco, classificar, contas, cultura, em_alta, emendas, epicos, gasto
+from pipeline import (
+    agenda_prefeito,
+    banco,
+    classificar,
+    contas,
+    cultura,
+    em_alta,
+    emendas,
+    epicos,
+    gasto,
+)
 
 BRASILIA = timezone(timedelta(hours=-3))
 # fonte → (lugar, nome da casa quando o lugar tem mais de uma)
@@ -213,6 +223,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         siconfi = _versoes_atuais(cur, "siconfi")
         pix = _versoes_atuais(cur, "emendas_pix")
         pagamentos = _versoes_atuais(cur, "gasto_bh")
+        prefeito = _versoes_atuais(cur, "pbh_agenda_prefeito")
         numeros = [n for f in ("bcb_sgs", "ibge_sidra") for n in _versoes_atuais(cur, f)]
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
@@ -234,6 +245,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         pix,
         pagamentos,
         numeros,
+        prefeito,
     )
 
 
@@ -276,6 +288,7 @@ def montar(
     pix: list | None = None,
     pagamentos: list | None = None,
     numeros: list | None = None,
+    prefeito: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -298,6 +311,7 @@ def montar(
     pix = legiveis(pix or [], lambda x: emendas.preparar([x]))
     pagamentos = legiveis(pagamentos or [], lambda x: gasto.preparar([x]))
     numeros = legiveis(numeros or [], lambda x: preparar_numeros([x]))
+    prefeito = legiveis(prefeito or [], lambda x: agenda_prefeito.preparar([x], hoje))
 
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
@@ -313,6 +327,7 @@ def montar(
         "contas": contas.preparar(siconfi),
         "emendas": emendas.preparar(pix),
         "gasto": gasto.preparar(pagamentos),
+        "agenda_prefeito": agenda_prefeito.preparar(prefeito, hoje),
         "numeros": preparar_numeros(numeros),
         "leis": escolher_leis(leis),
         "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),

@@ -82,15 +82,21 @@ fontes:
     onda: MVP
     ativo: true
 
-  - id: pbh_agenda_autoridades
-    nome: Agenda de autoridades da PBH
+  - id: pbh_agenda_prefeito
+    nome: Agenda do prefeito de BH
     url: https://prefeitura.pbh.gov.br/agendadeautoridades
-    tipo: html
+    tipo: api
     pilares: [politica]
     instancia: bh
-    coleta: "Raspagem da agenda do prefeito e secretários."
-    cron: "0 8 * * *"
+    coleta: >-
+      Compromissos de hoje e dos próximos 8 dias: título, local e horário. A página da Prefeitura
+      liga a um Google Calendar público; o .ics de calendar.google.com é proibido pelo robots.txt,
+      então a leitura é pela API do Google Calendar (googleapis.com), com a chave GOOGLE_API_KEY.
+      A descrição não é pedida. Os secretários têm calendários próprios, ainda não lidos.
+    intervalo_horas: 5
+    cron: "a cada 6 horas"
     onda: MVP
+    ativo: true
 
   - id: pbh_dados_abertos
     nome: Portal de Dados Abertos da PBH (CKAN)
