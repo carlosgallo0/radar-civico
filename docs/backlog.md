@@ -155,6 +155,7 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [ ] **Botão de sugestões**: um aviãozinho de papel no cabeçalho, perto do claro e escuro. Abre um formulário em que nada é obrigatório: eixo e instância em caixinhas de marcar; caixas de texto para novas fontes, funcionalidades (ou um gráfico, uma métrica) e informações gerais. "Enviar" manda um e-mail ao dono, que vê tudo junto. A decidir: como enviar de graça, sem expor o e-mail e com proteção contra spam; o texto livre pode trazer dados pessoais (LGPD). Só anotado (11/12/2026)
 - [ ] **Assinatura**: "Desenvolvido com ❤️ por Carlos Gallo", ou algo assim, no rodapé ou no cabeçalho. Só anotado
 - [ ] **Endereço do site**: o atual está ok; mais adiante, um que passe mais credibilidade. Só anotado
+- [ ] **Citação que muda a cada 12 horas**, embaixo de "Saia do scroll e ocupe o mundo": estoicos, teoria política, atenção, cidade, Brasil e lideranças de agora. Lista feita à mão, só com autoria conferida na fonte, troca por conta no navegador (sem coleta, sem IA). Pensadores, fontes e regras no [banco de citações](banco-de-citacoes.md). Só anotado (12/12/2026)
 
 ## 2. Cultura
 
