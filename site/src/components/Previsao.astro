@@ -20,7 +20,7 @@ const desenhos = {
       <ul>
         {dias.map((d) => (
           <li title={`${d.resumo} (INMET)`}>
-            <span>{d.dia === hoje ? 'Hoje em BH' : cartela(d.dia).semana}</span>
+            <span>{d.dia === hoje ? 'Hoje' : cartela(d.dia).semana}</span>
             <svg viewBox="0 0 24 24" role="img" aria-label={d.resumo}>
               {desenhos[d.tempo].map((p) => (
                 <path d={p} />
@@ -32,6 +32,7 @@ const desenhos = {
           </li>
         ))}
       </ul>
+      <small>BH</small>
     </section>
   )
 }

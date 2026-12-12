@@ -315,6 +315,37 @@ a {
   visibility: visible;
   transition: opacity 0.3s;
 }
+/* Segredo: de noite, a lua do dia sobre a serra. Pequena, para quem repara. */
+.lua-da-serra {
+  position: absolute;
+  top: calc(44% - 30px);
+  left: 71%;
+  width: 30px;
+  height: 30px;
+  color: #fff;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.35));
+  animation: nascer-da-lua 2.4s ease-out both;
+}
+/* De dia não aparece; o script marca a noite. */
+.lua-da-serra:not([data-noite]) {
+  display: none;
+}
+/* O mesmo traço dos ícones do topo: contorno fino, e a parte acesa cheia. */
+.lua-da-serra circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.lua-da-serra path {
+  fill: currentColor;
+}
+@keyframes nascer-da-lua {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
 .capa-texto {
   position: relative;
   padding: clamp(8px, 2vh, 28px) max(3vw, 16px) 0;
@@ -364,6 +395,14 @@ h1 {
 .previsao i {
   font-style: normal;
   opacity: 0.8;
+}
+/* De onde é a previsão, discreto, embaixo. */
+.previsao small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
 }
 /* Com espaço, fica à direita do título. */
 @media (max-width: 1000px) {
@@ -1905,6 +1944,15 @@ i.lei {
     width: 200%;
     left: -55%;
     height: 50%;
+  }
+  /* No celular, o céu livre é só a faixa entre a previsão e a crista. */
+  .lua-da-serra {
+    z-index: 1;
+    top: 58%;
+    left: auto;
+    right: 8%;
+    width: 26px;
+    height: 26px;
   }
   /* Os cortes de ponta a ponta aparecem inteiros. */
   .serra.inteiro {

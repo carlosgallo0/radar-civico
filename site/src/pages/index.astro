@@ -95,9 +95,14 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
 
     <div class="capa">
       <Serra />
+      <svg class="lua-da-serra" id="lua-da-serra" viewBox="0 0 24 24" role="img">
+        <title></title>
+        <circle cx="12" cy="12" r="8"></circle>
+        <path></path>
+      </svg>
       <div class="capa-texto">
         <h1>Radar Cívico</h1>
-        <p class="subtitulo">Ocupar espaço na cidade e no mundo</p>
+        <p class="subtitulo">Saia do scroll e ocupe o mundo</p>
         <p>{hoje.replace(/^./, (l) => l.toUpperCase())}</p>
         <Previsao />
       </div>
@@ -295,5 +300,6 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
 
     <script src="../scripts/navegacao.ts"></script>
     <script src="../scripts/aparencia.ts"></script>
+    <script src="../scripts/lua.ts"></script>
   </body>
 </html>
