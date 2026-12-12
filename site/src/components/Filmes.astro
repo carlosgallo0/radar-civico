@@ -12,6 +12,9 @@ interface Props {
   rolagem?: boolean;
 }
 const { filmes, id, mostrar, rolagem = false } = Astro.props;
+const nomeDoPais = new Intl.DisplayNames(['pt-BR'], { type: 'region' });
+const paises = (f: Filme) => (f.paises ?? []).slice(0, 2).map((p) => nomeDoPais.of(p) ?? p).join(', ');
+const generos = (f: Filme) => (f.generos?.length ? f.generos.slice(0, 2).join(', ') : f.genero);
 ---
 
 <div
@@ -37,7 +40,9 @@ const { filmes, id, mostrar, rolagem = false } = Astro.props;
           <small>
             {f.casas.length > 0 && <b>{f.casas.join(' e ')}</b>}
             {f.estreia && <b>estreia {dia(f.estreia)}</b>}
-            {f.genero && <span>{f.genero}</span>}
+            {generos(f) && <span>{generos(f)}</span>}
+            {paises(f) && <span>{paises(f)}</span>}
+            {f.nota && <span title="Nota do público no TMDB">★ {f.nota.toFixed(1).replace('.', ',')}</span>}
             {f.classificacao && (
               <span>{f.classificacao === 'L' ? 'Livre' : `${f.classificacao} anos`}</span>
             )}

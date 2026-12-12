@@ -48,7 +48,8 @@ class ClienteFalso:
     def obter(self, url, cabecalhos):
         self.pedidos.append((url, cabecalhos))
         if "/movie/7?" in url:
-            return b'{"genres": [{"name": "Drama"}], "origin_country": ["BR"]}'
+            ficha = {"genres": [{"name": "Drama"}], "origin_country": ["BR"]}
+            return json.dumps(ficha | {"vote_average": 7.4, "vote_count": 80}).encode()
         return json.dumps({"results": self.resultados}).encode()
 
 
@@ -76,6 +77,7 @@ def test_preenche_so_o_que_falta_e_lembra(tmp_path):
         assert dados["filmes"][1]["foto"] == "https://x.example/f.jpg"
         assert [e["foto"] for e in dados["eventos"]] == [None, None]
         assert (dados["filmes"][0]["generos"], dados["filmes"][0]["paises"]) == (["Drama"], ["BR"])
+        assert dados["filmes"][0]["nota"] == 7.4
     assert len(cliente.pedidos) == 3  # busca e ficha de Duna, busca de "Com foto"
     url, cabecalhos = cliente.pedidos[0]
     assert cabecalhos == {"Authorization": "Bearer segredo"}
