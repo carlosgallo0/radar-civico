@@ -50,6 +50,7 @@ def preencher(
             achado = {**(ficha or {"url": None}), "em": hoje.isoformat()}
         novos[chave] = achado
         item |= {c: achado.get(c, []) for c in ("generos", "paises")}
+        item["nota"] = achado.get("nota")
         if achado["url"] and not item.get("foto"):
             item |= {"foto": achado["url"], "credito": CREDITO}
     memoria.write_text(json.dumps(novos, ensure_ascii=False), encoding="utf-8", newline="\n")
@@ -64,7 +65,7 @@ def _filmes(dados: dict[str, Any]) -> Iterator[dict[str, Any]]:
 
 
 def _venceu(achado: dict[str, Any], hoje: date) -> bool:
-    if achado["url"] and "generos" not in achado:
+    if achado["url"] and "nota" not in achado:
         return True  # de antes de guardarmos a ficha
     return hoje - date.fromisoformat(achado["em"]) > VALE_POR[bool(achado["url"])]
 
@@ -96,6 +97,8 @@ def buscar(
                 "url": IMAGENS + filme["poster_path"],
                 "generos": [g["name"] for g in ficha.get("genres", [])],
                 "paises": ficha.get("origin_country", []),
+                # Média de quem votou no TMDB; com poucos votos não quer dizer nada.
+                "nota": ficha.get("vote_average") if ficha.get("vote_count", 0) >= 50 else None,
             }
     return None
 

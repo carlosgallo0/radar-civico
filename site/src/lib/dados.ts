@@ -153,6 +153,10 @@ export interface Filme {
   /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
   foto: string | null;
   credito: string | null;
+  /** Do TMDB, quando achou o filme. */
+  generos?: string[];
+  paises?: string[];
+  nota?: number | null;
 }
 
 /** O que a Prefeitura anuncia: obras e atos de governo. */
