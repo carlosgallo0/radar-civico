@@ -50,7 +50,7 @@ O que se repete nos pedidos, mesmo quando o assunto muda.
 - ✅ Temas (economia, obras e moradia, transporte…); ocorrências recolhidas; painel com Selic, dólar, inflação e desemprego
 - ⬜ Hierarquia de temas; trabalho e classes sociais (o exemplo da greve de ônibus)
 - ⬜ Mercado imobiliário (Brazil Journal e Metro Quadrado já ligados), obras públicas, bairros (Santo Antônio), empresas que abrem e fecham
-- ⬜ **Em alta**: o que está quente nas últimas 24 horas e 7 dias, num formato mais bonito que a nuvem de palavras (novo, 11 e 12/12)
+- ✅ **Em alta**: o que está quente nas últimas 24 horas, 7 e 60 dias, numa linha ordenada em vez da nuvem de palavras (12/12)
 
 ### Cultura
 
@@ -81,7 +81,7 @@ O que se repete nos pedidos, mesmo quando o assunto muda.
 - ✅ Um conector que quebra não derruba os outros; aviso de fonte que falhou
 - 🟡 Disparo da coleta: o [status](status.md) de 12/12 mostra até 4 coletas por dia em cada fonte. O disparo de reserva pela Cloudflare ainda está num PR aberto; no último teste, faltava o subdomínio workers.dev
 - ⬜ Newsletters por e-mail (Vem Curtir, Culturadoria)
-- ⬜ **Em alta sem IA**: contar palavras dos títulos na exportação e comparar com a semana anterior
+- ✅ **Em alta sem IA**: contar palavras do título e da linha fina na exportação e comparar com a janela anterior
 - ⬜ **Regras aprendidas**: cada reclassificação do dono vira uma palavra-chave ou exceção, revista por ele antes de valer
 
 ## 3. As ideias novas, com uma proposta de desenho

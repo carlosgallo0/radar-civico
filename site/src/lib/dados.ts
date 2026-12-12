@@ -229,7 +229,25 @@ export interface Numero {
   url: string;
 }
 
+/** Um assunto em alta, contado por pipeline/em_alta.py. */
+export interface Assunto {
+  termo: string;
+  /** Em quantas notícias aparece, no título ou na linha fina. */
+  n: number;
+  /** Em quantas delas aparece no título. */
+  titulo: number;
+  /** O mesmo na janela anterior; vazio quando ainda não há notícias guardadas dela. */
+  antes: number | null;
+  /** Quantas em cada eixo, na ordem de `eixos`. */
+  eixos: number[];
+  /** Quantas em cada pedaço da janela, do mais antigo ao mais recente. */
+  calor: number[];
+}
+type Janela = '24h' | '7d' | '60d';
+export type EmAlta = Record<Janela, Record<Instancia, { total: number; termos: Assunto[] }>>;
+
 interface Radar {
+  em_alta?: EmAlta;
   numeros?: Numero[];
   previsao?: DiaDePrevisao[];
   atualizado_em: string;

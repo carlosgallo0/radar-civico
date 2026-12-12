@@ -503,6 +503,147 @@ summary::-webkit-details-marker {
   gap: 6px;
 }
 
+/* Em alta: uma linha de assuntos, do mais citado ao menos -------------- */
+.em-alta {
+  padding: clamp(22px, 3vw, 36px) max(3vw, 16px) 18px;
+  border-bottom: 1px solid var(--linha);
+}
+.em-alta-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 32px;
+}
+.em-alta h2 {
+  font-size: 26px;
+}
+.abas {
+  display: flex;
+  gap: 18px;
+}
+.abas button {
+  min-height: 36px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 4px 0;
+  color: var(--fraca);
+  font-weight: 500;
+}
+.abas button:hover {
+  color: var(--tinta);
+}
+.abas [aria-pressed='true'] {
+  color: var(--tinta);
+  border-bottom-color: currentColor;
+}
+.em-alta .janela {
+  display: none;
+}
+.em-alta[data-janela='24h'] .janela[data-janela='24h'],
+.em-alta[data-janela='7d'] .janela[data-janela='7d'],
+.em-alta[data-janela='60d'] .janela[data-janela='60d'] {
+  display: block;
+}
+.em-alta ol {
+  display: flex;
+  align-items: flex-end;
+  gap: 0 clamp(14px, 2vw, 30px);
+  margin: 14px -8px 0;
+  /* Sobra no fim para o último assunto sair de baixo do esmaecido. */
+  padding: 4px 96px 10px 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent);
+}
+/* Cada assunto traz a ordem, o tamanho e o tom das duas contagens; o CSS escolhe. */
+.em-alta li {
+  --o: var(--o-tudo);
+  --s: var(--s-tudo);
+  --g: var(--g-tudo);
+  flex: none;
+  order: var(--o);
+  scroll-snap-align: start;
+}
+.em-alta[data-contar='titulo'] li {
+  --o: var(--o-titulo);
+  --s: var(--s-titulo);
+  --g: var(--g-titulo);
+}
+.em-alta [data-mostra='titulo'],
+.em-alta[data-contar='titulo'] [data-mostra='tudo'] {
+  display: none;
+}
+.em-alta[data-contar='titulo'] [data-mostra='titulo'] {
+  display: inline;
+}
+.em-alta li button {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-height: 0;
+  border: 0;
+  padding: 6px 8px 8px;
+  border-radius: 8px;
+  text-align: left;
+  font-weight: 400;
+  /* O degradê: a linha vai clareando do primeiro ao último. */
+  color: color-mix(in oklab, var(--tinta) calc(38% + var(--g) * 62%), var(--papel));
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.em-alta li button:hover {
+  background: color-mix(in oklab, var(--tinta) 6%, transparent);
+  color: var(--tinta);
+}
+.em-alta li [aria-pressed='true'] {
+  background: var(--tinta);
+  color: var(--papel);
+}
+.em-alta .termo {
+  font: 500 calc(14px + 22px * var(--s)) / 1.05 var(--titulos);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.em-alta .vezes {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.em-alta .vezes b {
+  font-weight: 600;
+}
+.em-alta .vezes small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+/* O mapa de calor de cada assunto: um quadradinho por pedaço da janela. */
+.em-alta .calor {
+  display: flex;
+  gap: 2px;
+}
+.em-alta .calor i {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: color-mix(in oklab, currentColor calc(10% + var(--c) * 85%), transparent);
+}
+.em-alta .nota {
+  max-width: 88ch;
+  margin: 8px 0 0;
+  color: var(--fraca);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
 /* Faixas ---------------------------------------------------------------- */
 .politica {
   --campo: light-dark(#ffdbe9, #37122a);

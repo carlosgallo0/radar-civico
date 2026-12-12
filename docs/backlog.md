@@ -197,7 +197,9 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] Empresas e indústrias que abrem e fecham; inovação e tendências
 - [ ] Mais adiante: Bolsa por setor, empresas brasileiras listadas fora, preço de carro (FIPE), prévias do PIB, indicadores da Prefeitura, endividamento das famílias
 - [ ] Tudo resumido e ligado à vida de quem lê
-- [ ] **Em alta** (11 e 12/12/2026): resumo das últimas 24 horas e dos últimos 7 dias, com os assuntos mais quentes, principalmente na economia. A nuvem de palavras clássica fica feia: preferir uma lista ordenada com barra e uma seta de quanto cresceu ("ônibus · 14 notícias · ↑ 5×", na greve). Clicar filtra as notícias. Sem IA: contar palavras dos títulos na exportação e comparar com a semana anterior
+- [x] **Em alta** (12/12/2026): uma linha de assuntos acima das faixas, do mais citado ao menos, com o número de notícias e um mapa de calor de cada um; janelas de 24 horas, 7 dias e 60 dias; título e linha fina ou só título; clicar filtra o radar. Sem IA ([ADR 0009](decisoes/0009-em-alta-sem-ia.md))
+- [ ] Em alta: ajustar as listas de palavras vazias e genéricas com o uso; a seta de crescimento aparece sozinha quando houver uma semana inteira guardada antes da atual
+- [ ] Em alta: nome do assunto pela IA, uma vez por dia, se a contagem crua não bastar
 
 ## 5. Curadoria e relevância
 

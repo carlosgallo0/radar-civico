@@ -18,7 +18,7 @@ from psycopg.rows import dict_row
 from connectors.casas import CASAS
 from connectors.imagens import LEITORES
 from connectors.leis import eh_parlamentar, especie, rotulo
-from pipeline import banco, classificar, contas, cultura, emendas, gasto
+from pipeline import banco, classificar, contas, cultura, em_alta, emendas, gasto
 
 BRASILIA = timezone(timedelta(hours=-3))
 # fonte → (lugar, nome da casa quando o lugar tem mais de uma)
@@ -296,12 +296,12 @@ def montar(
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
     )
+    da_imprensa = [preparar_noticia(n, fotos) for n in noticias if n["source_id"] not in EXECUTIVO]
     return {
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
-        "noticias": [
-            preparar_noticia(n, fotos) for n in noticias if n["source_id"] not in EXECUTIVO
-        ],
+        "noticias": da_imprensa,
+        "em_alta": em_alta.em_alta(da_imprensa, agora),
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
         "nobel": preparar_nobel(nobel),
         "contas": contas.preparar(siconfi),

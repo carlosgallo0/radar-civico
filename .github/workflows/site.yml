@@ -1,11 +1,11 @@
 name: Site
 on:
   pull_request:
-    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/cartazes.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "pipeline/exportar.py", "pipeline/em_alta.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/cartazes.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", ".github/workflows/site.yml"]
   # Mudança no site entra no ar ao juntar o PR, sem esperar a próxima coleta.
   push:
     branches: [main]
-    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/cartazes.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "pipeline/exportar.py", "pipeline/em_alta.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/cartazes.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", ".github/workflows/site.yml"]
   workflow_run:
     workflows: [Coleta]
     branches: [main]
