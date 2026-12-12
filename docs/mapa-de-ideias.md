@@ -34,6 +34,7 @@ O que se repete nos pedidos, mesmo quando o assunto muda.
 - ⬜ **Trilho de navegação**: pontinhos na lateral, um por capítulo, como nas conversas do Claude (novo, 12/12)
 - ⬜ Sol e lua atrás da serra; montanhas nas cores dos eixos; capa que muda com o eixo
 - ⬜ Botão de sugestões (aviãozinho de papel), assinatura e endereço com mais credibilidade
+- ⬜ **Citação a cada 12 horas** sob o subtítulo, de um banco feito à mão: [banco de citações](banco-de-citacoes.md) (novo, 12/12). Kingdon (janela de oportunidade) e Downs (ciclo de atenção) também servem de base para o **Em alta**
 
 ### Política
 
