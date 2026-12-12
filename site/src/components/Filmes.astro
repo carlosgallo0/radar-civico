@@ -42,7 +42,11 @@ const generos = (f: Filme) => (f.generos?.length ? f.generos.slice(0, 2).join(',
             {f.estreia && <b>estreia {dia(f.estreia)}</b>}
             {generos(f) && <span>{generos(f)}</span>}
             {paises(f) && <span>{paises(f)}</span>}
-            {f.nota && <span title="Nota do público no TMDB">★ {f.nota.toFixed(1).replace('.', ',')}</span>}
+            {f.nota_imdb ? (
+              <span title="Nota no IMDb">IMDb {f.nota_imdb.toFixed(1).replace('.', ',')}</span>
+            ) : (
+              f.nota && <span title="Nota do público no TMDB">★ {f.nota.toFixed(1).replace('.', ',')}</span>
+            )}
             {f.classificacao && (
               <span>{f.classificacao === 'L' ? 'Livre' : `${f.classificacao} anos`}</span>
             )}

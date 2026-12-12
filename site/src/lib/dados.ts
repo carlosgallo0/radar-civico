@@ -157,6 +157,7 @@ export interface Filme {
   generos?: string[];
   paises?: string[];
   nota?: number | null;
+  nota_imdb?: number | null;
 }
 
 /** O que a Prefeitura anuncia: obras e atos de governo. */

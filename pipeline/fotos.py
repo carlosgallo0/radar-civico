@@ -111,5 +111,9 @@ if __name__ == "__main__":
         # Uma API oficial aguenta pausas mais curtas que as de um site.
         cliente = ClienteEducado(pausa=0.5)
         cartazes.preencher(dados, PASTA / "cartazes.json", cliente, token, hoje)
+        try:
+            cartazes.notas_do_imdb(dados, cliente)
+        except Exception as erro:  # sem nota, o site segue igual
+            print(f"IMDb: sem notas ({type(erro).__name__}: {erro})")
     preparar(dados, PASTA)
     DESTINO.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8", newline="\n")
