@@ -1593,7 +1593,7 @@ i.lei {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 0 9px 0 7px;
+  padding: 0 9px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--cor) 15%, transparent);
   color: color-mix(in srgb, var(--cor) 62%, var(--tinta));
@@ -1633,6 +1633,28 @@ i.lei {
   color: var(--fraca);
   font-size: 11px;
   font-weight: 600;
+}
+/* O que já começou fica recolhido num botão no alto da lista. */
+.ja-foi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-style: dashed;
+  color: var(--fraca);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+.ja-foi::before {
+  content: '▸';
+  transition: rotate 0.18s;
+}
+.ja-foi[aria-expanded='true']::before {
+  rotate: 90deg;
 }
 .bilhete .agora.perto {
   background: color-mix(in srgb, var(--cor) 18%, transparent);

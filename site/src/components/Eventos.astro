@@ -3,7 +3,7 @@ import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
 import { imagemDoEvento } from '../lib/fotos';
 import {
-  cartela, dia, diasPorExtenso, hoje, horaCurta, iconeDaCategoria, nomeDaCategoria, periodoDe, type Evento,
+  cartela, dia, diasPorExtenso, hoje, horaCurta, nomeDaCategoria, periodoDe, type Evento,
 } from '../lib/dados';
 
 interface Props {
@@ -34,6 +34,7 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
   data-mostrar={mostrar}
   id={id}
 >
+  <button type="button" class="ja-foi" data-ja-foi aria-expanded="false" hidden></button>
   <ul>
     {
       eventos.map((e, i) => {
@@ -96,9 +97,7 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
                 {dias && <span>{dias}</span>}
                 {data && e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
                 {tipo && (
-                  <span class="tipo">
-                    <span aria-hidden="true">{iconeDaCategoria[e.categoria]}</span> {nomeDaCategoria[e.categoria]}
-                  </span>
+                  <span class="tipo">{nomeDaCategoria[e.categoria]}</span>
                 )}
               </small>
               {e.descricao && <p class="descricao">{e.descricao}</p>}

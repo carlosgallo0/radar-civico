@@ -53,6 +53,9 @@ const listas = todos('[data-lista]').map((el) => ({
   limite: Number(el.dataset.mostrar),
   itens: todos('[data-item]', el).map(criarEntrada),
   foto: el.querySelector<HTMLElement>('.foto'),
+  /** O botão que recolhe o que já começou hoje; só nas listas de eventos. */
+  jaFoi: el.querySelector<HTMLButtonElement>('[data-ja-foi]'),
+  abertos: false,
 }));
 /** Com espaço, a agenda rola dentro da própria coluna e dispensa os botões. */
 const cabeRolagem = matchMedia('(min-width: 700px)');
@@ -134,12 +137,23 @@ export function aplicar() {
   const temPalavras = (i: Entrada) => termos.every((t) => i.texto.includes(t));
 
   for (const lista of listas) {
-    const visiveis = lista.itens.filter(
+    const achados = lista.itens.filter(
       (i) =>
         temPalavras(i) &&
         tipos[i.el.dataset.item!](i.el) &&
         (!escolha.temaDaLei || i.el.dataset.item !== 'lei' || i.temas.includes(escolha.temaDaLei)),
     );
+    // O que já começou hoje fica recolhido até alguém abrir.
+    const comecaram = achados.filter((i) => i.el.classList.contains('comecou'));
+    const visiveis = lista.abertos ? achados : achados.filter((i) => !comecaram.includes(i));
+    if (lista.jaFoi) {
+      const n = comecaram.length;
+      lista.jaFoi.hidden = n === 0;
+      lista.jaFoi.setAttribute('aria-expanded', String(lista.abertos));
+      lista.jaFoi.textContent = lista.abertos
+        ? `Esconder ${n === 1 ? 'o que já começou' : `os ${n} que já começaram`}`
+        : `${n === 1 ? '1 já começou' : `${n} já começaram`} hoje`;
+    }
     const rola = cabeRolagem.matches && lista.el.dataset.rolagem !== undefined;
     const limite = rola ? Infinity : lista.limite;
     const mostrados = new Set(visiveis.slice(0, limite));
@@ -149,15 +163,15 @@ export function aplicar() {
     }
     if (lista.foto) porFoto(lista.foto, visiveis[0]?.el);
     if (lista.el.dataset.agrupar !== undefined) rotular(visiveis.filter((i) => mostrados.has(i)));
-    pegar('[data-vazio]', lista.el).hidden = visiveis.length > 0;
+    pegar('[data-vazio]', lista.el).hidden = visiveis.length > 0 || comecaram.length > 0;
     pegar('[data-mais]', lista.el).hidden = visiveis.length <= limite;
     pegar('[data-menos]', lista.el).hidden =
       rola || lista.limite <= lista.passo || visiveis.length <= lista.passo;
-    for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(visiveis.length);
+    for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(achados.length);
   }
   // Sem nada para mostrar, o bloco inteiro sai de cena, com o título.
   for (const bloco of todos('[data-some-vazio]')) {
-    bloco.hidden = !bloco.querySelector('[data-item]:not([hidden])');
+    bloco.hidden = !bloco.querySelector('[data-item]:not([hidden]), [data-ja-foi]:not([hidden])');
   }
   // Quem quer cinema não precisa das duas listas vazias da agenda.
   pegar('.feeds').hidden = escolha.categoria === 'cinema' && !pegar('.cinemas').hidden;
@@ -371,6 +385,7 @@ function falta(min: number) {
 
 /** Evento de hoje que já começou fica em cinza; o que começa em até 5 horas diz quanto falta. */
 function marcarAgora() {
+  let mudou = false;
   const hoje = diaDe(new Date());
   const agora = minutos(relogio.format(new Date()));
   for (const el of todos('[data-item="evento"][data-hora]')) {
@@ -379,6 +394,7 @@ function marcarAgora() {
     const diferenca = minutos(d.hora!) - agora;
     const comecou = deHoje && diferenca <= 0;
     const perto = deHoje && diferenca > 0 && diferenca <= JANELA;
+    if (el.classList.contains('comecou') !== comecou) mudou = true;
     el.classList.toggle('comecou', comecou);
     const selo = el.querySelector<HTMLElement>('[data-agora]');
     if (!selo) continue;
@@ -386,9 +402,11 @@ function marcarAgora() {
     selo.textContent = comecou ? 'começou' : perto ? falta(diferenca) : '';
     selo.classList.toggle('perto', perto);
   }
+  return mudou;
 }
 marcarAgora();
-setInterval(marcarAgora, 60_000);
+// Quando um evento passa a ter começado, ele vai para o grupo recolhido.
+setInterval(() => marcarAgora() && aplicar(), 60_000);
 
 function escolherQuando(quando: string) {
   escolha.quando = escolha.quando === quando ? '' : quando;
@@ -463,6 +481,10 @@ export function mudarInstancia(onde: string) {
 }
 
 for (const lista of listas) {
+  lista.jaFoi?.addEventListener('click', () => {
+    lista.abertos = !lista.abertos;
+    comTransicao(aplicar);
+  });
   pegar('[data-mais]', lista.el).addEventListener('click', () => {
     lista.limite += lista.passo * 2;
     aplicar();
