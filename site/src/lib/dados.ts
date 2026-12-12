@@ -82,6 +82,28 @@ export const nomeDaCategoria = {
   encontros: 'Oficinas e encontros',
 } as const;
 export type Categoria = keyof typeof nomeDaCategoria;
+/** A cor sozinha não basta: cada tipo tem também um ícone. */
+export const iconeDaCategoria: Record<Categoria, string> = {
+  musica: '🎵',
+  teatro: '🎭',
+  exposicoes: '🖼️',
+  cinema: '🎬',
+  festas: '🎉',
+  encontros: '💬',
+};
+
+export const nomeDoPeriodo = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' } as const;
+export type Periodo = keyof typeof nomeDoPeriodo;
+export const iconeDoPeriodo: Record<Periodo, string> = { manha: '☀️', tarde: '🌤️', noite: '🌙' };
+/**
+ * Manhã das 5h às 11h59, tarde das 12h às 17h59, noite das 18h às 4h59: a madrugada é a noite
+ * do dia em que começou. "00:01" é o jeito de algumas agendas dizerem que não há hora.
+ */
+export function periodoDe(hora: string | null): Periodo | null {
+  if (!hora || hora === '00:01') return null;
+  const h = Number(hora.slice(0, 2));
+  return h >= 5 && h < 12 ? 'manha' : h >= 12 && h < 18 ? 'tarde' : 'noite';
+}
 
 /** Na ordem em que aparecem; pipeline/cultura.py diz o grupo de cada lugar. */
 export const nomeDoGrupo = {

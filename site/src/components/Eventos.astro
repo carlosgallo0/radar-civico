@@ -3,7 +3,7 @@ import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
 import { imagemDoEvento } from '../lib/fotos';
 import {
-  cartela, dia, diasPorExtenso, hoje, horaCurta, nomeDaCategoria, type Evento,
+  cartela, dia, diasPorExtenso, hoje, horaCurta, iconeDaCategoria, nomeDaCategoria, periodoDe, type Evento,
 } from '../lib/dados';
 
 interface Props {
@@ -14,8 +14,10 @@ interface Props {
   rolagem?: boolean;
   /** Dizer o tipo de programa; dispensável onde só há um. */
   tipo?: boolean;
+  /** Abrir cada manhã, tarde e noite com um rótulo; só onde a lista vai de dia em dia. */
+  agrupar?: boolean;
 }
-const { eventos, id, mostrar, rolagem = false, tipo = true } = Astro.props;
+const { eventos, id, mostrar, rolagem = false, tipo = true, agrupar = false } = Astro.props;
 // Fim muito distante é o jeito da agenda dizer que é permanente.
 // Nas temporadas e nos ensaios, nem todo dia tem; nas exposições, quase sempre.
 const pedeConferir = (e: Evento) =>
@@ -24,7 +26,14 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
 ---
 
 <!-- O Astro escreve data-rolagem="false": o atributo só pode existir quando vale. -->
-<div class="lista agenda" data-lista data-rolagem={rolagem ? '' : undefined} data-mostrar={mostrar} id={id}>
+<div
+  class="lista agenda"
+  data-lista
+  data-rolagem={rolagem ? '' : undefined}
+  data-agrupar={agrupar ? '' : undefined}
+  data-mostrar={mostrar}
+  id={id}
+>
   <ul>
     {
       eventos.map((e, i) => {
@@ -35,6 +44,7 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
         const dias = e.dias.length > 0 ? diasPorExtenso(e.dias) : comecou && pedeConferir(e) ? 'confira os dias' : '';
         // Sem saber os dias, pintar todos no calendário enganaria.
         const naoPinta = e.secao === 'cartaz' && e.dias.length === 0;
+        const temHora = (!comecou || e.dias.length > 0) && !!e.hora && !!periodoDe(e.hora);
         return (
           <li
             data-item="evento"
@@ -45,6 +55,8 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
             data-casa={e.casa ?? ''}
             data-grupo={e.grupo}
             data-gratis={e.gratis ? '1' : undefined}
+            data-periodo={periodoDe(e.hora) ?? undefined}
+            data-hora={temHora ? e.hora : undefined}
             hidden={i >= mostrar}
           >
             <Faixa imagem={imagemDoEvento(e)} />
@@ -66,7 +78,8 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
               {!data && !limite && (
                 <span class="cartela sem-data">{e.fim ? 'sem prazo' : 'data no site'}</span>
               )}
-              {(!comecou || e.dias.length > 0) && e.hora && <time class="hora">{horaCurta(e.hora)}</time>}
+              {temHora && <time class="hora">{horaCurta(e.hora!)}</time>}
+              {temHora && <span class="agora" data-agora hidden />}
               {e.gratis && <span class="gratis">Grátis</span>}
             </div>
             <div>
@@ -84,7 +97,7 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
                 {data && e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
                 {tipo && (
                   <span class="tipo">
-                    <i class="pinta" /> {nomeDaCategoria[e.categoria]}
+                    <span aria-hidden="true">{iconeDaCategoria[e.categoria]}</span> {nomeDaCategoria[e.categoria]}
                   </span>
                 )}
               </small>
