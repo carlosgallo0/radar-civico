@@ -21,6 +21,7 @@ uv run ruff format . && uv run ruff check .
 uv run python -m pipeline.coletar    # grava no banco de verdade
 uv run python -m pipeline.smoke      # só lê as fontes
 uv run python -m pipeline.exportar   # banco → site/src/data/radar.json
+uv run python -m pipeline.cobertura  # quantos itens do radar.json caem em cada épico
 uv run python -m pipeline.fotos      # baixa e reduz as fotos citadas no radar.json
 npm --prefix site run dev            # site (precisa do radar.json)
 ```
