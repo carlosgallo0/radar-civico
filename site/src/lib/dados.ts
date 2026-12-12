@@ -82,15 +82,6 @@ export const nomeDaCategoria = {
   encontros: 'Oficinas e encontros',
 } as const;
 export type Categoria = keyof typeof nomeDaCategoria;
-/** A cor sozinha não basta: cada tipo tem também um ícone. */
-export const iconeDaCategoria: Record<Categoria, string> = {
-  musica: '🎵',
-  teatro: '🎭',
-  exposicoes: '🖼️',
-  cinema: '🎬',
-  festas: '🎉',
-  encontros: '💬',
-};
 
 export const nomeDoPeriodo = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' } as const;
 export type Periodo = keyof typeof nomeDoPeriodo;

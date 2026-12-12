@@ -2,7 +2,7 @@
 import Eventos from './Eventos.astro';
 import Filmes from './Filmes.astro';
 import {
-  hoje, iconeDaCategoria, iconeDoPeriodo, nomeDaCategoria, nomeDoGrupo, nomeDoPeriodo, periodoDe, plural, radar,
+  hoje, iconeDoPeriodo, nomeDaCategoria, nomeDoGrupo, nomeDoPeriodo, periodoDe, plural, radar,
   type Categoria, type Evento, type Grupo, type Periodo,
 } from '../lib/dados';
 
@@ -90,7 +90,7 @@ const quandos = [
     {
       Object.entries(nomeDaCategoria).map(([id, nome]) => (
         <button type="button" data-categoria-botao={id} data-categoria={id} aria-pressed="false">
-          <span aria-hidden="true">{iconeDaCategoria[id as Categoria]}</span> {nome}
+          {nome}
         </button>
       ))
     }

@@ -15,7 +15,8 @@ Pedidos de 12/12/2026 que não dependem de decisão do dono.
 - [x] **Rolagem própria no cinema**: as três colunas rolam por dentro, como a agenda. A causa era um erro: o Astro escreve `data-rolagem="false"`, e as sessões de cinema, o Carnaval e a programação das casas mostravam tudo, sem limite
 - [x] **Manhã, tarde e noite** nos eventos: manhã das 5h às 11h59, tarde das 12h às 17h59, noite das 18h às 4h59 (a madrugada conta para o dia em que começou). Botões ao lado do calendário filtram; em "Com dia marcado" e nas sessões de cinema, cada dia se divide em manhã, tarde, noite e sem hora, com rótulo, e a ordem dos tipos passa a valer dentro de cada parte do dia
 - [x] **"Começou" e "em 2 h"**: evento de hoje que já começou fica em cinza, com um selo discreto; o que começa em até 5 horas mostra quanto falta. Conta feita no navegador, a cada minuto, no horário de Brasília
-- [x] **Tipos em pílulas** na agenda: filtro e cartão com cor forte e ícone; no calendário, marquinhas em forma de pílula, com a do tipo que mais aparece no dia mais larga
+- [x] **O que já começou fica recolhido**: em cada lista de eventos, um botão no alto ("16 já começaram hoje") abre e fecha os que já começaram
+- [x] **Tipos em pílulas** na agenda: filtro e cartão com cor forte, sem ícone (o dono preferiu sem); no calendário, marquinhas em forma de pílula, com a do tipo que mais aparece no dia mais larga
 
 ## Reestruturação: épicos e átomos
 
