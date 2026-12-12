@@ -89,6 +89,8 @@ O que se repete nos pedidos, mesmo quando o assunto muda.
 
 ### Épicos
 
+> **Fechado em 12/12/2026:** os épicos são os cinco do [briefing dos épicos](EPICOS_E_REFERENCIAS.md) ([ADR 0010](decisoes/0010-cinco-epicos.md)). O texto abaixo fica como registro da proposta.
+
 Rascunho do dono: **moradia; orçamento e finanças pessoais; IA e disrupção tecnológica, com trabalho; saneamento e meio ambiente; comunidade e cultura**. Ficaram de fora, por enquanto, segurança, o uso do Centro e a mudança de atenção e cognição, que precisam caber em algum deles.
 
 Proposta:

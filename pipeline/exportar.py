@@ -18,7 +18,7 @@ from psycopg.rows import dict_row
 from connectors.casas import CASAS
 from connectors.imagens import LEITORES
 from connectors.leis import eh_parlamentar, especie, rotulo
-from pipeline import banco, classificar, contas, cultura, em_alta, emendas, gasto
+from pipeline import banco, classificar, contas, cultura, em_alta, emendas, epicos, gasto
 
 BRASILIA = timezone(timedelta(hours=-3))
 # fonte → (lugar, nome da casa quando o lugar tem mais de uma)
@@ -49,6 +49,8 @@ def legiveis(linhas: list[dict], preparar: Callable[[dict], Any]) -> list[dict]:
 
 # Crime, acidente e fofoca não ganham foto: expõem gente comum.
 SEM_FOTO = {"ocorrencias", "famosos"}
+# Nem épico: o boletim de ocorrência não é política pública (ADR 0012).
+SEM_EPICO = SEM_FOTO
 
 
 def preparar_noticia(
@@ -65,6 +67,7 @@ def preparar_noticia(
         "eixo": eixo,
         "tema": tema,
         "idioma": classificar.idioma(n),
+        "epicos": [] if tema in SEM_EPICO else epicos.marcar(n["titulo"], n["linha_fina"]),
         **cultura.foto({} if tema in SEM_FOTO else (fotos or {}).get(n["url"], {})),
     }
 
@@ -89,6 +92,9 @@ def preparar_lei(linha: dict[str, Any]) -> dict[str, Any]:
         "data": date.fromisoformat(dados["data"]).isoformat(),
         "url": linha["url"],
         "natureza": classificar.natureza(dados["ementa"]),
+        "epicos": []
+        if classificar.natureza(dados["ementa"]) == "homenagem"
+        else epicos.marcar(dados["ementa"]),
     }
 
 

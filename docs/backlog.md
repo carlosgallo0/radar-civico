@@ -22,14 +22,59 @@ Pedidos de 12/12/2026 que não dependem de decisão do dono.
 
 Ideias de 12/12/2026 que mudam a estrutura do site. Proposta de desenho no [mapa de ideias](mapa-de-ideias.md#3-as-ideias-novas-com-uma-proposta-de-desenho).
 
-- [ ] **Épicos**, terceira dimensão da matriz: temas que atravessam eixos e instâncias. Rascunho do dono: moradia; orçamento e finanças pessoais; IA e disrupção tecnológica, com trabalho; saneamento e meio ambiente; comunidade e cultura. Falta encaixar segurança, uso do Centro e mudança de atenção e cognição. Começa por palavras-chave, como etiqueta (não gaveta) e como filtro
-- [ ] Antes de fechar a lista de épicos: medir, com o banco atual, quantos itens cairiam em cada um
+- [x] **Épicos**, terceira dimensão da matriz: fechados em 12/12/2026 com os cinco do [briefing dos épicos](EPICOS_E_REFERENCIAS.md) ([ADR 0010](decisoes/0010-cinco-epicos.md)). O trabalho segue na seção "Épicos e Referências", abaixo
+- [x] Antes de fechar a lista de épicos: medir quantos itens cairiam em cada um ([cobertura](epicos/cobertura.md))
 - [ ] **Átomos e moléculas**: cada notícia, lei, evento ou número é um átomo com o mesmo esqueleto (tipo, título, data, fonte, foto, eixo, instância, tema, épico); listas e gráficos são moléculas; capítulos se recolhem e lembram se estavam abertos
 - [ ] **Separar o que é notícia, dado público, painel e evento** dentro de cada faixa
 - [ ] **Trilho de navegação**: pontinhos na lateral, um por capítulo, com o nome ao passar o mouse e os vizinhos crescendo como uma onda, como nas conversas do Claude
 - [ ] **Menu do átomo**: botão direito ou toque longo abre estrela, reclassificar, ligar a outro item, favoritar e apelidar (ver seção 5)
 - [ ] Mais adiante: visão em quadro, como o Microsoft Planner, com colunas escolhidas por quem lê (período, tipo, tema, épico)
 - [ ] Feeds paralelos com rolagem própria quando uma lista ficar cheia demais
+
+## Épicos e Referências
+
+O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-mapa-de-funcionalidades-vira-backlog) (12/12/2026), na ordem sugerida. É a lista do modo autônomo ("siga desenvolvendo o backlog"), aqui e não em issues ([ADR 0011](decisoes/0011-backlog-em-arquivo.md)). Antes de cada item, o checklist do briefing: qual fluxo ele ajuda a enxergar, se mostra quem paga e quem ganha, se compara com evidência. Pontas que só o dono decide: [ideias em aberto](ideias-em-aberto.md).
+
+**A. Taxonomia e dados**
+
+- [x] **A1.** [`taxonomia.yaml`](taxonomia.yaml) com eixos, instâncias, os 5 épicos, subtemas, lentes, fluxos, palavras-chave e exemplos; uma [ficha](epicos/) por épico
+- [ ] **A2.** Tabelas `epico`, `subtema`, `item_epico` (peso 0–1) e `item_fluxo`. Espera a chave da Anthropic: antes disso, nada grava épico no banco ([ADR 0012](decisoes/0012-epicos-por-palavras-chave.md))
+- [x] **A3, primeira fase.** Épicos e subtemas por palavras-chave na exportação, em notícias e leis; relatório de cobertura (`uv run python -m pipeline.cobertura`)
+- [ ] **A3, segunda fase.** Reclassificar o acervo com o Haiku. Espera a chave e o ok do dono para o custo
+
+**B. Navegação por épicos**
+
+- [ ] **B4.** Mapa do todo: os 5 épicos como cartões, com volume e "temperatura" da semana
+- [ ] **B5.** Ficha de épico no site: pergunta-guia, subtemas, indicadores-âncora, notícias, referências, casos
+- [ ] **B6.** Trilho lateral com dots (o "trilho de navegação" da reestruturação, acima): um por capítulo, prévia ao passar o mouse, o dot ativo acompanha a rolagem
+- [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo)
+- [ ] **B8.** Menus dos eixos com os épicos relacionados; chips de subtema; "ver também" entre épico, eixo e bairro
+- [ ] **B9.** Iconografia dos 5 épicos (sugestões na taxonomia; Saneamento puxa para água e esgoto)
+
+**C. Referências**
+
+- [ ] **C10.** Conectores das fontes de referência, começando por ONU-Habitat, OCDE, BID, Ipea, FJP e Trata Brasil
+- [ ] **C11.** Pipeline de classificação e resumo em português (o resumo usa IA: espera a chave)
+- [ ] **C12.** Capítulo Referências na faixa Economia, espaço e vida, depois nas outras
+- [ ] **C13.** Biblioteca de casos com o seed: Sobral, Fortaleza, Bogotá, Viena, Medellín, Barcelona, Estado de SP, C40 Cool Cities
+- [ ] **C14.** Destaque semanal de leituras por épico. Fim da fila: a edição semanal não é prioridade
+
+**D. Filosofia aplicada**
+
+- [ ] **D15.** Campo `fluxo` (problema, solução, política) em todos os itens. Aproveitar o pilar `demanda` e a tabela `pauta`
+- [ ] **D16.** Selo "janela aberta" por subtema
+- [ ] **D17.** "Quem defende, quem se opõe" em leis e projetos
+- [ ] **D18.** Página "Como o Radar pensa", em linguagem simples
+
+**E. Orçamento e gestão**
+
+- [ ] **E19.** "Sua parte da dívida": por esfera e consolidado, com método, série histórica e juros por habitante. O método é ponta em aberto
+- [ ] **E20.** Painel de finanças das famílias: endividamento e custo de vida
+
+**F. Indicadores e benchmarks**
+
+- [ ] **F21.** Indicadores-âncora por épico, com fonte e data
+- [ ] **F22.** "BH comparada com cidades parecidas" (IDSC-BR e CLP)
 
 ## Pacote fácil
 
