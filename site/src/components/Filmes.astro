@@ -8,11 +8,19 @@ interface Props {
   filmes: Filme[];
   id: string;
   mostrar: number;
+  /** A lista rola dentro da própria coluna. */
+  rolagem?: boolean;
 }
-const { filmes, id, mostrar } = Astro.props;
+const { filmes, id, mostrar, rolagem = false } = Astro.props;
 ---
 
-<div class="lista filmes" data-lista data-mostrar={mostrar} id={id}>
+<div
+  class="lista filmes"
+  data-lista
+  data-rolagem={rolagem ? '' : undefined}
+  data-mostrar={mostrar}
+  id={id}
+>
   <ul>
     {
       filmes.map((f, i) => (

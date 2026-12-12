@@ -23,7 +23,8 @@ const pedeConferir = (e: Evento) =>
 const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
 ---
 
-<div class="lista agenda" data-lista data-rolagem={rolagem} data-mostrar={mostrar} id={id}>
+<!-- O Astro escreve data-rolagem="false": o atributo só pode existir quando vale. -->
+<div class="lista agenda" data-lista data-rolagem={rolagem ? '' : undefined} data-mostrar={mostrar} id={id}>
   <ul>
     {
       eventos.map((e, i) => {

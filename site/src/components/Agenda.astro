@@ -165,15 +165,15 @@ const quandos = [
       <div class="salas">
         <div data-some-vazio>
           <h4>Sessões com dia e hora <span class="conta" data-conta="lista-sessoes"></span></h4>
-          <Eventos id="lista-sessoes" eventos={sessoes} mostrar={8} tipo={false} />
+          <Eventos id="lista-sessoes" eventos={sessoes} mostrar={8} tipo={false} rolagem />
         </div>
         <div data-some-vazio>
           <h4>Nos independentes <span class="conta" data-conta="lista-independentes"></span></h4>
-          <Filmes id="lista-independentes" filmes={independentes} mostrar={10} />
+          <Filmes id="lista-independentes" filmes={independentes} mostrar={10} rolagem />
         </div>
         <div data-some-vazio>
           <h4>Nos outros cinemas <span class="conta" data-conta="lista-redes"></span></h4>
-          <Filmes id="lista-redes" filmes={dasRedes} mostrar={10} />
+          <Filmes id="lista-redes" filmes={dasRedes} mostrar={10} rolagem />
         </div>
       </div>
     </section>

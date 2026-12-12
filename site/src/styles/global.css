@@ -1284,8 +1284,9 @@ i.lei {
   .feeds {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* Cada coluna rola sozinha. */
-  .feeds .lista ul {
+  /* Cada coluna rola sozinha, na agenda e no cinema. */
+  .feeds .lista ul,
+  .cinemas .lista ul {
     max-height: clamp(380px, calc(100vh - var(--fixo) - 140px), 760px);
     overflow-y: auto;
     padding-right: 12px;
