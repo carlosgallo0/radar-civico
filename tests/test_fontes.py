@@ -15,6 +15,8 @@ def test_catalogo_valido():
         "siconfi", "o_tempo", "nexo", "nexo_pp", "pbh_cultura",
         "bhaz", "almg_noticias", "fjp", "obs_mineracao", "reporter_brasil", "agencia_publica",
         "caos_planejado", "labcidade",
+        "camara_noticias", "senado_noticias", "the_conversation", "ibge_noticias",
+        "outras_palavras", "millenium", "rascunho", "arte_brasileiros", "scream_yell", "dw",
         "bcb_sgs", "ibge_sidra",
         "onu_news", "comissao_europeia", "casa_branca", "cgtn", "mercopress",
         "art_newspaper", "unesco_patrimonio",
