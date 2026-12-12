@@ -95,7 +95,7 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Gênero, país e nota dos filmes** (TMDB), na lista de filmes. Falta: filtro por gênero e selo "filme brasileiro"
 - [x] **Faixa de foto em cada item** (piloto): notícias, eventos, filmes e leis. Abre ao passar o mouse; o crédito aparece depois de 3 segundos. O que pode ter foto própria está na [ADR 0006](decisoes/0006-fotos-dos-itens.md)
 - [ ] Depois do piloto: o rosto do deputado nas leis, junto com a ficha do político
-- [x] **Capa: título, subtítulo e data.** "Radar Cívico" bem grande; embaixo, "Ocupar espaço na cidade e no mundo" e a data
+- [x] **Capa: título, subtítulo e data.** "Radar Cívico" bem grande; embaixo, "Saia do scroll e ocupe o mundo" e a data
 - [ ] **Sol e lua atrás da serra**: animação na troca entre claro e escuro, com um sol ou uma lua no desenho do ícone do botão. Só anotado: não implementar agora
 - [ ] **Montanhas com as cores dos eixos**: a serra da capa em rosa, azul e amarelo, uma cor por eixo. A explorar: mostrar 2 ou 3 versões antes de escolher
 - [x] **Previsão do tempo em BH**: ícone (sol, nuvem, chuva), máxima e mínima de hoje e, num quadrinho, os próximos dias. Fonte: INMET, que é oficial, permite a leitura e dá 5 dias, com hoje. O Open-Meteo fica de fora: o robots.txt não permite
