@@ -436,6 +436,157 @@ fontes:
     onda: MVP
     ativo: true
 
+  # Brasília explicada: as agências das duas casas do Congresso.
+  - id: camara_noticias
+    nome: Agência Câmara
+    url: https://www.camara.leg.br/noticias/
+    tipo: rss
+    pilares: [politica]
+    instancia: br
+    coleta: "RSS das últimas notícias. Pública."
+    feeds: [https://www.camara.leg.br/noticias/rss/ultimas-noticias]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: senado_noticias
+    nome: Agência Senado
+    url: https://www12.senado.leg.br/noticias/
+    tipo: rss
+    pilares: [politica]
+    instancia: br
+    coleta: "RSS de todas as notícias. Pública. Só as matérias: áudios e vídeos repetem o assunto delas."
+    feeds: [https://www12.senado.leg.br/noticias/feed/todasnoticias/RSS]
+    secoes: [noticias/materias]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  # Para entender: explicam em vez de noticiar.
+  - id: the_conversation
+    nome: The Conversation Brasil
+    url: https://theconversation.com/br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: br
+    coleta: "Atom (50 últimas): pesquisadores escrevem. Os termos permitem republicar com crédito e link."
+    feeds: [https://theconversation.com/br/articles.atom]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: ibge_noticias
+    nome: Agência IBGE
+    url: https://agenciadenoticias.ibge.gov.br
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: "RSS (10 últimas): cada pesquisa nova. Pública. Sem linha fina: muitas vezes é o começo de uma tabela."
+    feeds: [https://agenciadenoticias.ibge.gov.br/agencia-rss]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  # Opinião, em pares, de lados diferentes (o espectro, quem preenche é o dono). Termos de uso
+  # não encontrados; o robots.txt permite.
+  - id: outras_palavras
+    nome: Outras Palavras
+    url: https://outraspalavras.net
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: br
+    coleta: "RSS (10 últimas): ensaios e análises."
+    feeds: [https://outraspalavras.net/feed/]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: cartacapital
+    nome: CartaCapital
+    url: https://www.cartacapital.com.br
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: br
+    coleta: "RSS (20 últimas). Pronta, mas desligada: entraria em par com a Gazeta do Povo, cujos termos proíbem robôs. Ligar quando o dono escolher outro par."
+    feeds: [https://www.cartacapital.com.br/feed/]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: false
+
+  - id: millenium
+    nome: Instituto Millenium
+    url: https://www.institutomillenium.org.br
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: br
+    coleta: "RSS (100 últimas): artigos de opinião liberal."
+    feeds: [https://www.institutomillenium.org.br/feed/]
+    max_dias_sem_novidade: 45
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  # Cultura do Brasil. Termos de uso não encontrados; o robots.txt permite.
+  - id: rascunho
+    nome: Rascunho
+    url: https://rascunho.com.br
+    tipo: rss
+    pilares: [cultura]
+    instancia: br
+    coleta: "RSS (10 últimas): livros, crônicas e prêmios literários."
+    feeds: [https://rascunho.com.br/feed/]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: arte_brasileiros
+    nome: Arte!Brasileiros
+    url: https://artebrasileiros.com.br
+    tipo: rss
+    pilares: [cultura]
+    instancia: br
+    coleta: "RSS (10 últimas): artes visuais."
+    feeds: [https://artebrasileiros.com.br/feed/]
+    max_dias_sem_novidade: 60
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: scream_yell
+    nome: Scream & Yell
+    url: https://screamyell.com.br/site/
+    tipo: rss
+    pilares: [cultura]
+    instancia: br
+    coleta: "RSS (10 últimas): música, discos e shows."
+    feeds: [https://screamyell.com.br/site/feed/]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
   - id: itatiaia
     nome: Itatiaia
     url: https://www.itatiaia.com.br
@@ -616,6 +767,19 @@ fontes:
   # ---------------- MUNDO ----------------
   # A tabela `source` não tem a instância mundo: o assunto e o idioma ficam em
   # pipeline/classificar.py (MUNDIAIS). Nenhuma passa por IA: custo zero de tokens.
+  - id: dw
+    nome: DW Brasil
+    url: https://www.dw.com/pt-br/
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: []
+    coleta: "RSS em português da emissora pública alemã. Os termos vetam reproduzir o texto inteiro; título e link podem. RFI (termos proíbem coleta automática) e BBC (termos proíbem tirar dados do feed) ficaram de fora."
+    feeds: [https://rss.dw.com/xml/rss-br-all]
+    espectro: ""
+    cron: "a cada 6 horas"
+    onda: MVP
+    ativo: true
+
   - id: onu_news
     nome: ONU News
     url: https://news.un.org/pt/

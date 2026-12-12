@@ -67,6 +67,8 @@ def lugar(noticia: dict[str, Any]) -> str:
     if noticia["source_id"] in MUNDIAIS:
         return "mundo"
     texto = f"{noticia['titulo']} {noticia['linha_fina'] or ''}"
+    if noticia["source_id"] == "dw" and not _BRASIL.search(texto):
+        return "mundo"
     url = noticia["url"].lower()
     if noticia["instancias"] == ["bh"] or _fala_de_bh(texto) or _BH_NA_URL.search(url):
         return "bh"
@@ -179,7 +181,13 @@ def _tema(titulo: str, padrao: str = "outros") -> str:
 
 
 # Explicam ou investigam, em vez de dar a notícia do dia.
-ANALITICAS = {"nexo", "reporter_brasil", "agencia_publica"}
+ANALITICAS = {
+    "nexo", "reporter_brasil", "agencia_publica",
+    "the_conversation", "outras_palavras", "millenium",
+}  # fmt: skip
+CULTURAIS = {"rascunho", "arte_brasileiros", "scream_yell"}
+# O mundo em português, que às vezes fala do Brasil.
+_BRASIL = re.compile(r"\bBrasil|\bbrasileir|\bLula\b|\bBolsonaro\b", re.IGNORECASE)
 
 
 def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
@@ -194,9 +202,15 @@ def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
         return "economia", "obras"
     if fonte == "pbh_cultura":
         return "cultura", "noticias"
-    if fonte == "almg_noticias":
+    if fonte in ("almg_noticias", "camara_noticias", "senado_noticias"):
         return "politica", "noticias"
-    if fonte == "fjp":
+    if fonte in CULTURAIS:
+        return "cultura", "noticias"
+    if fonte == "dw":
+        if _OCORRENCIA.search(titulo):
+            return "economia", "ocorrencias"
+        return ("cultura", "noticias") if _CULTURA.search(titulo) else ("politica", "noticias")
+    if fonte in ("fjp", "ibge_noticias"):
         return "economia", _tema(titulo, "economia")
     if fonte == "obs_mineracao":
         return "economia", "ambiente"

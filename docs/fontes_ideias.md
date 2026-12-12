@@ -6,24 +6,17 @@ Testadas em 11/12/2026, com o leitor do projeto e respeitando o robots.txt. **O 
 
 | Fonte | O que traz | Eixo e instância | Observação |
 |---|---|---|---|
-| Agência Câmara e Agência Senado | O que foi votado, explicado | Política, Brasil | Públicas |
-| Agência IBGE | Cada pesquisa nova, explicada | Economia, Brasil | Pública |
 | Banco Central (notas) | Copom, crédito | Economia, Brasil | Público |
 | Defensoria Pública de MG | Direitos, mutirões | Política, Minas | Pública |
-| The Conversation Brasil | Pesquisadores explicam | Todos, Brasil e Mundo | Permite trecho com link |
 | ArchDaily Brasil | Arquitetura | Cultura, Mundo | Termos por ler |
 | Projeto Colabora | Clima e desigualdade | Economia, Brasil | Termos por ler |
 | ((o))eco | Meio ambiente | Economia, Brasil | Termos por ler |
-| Rascunho | Livros | Cultura, Brasil | Termos por ler |
-| Arte!Brasileiros e seLecT | Artes visuais | Cultura, Brasil | Termos por ler |
-| Scream & Yell | Música e discos | Cultura, Brasil | Termos por ler |
 | SouBH | Agenda e gastronomia | Cultura, BH | Medir os repetidos antes |
 | Tribuna de Minas | Juiz de Fora e Zona da Mata | Todos, Minas | Termos por ler |
-| Instituto Millenium e Mises Brasil | Opinião liberal | Política e Economia, Brasil | Para equilibrar com os de baixo |
-| Outras Palavras e Le Monde Diplomatique Brasil | Opinião de esquerda | Política e Economia, Brasil | Para equilibrar com os de cima |
-| CartaCapital e Gazeta do Povo | Política nacional, dos dois lados | Política, Brasil | Entrar em par; pagos; termos por ler |
+| Mises Brasil | Opinião liberal | Política e Economia, Brasil | Para equilibrar com os de baixo |
+| Le Monde Diplomatique Brasil | Opinião de esquerda | Política e Economia, Brasil | Para equilibrar com os de cima |
+| CartaCapital | Política nacional | Política, Brasil | Já cadastrada e desligada: o par dela, a Gazeta do Povo, ficou de fora |
 | Meio | Resumo do dia | Política, Brasil | Termos por ler |
-| DW, RFI e BBC em português | O mundo, em português | Política e Economia, Mundo | Termos por ler |
 | Global Voices em português | O mundo por quem vive nele | Todos, Mundo | Termos por ler |
 
 ## Dados, que pedem um conector
@@ -39,7 +32,7 @@ Testadas em 11/12/2026, com o leitor do projeto e respeitando o robots.txt. **O 
 
 ## De fora, e por quê
 
-- **Termos proíbem robôs:** Metrópoles, NeoFeed, Quatro Cinco Um (`robots.txt` aberto não basta). Poder360 pede contrato para usar textos.
+- **Termos proíbem robôs:** Gazeta do Povo, RFI, BBC (proíbe tirar dados do feed), Metrópoles, NeoFeed, Quatro Cinco Um (`robots.txt` aberto não basta). Poder360 pede contrato para usar textos.
 - **`robots.txt` fecha:** STF, UFMG, CNN Brasil, InfoAmazonia, Itatiaia (o sitemap de notícias).
 - **Espera pedida longa demais:** Pesquisa Fapesp e Notícias de Mineração.
 - **Sem feed que funcione:** Hoje em Dia, TJMG, Ministério Público de MG, Tribunal de Contas de MG, Fiemg (parou em 2025).

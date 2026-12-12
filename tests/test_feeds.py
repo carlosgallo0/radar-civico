@@ -99,3 +99,12 @@ def test_feed_que_pode_vir_vazio():
     assert conector(vazio, pode_vir_vazio=True).fetch(DESDE) == []
     with pytest.raises(FeedSuspeito):
         conector(b"<html>erro</html>", pode_vir_vazio=True).fetch(DESDE)
+
+
+def test_secao_mais_funda():
+    feed = b"""<rss><channel>
+      <item><title>Materia</title><link>https://x.example/noticias/materias/1</link></item>
+      <item><title>Audio</title><link>https://x.example/noticias/audios/2</link></item>
+    </channel></rss>"""
+    raws = conector(feed, secoes=["noticias/materias"]).fetch(DESDE)
+    assert [r.url for r in raws] == ["https://x.example/noticias/materias/1"]

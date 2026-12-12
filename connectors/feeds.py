@@ -112,7 +112,7 @@ class ConectorFeeds:
                 if publicado_em and publicado_em < since:
                     continue
                 url = url_canonica(entrada["url"])
-                if self._secoes and urlsplit(url).path.split("/")[1:2][0] not in self._secoes:
+                if self._secoes and not self._na_secao(url):
                     continue
                 encontrados.setdefault(
                     url,
@@ -129,6 +129,11 @@ class ConectorFeeds:
                     ),
                 )
         return list(encontrados.values())
+
+    def _na_secao(self, url: str) -> bool:
+        """A seção é o começo do caminho: `politica` ou, mais fundo, `noticias/materias`."""
+        caminho = urlsplit(url).path.strip("/")
+        return any(caminho == s or caminho.startswith(f"{s}/") for s in self._secoes)
 
     def parse(self, raw: RawItem) -> list[Item]:
         return [
