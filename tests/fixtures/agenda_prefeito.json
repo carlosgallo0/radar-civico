@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "id": "a1",
+      "status": "confirmed",
+      "summary": "Despachos internos",
+      "start": { "dateTime": "2026-12-14T08:30:00-03:00", "timeZone": "America/Sao_Paulo" },
+      "end": { "dateTime": "2026-12-14T10:00:00-03:00", "timeZone": "America/Sao_Paulo" }
+    },
+    {
+      "id": "a2",
+      "status": "confirmed",
+      "summary": "Entrega da revitalização da  Praça da Estação",
+      "location": "Praça Rui Barbosa, Centro,\n Belo Horizonte - MG",
+      "start": { "dateTime": "2026-12-14T10:30:00-03:00", "timeZone": "America/Sao_Paulo" },
+      "end": { "dateTime": "2026-12-14T11:30:00-03:00", "timeZone": "America/Sao_Paulo" }
+    },
+    {
+      "id": "a3",
+      "status": "cancelled",
+      "summary": "Reunião com o secretariado",
+      "start": { "dateTime": "2026-12-14T15:00:00-03:00" },
+      "end": { "dateTime": "2026-12-14T16:00:00-03:00" }
+    },
+    {
+      "id": "a4",
+      "status": "confirmed",
+      "start": { "dateTime": "2026-12-14T17:00:00-03:00" },
+      "end": { "dateTime": "2026-12-14T18:00:00-03:00" }
+    },
+    {
+      "id": "a5",
+      "status": "confirmed",
+      "summary": "Agenda em Brasília",
+      "start": { "date": "2026-12-15" },
+      "end": { "date": "2026-12-17" }
+    },
+    {
+      "id": "a6",
+      "status": "confirmed",
+      "summary": "Reunião com a bancada mineira na Câmara dos Deputados",
+      "location": "Câmara dos Deputados, Brasília",
+      "start": { "dateTime": "2026-12-15T14:00:00-03:00", "timeZone": "America/Sao_Paulo" },
+      "end": { "dateTime": "2026-12-15T15:00:00-03:00", "timeZone": "America/Sao_Paulo" }
+    },
+    {
+      "id": "a7",
+      "status": "confirmed",
+      "summary": "Reunião de secretariado",
+      "location": "Gabinete do Prefeito",
+      "start": { "dateTime": "2026-12-18T09:00:00-03:00", "timeZone": "America/Sao_Paulo" },
+      "end": { "dateTime": "2026-12-18T11:00:00-03:00", "timeZone": "America/Sao_Paulo" }
+    }
+  ]
+}

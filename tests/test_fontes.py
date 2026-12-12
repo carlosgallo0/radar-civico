@@ -22,6 +22,7 @@ def test_catalogo_valido():
         "art_newspaper", "unesco_patrimonio",
         "emendas_pix",
         "gasto_bh",
+        "pbh_agenda_prefeito",
     }  # fmt: skip
 
 
