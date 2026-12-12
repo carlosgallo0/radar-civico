@@ -96,6 +96,19 @@ def test_procura_por_partes_do_titulo_so_com_o_ano():
     assert not cartazes.buscar(nome, None, cliente, "x", HOJE)
 
 
+def test_nota_do_imdb():
+    import gzip
+
+    class Arquivo:
+        def obter(self, url):
+            linhas = "tconst\taverageRating\tnumVotes\ntt1\t8.1\t900\ntt2\t9.9\t3\n"
+            return gzip.compress(linhas.encode())
+
+    dados = {"filmes": [{"imdb": "tt1"}, {"imdb": "tt2"}, {"imdb": None}], "eventos": []}
+    cartazes.notas_do_imdb(dados, Arquivo())
+    assert [f.get("nota_imdb") for f in dados["filmes"]] == [8.1, None, None]
+
+
 def test_tmdb_fora_do_ar_nao_derruba(tmp_path):
     class Quebrado:
         pedidos = 0

@@ -4,6 +4,7 @@ O cartaz é só para o que não tem foto própria. Na dúvida sobre qual é o fi
 As condições de uso estão em docs/decisoes/0006-fotos-dos-itens.md.
 """
 
+import gzip
 import json
 import re
 from collections.abc import Iterator
@@ -17,6 +18,8 @@ from pipeline import cultura
 
 BUSCA = "https://api.themoviedb.org/3/search/movie"
 FICHA = "https://api.themoviedb.org/3/movie"
+# Arquivo oficial do IMDb, liberado para uso pessoal e não comercial, como o deste site.
+NOTAS_IMDB = "https://datasets.imdbws.com/title.ratings.tsv.gz"
 IMAGENS = "https://image.tmdb.org/t/p/w342"
 CREDITO = "Cartaz: TMDB"
 FALHAS_SEGUIDAS = 3
@@ -51,6 +54,7 @@ def preencher(
         novos[chave] = achado
         item |= {c: achado.get(c, []) for c in ("generos", "paises")}
         item["nota"] = achado.get("nota")
+        item["imdb"] = achado.get("imdb")
         if achado["url"] and not item.get("foto"):
             item |= {"foto": achado["url"], "credito": CREDITO}
     memoria.write_text(json.dumps(novos, ensure_ascii=False), encoding="utf-8", newline="\n")
@@ -65,7 +69,7 @@ def _filmes(dados: dict[str, Any]) -> Iterator[dict[str, Any]]:
 
 
 def _venceu(achado: dict[str, Any], hoje: date) -> bool:
-    if achado["url"] and "nota" not in achado:
+    if achado["url"] and "imdb" not in achado:
         return True  # de antes de guardarmos a ficha
     return hoje - date.fromisoformat(achado["em"]) > VALE_POR[bool(achado["url"])]
 
@@ -99,6 +103,7 @@ def buscar(
                 "paises": ficha.get("origin_country", []),
                 # Média de quem votou no TMDB; com poucos votos não quer dizer nada.
                 "nota": ficha.get("vote_average") if ficha.get("vote_count", 0) >= 50 else None,
+                "imdb": ficha.get("imdb_id"),
             }
     return None
 
@@ -129,3 +134,19 @@ def escolher(
         return igual, r.get("popularity") or 0
 
     return max(filter(serve, resultados), key=nota, default=None)
+
+
+def notas_do_imdb(dados: dict[str, Any], cliente: ClienteEducado) -> None:
+    """Põe a nota do IMDb em quem tem código IMDb, se tiver pelo menos 50 votos."""
+    itens = [i for i in _filmes(dados) if i.get("imdb")]
+    if not itens:
+        return
+    procurados = {i["imdb"] for i in itens}
+    notas = {}
+    for linha in gzip.decompress(cliente.obter(NOTAS_IMDB)).decode().splitlines()[1:]:
+        codigo, nota, votos = linha.split("\t")
+        if codigo in procurados and int(votos) >= 50:
+            notas[codigo] = float(nota)
+    for item in itens:
+        item["nota_imdb"] = notas.get(item["imdb"])
+    print(f"IMDb: nota de {sum(i['nota_imdb'] is not None for i in itens)} de {len(itens)} filmes")
