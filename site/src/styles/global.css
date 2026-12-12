@@ -1249,17 +1249,25 @@ i.lei {
 .tipos button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding-inline: 10px;
+  gap: 7px;
+  padding-inline: 14px;
+  border-radius: 999px;
   background: var(--cartao);
+}
+/* Pílulas: cor forte e ícone, nunca só a cor. */
+.tipos [data-categoria] {
+  border: 2px solid var(--cor);
+  background: color-mix(in srgb, var(--cor) 13%, var(--cartao));
+  color: color-mix(in srgb, var(--cor) 62%, var(--tinta));
+}
+.tipos [data-categoria]:hover {
+  border-color: var(--cor);
+  background: color-mix(in srgb, var(--cor) 24%, var(--cartao));
 }
 .tipos [data-categoria][aria-pressed='true'] {
   background: var(--cor);
   border-color: var(--cor);
   color: light-dark(#fff, #1b1505);
-}
-.tipos [aria-pressed='true'] .pinta {
-  background: currentColor;
 }
 .agenda-grade {
   display: grid;
@@ -1371,7 +1379,12 @@ i.lei {
 }
 .calendario .pinta {
   width: 8px;
-  height: 8px;
+  height: 5px;
+  border-radius: 3px;
+}
+/* O tipo que mais aparece no dia ganha a marquinha mais larga. */
+.calendario .pinta.domina {
+  width: 18px;
 }
 .calendario-dias button:disabled {
   opacity: 0.35;
@@ -1438,7 +1451,51 @@ i.lei {
 .tipo {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  padding: 0 9px 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor) 15%, transparent);
+  color: color-mix(in srgb, var(--cor) 62%, var(--tinta));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+}
+/* Manhã, tarde e noite: o primeiro evento de cada parte do dia leva o rótulo. */
+.agenda li[data-rotulo] {
+  --rotulo: 30px;
+  min-height: calc(136px + var(--rotulo));
+  padding-top: calc(13px + var(--rotulo));
+}
+.agenda li[data-rotulo] .faixa {
+  top: calc(13px + var(--rotulo));
+}
+.agenda li[data-rotulo]::before {
+  content: attr(data-rotulo);
+  position: absolute;
+  left: 0;
+  top: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fraca);
+}
+/* O que já começou hoje recua para o cinza; o que começa logo diz quanto falta. */
+.agenda li.comecou > .bilhete,
+.agenda li.comecou > .bilhete + div {
+  opacity: 0.5;
+}
+.bilhete .agora {
+  display: block;
+  padding: 2px 0 4px;
+  color: var(--fraca);
+  font-size: 11px;
+  font-weight: 600;
+}
+.bilhete .agora.perto {
+  background: color-mix(in srgb, var(--cor) 18%, transparent);
+  color: var(--tinta);
 }
 .atencao {
   margin: 4px 0 2px;

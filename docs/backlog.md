@@ -13,8 +13,9 @@ O desenho geral, os padrões dos pedidos e uma ordem possível estão no [mapa d
 Pedidos de 12/12/2026 que não dependem de decisão do dono.
 
 - [x] **Rolagem própria no cinema**: as três colunas rolam por dentro, como a agenda. A causa era um erro: o Astro escreve `data-rolagem="false"`, e as sessões de cinema, o Carnaval e a programação das casas mostravam tudo, sem limite
-- [ ] **Manhã, tarde e noite** nos eventos: manhã das 5h às 11h59, tarde das 12h às 17h59, noite das 18h às 4h59 (a madrugada conta para o dia em que começou). Serve para filtrar e agrupar
-- [ ] **"Começou" e "em 2 h"**: evento de hoje que já começou fica em cinza, com um selo discreto; o que começa em até 5 horas mostra quanto falta. Conta feita no navegador, com a hora de quem lê
+- [x] **Manhã, tarde e noite** nos eventos: manhã das 5h às 11h59, tarde das 12h às 17h59, noite das 18h às 4h59 (a madrugada conta para o dia em que começou). Botões ao lado do calendário filtram; em "Com dia marcado" e nas sessões de cinema, cada dia se divide em manhã, tarde, noite e sem hora, com rótulo, e a ordem dos tipos passa a valer dentro de cada parte do dia
+- [x] **"Começou" e "em 2 h"**: evento de hoje que já começou fica em cinza, com um selo discreto; o que começa em até 5 horas mostra quanto falta. Conta feita no navegador, a cada minuto, no horário de Brasília
+- [x] **Tipos em pílulas** na agenda: filtro e cartão com cor forte e ícone; no calendário, marquinhas em forma de pílula, com a do tipo que mais aparece no dia mais larga
 
 ## Reestruturação: épicos e átomos
 
@@ -122,7 +123,7 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Dia marcado ou em cartaz**: em cartaz é o que dura mais de uma semana ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)). Cinema com título e bloco próprios; Carnaval e programação das casas em grupos que abrem
 - [x] **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…)
 - [ ] **Cores do calendário mais evidentes**: as bolinhas confundem. Testar ícone com bolinha; pede uma identidade visual, de preferência a mesma do mapa
-- [ ] **Tipos em pílulas**: filtro de tipo em pílulas com cor forte e ícone, no lugar das bolinhas; o número do calendário sozinho diz pouco (12/12/2026)
+- [x] **Tipos em pílulas**: filtro de tipo em pílulas com cor forte e ícone, no lugar das bolinhas; o número do calendário sozinho diz pouco (12/12/2026)
 - [ ] **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar. O cinema ainda está misturado com o resto
 - [ ] **Cultura no mundo**, ideias: prêmios (Nobel de Literatura, Booker, Oscar, Cannes, Pritzker); brasileiros e mineiros premiados ou em cartaz lá fora; patrimônio da Unesco, com a Pampulha; o que do mundo passa por BH (filmes, turnês, exposições)
 - [ ] **Mapa estilizado**: só o contorno de BH, fora de escala, com identidade visual de cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si

@@ -55,9 +55,10 @@ O que se repete nos pedidos, mesmo quando o assunto muda.
 ### Cultura
 
 - ✅ Agenda em dois feeds, calendário com setas, só grátis em destaque, lugares em grupos, cinema em bloco próprio, aviso de evento que sumiu
-- 🟡 Cinema: separado, mas ainda misturado; **o bloco cresce demais e precisa de rolagem** (prioridade, 12/12)
-- ⬜ **Hora do evento**: manhã, tarde e noite; "já começou" discreto; "falta 2 h" (novo, 12/12)
-- ⬜ **Tipos em pílulas** com cor forte, e talvez um feed por tipo (novo, 12/12)
+- 🟡 Cinema: separado e com rolagem própria nas colunas, mas ainda misturado
+- ✅ **Hora do evento**: manhã, tarde e noite; "já começou" discreto; "em 2 h"
+- ✅ **Tipos em pílulas** com cor forte e ícone
+- ⬜ Um feed por tipo grande, a testar
 - ⬜ Mapa estilizado de BH com ícone por casa; resumo animado; "imperdível da semana"
 - ⬜ Gênero e país dos filmes (o dado já chega)
 

@@ -34,6 +34,8 @@ const escolha = {
   casa: '',
   /** '', 'hoje', 'fds', '7' ou um dia, como "2026-12-11". */
   quando: '',
+  /** '', 'manha', 'tarde' ou 'noite'. */
+  periodo: '',
   temaDaNoticia: {} as Record<string, string>,
 };
 
@@ -114,6 +116,7 @@ const passaEvento = ({ dataset: d }: HTMLElement) =>
   (!escolha.categoria || d.categoria === escolha.categoria) &&
   (!escolha.grupo || d.grupo === escolha.grupo) &&
   (!escolha.casa || d.casa === escolha.casa) &&
+  (!escolha.periodo || d.periodo === escolha.periodo) &&
   (!gratis.checked || !!d.gratis);
 
 const passaNoticia = ({ dataset: d }: HTMLElement) =>
@@ -145,6 +148,7 @@ export function aplicar() {
       i.el.classList.toggle('primeira', i === visiveis[0]);
     }
     if (lista.foto) porFoto(lista.foto, visiveis[0]?.el);
+    if (lista.el.dataset.agrupar !== undefined) rotular(visiveis.filter((i) => mostrados.has(i)));
     pegar('[data-vazio]', lista.el).hidden = visiveis.length > 0;
     pegar('[data-mais]', lista.el).hidden = visiveis.length <= limite;
     pegar('[data-menos]', lista.el).hidden =
@@ -171,7 +175,7 @@ export function aplicar() {
 
   limpar.hidden = !(
     busca.value || fonte.value || deAutor() || casaLegislativa.value || escolha.grupo || gratis.checked ||
-    soPortugues.checked ||
+    soPortugues.checked || escolha.periodo ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
     escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean)
   );
@@ -303,6 +307,88 @@ function desenharCalendario(eventos: Entrada[]) {
   const botoes = todos('[data-quando]');
   marcar(botoes, (b) => b.dataset.quando === escolha.quando);
 }
+
+// Cultura: manhã, tarde e noite --------------------------------------------------------------
+
+const dePeriodo = todos('[data-periodo-botao]');
+const nomeDoPeriodo = new Map(dePeriodo.map((b) => [b.dataset.periodoBotao!, b.textContent!.trim()]));
+const diaCurto = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
+});
+function nomeDoDia(dia: string) {
+  const hoje = diaDe(new Date());
+  if (dia === hoje) return 'Hoje';
+  if (dia === daquiA(1)) return 'Amanhã';
+  return diaCurto.format(new Date(`${dia}T12:00:00Z`)).replaceAll('.', '').replace(' de ', ' ');
+}
+
+/** Cada dia se divide em manhã, tarde e noite; o primeiro evento de cada parte leva o rótulo. */
+function rotular(eventos: Entrada[]) {
+  const hoje = diaDe(new Date());
+  let antes = '';
+  for (const { el } of eventos) {
+    const { inicio, periodo: parte = '' } = el.dataset;
+    // O que começou antes de hoje e segue em cartaz vale por hoje.
+    const dia = !inicio || inicio < hoje ? hoje : inicio;
+    const chave = `${dia} ${parte}`;
+    if (chave === antes) {
+      delete el.dataset.rotulo;
+      continue;
+    }
+    const nome = (parte && nomeDoPeriodo.get(parte)) || 'Sem hora marcada';
+    el.dataset.rotulo = dia === antes.split(' ')[0] ? nome : `${nomeDoDia(dia)} · ${nome}`;
+    antes = chave;
+  }
+}
+
+function escolherPeriodo(qual: string) {
+  escolha.periodo = qual;
+  marcar(dePeriodo, (b) => b.dataset.periodoBotao === qual);
+}
+for (const botao of dePeriodo) {
+  botao.addEventListener('click', () => {
+    const { periodoBotao } = botao.dataset;
+    escolherPeriodo(escolha.periodo === periodoBotao ? '' : periodoBotao!);
+    recomecar();
+  });
+}
+
+/** Minutos desde a meia-noite em Brasília: a agenda é de BH, seja onde for que se leia. */
+const minutos = (hora: string) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
+const relogio = new Intl.DateTimeFormat('sv-SE', {
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Sao_Paulo',
+});
+const JANELA = 5 * 60;
+
+function falta(min: number) {
+  if (min < 55) return `em ${Math.max(5, Math.ceil(min / 5) * 5)} min`;
+  const horas = Math.floor(min / 60);
+  const resto = min - horas * 60;
+  // Meia hora a mais vale dizer; o resto arredonda.
+  if (resto >= 15 && resto < 45) return `em ${horas}h30`;
+  return `em ${resto >= 45 ? horas + 1 : horas} h`;
+}
+
+/** Evento de hoje que já começou fica em cinza; o que começa em até 5 horas diz quanto falta. */
+function marcarAgora() {
+  const hoje = diaDe(new Date());
+  const agora = minutos(relogio.format(new Date()));
+  for (const el of todos('[data-item="evento"][data-hora]')) {
+    const d = el.dataset;
+    const deHoje = !!d.inicio && aconteceEm({ ...d, fim: d.fim || d.inicio }, hoje);
+    const diferenca = minutos(d.hora!) - agora;
+    const comecou = deHoje && diferenca <= 0;
+    const perto = deHoje && diferenca > 0 && diferenca <= JANELA;
+    el.classList.toggle('comecou', comecou);
+    const selo = el.querySelector<HTMLElement>('[data-agora]');
+    if (!selo) continue;
+    selo.hidden = !comecou && !perto;
+    selo.textContent = comecou ? 'começou' : perto ? falta(diferenca) : '';
+    selo.classList.toggle('perto', perto);
+  }
+}
+marcarAgora();
+setInterval(marcarAgora, 60_000);
 
 function escolherQuando(quando: string) {
   escolha.quando = escolha.quando === quando ? '' : quando;
@@ -487,6 +573,7 @@ limpar.addEventListener('click', () => {
   periodo.value = String(SEMANA);
   gratis.checked = soPortugues.checked = false;
   escolha.temaDaLei = escolha.quando = '';
+  escolherPeriodo('');
   escolherCategoria('');
   escolherNatureza('regra');
   escolha.temaDaNoticia = {};

@@ -83,12 +83,15 @@ export function pintarCalendario(porDia: Map<string, Map<string, number>>, de: s
   for (const [dia, celula] of celulas) {
     const tipos = porDia.get(dia) ?? new Map<string, number>();
     const total = [...tipos.values()].reduce((a, b) => a + b, 0);
-    const pintas = [...tipos].map(([tipo]) => {
-      const pinta = document.createElement('i');
-      pinta.className = 'pinta';
-      pinta.dataset.categoria = tipo;
-      return pinta;
-    });
+    // Uma marquinha por tipo; a do tipo que mais aparece vem primeiro e é mais larga.
+    const pintas = [...tipos]
+      .sort((a, b) => b[1] - a[1])
+      .map(([tipo], i) => {
+        const pinta = document.createElement('i');
+        pinta.className = i === 0 ? 'pinta domina' : 'pinta';
+        pinta.dataset.categoria = tipo;
+        return pinta;
+      });
     pegar('span', celula).replaceChildren(...pintas);
     const rotulo = `${extenso.format(new Date(dia))}: ${total} ${total === 1 ? 'evento' : 'eventos'}`;
     celula.title = rotulo;

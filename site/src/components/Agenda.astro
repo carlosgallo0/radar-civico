@@ -2,7 +2,8 @@
 import Eventos from './Eventos.astro';
 import Filmes from './Filmes.astro';
 import {
-  hoje, nomeDaCategoria, nomeDoGrupo, plural, radar, type Categoria, type Evento, type Grupo,
+  hoje, iconeDaCategoria, iconeDoPeriodo, nomeDaCategoria, nomeDoGrupo, nomeDoPeriodo, periodoDe, plural, radar,
+  type Categoria, type Evento, type Grupo, type Periodo,
 } from '../lib/dados';
 
 const { eventos, filmes } = radar;
@@ -12,8 +13,13 @@ const ordem: Categoria[] = ['encontros', 'festas', 'teatro', 'musica', 'exposico
 const porTipo = (a: Evento, b: Evento) => ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria);
 /** O que já começou vale por hoje; sem data, por último. */
 const quando = (e: Evento) => (!e.inicio ? (e.fim ? hoje : '9999') : e.inicio < hoje ? hoje : e.inicio);
+// Dentro do dia, manhã, tarde e noite; o que não diz a hora fica no fim do dia.
+const turnos: (Periodo | null)[] = ['manha', 'tarde', 'noite', null];
+const porTurno = (a: Evento, b: Evento) => turnos.indexOf(periodoDe(a.hora)) - turnos.indexOf(periodoDe(b.hora));
+/** A madrugada vem depois da noite. */
+const relogio = (e: Evento) => (!e.hora ? '' : e.hora < '05' ? `2${e.hora}` : `1${e.hora}`);
 const porDia = (a: Evento, b: Evento) =>
-  quando(a).localeCompare(quando(b)) || porTipo(a, b) || (a.hora ?? '').localeCompare(b.hora ?? '');
+  quando(a).localeCompare(quando(b)) || porTurno(a, b) || porTipo(a, b) || relogio(a).localeCompare(relogio(b));
 // Primeiro o que sai de cartaz antes; sem data de fim, por último.
 const porFim = (a: Evento, b: Evento) =>
   (a.fim ?? '9999').localeCompare(b.fim ?? '9999') || porTipo(a, b);
@@ -84,7 +90,7 @@ const quandos = [
     {
       Object.entries(nomeDaCategoria).map(([id, nome]) => (
         <button type="button" data-categoria-botao={id} data-categoria={id} aria-pressed="false">
-          <i class="pinta" /> {nome}
+          <span aria-hidden="true">{iconeDaCategoria[id as Categoria]}</span> {nome}
         </button>
       ))
     }
@@ -130,13 +136,23 @@ const quandos = [
             ))
           }
         </div>
+        <div class="botoes periodos" role="group" aria-label="Hora do dia">
+          <button type="button" data-periodo-botao="" aria-pressed="true">Qualquer hora</button>
+          {
+            (Object.keys(nomeDoPeriodo) as Periodo[]).map((p) => (
+              <button type="button" data-periodo-botao={p} aria-pressed="false">
+                <span aria-hidden="true">{iconeDoPeriodo[p]}</span> {nomeDoPeriodo[p]}
+              </button>
+            ))
+          }
+        </div>
       </div>
     </div>
     <div class="feeds">
       <div>
         <h4>Com dia marcado <span class="conta" data-conta="lista-marcados"></span></h4>
         <p class="sub">Um dia de cada vez, a começar por hoje.</p>
-        <Eventos id="lista-marcados" eventos={marcados} mostrar={8} rolagem />
+        <Eventos id="lista-marcados" eventos={marcados} mostrar={8} rolagem agrupar />
       </div>
       <div>
         <h4>Em cartaz <span class="conta" data-conta="lista-cartaz"></span></h4>
@@ -165,7 +181,7 @@ const quandos = [
       <div class="salas">
         <div data-some-vazio>
           <h4>Sessões com dia e hora <span class="conta" data-conta="lista-sessoes"></span></h4>
-          <Eventos id="lista-sessoes" eventos={sessoes} mostrar={8} tipo={false} rolagem />
+          <Eventos id="lista-sessoes" eventos={sessoes} mostrar={8} tipo={false} rolagem agrupar />
         </div>
         <div data-some-vazio>
           <h4>Nos independentes <span class="conta" data-conta="lista-independentes"></span></h4>
