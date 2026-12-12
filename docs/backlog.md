@@ -6,6 +6,29 @@ A ordem de trabalho, revista em 10/12/2026 a partir dos comentários do dono do 
 
 A edição semanal **não** é prioridade. O que importa é a ferramenta trazer a informação na forma certa.
 
+O desenho geral, os padrões dos pedidos e uma ordem possível estão no [mapa de ideias](mapa-de-ideias.md) (12/12/2026).
+
+## Próximo pacote fácil
+
+Pedidos de 12/12/2026 que não dependem de decisão do dono.
+
+- [x] **Rolagem própria no cinema**: as três colunas rolam por dentro, como a agenda. A causa era um erro: o Astro escreve `data-rolagem="false"`, e as sessões de cinema, o Carnaval e a programação das casas mostravam tudo, sem limite
+- [ ] **Manhã, tarde e noite** nos eventos: manhã das 5h às 11h59, tarde das 12h às 17h59, noite das 18h às 4h59 (a madrugada conta para o dia em que começou). Serve para filtrar e agrupar
+- [ ] **"Começou" e "em 2 h"**: evento de hoje que já começou fica em cinza, com um selo discreto; o que começa em até 5 horas mostra quanto falta. Conta feita no navegador, com a hora de quem lê
+
+## Reestruturação: épicos e átomos
+
+Ideias de 12/12/2026 que mudam a estrutura do site. Proposta de desenho no [mapa de ideias](mapa-de-ideias.md#3-as-ideias-novas-com-uma-proposta-de-desenho).
+
+- [ ] **Épicos**, terceira dimensão da matriz: temas que atravessam eixos e instâncias. Rascunho do dono: moradia; orçamento e finanças pessoais; IA e disrupção tecnológica, com trabalho; saneamento e meio ambiente; comunidade e cultura. Falta encaixar segurança, uso do Centro e mudança de atenção e cognição. Começa por palavras-chave, como etiqueta (não gaveta) e como filtro
+- [ ] Antes de fechar a lista de épicos: medir, com o banco atual, quantos itens cairiam em cada um
+- [ ] **Átomos e moléculas**: cada notícia, lei, evento ou número é um átomo com o mesmo esqueleto (tipo, título, data, fonte, foto, eixo, instância, tema, épico); listas e gráficos são moléculas; capítulos se recolhem e lembram se estavam abertos
+- [ ] **Separar o que é notícia, dado público, painel e evento** dentro de cada faixa
+- [ ] **Trilho de navegação**: pontinhos na lateral, um por capítulo, com o nome ao passar o mouse e os vizinhos crescendo como uma onda, como nas conversas do Claude
+- [ ] **Menu do átomo**: botão direito ou toque longo abre estrela, reclassificar, ligar a outro item, favoritar e apelidar (ver seção 5)
+- [ ] Mais adiante: visão em quadro, como o Microsoft Planner, com colunas escolhidas por quem lê (período, tipo, tema, épico)
+- [ ] Feeds paralelos com rolagem própria quando uma lista ficar cheia demais
+
 ## Pacote fácil
 
 Pedidos de 10/12/2026 que não dependem de nenhuma decisão do dono, em duas ondas.
@@ -82,6 +105,9 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Capa que muda com a instância**: BH, a serra do Curral; Minas, o Pico da Bandeira; Brasil, o país de norte a sul, com o Corcovado escondido num duplo clique em "Brasil"; Mundo, as Américas de ponta a ponta. Para mudar um relevo, ver `site/ferramentas/relevo.py`
 - [x] **Relevos escondidos**: o duplo clique no nome do lugar passa para o próximo. BH: serra da Piedade; Minas: o estado de norte a sul; Brasil: o Corcovado; Mundo: Europa, Ásia, África e o fundo dos oceanos
 - [ ] Ideia: sortear o relevo da capa entre os do lugar marcado, em vez de deixar os outros escondidos
+- [ ] **Botão de sugestões**: um aviãozinho de papel no cabeçalho, perto do claro e escuro. Abre um formulário em que nada é obrigatório: eixo e instância em caixinhas de marcar; caixas de texto para novas fontes, funcionalidades (ou um gráfico, uma métrica) e informações gerais. "Enviar" manda um e-mail ao dono, que vê tudo junto. A decidir: como enviar de graça, sem expor o e-mail e com proteção contra spam; o texto livre pode trazer dados pessoais (LGPD). Só anotado (11/12/2026)
+- [ ] **Assinatura**: "Desenvolvido com ❤️ por Carlos Gallo", ou algo assim, no rodapé ou no cabeçalho. Só anotado
+- [ ] **Endereço do site**: o atual está ok; mais adiante, um que passe mais credibilidade. Só anotado
 
 ## 2. Cultura
 
@@ -96,6 +122,8 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Dia marcado ou em cartaz**: em cartaz é o que dura mais de uma semana ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)). Cinema com título e bloco próprios; Carnaval e programação das casas em grupos que abrem
 - [x] **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…)
 - [ ] **Cores do calendário mais evidentes**: as bolinhas confundem. Testar ícone com bolinha; pede uma identidade visual, de preferência a mesma do mapa
+- [ ] **Tipos em pílulas**: filtro de tipo em pílulas com cor forte e ícone, no lugar das bolinhas; o número do calendário sozinho diz pouco (12/12/2026)
+- [ ] **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar. O cinema ainda está misturado com o resto
 - [ ] **Cultura no mundo**, ideias: prêmios (Nobel de Literatura, Booker, Oscar, Cannes, Pritzker); brasileiros e mineiros premiados ou em cartaz lá fora; patrimônio da Unesco, com a Pampulha; o que do mundo passa por BH (filmes, turnês, exposições)
 - [ ] **Mapa estilizado**: só o contorno de BH, fora de escala, com identidade visual de cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si
 - [ ] **Resumo da cultura**, a decidir: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
@@ -129,7 +157,7 @@ Fontes pendentes:
 - [ ] Projetos e votações da Câmara de BH: a busca de projetos recusa a leitura automática ([ADR 0007](decisoes/0007-casas-legislativas.md)). Pedir autorização à Câmara ou ler os arquivos da pauta do plenário
 - [x] Projetos e leis do Brasil, da Câmara e do Senado
 - [ ] Situação atual dos projetos federais: hoje só se sabe quando chegaram. A API do Senado recusa nossos acessos
-- [ ] **Ficha do político**, nesta ordem: o que propõe, como vota, o que dizem dele
+- [ ] **Ficha do político**, nesta ordem: o que propõe, como vota, o que dizem dele e, agora, quanto gasta (verba do gabinete). Abre ao clicar na cabecinha do plenário
 - [ ] **Plenário ilustrado**: uma cabecinha por cadeira (ficha ao passar o mouse), que se reorganiza com animação por partido, por esquerda, centro e direita, ou por homens e mulheres. Começa pelas 41 cadeiras da Câmara de BH; a mesma peça serve à Assembleia, à Câmara, ao Senado e, na ONU, a países e continentes. A posição política de cada um é preenchida pelo dono. Ele vai mandar exemplos
 - [ ] Apelido ou título mais claro para uma lei (seção 5)
 - [ ] Mudanças de 2027: nova Mesa Diretora e suplentes que assumem
@@ -137,6 +165,12 @@ Fontes pendentes:
 ### Contas públicas
 
 Quanto cada governo arrecada, gasta e deve, em BH, em Minas e no Brasil. Um clique abre o detalhe. Fonte: Siconfi, do Tesouro, que atualiza a cada dois meses (folha e dívida, a cada quatro).
+
+**Pedido de 12/12/2026: podar e responder perguntas**, em vez de empilhar dados. Está ficando disperso.
+
+- [ ] **A cidade está saudável?** Arrecadação contra dívida e folha num só quadro, com semáforo pelos limites da Lei de Responsabilidade Fiscal
+- [ ] Juntar os gráficos atuais em torno de três perguntas: está saudável, de onde vem e para onde vai, quem recebe
+- [ ] **Quem recebe**: o gasto diário por empresa abre a ficha da empresa (CNPJ, atividade, desde quando existe, quanto recebeu no ano), com gráficos que abrem gráficos. Nunca chamar nada de "suspeito": mostrar os fatos. MEI pode expor uma pessoa (princípio 7): fica de fora ou sem o nome
 
 - [x] **Primeira fase**: termômetro do orçamento, para onde foi o dinheiro, investimento, folha contra o limite e dívida
 - [x] **De onde veio o dinheiro**: impostos, repasses e outras receitas
@@ -163,6 +197,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] Empresas e indústrias que abrem e fecham; inovação e tendências
 - [ ] Mais adiante: Bolsa por setor, empresas brasileiras listadas fora, preço de carro (FIPE), prévias do PIB, indicadores da Prefeitura, endividamento das famílias
 - [ ] Tudo resumido e ligado à vida de quem lê
+- [ ] **Em alta** (11 e 12/12/2026): resumo das últimas 24 horas e dos últimos 7 dias, com os assuntos mais quentes, principalmente na economia. A nuvem de palavras clássica fica feia: preferir uma lista ordenada com barra e uma seta de quanto cresceu ("ônibus · 14 notícias · ↑ 5×", na greve). Clicar filtra as notícias. Sem IA: contar palavras dos títulos na exportação e comparar com a semana anterior
 
 ## 5. Curadoria e relevância
 
@@ -170,11 +205,15 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] **Estrela vermelha**: a escolha do editor, que pode subir ao topo. O triângulo da bandeira de Minas foi cogitado, mas a estrela é mais clara
 - [ ] **Link pessoal e link geral**: no pessoal, com login, o dono marca a estrela vermelha e corrige ou apelida títulos. Exige guardar dados de visitantes: rever a ADR 0004 antes
 - [ ] Relevância das leis: em espera até a estrela existir
+- [ ] **Reclassificar** (11/12/2026): botão direito num item abre um menu para trocar eixo, instância, tema ou épico. O item corrigido ganha uma marca, guardando o antes e o depois
+- [ ] **Aprender com as correções, sem IA**: um relatório semanal mostra os erros mais comuns; o dono aprova, e a correção vira palavra-chave ou exceção em `pipeline/classificar.py`
+- [ ] **Ligar itens** (12/12/2026): a lei com a notícia sobre ela, o evento com a matéria; favoritar
+- [ ] **Voto dos visitantes** na classificação, com o voto do dono acima de todos. Exige guardar dados de visitantes (LGPD e ADR 0004)
 
 ## 6. Entender melhor
 
 - [ ] IA dá a cada item eixo, instância, tema e relevância, no lugar das regras de hoje. Estimativa: de 2 a 4 dólares por mês, com uma síntese semanal. Falta a chave da Anthropic
-- [ ] A mesma notícia em vários veículos vira um assunto só
+- [ ] A mesma notícia em vários veículos vira um assunto só. Tentar primeiro sem IA, com o mesmo mecanismo do "Em alta" (palavras em comum nos títulos); o excesso de itens repetidos vai crescer com as fontes
 - [ ] Barra de equilíbrio: quantos veículos de cada lado cobriram (o dono preenche o `espectro`)
 - [x] Fontes: O Tempo, Nexo, Nexo Políticas Públicas, cultura da Prefeitura
 - [ ] Mais fontes: o dono escolhe em [ideias de fontes](fontes_ideias.md). Itatiaia, Hoje em Dia e Metrópoles MG não permitem ou não têm caminho
