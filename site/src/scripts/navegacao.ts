@@ -60,6 +60,11 @@ function ir(destino: typeof atual, { rolar = true } = {}) {
   if (rolar) irParaAsFaixas();
 }
 
+/** Abre outra faixa no mesmo lugar, sem rolar a página. */
+export function abrirEixo(eixo: string) {
+  if (eixo !== atual.eixo) ir({ ...atual, eixo }, { rolar: false });
+}
+
 for (const secao of eixos) {
   pegar('.lombada', secao).addEventListener('click', () => {
     ir({ ...atual, eixo: secao.dataset.eixo! });

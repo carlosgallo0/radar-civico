@@ -13,6 +13,7 @@ import Premios from '../components/Premios.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
 import { fotos } from '../lib/fotos';
+import { citacaoDaVez } from '../lib/citacao';
 import { daSemana, eixos, gruposDeFontes, instancias, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
 
 // O TMDB pede o logo e o aviso em quem usa os cartazes dele.
@@ -35,6 +36,7 @@ const matriz = Object.fromEntries(
   eixos.map((e) => [e.id, Object.fromEntries(instancias.map((i) => [i.id, contar(e.id, i.id)]))]),
 );
 
+const citacao = citacaoDaVez();
 const hoje = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
   day: 'numeric',
@@ -103,6 +105,12 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
       <div class="capa-texto">
         <h1>Radar Cívico</h1>
         <p class="subtitulo">Saia do scroll e ocupe o mundo</p>
+        <p class="citacao" id="citacao">
+          <q>{citacao.texto}</q>
+          <cite>
+            <a href={citacao.url} title={citacao.obra} target="_blank" rel="noopener">{citacao.autor}</a>
+          </cite>
+        </p>
         <p>{hoje.replace(/^./, (l) => l.toUpperCase())}</p>
         <Previsao />
       </div>
@@ -170,7 +178,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
 
     <EmAlta />
 
-    <main class="faixas" data-matriz={JSON.stringify(matriz)}>
+    <main class="faixas" data-matriz={JSON.stringify(matriz)} data-atualizado={Date.parse(radar.atualizado_em)}>
       {
         eixos.map((e) => (
           <section class:list={['eixo', e.id, { aberto: e.id === 'economia' }]} data-eixo={e.id}>
@@ -301,5 +309,6 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     <script src="../scripts/navegacao.ts"></script>
     <script src="../scripts/aparencia.ts"></script>
     <script src="../scripts/lua.ts"></script>
+    <script src="../scripts/citacao.ts"></script>
   </body>
 </html>

@@ -1,0 +1,77 @@
+[
+  {
+    "texto": "Não é que tenhamos pouco tempo: é que desperdiçamos muito.",
+    "autor": "Sêneca",
+    "obra": "Sobre a brevidade da vida, 1, 3",
+    "original": "Non exiguum temporis habemus, sed multum perdidimus.",
+    "url": "https://www.thelatinlibrary.com/sen/sen.brevita.shtml"
+  },
+  {
+    "texto": "Enquanto adiamos, a vida passa.",
+    "autor": "Sêneca",
+    "obra": "Cartas a Lucílio, 1, 2",
+    "original": "Dum differtur vita transcurrit.",
+    "url": "https://www.thelatinlibrary.com/sen/seneca.ep1.shtml"
+  },
+  {
+    "texto": "Há coisas que dependem de nós, e coisas que não dependem.",
+    "autor": "Epicteto",
+    "obra": "Manual, 1, 1",
+    "original": "Τῶν ὄντων τὰ μέν ἐστιν ἐφ᾽ ἡμῖν, τὰ δὲ οὐκ ἐφ᾽ ἡμῖν.",
+    "url": "https://www.gutenberg.org/ebooks/45109"
+  },
+  {
+    "texto": "O que não é bom para a colmeia não é bom para a abelha.",
+    "autor": "Marco Aurélio",
+    "obra": "Meditações, VI, 54",
+    "original": "Τὸ τῷ σμήνει μὴ συμφέρον οὐδὲ τῇ μελίσσῃ συμφέρει.",
+    "url": "https://www.gutenberg.org/ebooks/2680"
+  },
+  {
+    "texto": "O ser humano é, por natureza, um animal político.",
+    "autor": "Aristóteles",
+    "obra": "Política, I, 2",
+    "original": "ἄνθρωπος φύσει πολιτικὸν ζῷον",
+    "url": "https://www.gutenberg.org/ebooks/6762"
+  },
+  {
+    "texto": "Quem não participa da vida pública não é tido como sossegado, mas como inútil.",
+    "autor": "Péricles, por Tucídides",
+    "obra": "História da Guerra do Peloponeso, II, 40",
+    "original": "μόνοι γὰρ τόν τε μηδὲν τῶνδε μετέχοντα οὐκ ἀπράγμονα, ἀλλ᾽ ἀχρεῖον νομίζομεν",
+    "url": "https://www.gutenberg.org/ebooks/7142"
+  },
+  {
+    "texto": "Sou cidadão do mundo.",
+    "autor": "Diógenes de Sinope",
+    "obra": "Por Diógenes Laércio, Vidas, VI, 63",
+    "original": "κοσμοπολίτης",
+    "url": "https://en.wikisource.org/wiki/Lives_of_the_Eminent_Philosophers/Book_VI"
+  },
+  {
+    "texto": "O fim do Estado é, na verdade, a liberdade.",
+    "autor": "Spinoza",
+    "obra": "Tratado teológico-político, cap. 20",
+    "original": "Finis ergo Reipublicae revera libertas est.",
+    "url": "https://la.wikisource.org/wiki/Tractatus_theologico-politicus"
+  },
+  {
+    "texto": "A atenção é a forma mais rara e mais pura de generosidade.",
+    "autor": "Simone Weil",
+    "obra": "Carta a Joë Bousquet, 13/04/1942",
+    "original": "L'attention est la forme la plus rare et la plus pure de la générosité."
+  },
+  {
+    "texto": "A riqueza de informação cria uma pobreza de atenção.",
+    "autor": "Herbert Simon",
+    "obra": "Designing Organizations for an Information-Rich World, 1971",
+    "original": "A wealth of information creates a poverty of attention."
+  },
+  {
+    "texto": "Estamos no meio de uma ruptura, não de uma transição.",
+    "autor": "Mark Carney",
+    "obra": "Discurso no Fórum Econômico Mundial, Davos, 20/01/2026",
+    "original": "We are in the midst of a rupture, not a transition.",
+    "url": "https://www.weforum.org/stories/2026/01/davos-2026-special-address-by-mark-carney-prime-minister-of-canada"
+  }
+]

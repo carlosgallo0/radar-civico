@@ -2,13 +2,13 @@
 
 Ideia do dono (12/12/2026): logo abaixo de "Saia do scroll e ocupe o mundo", uma frase que muda a cada 12 horas, de quem pensou a vida em sociedade, a atenção e o mundo comum. Este arquivo é o banco: quem citar, o que cada um traz para o Radar, onde buscar e as regras para não errar a autoria.
 
-Nada aqui está no site ainda. Está anotado no [backlog](backlog.md), seção 1.
+No ar desde 12/12/2026, com as 11 frases da seção 4. Para pôr uma frase nova: conferir na fonte e acrescentar em `site/src/lib/citacoes.json`; o sorteio está em `site/src/lib/citacao.ts`.
 
 ## 1. Como funcionaria
 
-- **Uma lista feita à mão**, num arquivo do repositório (`docs/citacoes.yaml`, por exemplo), como as fontes em `fontes_iniciais.yaml`. O dono escolhe; eu sugiro e confiro a fonte.
-- **A troca é conta, não coleta.** O site escolhe a frase pelo bloco de 12 horas (meia-noite e meio-dia em Brasília). Todo mundo vê a mesma, sem rede, sem robô e sem IA. Custo zero.
-- **Cada frase leva**: texto, autor, obra (com livro, capítulo ou parágrafo), ano, link da fonte, idioma original, quem traduziu e se já foi **conferida**. Só a conferida vai ao ar.
+- **Uma lista feita à mão**, em `site/src/lib/citacoes.json`, como as fontes em `fontes_iniciais.yaml`. O dono escolhe; eu sugiro e confiro a fonte.
+- **A troca é conta, não coleta.** O site escolhe a frase pelo bloco de 12 horas (meia-noite e meio-dia em Brasília), numa ordem sorteada que passa por todas antes de repetir. Todo mundo vê a mesma, sem rede, sem robô e sem IA. Custo zero.
+- **Cada frase leva**: texto (tradução nossa), autor, obra (com livro, capítulo ou parágrafo), o texto original e o link da fonte, quando há. Só entra no arquivo depois de conferida.
 - **Cada frase leva também um eixo ou um épico** (moradia, atenção, comunidade…). Mais adiante, a frase pode combinar com a faixa aberta.
 - **Começar com umas 60**, um mês sem repetir, e crescer devagar.
 - **Discreta**: uma linha em itálico, com o nome do autor. O nome abre a fonte.
@@ -185,9 +185,9 @@ Do mais confiável para o menos. Coleta sempre à mão: não é conector nem rob
 
 **Fora**: sites com paywall (princípio 3), sites de frases como fonte, e qualquer coisa sem obra e data.
 
-## 4. Primeiras candidatas
+## 4. As primeiras, no ar
 
-Para começar o arquivo. Todas são de domínio público ou de discurso oficial, mas **nenhuma foi conferida ainda**. A referência diz onde conferir; a tradução é nossa e pode mudar.
+Todas conferidas em 12/12/2026. Os clássicos foram conferidos no texto (Latin Library, Project Gutenberg e Wikisource); Weil, na edição da correspondência (L'Âge d'Homme, 1982, p. 18); Simon, no ensaio de 1971 (Greenberger, org., pp. 37–52); Carney, na transcrição do Fórum Econômico Mundial. A tradução é nossa.
 
 | Frase (tradução livre) | Autor | Onde conferir |
 |---|---|---|
