@@ -72,6 +72,47 @@
     "autor": "Mark Carney",
     "obra": "Discurso no Fórum Econômico Mundial, Davos, 20/01/2026",
     "original": "We are in the midst of a rupture, not a transition.",
-    "url": "https://www.weforum.org/stories/2026/01/davos-2026-special-address-by-mark-carney-prime-minister-of-canada"
+    "url": "https://www.weforum.org/stories/2026/01/davos-2026-special-address-by-mark-carney-prime-minister-of-canada",
+    "datas": ["20/01"]
+  },
+  {
+    "texto": "A imprensa é a vista da Nação. Por ela é que a Nação acompanha o que lhe passa ao perto e ao longe.",
+    "autor": "Rui Barbosa",
+    "obra": "A imprensa e o dever da verdade, 1920",
+    "original": "A imprensa é a vista da Nação. Por ela é que a Nação acompanha o que lhe passa ao perto e ao longe.",
+    "url": "https://pt.wikisource.org/wiki/A_Imprensa_e_o_Dever_da_Verdade",
+    "datas": ["01/06", "05/11"]
+  },
+  {
+    "texto": "A escravidão permanecerá por muito tempo como a característica nacional do Brasil.",
+    "autor": "Joaquim Nabuco",
+    "obra": "Minha formação, cap. XX (Massangana), 1900",
+    "original": "A escravidão permanecerá por muito tempo como a característica nacional do Brasil.",
+    "url": "https://pt.wikisource.org/wiki/Minha_forma%C3%A7%C3%A3o/XX",
+    "datas": ["13/05"]
+  },
+  {
+    "texto": "Liberdade ainda que tardia.",
+    "autor": "Lema da Inconfidência Mineira",
+    "obra": "Verso de Virgílio, Bucólicas, I, 27; está na bandeira de Minas",
+    "original": "Libertas quae sera tamen",
+    "url": "https://www.thelatinlibrary.com/vergil/ec1.shtml",
+    "datas": ["21/04"]
+  },
+  {
+    "texto": "Todos os seres humanos nascem livres e iguais em dignidade e direitos.",
+    "autor": "Declaração Universal dos Direitos Humanos",
+    "obra": "Artigo 1º, ONU, 10/12/1948",
+    "original": "All human beings are born free and equal in dignity and rights.",
+    "url": "https://www.unicef.org/brazil/declaracao-universal-dos-direitos-humanos",
+    "datas": ["10/12"]
+  },
+  {
+    "texto": "Todo o poder emana do povo, que o exerce por meio de representantes eleitos ou diretamente, nos termos desta Constituição.",
+    "autor": "Constituição de 1988",
+    "obra": "Artigo 1º, parágrafo único; promulgada em 5/10/1988",
+    "original": "Todo o poder emana do povo, que o exerce por meio de representantes eleitos ou diretamente, nos termos desta Constituição.",
+    "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "datas": ["05/10"]
   }
 ]

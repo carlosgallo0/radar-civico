@@ -2071,8 +2071,10 @@ i.lei {
     left: calc(92% - 14px);
     bottom: 168px;
   }
+  /* No celular o céu livre é estreito e o pico da serra fica no meio: o sol passa na frente dela. */
   .astro[data-astro='sol'] {
-    bottom: calc(138px + var(--y) * 38px);
+    z-index: 1;
+    bottom: calc(150px + var(--y) * 24px);
   }
   /* Os cortes de ponta a ponta aparecem inteiros. */
   .serra.inteiro {
