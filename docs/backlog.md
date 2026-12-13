@@ -146,7 +146,8 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Faixa de foto em cada item** (piloto): notícias, eventos, filmes e leis. Abre ao passar o mouse; o crédito aparece depois de 3 segundos. O que pode ter foto própria está na [ADR 0006](decisoes/0006-fotos-dos-itens.md)
 - [ ] Depois do piloto: o rosto do deputado nas leis, junto com a ficha do político
 - [x] **Capa: título, subtítulo e data.** "Radar Cívico" bem grande; embaixo, "Saia do scroll e ocupe o mundo" e a data
-- [ ] **Sol e lua atrás da serra**: animação na troca entre claro e escuro, com um sol ou uma lua no desenho do ícone do botão. Só anotado: não implementar agora
+- [x] **Sol e lua sobre a serra**: de dia, o sol anda de leste a oeste e sobe com a altura real, dourado e atrás da crista no nascer e no pôr; de noite, a lua com a forma de hoje (hemisfério sul). Balão com nascer e pôr do sol, horas de luz, fase da lua e até quando ela fica. Fases pelo algoritmo de Meeus, conferidas com as tabelas. Para ver outra hora: `?ceu=2026-12-13T18:05`
+- [ ] Animação do sol e da lua na troca entre claro e escuro: ainda só anotado
 - [ ] **Montanhas com as cores dos eixos**: a serra da capa em rosa, azul e amarelo, uma cor por eixo. A explorar: mostrar 2 ou 3 versões antes de escolher
 - [x] **Previsão do tempo em BH**: ícone (sol, nuvem, chuva), máxima e mínima de hoje e, num quadrinho, os próximos dias. Fonte: INMET, que é oficial, permite a leitura e dá 5 dias, com hoje. O Open-Meteo fica de fora: o robots.txt não permite
 - [x] **"Mostrar menos"** ao lado do "Mostrar mais", que hoje só cresce
