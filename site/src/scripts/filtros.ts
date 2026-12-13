@@ -68,7 +68,7 @@ const listas = todos('[data-lista]').map((el) => ({
 }));
 /** Com espaço, a agenda rola dentro da própria coluna e dispensa os botões. */
 const cabeRolagem = matchMedia('(min-width: 700px)');
-const recolhidos = new Set(todos('[data-recolhido]').map((b) => b.dataset.temaBotao));
+const recolhidos = new Set(todos('[data-tema-botao][data-recolhido]').map((b) => b.dataset.temaBotao));
 
 /** Primeiro e último dia escolhidos na agenda. */
 function intervalo(): [string, string] {
@@ -107,10 +107,11 @@ const tipos: Record<string, (el: HTMLElement) => boolean> = {
 
   noticia: (el) => {
     const { dataset: d } = el;
+    if (!passaNoticia(el)) return false;
+    // Na faixa filtrada por épico, o épico manda; nas outras, o tema.
+    if (d.grupo) return passaEpico(d);
     const tema = escolha.temaDaNoticia[d.eixo!] ?? '';
-    // Com um épico escolhido, o recolhido também vale: o alerta de chuva é Clima.
-    const recolhe = !tema && !escolha.epico[d.eixo!] && recolhidos.has(d.tema);
-    return passaNoticia(el) && passaEpico(d) && (tema ? d.tema === tema : !recolhe);
+    return tema ? d.tema === tema : !recolhidos.has(d.tema);
   },
 };
 
@@ -162,11 +163,20 @@ export const assuntoEscolhido = () => escolha.assunto;
 
 const tem = (lista: string | undefined, id: string) => (lista ?? '').split('|').includes(id);
 
+/**
+ * Sem escolha, só o que tem épico ("Tudo").
+ * "_outros", "_ocorrencias" e "_famosos" são os grupos recolhidos. Um épico pega o que o
+ * cita, mesmo recolhido: o alerta de chuva, que vem com os crimes, é Clima.
+ */
 const passaEpico = (d: DOMStringMap) => {
-  const epico = escolha.epico[d.eixo!];
+  const epico = escolha.epico[d.eixo!] ?? '';
   const subtema = escolha.subtema[d.eixo!];
-  return !epico || (tem(d.epicos, epico) && (!subtema || tem(d.subtemas, subtema)));
+  if (!epico) return d.grupo === 'epico';
+  if (epico.startsWith('_')) return d.grupo === epico.slice(1);
+  return tem(d.epicos, epico) && (!subtema || tem(d.subtemas, subtema));
 };
+const contaNoEpico = (d: DOMStringMap, id: string) =>
+  !id ? d.grupo === 'epico' : id.startsWith('_') ? d.grupo === id.slice(1) : tem(d.epicos, id);
 
 const doTipo = (tipo: string) =>
   listas.flatMap((l) => l.itens).filter((i) => i.el.dataset.item === tipo);
@@ -370,9 +380,9 @@ function contarEpicos(noticias: Entrada[]) {
     );
     for (const botao of todos('button', grupo)) {
       const id = botao.dataset.epicoBotao!;
-      const n = aqui.filter((i) => tem(i.el.dataset.epicos, id)).length;
+      const n = aqui.filter((i) => contaNoEpico(i.el.dataset, id)).length;
       pegar('b', botao).textContent = String(n);
-      botao.hidden = n === 0 && escolha.epico[eixo] !== id;
+      botao.hidden = n === 0 && id !== '' && (escolha.epico[eixo] ?? '') !== id;
     }
     for (const linha of deSubtemas.filter((l) => l.dataset.subtemasDe === eixo)) {
       linha.hidden = linha.dataset.doEpico !== escolha.epico[eixo];
@@ -391,7 +401,7 @@ function escolherEpico(eixo: string, epico: string, subtema = '') {
   escolha.epico[eixo] = epico;
   escolha.subtema[eixo] = subtema;
   for (const grupo of deEpico.filter((g) => g.dataset.epicosDe === eixo)) {
-    marcar(todos('button', grupo), (b) => epico !== '' && b.dataset.epicoBotao === epico);
+    marcar(todos('button', grupo), (b) => b.dataset.epicoBotao === epico);
   }
   for (const linha of deSubtemas.filter((l) => l.dataset.subtemasDe === eixo)) {
     marcar(todos('button', linha), (b) => subtema !== '' && b.dataset.subtemaBotao === subtema);
@@ -399,7 +409,7 @@ function escolherEpico(eixo: string, epico: string, subtema = '') {
 }
 
 function esquecerEpicos() {
-  for (const eixo of Object.keys(escolha.epico)) escolherEpico(eixo, '');
+  for (const grupo of deEpico) escolherEpico(grupo.dataset.epicosDe!, '');
 }
 
 // Cultura: calendário -----------------------------------------------------------------------
@@ -518,6 +528,7 @@ interface Antiga extends Record<'titulo' | 'linha_fina' | 'url' | 'fonte' | 'dat
   imagem: Imagem | null;
   epicos?: string;
   subtemas?: string;
+  grupo?: string;
   n: number;
 }
 
@@ -538,6 +549,8 @@ async function buscarAntigas() {
         lugar: n.lugar, tema: n.tema, fonte: n.fonte, idioma: n.idioma, ms: String(Date.parse(n.data)),
         n: String(n.n), epicos: n.epicos ?? '', subtemas: n.subtemas ?? '',
       });
+      // Só a faixa filtrada por épico usa o grupo; nas outras, o tema decide.
+      if (modelo.dataset.grupo !== undefined) li.dataset.grupo = n.grupo ?? 'outros';
       li.querySelector('.marcas-epico')?.replaceChildren();
       const link = pegar<HTMLAnchorElement>('a', li);
       link.href = n.url;
