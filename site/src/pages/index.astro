@@ -96,12 +96,18 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     </header>
 
     <div class="capa">
+      <!-- O sol vem antes da serra: perto do horizonte, ele some atrás dela. -->
+      <button type="button" class="astro" id="astro" aria-describedby="balao-do-ceu" hidden>
+        <svg class="de-noite" viewBox="0 0 24 24" aria-hidden="true"><path></path></svg>
+        <svg class="de-dia" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path
+            d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"
+          ></path>
+        </svg>
+      </button>
       <Serra />
-      <svg class="lua-da-serra" id="lua-da-serra" viewBox="0 0 24 24" role="img">
-        <title></title>
-        <circle cx="12" cy="12" r="8"></circle>
-        <path></path>
-      </svg>
+      <div class="balao-do-ceu" id="balao-do-ceu" role="tooltip" hidden></div>
       <div class="capa-texto">
         <h1>Radar Cívico</h1>
         <p class="subtitulo">Saia do scroll e ocupe o mundo</p>
@@ -308,7 +314,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
 
     <script src="../scripts/navegacao.ts"></script>
     <script src="../scripts/aparencia.ts"></script>
-    <script src="../scripts/lua.ts"></script>
+    <script src="../scripts/ceu.ts"></script>
     <script src="../scripts/citacao.ts"></script>
   </body>
 </html>

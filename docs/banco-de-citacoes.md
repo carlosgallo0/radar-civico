@@ -202,3 +202,17 @@ Todas conferidas em 12/12/2026. Os clássicos foram conferidos no texto (Latin L
 | A atenção é a forma mais rara e mais pura de generosidade. | Simone Weil | Carta a Joë Bousquet, 1942 |
 | A riqueza de informação cria uma pobreza de atenção. | Herbert Simon | "Designing Organizations for an Information-Rich World", 1971 |
 | Estamos no meio de uma ruptura, não de uma transição. | Mark Carney | Discurso em Davos, 20/01/2026 |
+
+## 5. Para crescer
+
+Ideias para depois, da mais simples à mais trabalhosa. Nenhuma custa tokens.
+
+1. **Chegar a 60 frases** (um mês sem repetir), equilibrando as lentes: hoje são 8 clássicos e 3 modernos, e nenhum brasileiro. Prioridade: Rui Barbosa e Nabuco (domínio público), discursos oficiais e textos de licença aberta.
+2. **Frase com data**: no dia certo, a frase do dia tem prioridade sobre o sorteio. Exemplos: 10/12, Declaração Universal dos Direitos Humanos; 13/5, Nabuco; 21/4, Tiradentes; o aniversário de BH em 12/12; nascimento e morte dos autores.
+3. **Frase que combina com a faixa aberta**: cada frase leva eixo e épico, e a capa escolhe entre as do eixo que a pessoa abriu.
+4. **Da frase para a ação**: uma linha curta embaixo ligando a frase a um item do próprio Radar (Péricles → a próxima audiência pública; Weil → um evento cultural de hoje). É o "ocupe o mundo" na prática.
+5. **Página com todas as frases**, com o original e a fonte, por transparência.
+6. **Sugestões de visitantes**, pelo botão de sugestões: chegam com autor e obra, e o dono confere antes de entrar.
+7. **Uma pergunta no lugar da frase**, de vez em quando: "O que depende de você no seu bairro esta semana?"
+
+**Cuidados**: nada de políticos com mandato ou candidatos, e nenhum vivo da política local: frase de capa vira propaganda. Autor vivo, só com trecho curto. E o mesmo teste de autoria para todas.
