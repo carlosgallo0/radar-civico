@@ -402,6 +402,43 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: trata_brasil
+    nome: Instituto Trata Brasil
+    url: https://tratabrasil.org.br
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: >-
+      RSS (10 últimas) de estudos e notícias sobre saneamento. Mantido por empresas do setor,
+      defende o investimento privado: entra junto da ABES, pelo equilíbrio. robots.txt libera; a
+      política do site não restringe links. Ligada em 13/12/2026 (docs/fontes_ideias.md).
+    feeds: [https://tratabrasil.org.br/feed/]
+    max_dias_sem_novidade: 45
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: abes
+    nome: ABES (Associação Brasileira de Engenharia Sanitária e Ambiental)
+    url: https://abes-dn.org.br
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: >-
+      RSS (10 últimas). Associação técnica do saneamento; contraponto à Trata Brasil. robots.txt
+      libera; o site não publica termos de uso. Sem linha fina: o feed põe nela um pedaço do texto.
+      Ligada em 13/12/2026 (docs/fontes_ideias.md).
+    feeds: [https://abes-dn.org.br/feed/]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 45
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
   - id: reporter_brasil
     nome: Repórter Brasil
     url: https://reporterbrasil.org.br
