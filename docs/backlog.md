@@ -44,7 +44,7 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 
 **B. Navegação por épicos**
 
-- [ ] **B4.** Mapa do todo: os 5 épicos como cartões, com volume e "temperatura" da semana
+- [ ] **B4.** Mapa do todo: os 5 épicos como cartões, com volume e "temperatura" da semana. Opções de desenho (épico acima do eixo, átomo, tear) em [visual](epicos/visual.md)
 - [ ] **B5.** Ficha de épico no site: pergunta-guia, subtemas, indicadores-âncora, notícias, referências, casos
 - [ ] **B6.** Trilho lateral com dots (o "trilho de navegação" da reestruturação, acima): um por capítulo, prévia ao passar o mouse, o dot ativo acompanha a rolagem
 - [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo)
@@ -59,8 +59,9 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 - [ ] **Avisos do INMET para BH**: alerta de chuva, calor e vento valendo, com grau de perigo (conector pequeno)
 - [ ] **C10.** Conectores das fontes de referência, começando por ONU-Habitat, OCDE, BID, Ipea, FJP e Trata Brasil
 - [ ] **C11.** Pipeline de classificação e resumo em português (o resumo usa IA: espera a chave)
-- [ ] **C12.** Capítulo Referências na faixa Economia, espaço e vida, depois nas outras
-- [ ] **C13.** Biblioteca de casos com o seed: Sobral, Fortaleza, Bogotá, Viena, Medellín, Barcelona, Estado de SP, C40 Cool Cities
+- [x] **C12, primeira fase.** "Cidades que resolvem": repertório de casos abaixo das notícias da Economia, seguindo o filtro de épico ([plano](epicos/casos.md))
+- [ ] **C12.** Capítulo Referências na faixa Economia, espaço e vida (estudos e relatórios), depois nas outras
+- [ ] **C13.** Biblioteca de casos com o seed: Sobral, Fortaleza, Bogotá, Viena, Medellín, Barcelona, Estado de SP, C40 Cool Cities. Feitos em 13/12/2026, com outros dez, em [`casos.yaml`](casos.yaml); faltam Estado de SP e C40 ([plano](epicos/casos.md#pendente))
 - [ ] **C14.** Destaque semanal de leituras por épico. Fim da fila: a edição semanal não é prioridade
 
 **D. Filosofia aplicada**
