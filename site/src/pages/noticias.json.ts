@@ -1,4 +1,4 @@
-import { antigas, nomeDaFonte, posicaoDa, quando } from '../lib/dados';
+import { antigas, idsDosEpicos, idsDosSubtemas, nomeDaFonte, posicaoDa, quando } from '../lib/dados';
 import { imagemDaNoticia } from '../lib/fotos';
 
 /** Notícias com mais de uma semana, já no formato que a página mostra. */
@@ -16,6 +16,8 @@ export const GET = () =>
         eixo: n.eixo,
         tema: n.tema,
         idioma: n.idioma,
+        epicos: idsDosEpicos(n),
+        subtemas: idsDosSubtemas(n),
         nome: nomeDaFonte(n.fonte),
         quando: quando(n.data),
         imagem: imagemDaNoticia(n),

@@ -79,6 +79,12 @@ def ler(caminho: Path = TAXONOMIA) -> Taxonomia:
     return Taxonomia(eixos=dados["eixos"], epicos=dados["epicos"], subtemas=subtemas)
 
 
+# Fofoca não ganha épico. Crime e acidente também não, porque o boletim policial não é política
+# pública; a exceção é o tempo: alerta de chuva e calor é Clima (ADR 0013).
+SEM_EPICO = {"famosos"}
+SO_SANEAMENTO_E_CLIMA = {"ocorrencias"}
+
+
 @cache
 def taxonomia() -> Taxonomia:
     return ler()
@@ -106,3 +112,27 @@ def marcar(titulo: str, linha_fina: str | None = None, tax: Taxonomia | None = N
         epico["peso"] = max(epico["peso"], peso)
         epico["subtemas"][sub.id] = peso
     return list(achados.values())
+
+
+def da_noticia(titulo: str, linha_fina: str | None, tema: str) -> list[dict]:
+    """Os épicos de uma notícia, respeitando os temas que não ganham épico."""
+    if tema in SEM_EPICO:
+        return []
+    marcados = marcar(titulo, linha_fina)
+    if tema in SO_SANEAMENTO_E_CLIMA:
+        return [e for e in marcados if e["epico"] == "saneamento_clima"]
+    return marcados
+
+
+def para_o_site(tax: Taxonomia | None = None) -> list[dict[str, Any]]:
+    """Nomes, perguntas e subtemas, na ordem de exibição: o site não lê o YAML."""
+    tax = tax or taxonomia()
+    return [
+        {
+            "id": e["id"],
+            "nome": e["nome"],
+            "pergunta": " ".join(e["pergunta"].split()),
+            "subtemas": [{"id": s["id"], "nome": s["nome"]} for s in e["subtemas"]],
+        }
+        for e in tax.epicos
+    ]

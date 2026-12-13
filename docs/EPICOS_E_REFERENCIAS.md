@@ -2,6 +2,8 @@
 
 Briefing para o Claude Code · dezembro de 2026
 
+> **Atualizado em 12/12/2026.** O dono decidiu as pontas da seção 8 e mudou alguns subtemas: Saúde foi para Vida longa, "Aprendizado e attensity" virou "Aprendizado e atenção" e Orçamento e gestão ganhou Conjuntura. Vale o que está na [ADR 0013](decisoes/0013-pontas-dos-epicos.md) e em [`taxonomia.yaml`](taxonomia.yaml).
+
 ---
 
 ## 0. Como usar este arquivo

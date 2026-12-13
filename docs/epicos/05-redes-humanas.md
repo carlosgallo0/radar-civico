@@ -8,10 +8,12 @@ Fonte de verdade: [briefing dos épicos](../EPICOS_E_REFERENCIAS.md#épico-5--re
 
 | Subtema | O que cobre |
 | --- | --- |
-| Ocupar a cidade (provisório) | Cultura, rua, praça, fachadas ativas, eventos gratuitos, forró e dança |
-| Aprendizado e attensity | Educação, alfabetização, aprender ao longo da vida, proteger a atenção num mundo de telas e IA |
-| Vida longa | Envelhecimento, cuidado, cidade amiga da pessoa idosa |
+| Ocupar a cidade | Cultura, rua, praça, fachadas ativas, eventos gratuitos, forró e dança |
+| Aprendizado e atenção | Educação, alfabetização, aprender ao longo da vida, proteger a atenção num mundo de telas e IA |
+| Vida longa | Saúde e longevidade: atenção primária, filas, saúde ligada ao território, envelhecimento, cuidado, cidade amiga da pessoa idosa |
 | Convivência | Redes de vizinhança, associações de bairro, solidão, confiança |
+
+**Atenção.** A ideia vem do livro *Attensity! A Manifesto of the Attention Liberation Movement* (The Friends of Attention, Penguin, 2026): a atenção humana está sendo extraída por empresas de tecnologia e precisa de defesa coletiva, não só de força de vontade. No site, o subtema se chama "Aprendizado e atenção".
 
 ## Por que importa
 
@@ -30,12 +32,9 @@ Inep (Ideb, alfabetização), Censo 2022, agenda cultural coletada pelo próprio
 
 - A agenda cultural (eventos grátis, casas de cultura, cinema) é o dado próprio de "Ocupar a cidade". Por enquanto só as notícias e as leis recebem épico; os eventos entram quando o átomo tiver o esqueleto comum.
 - Tema "educação" no eixo Economia, espaço e vida.
-- "Mudança de atenção e cognição", que estava solta no rascunho do dono, entra aqui, em Aprendizado e attensity (o mapa de ideias sugeria IA e trabalho; vale o briefing).
+- "Mudança de atenção e cognição", que estava solta no rascunho do dono, entra aqui, em Aprendizado e atenção (o mapa de ideias sugeria IA e trabalho; vale o briefing).
 - "Bairros: associações de bairro" estava no backlog do eixo Economia e passa para Convivência.
 
-## Pontas em aberto
+## Decidido
 
-- "Ocupar a cidade" fica aqui ou migra para Direito à cidade.
-- Confirmar o termo "attensity" e a referência do livro (*Attensity!*, coletivo Friends of Attention).
-
-Ver [ideias em aberto](../ideias-em-aberto.md).
+"Ocupar a cidade" fica aqui; a saúde entrou em Vida longa, que manteve o nome; o subtema de atenção se chama "Aprendizado e atenção" ([ADR 0013](../decisoes/0013-pontas-dos-epicos.md)).

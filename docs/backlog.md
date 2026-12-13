@@ -48,11 +48,14 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 - [ ] **B5.** Ficha de épico no site: pergunta-guia, subtemas, indicadores-âncora, notícias, referências, casos
 - [ ] **B6.** Trilho lateral com dots (o "trilho de navegação" da reestruturação, acima): um por capítulo, prévia ao passar o mouse, o dot ativo acompanha a rolagem
 - [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo)
-- [ ] **B8.** Menus dos eixos com os épicos relacionados; chips de subtema; "ver também" entre épico, eixo e bairro
-- [ ] **B9.** Iconografia dos 5 épicos (sugestões na taxonomia; Saneamento puxa para água e esgoto)
+- [x] **B8, primeira fase.** Filtro de épico e subtemas na faixa de Economia, somado à linha de temas ([plano](epicos/filtros.md))
+- [ ] **B8, segunda fase.** A linha de épicos substitui a de temas na Economia (espera o ok do dono); depois, menus dos eixos com os épicos e "ver também" entre épico, eixo e bairro
+- [x] **B9.** Iconografia dos 5 épicos: casa, gota, engrenagem, cofre e duas pessoas, no filtro e nos cartões
 
 **C. Referências**
 
+- [x] **Fontes para os épicos fracos** (12/12/2026): editorias de Saúde, Educação e Meio ambiente da Agência Brasil e nove temas da Prefeitura (`pbh_temas`). Outras esperam a escolha do dono em [ideias de fontes](fontes_ideias.md#para-os-épicos-12122026)
+- [ ] **Avisos do INMET para BH**: alerta de chuva, calor e vento valendo, com grau de perigo (conector pequeno)
 - [ ] **C10.** Conectores das fontes de referência, começando por ONU-Habitat, OCDE, BID, Ipea, FJP e Trata Brasil
 - [ ] **C11.** Pipeline de classificação e resumo em português (o resumo usa IA: espera a chave)
 - [ ] **C12.** Capítulo Referências na faixa Economia, espaço e vida, depois nas outras
@@ -68,7 +71,7 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 
 **E. Orçamento e gestão**
 
-- [ ] **E19.** "Sua parte da dívida": por esfera e consolidado, com método, série histórica e juros por habitante. O método é ponta em aberto
+- [ ] **E19.** "Sua parte da dívida": por esfera e consolidado, bruta e líquida lado a lado, sem dupla contagem ([ADR 0013](decisoes/0013-pontas-dos-epicos.md)), com série histórica e juros por habitante
 - [ ] **E20.** Painel de finanças das famílias: endividamento e custo de vida
 
 **F. Indicadores e benchmarks**

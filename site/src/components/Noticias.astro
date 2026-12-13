@@ -2,8 +2,12 @@
 import MaisMenos from './MaisMenos.astro';
 import Faixa from './Faixa.astro';
 import Foto from './Foto.astro';
+import IconeEpico from './IconeEpico.astro';
 import { imagemDaNoticia } from '../lib/fotos';
-import { nomeDaFonte, posicaoDa, quando, recolhidos, temas, type Eixo, type Noticia } from '../lib/dados';
+import {
+  epicos, idsDosEpicos, idsDosSubtemas, nomeDaFonte, nomeDoEpico, posicaoDa, quando, recolhidos,
+  temas, type Eixo, type Noticia,
+} from '../lib/dados';
 
 interface Props {
   noticias: Noticia[];
@@ -11,6 +15,8 @@ interface Props {
   mostrar?: number;
 }
 const { noticias, eixo, mostrar = 13 } = Astro.props;
+// Primeiro passo dos filtros por épico, só na faixa de Economia (docs/epicos/filtros.md).
+const comEpicos = eixo === 'economia' && epicos.length > 0;
 const id = `lista-${eixo}`;
 const doEixo = Object.entries(temas).filter(([t]) => noticias.some((n) => n.tema === t));
 const iniciais = new Set(
@@ -22,6 +28,36 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
 
 <div class="lista noticias" data-lista data-mostrar={mostrar} id={id}>
   <h3>Notícias <span class="conta" data-conta={id}></span></h3>
+  {
+    comEpicos && (
+      <div class="botoes epicos" role="group" aria-label="Épico das notícias" data-epicos-de={eixo}>
+        {epicos.map((e) => (
+          <button type="button" data-epico-botao={e.id} aria-pressed="false" title={e.pergunta}>
+            <IconeEpico epico={e.id} /> {e.nome} <b />
+          </button>
+        ))}
+      </div>
+    )
+  }
+  {
+    comEpicos &&
+      epicos.map((e) => (
+        <div
+          class="botoes subtemas"
+          role="group"
+          aria-label={`Subtemas de ${e.nome}`}
+          data-subtemas-de={eixo}
+          data-do-epico={e.id}
+          hidden
+        >
+          {e.subtemas.map((s) => (
+            <button type="button" data-subtema-botao={s.id} aria-pressed="false">
+              {s.nome} <b />
+            </button>
+          ))}
+        </div>
+      ))
+  }
   <div class="botoes" role="group" aria-label="Tema das notícias" data-temas-de={eixo}>
     <button type="button" data-tema-botao="" aria-pressed="true">Tudo</button>
     {
@@ -45,6 +81,8 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
           data-eixo={eixo}
           data-lugar={n.lugar}
           data-tema={n.tema}
+          data-epicos={idsDosEpicos(n)}
+          data-subtemas={idsDosSubtemas(n)}
           data-fonte={n.fonte}
           data-idioma={n.idioma}
           data-ms={Date.parse(n.data)}
@@ -60,6 +98,11 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
           {n.linha_fina && <p>{n.linha_fina}</p>}
           <small>
             <b>{nomeDaFonte(n.fonte)}</b> <time datetime={n.data}>{quando(n.data)}</time>
+            <span class="marcas-epico">
+              {(n.epicos ?? [])
+                .filter((e) => e.peso === 1)
+                .map((e) => <IconeEpico epico={e.epico} titulo={nomeDoEpico(e.epico)} />)}
+            </span>
           </small>
         </li>
       ))

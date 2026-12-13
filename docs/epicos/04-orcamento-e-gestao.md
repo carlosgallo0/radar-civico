@@ -10,7 +10,8 @@ Fonte de verdade: [briefing dos épicos](../EPICOS_E_REFERENCIAS.md#épico-4--or
 | --- | --- |
 | Finanças públicas | Orçamento, dívida, receita, gastos obrigatórios, quanto custa cada política |
 | Finanças privadas | Endividamento das famílias, custo de vida, renda disponível. "O bolso e o cofre" |
-| Máquina pública (nome provisório) | Quem faz o quê entre União, estado e município; quanto custa a estrutura; metrópole e consórcios; dados e IA no governo |
+| Máquina pública | Quem faz o quê entre União, estado e município; quanto custa a estrutura; metrópole e consórcios; dados e IA no governo |
+| Conjuntura | Dólar, Bolsa, PIB, agro, comércio exterior: o bolso e o cofre do país |
 
 ## Funcionalidade-âncora: "Sua parte da dívida"
 
@@ -21,7 +22,7 @@ A dívida pública por habitante de BH, por esfera (União, estado, município) 
 - Evolução no tempo e custo de juros por habitante.
 - Ao lado, o que o dinheiro financiou e o que a literatura diz sobre dívida, crescimento e gasto social, com os dois lados.
 
-O método final (bruta ou líquida, regra de consolidação) é ponta em aberto: [ideias em aberto](../ideias-em-aberto.md).
+**Método decidido** ([ADR 0013](../decisoes/0013-pontas-dos-epicos.md)): dívida bruta e líquida lado a lado, em cada esfera e no consolidado; o consolidado desconta o que Minas e BH devem à União.
 
 ## Dados
 

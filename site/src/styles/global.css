@@ -2099,3 +2099,28 @@ i.lei {
     scroll-behavior: auto;
   }
 }
+
+/* Épicos: ícone, filtro e subtemas ------------------------------------------------------- */
+.icone-epico {
+  flex: none;
+  vertical-align: -3px;
+}
+.botoes.epicos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.botoes.subtemas {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 2px solid var(--tom);
+}
+.marcas-epico {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 6px;
+  color: var(--fraca);
+}
+.marcas-epico:empty {
+  display: none;
+}
