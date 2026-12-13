@@ -2124,3 +2124,56 @@ i.lei {
 .marcas-epico:empty {
   display: none;
 }
+
+/* Cidades que resolvem: o repertório abaixo das notícias da Economia. */
+.casos {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 2px solid var(--linha);
+}
+.casos ul {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.casos li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+.casos li p {
+  margin: 0;
+}
+.casos .onde {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: var(--tom);
+  font-size: 14px;
+}
+.casos .onde span {
+  color: var(--fraca);
+}
+.casos .onde b {
+  color: var(--tom);
+}
+.casos .problema {
+  color: var(--fraca);
+  font-size: 15px;
+}
+.casos .problema span {
+  font-weight: 600;
+}
+.casos li a {
+  margin-top: auto;
+  font-size: 14px;
+  color: var(--tom);
+}

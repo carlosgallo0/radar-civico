@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Agenda from '../components/Agenda.astro';
+import Casos from '../components/Casos.astro';
 import Contas from '../components/Contas.astro';
 import Emendas from '../components/Emendas.astro';
 import EmAlta from '../components/EmAlta.astro';
@@ -233,6 +234,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                 As fontes oficiais, como a Casa Branca e a CGTN, contam a versão de cada governo.
               </p>}
               <Noticias eixo={e.id} noticias={doEixo(e.id)} />
+              {e.id === 'economia' && <Casos />}
             </div>
           </section>
         ))
