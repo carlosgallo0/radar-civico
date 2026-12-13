@@ -2,7 +2,7 @@
 
 Radar de 2026-12-12T15:20: 1455 itens (1185 notícias e 270 projetos e leis). Ficam de fora famosos, homenagens, crimes e acidentes; o tempo (chuva, calor) conta para Saneamento e clima.
 
-**Com ao menos um épico:** 834 (57%). **Sem épico:** 621 (43%).
+**Com ao menos um épico:** 852 (59%). **Sem épico:** 603 (41%).
 
 ## Por épico
 
@@ -10,56 +10,56 @@ Pelo título conta peso 1; só pela linha fina, peso 0,5.
 
 | Épico | Pelo título | Só linha fina | Total | % dos itens | Aviso |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Direito à cidade | 156 | 25 | 181 | 12% |  |
+| Direito à cidade | 157 | 26 | 183 | 13% |  |
 | Saneamento e clima | 71 | 25 | 96 | 7% |  |
-| IA e trabalho | 220 | 50 | 270 | 19% |  |
-| Orçamento e gestão | 238 | 38 | 276 | 19% |  |
-| Redes humanas | 161 | 48 | 209 | 14% |  |
+| IA e trabalho | 232 | 53 | 285 | 20% |  |
+| Orçamento e gestão | 253 | 37 | 290 | 20% |  |
+| Redes humanas | 165 | 47 | 212 | 15% |  |
 
 ## Por subtema
 
 | Épico | Subtema | Pelo título | Só linha fina |
 | --- | --- | ---: | ---: |
-| Direito à cidade | Moradia | 16 | 4 |
+| Direito à cidade | Moradia | 17 | 5 |
 | Direito à cidade | Mobilidade | 103 | 9 |
 | Direito à cidade | Segurança | 40 | 13 |
 | Saneamento e clima | Saneamento | 10 | 3 |
 | Saneamento e clima | Clima | 61 | 23 |
-| IA e trabalho | IA e disrupções do trabalho | 39 | 13 |
-| IA e trabalho | Emprego e renda | 113 | 10 |
-| IA e trabalho | Empresas e investimentos | 72 | 36 |
-| Orçamento e gestão | Finanças públicas | 140 | 23 |
-| Orçamento e gestão | Finanças privadas | 60 | 12 |
-| Orçamento e gestão | Máquina pública | 36 | 7 |
-| Orçamento e gestão | Conjuntura | 34 | 10 |
-| Redes humanas | Ocupar a cidade | 47 | 20 |
-| Redes humanas | Aprendizado e atenção | 62 | 20 |
-| Redes humanas | Vida longa | 49 | 10 |
+| IA e trabalho | IA e disrupções do trabalho | 41 | 13 |
+| IA e trabalho | Emprego e renda | 116 | 12 |
+| IA e trabalho | Empresas e investimentos | 87 | 40 |
+| Orçamento e gestão | Finanças públicas | 145 | 20 |
+| Orçamento e gestão | Finanças privadas | 63 | 12 |
+| Orçamento e gestão | Máquina pública | 38 | 8 |
+| Orçamento e gestão | Conjuntura | 42 | 11 |
+| Redes humanas | Ocupar a cidade | 48 | 19 |
+| Redes humanas | Aprendizado e atenção | 64 | 20 |
+| Redes humanas | Vida longa | 50 | 10 |
 | Redes humanas | Convivência | 4 | 6 |
 
 ## Épico × eixo
 
 | Épico | politica | economia | cultura |
 | --- | ---: | ---: | ---: |
-| Direito à cidade | 63 | 115 | 3 |
+| Direito à cidade | 63 | 117 | 3 |
 | Saneamento e clima | 29 | 65 | 2 |
-| IA e trabalho | 91 | 174 | 5 |
-| Orçamento e gestão | 173 | 101 | 2 |
-| Redes humanas | 95 | 69 | 45 |
+| IA e trabalho | 94 | 186 | 5 |
+| Orçamento e gestão | 176 | 112 | 2 |
+| Redes humanas | 95 | 72 | 45 |
 
 ## Épico × instância
 
 | Épico | bh | mg | br | mundo |
 | --- | ---: | ---: | ---: | ---: |
-| Direito à cidade | 73 | 43 | 59 | 6 |
+| Direito à cidade | 73 | 44 | 60 | 6 |
 | Saneamento e clima | 37 | 25 | 23 | 11 |
-| IA e trabalho | 67 | 61 | 129 | 13 |
-| Orçamento e gestão | 12 | 62 | 196 | 6 |
-| Redes humanas | 52 | 59 | 70 | 28 |
+| IA e trabalho | 67 | 69 | 136 | 13 |
+| Orçamento e gestão | 13 | 68 | 202 | 7 |
+| Redes humanas | 52 | 59 | 73 | 28 |
 
 ## Sem épico
 
-Por instância: bh 66, mg 111, br 262, mundo 182.
+Por instância: bh 65, mg 104, br 252, mundo 182.
 Épico não precisa cobrir tudo: política partidária e o Mundo ficam de fora com frequência.
 
 Amostra (até 20, de BH+, Minas e Brasil):
@@ -76,7 +76,6 @@ Amostra (até 20, de BH+, Minas e Brasil):
 - mg · notícia · Rocha se parte e 120 pessoas precisam evacuar prédio em Juiz de Fora
 - br · notícia · Flávio e Eduardo defendem a Valdemar posição ideológica do PL e pedem função de comando no partido
 - br · notícia · Primeira fábrica de tratores da agricultura familiar ficará em Maricá
-- br · notícia · Bancos ficam abertos nos dias 24 e 31 de dezembro, vésperas de Natal e Ano-Novo?
 - br · notícia · Flávio e Eduardo Bolsonaro encontram Valdemar nos EUA e pedem comando no PL
 - br · notícia · José Sarney é internado em São Luís para tratar infecção
 - br · notícia · Ferroviária e Fluminense decidem título da Copinha F Petrobras
@@ -84,3 +83,4 @@ Amostra (até 20, de BH+, Minas e Brasil):
 - br · notícia · Lições da Eurásia no G20
 - br · notícia · Lucro privado, prejuízo público: energia em São Paulo e Porto Alegre
 - br · notícia · Qual é o seu estilo de Ceia de Natal?
+- bh · notícia · Antes do asfalto, Belo Horizonte contava com neblina, pinguelas e 14 rios

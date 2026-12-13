@@ -10,16 +10,16 @@ Plano de 12/12/2026 para trocar os filtros de tema da faixa Economia, espaço e 
 - Com um épico escolhido, o que estava recolhido também aparece: o alerta da Defesa Civil está em "Crimes, acidentes e tempo", mas é Clima.
 - A linha de temas antiga continua embaixo, e os dois filtros se somam. "Outros" passou a ser recolhido, como você pediu.
 
-## Fase 2: a proposta (espera o seu ok)
+## Fase 2: feita em 13/12/2026
 
-A linha de temas some, e a de épicos assume o lugar dela:
+Aprovada pelo dono. A linha de temas sumiu da faixa de Economia, e a de épicos assumiu o lugar dela. A versão anterior ficou na etiqueta `site-v1.7` e continua no ar em <https://da614874.radar-civico-bkk.pages.dev>.
 
 ```
 [Tudo] [⌂ Direito à cidade] [💧 Saneamento e clima] [⚙ IA e trabalho] [▣ Orçamento e gestão] [⚇ Redes humanas] [Outros] [Crimes e acidentes] [Famosos]
         └ Moradia · Mobilidade · Segurança          (abre ao escolher um épico)
 ```
 
-Os três últimos ficam recolhidos (borda tracejada) e só entram em "Tudo" quando escolhidos.
+Os três últimos ficam recolhidos (borda tracejada) e só aparecem quando escolhidos. "Tudo" mostra o que tem épico. Um épico mostra tudo o que o cita, até o recolhido: o alerta de chuva, que vem com os crimes, aparece em Saneamento e clima. Na prática, "Crimes e acidentes" e "Famosos" continuam com o nome antigo do tema ("Crimes, acidentes e tempo", "Famosos").
 
 ### Para onde vai cada tema de hoje
 
@@ -37,9 +37,9 @@ Os três últimos ficam recolhidos (borda tracejada) e só entram em "Tudo" quan
 
 ### O que fica de fora e como tratar
 
-Fora as notícias recolhidas, **74 de cerca de 390 (19%)** não caem em nenhum épico. São de quatro tipos:
+Fora as notícias recolhidas, **74 de cerca de 390 (19%)** não caíam em nenhum épico. Depois de ajustar as palavras (logística, layoff, biometano, câmeras de segurança, Enade e outras), são **57 (15%)**, e vão para "Outros". São de quatro tipos:
 
-1. **Negócios que as palavras não pegam** ("Cosan vende 10% da Rumo", "Baby Gym expande em Minas"). Tratamento: ajustar as palavras de Empresas e investimentos, medindo com `pipeline.cobertura`. É o grosso dos 51 de "Economia".
+1. **Negócios que as palavras não pegam** ("Argo X estreia a quinta família de compactos da Fiat", prêmios de entidades empresariais). Tratamento: seguir ajustando as palavras de Empresas e investimentos, medindo com `pipeline.cobertura`, até o Haiku entrar.
 2. **Obras sem cidade** (linhas de transmissão, reparos em rodovias). Vão para "Outros". Se o dono quiser, viram Máquina pública ("o dinheiro vira resultado?").
 3. **Esporte, loteria e curiosidades.** Ficam em "Outros", recolhido, como decidido.
 4. **Memória e identidade de BH** ("BH 129 anos: o arraial muito antes da capital"). Hoje vão para "Outros". Um subtema "Memória da cidade" em Redes humanas resolveria, mas muda o épico: só com o seu ok.

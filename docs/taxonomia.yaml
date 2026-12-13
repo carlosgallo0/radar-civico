@@ -93,7 +93,8 @@ epicos:
           aglomerado, vila viva, casa própria, financiamento imobiliário, apartamento*,
           metro quadrado, lançamento* residencia*, moradores de rua, morador de rua,
           população em situação de rua, plano diretor, urbanismo, organização urbana,
-          perda de moradores, diagnóstico habitacional, política habitacional]
+          perda de moradores, diagnóstico habitacional, política habitacional, galpões, residencial,
+          residenciais]
         siglas: [MCMV, Urbel, Cohab]
         exemplos: []
       - id: mobilidade
@@ -113,7 +114,8 @@ epicos:
         palavras: [homicídio*, violência, criminalidade, segurança pública, feminicídio*, maioridade penal,
           guarda municipal, atlas da violência, letalidade, sensação de segurança, facção, facções,
           crime organizado, armas de fogo, desarmamento, câmeras corporais, sistema prisional,
-          presídio*, polícia militar, polícia civil, policiamento]
+          presídio*, polícia militar, polícia civil, policiamento, câmeras de segurança,
+          videomonitoramento, câmeras nas ruas]
         siglas: [FBSP, Sejusp]
         exemplos:
           - Entenda o que muda com a PEC que reduz a maioridade penal
@@ -157,7 +159,8 @@ epicos:
         descricao: Automação, novos modelos de trabalho, plataformas, requalificação, IA no setor público.
         palavras: [inteligência artificial, automação, automatiza*, robô*, robótica, algoritmo*,
           plataforma digital, plataformas digitais, motorista* de aplicativo, entregador*,
-          trabalho por aplicativo, requalificação, big tech*, chatbot*, data center*]
+          trabalho por aplicativo, requalificação, big tech*, chatbot*, data center*, delivery,
+          veículo autônomo, veículos autônomos]
         siglas: [IA, IAs, AI, ChatGPT, OpenAI, Anthropic, Nvidia, Uber, iFood]
         exemplos:
           - Alerta sobre os riscos da IA
@@ -168,7 +171,7 @@ epicos:
           informalidade, trabalhador*, trabalhadora*, greve*, sindicato*, pejotização, escala 6x1,
           escala 5x2, salarial, abono salarial, trabalho escravo, trabalho forçado, bolsa família,
           transferência de renda, qualificação profissional,
-          vagas de trabalho, vagas formais, demissão, demissões]
+          vagas de trabalho, vagas formais, demissão, demissões, layoff, funcionários]
         siglas: [Caged, CLT, RAIS, PNAD, Pnad]
         exemplos:
           - Mercado de trabalho perde dinamismo e mantém desafio da qualidade do emprego
@@ -179,8 +182,10 @@ epicos:
         palavras: [abertura de empresas, fechamento de empresas, falência*, recuperação judicial,
           investimento*, nova fábrica, novas fábricas, indústria*, industrial, startup*, fusão,
           aquisição, montadora*, varejo, comércio, setor de serviços, mineradora*, mineração,
-          empresas abertas, empreendedor*, microempreendedor*, turismo, turistas, hospedagem]
-        siglas: [CNPJ, Fiemg, BNDES, IPO]
+          empresas abertas, empreendedor*, microempreendedor*, turismo, turistas, hospedagem,
+          logística, centro de distribuição, porto seco, setor bancário, bancos, nova unidade,
+          novas unidades, franquia*, rede de lojas, fecha as portas, vai embora do brasil]
+        siglas: [CNPJ, Fiemg, FIEMG, BNDES, IPO, MEI]
         exemplos:
           - Confiança da indústria sobe 2 pontos em dezembro, mas segue baixa
 
@@ -198,7 +203,7 @@ epicos:
           gasto público, gastos públicos, despesa*, previdência, emenda parlamentar,
           emendas parlamentares, emendas pix, recuperação fiscal, precatório*,
           responsabilidade fiscal, teto de gastos, reforma tributária, desoneração, subsídio*,
-          contas públicas, rombo, alíquota*]
+          contas públicas, rombo, alíquota*, taxação, receita impositiva]
         siglas: [LDO, LOA, PPA, LRF, IPTU, IPVA, ICMS, ISS, CBS, IBS, Propag, RRF, STN, IFI, Siconfi]
         exemplos:
           - Comissão Mista de Orçamento aprova texto-base da LDO de 2027
@@ -209,7 +214,7 @@ epicos:
         palavras: [endividamento, endividad*, inadimplência, inadimplente*, custo de vida, inflação,
           preço*, cesta básica, juros, crédito, cartão de crédito, empréstimo*, consignado,
           poupança, poder de compra, superendividamento, consumidor*, conta de luz, gasolina, bets,
-          apostas online]
+          apostas online, gás de cozinha, gás do povo]
         siglas: [IPCA, INPC, Selic, Serasa, Copom, Desenrola]
         exemplos:
           - "Natal de 2026: consumidores demonstram otimismo e comércio mineiro projeta crescimento nas vendas"
@@ -222,7 +227,7 @@ epicos:
           reforma administrativa, consórcio* intermunicipa*, governança metropolitana, pacto federativo, governo digital, dados abertos,
           transparência, licitaç*, privatizaç*, concessão, concessões, parceria público-privada,
           parcerias público-privadas, estatal, estatais, autarquia*, chamamento, supersalário*,
-          agência metropolitana, gestão metropolitana]
+          agência metropolitana, gestão metropolitana, corrupção]
         siglas: [PPP, PPPs, RMBH, Granbel]
         exemplos:
           - Uberaba abre chamamento para estudos de concessão do Piscinão
@@ -236,7 +241,9 @@ epicos:
           recessão, mercado financeiro, investidor*, bolsa de valores, commodities,
           minério de ferro, petróleo, balança comercial, exportaç*, importaç*, exportador*, importador*,
           agronegócio, agro,
-          safra*, tarifaço]
+          safra*, tarifaço, gás natural, crescimento econômico, previsão de crescimento,
+          economia cresce, acordo comercial, acordo mercosul, guerra comercial, agroindústria*,
+          produtores rurais, biometano, transição energética, energia renovável, energia solar]
         siglas: [PIB, Ibovespa, B3, FMI, Focus]
         exemplos:
           - Dólar sobe 1,71% e fecha próximo de R$ 5,80 em dia de aversão ao risco
@@ -257,7 +264,7 @@ epicos:
           forró, dança, fachada* ativa*, ocupação cultural, virada cultural, centro cultural,
           museu*, teatro*, show*, exposição, exposições, rua sapucaí, casa do baile, de graça,
           patrimônio cultural, patrimônio histórico, patrimônio mundial, corrida* de rua, parque*,
-          lazer]
+          lazer, tombamento, tombado, tombada]
         siglas: []
         exemplos:
           - Casa do Carnaval promove oficina gratuita de customização de abadás em BH
@@ -271,7 +278,7 @@ epicos:
         palavras: [educação, educacional, escola*, ensino, alfabetiza*, professor*, professora*, aluno*,
           aluna*, estudante*, universidade*, creche*, aprendizado, aprendizagem, telas, celular*,
           smartphone*, redes sociais, economia da atenção, leitura, livro*, biblioteca*]
-        siglas: [Ideb, Enem, Inep, MEC, UFMG, Fundeb]
+        siglas: [Ideb, Enem, Enade, Inep, MEC, UFMG, Fundeb]
         exemplos: []
       - id: vida_longa
         nome: Vida longa
@@ -283,8 +290,8 @@ epicos:
           sistema de cuidado*, política de cuidado*, saúde pública, saúde mental, posto de saúde,
           centro de saúde, hospital*, atenção primária, fila* de cirurgia*, vacina*, vacinação,
           dengue, covid*, sarampo, epidemia*, médico*, médica*, medicamento*, leito*,
-          plano* de saúde, sistema de saúde, hiv, aids]
-        siglas: [ILPI, INSS, SUS, UPA, UPAs, Opas, Anvisa, SAMU, PrEP]
+          plano* de saúde, sistema de saúde, hiv, aids, operadora* de saúde]
+        siglas: [ILPI, INSS, SUS, UPA, UPAs, Opas, Anvisa, SAMU, PrEP, Unimed]
         exemplos:
           - Disparada da COVID-19 mantém Minas e BH em alerta de risco
           - A saúde mental de quem ensina

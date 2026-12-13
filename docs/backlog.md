@@ -49,7 +49,8 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 - [ ] **B6.** Trilho lateral com dots (o "trilho de navegação" da reestruturação, acima): um por capítulo, prévia ao passar o mouse, o dot ativo acompanha a rolagem
 - [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo)
 - [x] **B8, primeira fase.** Filtro de épico e subtemas na faixa de Economia, somado à linha de temas ([plano](epicos/filtros.md))
-- [ ] **B8, segunda fase.** A linha de épicos substitui a de temas na Economia (espera o ok do dono); depois, menus dos eixos com os épicos e "ver também" entre épico, eixo e bairro
+- [x] **B8, segunda fase.** A linha de épicos substitui a de temas na Economia (13/12/2026; versão anterior em `site-v1.7`)
+- [ ] **B8, terceira fase.** Menus dos eixos com os épicos e "ver também" entre épico, eixo e bairro; épicos como filtro secundário em Política
 - [x] **B9.** Iconografia dos 5 épicos: casa, gota, engrenagem, cofre e duas pessoas, no filtro e nos cartões
 
 **C. Referências**

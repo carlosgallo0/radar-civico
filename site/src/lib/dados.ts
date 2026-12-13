@@ -308,6 +308,14 @@ const nomesDosEpicos = new Map(epicos.map((e) => [e.id, e.nome]));
 export const nomeDoEpico = (id: string) => nomesDosEpicos.get(id) ?? id;
 /** "uma|outra", para o filtro ler no HTML. */
 export const idsDosEpicos = (n: Noticia) => (n.epicos ?? []).map((e) => e.epico).join('|');
+/**
+ * Na faixa filtrada por épico, onde a notícia cai quando não se escolhe nada: "epico" aparece em
+ * "Tudo"; "outros", "ocorrencias" e "famosos" ficam recolhidos (docs/epicos/filtros.md).
+ */
+export const grupoDa = (n: Noticia) =>
+  n.tema === 'ocorrencias' || n.tema === 'famosos' ? n.tema : n.epicos?.length ? 'epico' : 'outros';
+/** Os grupos recolhidos, na ordem dos botões. */
+export const gruposRecolhidos = ['outros', 'ocorrencias', 'famosos'] as const;
 export const idsDosSubtemas = (n: Noticia) =>
   (n.epicos ?? []).flatMap((e) => Object.keys(e.subtemas)).join('|');
 
