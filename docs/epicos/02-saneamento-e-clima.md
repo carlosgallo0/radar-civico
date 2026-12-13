@@ -31,6 +31,6 @@ Sinisa, rankings Trata Brasil e ABES, INMET, Cemaden, Defesa Civil de BH, Copasa
 
 ## O que já existe no Radar
 
-- Previsão do tempo do INMET na capa. As notícias de previsão do tempo ficam em "ocorrências" e não ganham épico; um alerta da Defesa Civil, sim.
+- Previsão do tempo do INMET na capa. As notícias de tempo ficam recolhidas em "Crimes, acidentes e tempo", mas ganham este épico quando falam de chuva, calor ou risco: aparecem ao escolher Saneamento e clima no filtro.
 - Tema "meio ambiente" no eixo Economia, espaço e vida.
 - Era o épico com menos notícias (3% na primeira medição). Subiu para 7% quando o tempo (alerta de chuva, calor, risco geológico) passou a contar para Clima ([ADR 0013](../decisoes/0013-pontas-dos-epicos.md)). Entraram os feeds de Defesa Civil, meio ambiente e limpeza urbana da Prefeitura; Trata Brasil e ABES esperam a escolha do dono ([ideias de fontes](../fontes_ideias.md#para-os-épicos-12122026)).
