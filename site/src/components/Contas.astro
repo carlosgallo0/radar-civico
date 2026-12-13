@@ -42,11 +42,17 @@ const topoDosAnos = Math.max(folha.maximo, ...anos.map((a) => a.percentual)) * 1
 const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max(0, (parte / todo) * 100)).toFixed(1)}%`;
 ---
 
-<details class="capitulo contas" open>
-  <summary><h3>As contas {governo}</h3></summary>
+<details class="capitulo contas">
+  <summary>
+    <h4>As contas {governo}</h4>
+    <span class="pista-curta">
+      Arrecadou {dinheiro(receita)} até {orcamento.mes}; a folha está em {porcento(folha.percentual, 1)} da receita, e a
+      dívida soma {dinheiro(divida.bruta)}.
+    </span>
+  </summary>
 
   <div class="ano">
-    <h4>O ano de {orcamento.ano}, até {orcamento.mes}</h4>
+    <h5>O ano de {orcamento.ano}, até {orcamento.mes}</h5>
     <div class="medidores">
       {
         orcamento.linhas.map((l) => (
@@ -82,7 +88,7 @@ const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max
     {
       origens && (
         <div class="areas" style={`--max:${maior(origens.fontes)}`}>
-          <h4>De onde veio o dinheiro</h4>
+          <h5>De onde veio o dinheiro</h5>
           <Barras itens={origens.fontes} />
           {origens.icms && (
             <p class="nota">
@@ -95,7 +101,7 @@ const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max
     }
 
     <div class="areas" style={escala}>
-      <h4>Para onde foi o dinheiro</h4>
+      <h5>Para onde foi o dinheiro</h5>
       <Barras itens={areas} />
       <label>
         <input type="checkbox" class="sem-divida" /> Sem a dívida
@@ -105,7 +111,7 @@ const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max
 
   <div class="duas iguais">
     <div>
-      <h4>Folha de pagamento</h4>
+      <h5>Folha de pagamento</h5>
       <p class="numero">{porcento(folha.percentual, 1)}</p>
       <p>
         da receita de um ano. São {dinheiro(folha.valor)} em 12 meses, até {folha.mes}; o limite é {
@@ -141,7 +147,7 @@ const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max
     </div>
 
     <div>
-      <h4>Dívida</h4>
+      <h5>Dívida</h5>
       <p class="numero">{dinheiro(divida.bruta)}</p>
       <p>
         {dinheiro(divida.por_habitante)} por habitante. Descontado o que há em caixa e a receber, são{' '}

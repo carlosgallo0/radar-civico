@@ -25,7 +25,7 @@ Ideias de 12/12/2026 que mudam a estrutura do site. Proposta de desenho no [mapa
 - [x] **Épicos**, terceira dimensão da matriz: fechados em 12/12/2026 com os cinco do [briefing dos épicos](EPICOS_E_REFERENCIAS.md) ([ADR 0010](decisoes/0010-cinco-epicos.md)). O trabalho segue na seção "Épicos e Referências", abaixo
 - [x] Antes de fechar a lista de épicos: medir quantos itens cairiam em cada um ([cobertura](epicos/cobertura.md))
 - [ ] **Átomos e moléculas**: cada notícia, lei, evento ou número é um átomo com o mesmo esqueleto (tipo, título, data, fonte, foto, eixo, instância, tema, épico); listas e gráficos são moléculas; capítulos se recolhem e lembram se estavam abertos
-- [ ] **Separar o que é notícia, dado público, painel e evento** dentro de cada faixa
+- [ ] **Separar o que é notícia, dado público, painel e evento** dentro de cada faixa. Começou pela Política (13/12/2026, em teste): quatro gavetas, do macro ao micro (Legislativo, Executivo, Dados, Notícias → capítulos → gráficos e listas). Fechada, cada gaveta mostra uma pista do que guarda; só as notícias vêm abertas, com os 3 ou 4 assuntos da semana. Depois, Economia e Cultura
 - [ ] **Trilho de navegação**: pontinhos na lateral, um por capítulo, com o nome ao passar o mouse e os vizinhos crescendo como uma onda, como nas conversas do Claude
 - [ ] **Menu do átomo**: botão direito ou toque longo abre estrela, reclassificar, ligar a outro item, favoritar e apelidar (ver seção 5)
 - [ ] Mais adiante: visão em quadro, como o Microsoft Planner, com colunas escolhidas por quem lê (período, tipo, tema, épico)
@@ -47,7 +47,7 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 - [ ] **B4.** Mapa do todo: os 5 épicos como cartões, com volume e "temperatura" da semana
 - [ ] **B5.** Ficha de épico no site: pergunta-guia, subtemas, indicadores-âncora, notícias, referências, casos
 - [ ] **B6.** Trilho lateral com dots (o "trilho de navegação" da reestruturação, acima): um por capítulo, prévia ao passar o mouse, o dot ativo acompanha a rolagem
-- [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo)
+- [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo). As gavetas da Política já lembram se estavam abertas
 - [x] **B8, primeira fase.** Filtro de épico e subtemas na faixa de Economia, somado à linha de temas ([plano](epicos/filtros.md))
 - [x] **B8, segunda fase.** A linha de épicos substitui a de temas na Economia (13/12/2026; versão anterior em `site-v1.7`)
 - [ ] **B8, terceira fase.** Menus dos eixos com os épicos e "ver também" entre épico, eixo e bairro; épicos como filtro secundário em Política

@@ -1,14 +1,10 @@
 ---
 import '../styles/global.css';
 import Agenda from '../components/Agenda.astro';
-import Contas from '../components/Contas.astro';
-import Emendas from '../components/Emendas.astro';
 import EmAlta from '../components/EmAlta.astro';
-import Gasto from '../components/Gasto.astro';
-import Executivo from '../components/Executivo.astro';
-import Leis from '../components/Leis.astro';
 import Noticias from '../components/Noticias.astro';
 import Numeros from '../components/Numeros.astro';
+import Politica from '../components/Politica.astro';
 import Premios from '../components/Premios.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
@@ -21,7 +17,6 @@ const temTmdb = [...radar.filmes, ...radar.eventos].some((i) => i.foto && i.cred
 
 const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
 
-const comLeis = [...new Set(radar.leis.map((l) => l.lugar as string))];
 // A matriz: quanto há em cada cruzamento de eixo e instância.
 const contar = (eixo: Eixo, onde: Instancia) => {
   const n = doEixo(eixo).filter((x) => x.lugar === onde && !recolhidos.includes(x.tema)).length;
@@ -194,30 +189,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
               <h2 tabindex="-1">
                 {e.nome} <span data-em>em BH+</span>
               </h2>
-              {e.id === 'politica' && (
-                <Fragment>
-                  <div data-onde={comLeis.join(' ')} hidden={!comLeis.includes('bh')}>
-                    <Leis />
-                  </div>
-                  {['bh', 'mg', 'br'].filter((l) => !comLeis.includes(l)).map((l) => (
-                    <p class="sub" data-onde={l} hidden={l !== 'bh'}>
-                      As leis daqui ainda não foram coletadas.
-                    </p>
-                  ))}
-                  {radar.executivo.length > 0 && (
-                    <div data-onde="bh">
-                      <Executivo />
-                    </div>
-                  )}
-                  {(['bh', 'mg', 'br'] as const).map((onde) => (
-                    <div data-onde={onde} hidden={onde !== 'bh'}>
-                      {radar.contas[onde] && <Contas onde={onde} />}
-                      {onde === 'bh' && radar.gasto && <Gasto />}
-                      {radar.emendas[onde] && <Emendas onde={onde} />}
-                    </div>
-                  ))}
-                </Fragment>
-              )}
+              {e.id === 'politica' && <Politica />}
               {e.id === 'economia' && <Numeros />}
               {e.id === 'cultura' && (
                 <Fragment>
@@ -229,10 +201,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                   </div>
                 </Fragment>
               )}
-              {e.id === 'politica' && <p class="sub" data-onde="mundo" hidden>
-                As fontes oficiais, como a Casa Branca e a CGTN, contam a versão de cada governo.
-              </p>}
-              <Noticias eixo={e.id} noticias={doEixo(e.id)} />
+              {e.id !== 'politica' && <Noticias eixo={e.id} noticias={doEixo(e.id)} />}
             </div>
           </section>
         ))

@@ -15,8 +15,13 @@ const escala = (lista: Barra[]) => `--max:${Math.max(...lista.map((b) => b.valor
 const fatia = (pago / total) * 100;
 ---
 
-<details class="capitulo contas" open>
-  <summary><h3>Emendas Pix {lugar}</h3></summary>
+<details class="capitulo contas">
+  <summary>
+    <h4>Emendas Pix {lugar}</h4>
+    <span class="pista-curta">
+      {dinheiro(total)} em {ano}{quem[0] && `; quem mais mandou: ${quem[0].nome}, com ${dinheiro(quem[0].valor)}`}.
+    </span>
+  </summary>
 
   <div class="duas iguais">
     <div>
@@ -34,13 +39,13 @@ const fatia = (pago / total) * 100;
       {
         destino.length > 0 ? (
           <div class="areas origens" style={escala(destino)}>
-            <h4>Quem recebeu</h4>
+            <h5>Quem recebeu</h5>
             <Barras itens={destino} topo={5} />
             {onde === 'mg' && <p class="nota">Só os 30 que mais receberam.</p>}
           </div>
         ) : (
           <div class="areas origens" style={escala(areas)}>
-            <h4>Para quê</h4>
+            <h5>Para quê</h5>
             <Barras itens={areas} topo={5} />
           </div>
         )
@@ -49,14 +54,14 @@ const fatia = (pago / total) * 100;
 
     <div>
       <div class="areas" style={escala(quem)}>
-        <h4>Quem mandou</h4>
+        <h5>Quem mandou</h5>
         <Barras itens={quem} topo={5} />
         {onde !== 'bh' && <p class="nota">Só os 30 maiores. Um senador tem cota maior que um deputado.</p>}
       </div>
       {
         destino.length > 0 && (
           <div class="areas origens" style={escala(areas)}>
-            <h4>Para quê</h4>
+            <h5>Para quê</h5>
             <Barras itens={areas} topo={5} />
           </div>
         )

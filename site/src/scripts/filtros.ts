@@ -325,6 +325,13 @@ function desenharTemas(leis: Entrada[]) {
     return barra;
   });
   caixaDosTemas.replaceChildren(...barras);
+  // Com o painel fechado, os três maiores dizem o que ele guarda.
+  pegar('#temas-pista').textContent = mais.length
+    ? `Mais frequentes: ${mais
+        .slice(0, 3)
+        .map((t) => `${t} (${soma(t)})`)
+        .join(', ')}.`
+    : 'Nenhum tema com esses filtros.';
 }
 
 function novaBarra(nome: string): HTMLButtonElement {

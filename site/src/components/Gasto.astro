@@ -1,7 +1,7 @@
 ---
 // O que a Prefeitura pagou, dia a dia, e a quem. Mesmas peças de Contas.astro.
 import Barras from './Barras.astro';
-import { radar } from '../lib/dados';
+import { dinheiro, radar } from '../lib/dados';
 
 const { ano, dias, empresas } = radar.gasto!;
 const data = (dia: string) =>
@@ -15,16 +15,22 @@ const porDia = dias.map((d) => ({ ...d, nome: data(d.dia) }));
 const escala = (lista: { valor: number }[]) => `--max:${Math.max(...lista.map((b) => b.valor))}`;
 ---
 
-<details class="capitulo contas" open>
-  <summary><h3>O que a Prefeitura pagou</h3></summary>
+<details class="capitulo contas">
+  <summary>
+    <h4>O que a Prefeitura pagou</h4>
+    <span class="pista-curta">
+      {dinheiro(dias[0].valor)} no último dia com dados ({porDia[0].nome}); quem mais recebeu em {ano}:{' '}
+      {empresas[0].nome}, com {dinheiro(empresas[0].valor)}.
+    </span>
+  </summary>
 
   <div class="duas iguais">
     <div class="areas" style={escala(porDia)}>
-      <h4>Dia a dia</h4>
+      <h5>Dia a dia</h5>
       <Barras itens={porDia} topo={7} />
     </div>
     <div class="areas" style={escala(empresas)}>
-      <h4>Quem mais recebeu em {ano}</h4>
+      <h5>Quem mais recebeu em {ano}</h5>
       <Barras itens={empresas} topo={7} />
       <p class="nota">Empresas e entidades, por serviços, obras, compras e subsídios.</p>
     </div>
