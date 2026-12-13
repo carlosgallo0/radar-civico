@@ -260,6 +260,8 @@ export interface Assunto {
   eixos: number[];
   /** Quantas em cada pedaço da janela, do mais antigo ao mais recente. */
   calor: number[];
+  /** Em que notícias foi contado, de qualquer data: a posição delas em `radar.noticias`. */
+  noticias: number[];
 }
 type Janela = '24h' | '7d' | '60d';
 export type EmAlta = Record<Janela, Record<Instancia, { total: number; termos: Assunto[] }>>;
@@ -283,6 +285,10 @@ interface Radar {
 }
 
 export const radar = bruto as unknown as Radar;
+
+/** A posição de cada notícia em `radar.noticias`: é por ela que um assunto em alta as acha. */
+const posicoes = new Map(radar.noticias.map((n, i) => [n, i]));
+export const posicaoDa = (n: Noticia) => posicoes.get(n)!;
 
 /** A página já nasce com a última semana; o resto vem de noticias.json, se alguém pedir. */
 const semanaPassada = Date.parse(radar.atualizado_em) - 7 * 86_400_000;

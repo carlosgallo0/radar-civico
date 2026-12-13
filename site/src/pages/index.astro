@@ -178,7 +178,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
 
     <EmAlta />
 
-    <main class="faixas" data-matriz={JSON.stringify(matriz)}>
+    <main class="faixas" data-matriz={JSON.stringify(matriz)} data-atualizado={Date.parse(radar.atualizado_em)}>
       {
         eixos.map((e) => (
           <section class:list={['eixo', e.id, { aberto: e.id === 'economia' }]} data-eixo={e.id}>

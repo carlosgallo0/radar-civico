@@ -8,10 +8,6 @@ const janelas = [
   { id: '7d', nome: '7 dias', nas: 'nos últimos 7 dias', horas: 168, casa: 'um dia' },
   { id: '60d', nome: '60 dias', nas: 'nos últimos 60 dias', horas: 1440, casa: 'seis dias' },
 ] as const;
-const contagens = [
-  { id: 'tudo', nome: 'Título e linha fina' },
-  { id: 'titulo', nome: 'Só título' },
-] as const;
 const emAlta = radar.em_alta;
 
 const vezes = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
@@ -37,37 +33,24 @@ function explicar(a: Assunto): string {
 
 /** Tamanho pela contagem, cor pela posição: a linha vai clareando até sumir. */
 function estilo(termos: Assunto[], a: Assunto) {
-  const ordem = (lista: Assunto[]) => lista.indexOf(a);
-  const porTitulo = [...termos].sort((x, y) => y.titulo - x.titulo || y.n - x.n);
   const ultimo = Math.max(1, termos.length - 1);
-  const maior = { tudo: termos[0].n, titulo: Math.max(1, porTitulo[0].titulo) };
+  const posicao = termos.indexOf(a);
   return [
-    `--o-tudo:${ordem(termos)}`,
-    `--o-titulo:${ordem(porTitulo)}`,
-    `--s-tudo:${((a.n / maior.tudo) ** 0.7).toFixed(3)}`,
-    `--s-titulo:${((a.titulo / maior.titulo) ** 0.7).toFixed(3)}`,
-    `--g-tudo:${(1 - ordem(termos) / ultimo).toFixed(3)}`,
-    `--g-titulo:${(1 - ordem(porTitulo) / ultimo).toFixed(3)}`,
+    `--s:${((a.n / termos[0].n) ** 0.7).toFixed(3)}`,
+    `--g:${(1 - posicao / ultimo).toFixed(3)}`,
   ].join(';');
 }
 ---
 
 {
   emAlta && (
-    <section class="em-alta" data-janela="7d" data-contar="tudo" aria-labelledby="em-alta-titulo">
+    <section class="em-alta" data-janela="7d" aria-labelledby="em-alta-titulo">
       <div class="em-alta-topo">
         <h2 id="em-alta-titulo">Em alta</h2>
         <div class="abas" role="group" aria-label="Janela de tempo">
           {janelas.map((j) => (
             <button type="button" data-janela-botao={j.id} data-horas={j.horas} aria-pressed={j.id === '7d' ? 'true' : 'false'}>
               {j.nome}
-            </button>
-          ))}
-        </div>
-        <div class="abas" role="group" aria-label="Onde contar">
-          {contagens.map((c) => (
-            <button type="button" data-contar-botao={c.id} aria-pressed={c.id === 'tudo' ? 'true' : 'false'}>
-              {c.nome}
             </button>
           ))}
         </div>
@@ -85,11 +68,16 @@ function estilo(termos: Assunto[], a: Assunto) {
                       const muda = mudanca(a);
                       return (
                         <li style={estilo(termos, a)}>
-                          <button type="button" data-assunto={a.termo} aria-pressed="false" title={explicar(a)}>
+                          <button
+                            type="button"
+                            data-assunto={a.termo}
+                            data-noticias={a.noticias.join(' ')}
+                            aria-pressed="false"
+                            title={explicar(a)}
+                          >
                             <span class="termo">{a.termo}</span>
                             <span class="vezes">
-                              <b data-mostra="tudo">{a.n}</b>
-                              <b data-mostra="titulo">{a.titulo}</b>
+                              <b>{a.n}</b>
                               {muda && <small>{muda}</small>}
                             </span>
                             <span class="calor" aria-hidden="true">
@@ -106,15 +94,17 @@ function estilo(termos: Assunto[], a: Assunto) {
                   <p class="sub">Nenhum assunto se repetiu nas notícias {i.em} {j.nas}.</p>
                 )}
                 <p class="nota">
-                  Palavras e expressões que mais aparecem em {plural(total, 'notícia', 'notícias')} {i.em}{' '}
-                  {j.nas}, sem crimes nem famosos. Cada quadradinho é um intervalo de {j.casa}, do
-                  mais antigo ao mais recente; mais escuro, mais notícias. Clique num assunto para filtrar o radar.
+                  Palavras e expressões que mais aparecem no título e na linha fina de{' '}
+                  {plural(total, 'notícia', 'notícias')} {i.em} {j.nas}, sem crimes nem famosos. Os
+                  quadradinhos são a linha do tempo da janela: cada um vale {j.casa}, do mais antigo, à
+                  esquerda, ao mais recente; quanto mais escuro, mais notícias do assunto naquele pedaço.
                 </p>
               </div>
             );
           })}
         </div>
       ))}
+      <p class="escolhido" data-escolhido aria-live="polite" hidden></p>
     </section>
   )
 }
