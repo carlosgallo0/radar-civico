@@ -5,6 +5,9 @@ ou na linha fina, que é tudo o que o radar guarda dos veículos. Uma notícia c
 mais que repita a palavra. Três janelas (24 horas, 7 dias e 60 dias), cada uma por instância e
 comparada com a janela anterior, do mesmo tamanho.
 
+Cada assunto leva a lista das notícias em que foi contado (a posição delas na lista recebida),
+de qualquer data, para o site filtrar exatamente essas, no período que a pessoa escolher.
+
 Crimes, acidentes e famosos ficam de fora: o nome de quem não é figura pública não pode
 virar assunto em alta (LGPD).
 """
@@ -164,6 +167,7 @@ def singular(chaves: Iterable[str]) -> dict[str, str]:
 
 @dataclass
 class Noticia:
+    indice: int
     ms: float
     lugar: str
     eixo: str
@@ -204,16 +208,16 @@ def escrever(formas: Counter) -> str:
 
 def ler(noticias: list[dict[str, Any]]) -> tuple[list[Noticia], dict[tuple, Counter]]:
     textos = [
-        (n, palavras(n["titulo"]), palavras(n.get("linha_fina") or ""))
-        for n in noticias
+        (i, n, palavras(n["titulo"]), palavras(n.get("linha_fina") or ""))
+        for i, n in enumerate(noticias)
         if n.get("tema") not in FORA
     ]
-    troca = singular(p.chave for _, *partes in textos for f in partes for fr in f for p in fr)
+    troca = singular(p.chave for _, _, *partes in textos for f in partes for fr in f for p in fr)
     genericas = GENERICAS | {troca.get(g, g) for g in GENERICAS}
     formas: dict[tuple, Counter] = defaultdict(Counter)
     lidas = []
-    for n, titulo, linha_fina in textos:
-        lida = Noticia(datetime.fromisoformat(n["data"]).timestamp(), n["lugar"], n["eixo"])
+    for i, n, titulo, linha_fina in textos:
+        lida = Noticia(i, datetime.fromisoformat(n["data"]).timestamp(), n["lugar"], n["eixo"])
         for parte, onde in ((titulo, lida.no_titulo), (linha_fina, lida.no_texto)):
             for termo, ps in expressoes(parte, troca):
                 if vale(termo, genericas):
@@ -334,6 +338,9 @@ def em_alta(noticias: list[dict[str, Any]], agora: datetime) -> dict[str, Any]:
                         "antes": anteriores[t] if compara else None,
                         "eixos": [eixos[e] for e in EIXOS],
                         "calor": calor,
+                        "noticias": sorted(
+                            n.indice for n in daqui if t in n.no_titulo or t in n.no_texto
+                        ),
                     }
                 )
             resultado[janela][lugar] = {"total": len(agora_), "termos": termos}

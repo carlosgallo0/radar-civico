@@ -104,3 +104,18 @@ def test_compara_com_a_janela_anterior():
 def test_sem_noticias():
     resultado = em_alta.em_alta([], AGORA)
     assert resultado["24h"]["mundo"] == {"total": 0, "termos": []}
+
+
+def test_cada_assunto_diz_em_que_noticias_foi_contado():
+    noticias = [
+        noticia("Greve de ônibus em BH", horas=2),
+        noticia("Assaltante preso no ônibus", tema="ocorrencias", horas=3),
+        noticia("Motoristas mantêm greve de ônibus", horas=5),
+        noticia("Greve de ônibus em Contagem", lugar="mg", horas=5),
+        # Fora da janela de 24 horas, mas é do mesmo assunto: o site decide o período.
+        noticia("Greve de ônibus chega ao terceiro dia", horas=60),
+    ]
+    [greve] = em_alta.em_alta(noticias, AGORA)["24h"]["bh"]["termos"]
+    assert greve["termo"] == "greve de ônibus"
+    assert greve["n"] == 2
+    assert greve["noticias"] == [0, 2, 4]

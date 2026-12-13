@@ -598,26 +598,10 @@ summary::-webkit-details-marker {
   scrollbar-width: thin;
   mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent);
 }
-/* Cada assunto traz a ordem, o tamanho e o tom das duas contagens; o CSS escolhe. */
+/* Cada assunto traz o tamanho (--s) e o tom (--g) pela sua contagem. */
 .em-alta li {
-  --o: var(--o-tudo);
-  --s: var(--s-tudo);
-  --g: var(--g-tudo);
   flex: none;
-  order: var(--o);
   scroll-snap-align: start;
-}
-.em-alta[data-contar='titulo'] li {
-  --o: var(--o-titulo);
-  --s: var(--s-titulo);
-  --g: var(--g-titulo);
-}
-.em-alta [data-mostra='titulo'],
-.em-alta[data-contar='titulo'] [data-mostra='tudo'] {
-  display: none;
-}
-.em-alta[data-contar='titulo'] [data-mostra='titulo'] {
-  display: inline;
 }
 .em-alta li button {
   display: grid;
@@ -681,6 +665,25 @@ summary::-webkit-details-marker {
   color: var(--fraca);
   font-size: 13.5px;
   line-height: 1.45;
+}
+/* Com um assunto escolhido: quantas notícias ele tem no radar, e onde. */
+.em-alta .escolhido {
+  max-width: 88ch;
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.em-alta .escolhido button {
+  min-height: 0;
+  margin-left: 4px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Faixas ---------------------------------------------------------------- */
@@ -865,6 +868,10 @@ input[type='checkbox'] {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
+}
+/* As notícias antigas vêm sem linha fina à vista, mas a busca a lê. */
+.lista li p.so-na-busca {
+  display: none;
 }
 .lista small {
   display: flex;

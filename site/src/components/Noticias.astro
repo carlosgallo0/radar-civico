@@ -3,7 +3,7 @@ import MaisMenos from './MaisMenos.astro';
 import Faixa from './Faixa.astro';
 import Foto from './Foto.astro';
 import { imagemDaNoticia } from '../lib/fotos';
-import { nomeDaFonte, quando, recolhidos, temas, type Eixo, type Noticia } from '../lib/dados';
+import { nomeDaFonte, posicaoDa, quando, recolhidos, temas, type Eixo, type Noticia } from '../lib/dados';
 
 interface Props {
   noticias: Noticia[];
@@ -48,6 +48,7 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
           data-fonte={n.fonte}
           data-idioma={n.idioma}
           data-ms={Date.parse(n.data)}
+          data-n={posicaoDa(n)}
           class:list={[{ primeira: n === primeira }]}
           hidden={!iniciais.has(n)}
         >

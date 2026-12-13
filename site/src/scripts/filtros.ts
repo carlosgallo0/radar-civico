@@ -23,6 +23,10 @@ const limpar = pegar<HTMLButtonElement>('#limpar');
 const caixaDosTemas = pegar('#temas');
 const deNatureza = todos<HTMLElement>('button[data-natureza]');
 const SEMANA = 168;
+/** Quanto há em cada faixa e lugar, sem filtro nenhum. */
+const matriz: Record<string, Record<string, number>> = JSON.parse(pegar('.faixas').dataset.matriz!);
+/** "Últimas 24 horas" contam da hora em que as notícias foram lidas, como no Em alta. */
+const lidasEm = Number(pegar('.faixas').dataset.atualizado);
 
 /** O que está escolhido, fora o que já mora nos campos da página. */
 const escolha = {
@@ -37,6 +41,8 @@ const escolha = {
   /** '', 'manha', 'tarde' ou 'noite'. */
   periodo: '',
   temaDaNoticia: {} as Record<string, string>,
+  /** Um assunto do Em alta: as notícias em que ele foi contado, pela posição (data-n). */
+  assunto: null as { termo: string; onde: string; noticias: Set<string> } | null,
 };
 
 const criarEntrada = (el: HTMLElement) => ({
@@ -127,14 +133,34 @@ const passaNoticia = ({ dataset: d }: HTMLElement) =>
   (!soPortugues.checked || d.idioma === 'pt') &&
   // Um grupo de fontes vem como "uma|outra".
   (!fonte.value || fonte.value.split('|').includes(d.fonte!)) &&
-  Number(d.ms) >= Date.now() - Number(periodo.value) * 3_600_000;
+  Number(d.ms) > lidasEm - Number(periodo.value) * 3_600_000;
+
+/** Quantos itens cada lista achou na última vez, pelo id: "lista-politica". */
+export const achadosPorLista: Record<string, number> = {};
+/** Quem quer saber quando o filtro muda; o Em alta, por exemplo. */
+export const aoFiltrar: (() => void)[] = [];
+
+/** Um assunto escolhido no Em alta: nas notícias, as que ele contou; no resto, o termo no texto. */
+function passaAssunto({ el, texto }: Entrada) {
+  const { assunto } = escolha;
+  if (!assunto) return true;
+  if (el.dataset.item === 'noticia') return assunto.noticias.has(el.dataset.n!);
+  return texto.includes(normalizar(assunto.termo));
+}
+
+/** Escolhe um assunto do Em alta, ou nenhum, e redesenha. */
+export function escolherAssunto(assunto: typeof escolha.assunto) {
+  escolha.assunto = assunto;
+  recomecar({ animar: false });
+}
+export const assuntoEscolhido = () => escolha.assunto;
 
 const doTipo = (tipo: string) =>
   listas.flatMap((l) => l.itens).filter((i) => i.el.dataset.item === tipo);
 
 export function aplicar() {
   const termos = normalizar(busca.value).split(/\s+/).filter(Boolean);
-  const temPalavras = (i: Entrada) => termos.every((t) => i.texto.includes(t));
+  const temPalavras = (i: Entrada) => termos.every((t) => i.texto.includes(t)) && passaAssunto(i);
 
   for (const lista of listas) {
     const achados = lista.itens.filter(
@@ -168,6 +194,7 @@ export function aplicar() {
     pegar('[data-menos]', lista.el).hidden =
       rola || lista.limite <= lista.passo || visiveis.length <= lista.passo;
     for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(achados.length);
+    achadosPorLista[lista.el.id] = achados.length;
   }
   // Sem nada para mostrar, o bloco inteiro sai de cena, com o título.
   for (const bloco of todos('[data-some-vazio]')) {
@@ -189,10 +216,20 @@ export function aplicar() {
 
   limpar.hidden = !(
     busca.value || fonte.value || deAutor() || casaLegislativa.value || escolha.grupo || gratis.checked ||
-    soPortugues.checked || escolha.periodo ||
+    soPortugues.checked || escolha.periodo || escolha.assunto ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
     escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean)
   );
+  // Com algum filtro, a lombada de cada faixa diz quanto ela mostra; sem filtro, o total dela.
+  for (const secao of todos('.eixo')) {
+    const filtrado = listas
+      .filter((l) => secao.contains(l.el) && !l.el.closest('[data-onde][hidden]'))
+      .reduce((soma, l) => soma + achadosPorLista[l.el.id], 0);
+    pegar('[data-total]', secao).textContent = String(
+      limpar.hidden ? matriz[secao.dataset.eixo!][escolha.onde] : filtrado,
+    );
+  }
+  for (const avisar of aoFiltrar) avisar();
 }
 
 // Notícias: a foto da principal --------------------------------------------------------------
@@ -415,8 +452,9 @@ function escolherQuando(quando: string) {
 
 // Notícias com mais de uma semana -----------------------------------------------------------
 
-interface Antiga extends Record<'titulo' | 'url' | 'fonte' | 'data' | 'lugar' | 'eixo' | 'tema' | 'idioma' | 'nome' | 'quando', string> {
+interface Antiga extends Record<'titulo' | 'linha_fina' | 'url' | 'fonte' | 'data' | 'lugar' | 'eixo' | 'tema' | 'idioma' | 'nome' | 'quando', string> {
   imagem: Imagem | null;
+  n: number;
 }
 
 let buscouAntigas = false;
@@ -434,6 +472,7 @@ async function buscarAntigas() {
       const li = modelo.cloneNode(true) as HTMLElement;
       Object.assign(li.dataset, {
         lugar: n.lugar, tema: n.tema, fonte: n.fonte, idioma: n.idioma, ms: String(Date.parse(n.data)),
+        n: String(n.n),
       });
       const link = pegar<HTMLAnchorElement>('a', li);
       link.href = n.url;
@@ -441,7 +480,14 @@ async function buscarAntigas() {
       link.lang = n.idioma;
       li.querySelector('.foto')?.remove();
       porFaixa(pegar('.faixa', li), n.imagem);
+      // A linha fina não aparece, mas entra na busca, como nas notícias da semana.
       li.querySelector('p')?.remove();
+      if (n.linha_fina) {
+        const fina = document.createElement('p');
+        fina.className = 'so-na-busca';
+        fina.textContent = n.linha_fina;
+        link.after(fina);
+      }
       pegar('small b', li).textContent = n.nome;
       const hora = pegar<HTMLTimeElement>('time', li);
       hora.dateTime = n.data;
@@ -595,6 +641,7 @@ limpar.addEventListener('click', () => {
   periodo.value = String(SEMANA);
   gratis.checked = soPortugues.checked = false;
   escolha.temaDaLei = escolha.quando = '';
+  escolha.assunto = null;
   escolherPeriodo('');
   escolherCategoria('');
   escolherNatureza('regra');
