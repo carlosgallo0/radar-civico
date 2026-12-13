@@ -9,7 +9,7 @@ As cinco da seção 8 do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#8-pontas
 ## Pontas novas
 
 - **Chave da Anthropic para o Haiku.** A reclassificação com IA (item A3) e o pipeline de Referências (C11) precisam da chave e trazem custo recorrente. Até lá, os épicos saem por palavras-chave ([ADR 0012](decisoes/0012-epicos-por-palavras-chave.md)). (12/12/2026)
-- **Saneamento e clima tinha pouca notícia** (3% na primeira medição). Subiu para 7% com o tempo contando para Clima; os feeds da Defesa Civil e da limpeza urbana da Prefeitura entraram. Trata Brasil e ABES esperam a escolha do dono, em [ideias de fontes](fontes_ideias.md#para-os-épicos-12122026). (12/12/2026)
+- **Saneamento e clima tinha pouca notícia** (3% na primeira medição). Subiu para 7% com o tempo contando para Clima; os feeds da Defesa Civil e da limpeza urbana da Prefeitura entraram. Trata Brasil e ABES foram ligadas juntas em 13/12/2026 (ver [ideias de fontes](fontes_ideias.md#para-os-épicos-12122026)). (12/12/2026)
 - **Convivência quase não tem notícia**, e nenhuma fonte muda isso. O caminho são as Referências e, depois, as associações de bairro. (12/12/2026)
 
 ## Ideias

@@ -17,8 +17,8 @@ Levantamento para os subtemas com pouca notícia na [cobertura](epicos/cobertura
 
 | Fonte | Cai em épico | Para quê | Observação |
 |---|---|---|---|
-| Instituto Trata Brasil | 10 de 10 | Saneamento | Mantido por empresas do setor: defende o investimento privado. Ligar junto da ABES, pelo equilíbrio (privatização do saneamento é tema contestado). Termos por ler |
-| ABES | 9 de 10 | Saneamento | Associação técnica de engenharia sanitária. Termos por ler |
+| Instituto Trata Brasil | 10 de 10 | Saneamento | **Ligada em 13/12/2026**, junto da ABES. Mantido por empresas do setor: defende o investimento privado |
+| ABES | 9 de 10 | Saneamento | **Ligada em 13/12/2026**. Associação técnica de engenharia sanitária; sem termos de uso publicados |
 | Portal do Envelhecimento | 3 de 5 | Vida longa | Publica pouco; termos por ler |
 | Todos pela Educação | 10 de 10 | Aprendizado e atenção | Organização da sociedade civil com apoio empresarial. Termos por ler |
 | Porvir | 7 de 15 | Aprendizado e atenção | Inovação em educação. Termos por ler |
