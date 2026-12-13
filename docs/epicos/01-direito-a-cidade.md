@@ -11,7 +11,8 @@ Fonte de verdade: [briefing dos épicos](../EPICOS_E_REFERENCIAS.md#épico-1--di
 | Moradia | Déficit, aluguel, favelas e comunidades urbanas, Centro e reocupação, regularização |
 | Mobilidade | Transporte coletivo e quem paga por ele, tempo de deslocamento, segurança viária, mobilidade ativa |
 | Segurança | Violência letal, mortes por causa indeterminada, sensação de segurança, prevenção |
-| Saúde (provisório) | Atenção primária, filas, saúde ligada ao território |
+
+A saúde estava aqui provisoriamente e foi para Vida longa, em [Redes humanas](05-redes-humanas.md) ([ADR 0013](../decisoes/0013-pontas-dos-epicos.md)).
 
 ## Por que importa
 
@@ -37,7 +38,6 @@ FJP (déficit habitacional), IBGE (Censo 2022: favelas e deslocamentos), Atlas d
 - A greve de ônibus de dezembro de 2026 cai aqui (mobilidade) e em IA e trabalho (emprego e renda), o exemplo do dono de que uma notícia tem mais de um épico.
 - Ocorrências (crimes e acidentes) ficam sem épico: o boletim policial não é política de segurança ([ADR 0012](../decisoes/0012-epicos-por-palavras-chave.md)).
 
-## Pontas em aberto
+## Decidido
 
-- Saúde fica aqui provisoriamente ([ideias em aberto](../ideias-em-aberto.md)).
-- "Ocupar a cidade" pode migrar de Redes humanas para cá.
+"Ocupar a cidade" fica em Redes humanas, e a saúde saiu daqui ([ADR 0013](../decisoes/0013-pontas-dos-epicos.md)).

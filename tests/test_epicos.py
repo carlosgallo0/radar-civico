@@ -144,3 +144,31 @@ def test_relatorio_de_cobertura():
     assert "**Com ao menos um épico:** 2 (67%)" in texto
     assert "| Direito à cidade | 1 | 0 | 1 | 33% |  |" in texto
     assert "- br · notícia · Valdemar defende Nikolas" in texto
+
+
+# --- Decisões de 12/12/2026 (ADR 0013) -----------------------------------------------------
+
+
+def test_saude_esta_em_vida_longa():
+    assert "vida_longa" in subtemas("Fila de cirurgia no SUS cresce em BH")
+    assert not any(s["id"] == "saude" for e in TAXONOMIA["epicos"] for s in e["subtemas"])
+
+
+def test_conjuntura_em_orcamento_e_gestao():
+    [marca] = epicos.marcar("Dólar fecha em alta e Ibovespa cai")
+    assert (marca["epico"], list(marca["subtemas"])) == ("orcamento_gestao", ["conjuntura"])
+
+
+def test_alerta_de_chuva_e_clima_mas_crime_nao_tem_epico():
+    chuva = epicos.da_noticia("BH em alerta para chuva forte", None, "ocorrencias")
+    assert [e["epico"] for e in chuva] == ["saneamento_clima"]
+    # A greve cairia em Mobilidade, mas o tema de ocorrências só aceita Saneamento e clima.
+    assert epicos.da_noticia("Ônibus pega fogo durante greve", None, "ocorrencias") == []
+    assert epicos.da_noticia("Cantor lança disco sobre aluguel", None, "famosos") == []
+
+
+def test_o_site_recebe_nomes_e_subtemas_na_ordem():
+    site = epicos.para_o_site()
+    assert [e["id"] for e in site] == [e["id"] for e in TAXONOMIA["epicos"]]
+    assert site[4]["subtemas"][1] == {"id": "aprendizado_atencao", "nome": "Aprendizado e atenção"}
+    assert "\n" not in site[0]["pergunta"]

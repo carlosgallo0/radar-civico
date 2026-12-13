@@ -12,7 +12,7 @@
 #
 # Ao mudar um nome ou conceito de épico, pergunte antes ao dono (seção 9 do briefing).
 
-versao: 1
+versao: 2
 atualizado_em: 2026-12-12
 
 eixos:
@@ -81,6 +81,7 @@ epicos:
     pergunta: >-
       Todo mundo consegue viver com dignidade em BH, com casa, transporte, segurança, saúde e
       acesso aos recursos da cidade?
+    # A saúde foi para Vida longa, em Redes humanas (ADR 0013).
     subtemas:
       - id: moradia
         nome: Moradia
@@ -91,7 +92,8 @@ epicos:
           mercado imobiliário, imobiliári*, retrofit, hipercentro, reocupação, centro de bh,
           aglomerado, vila viva, casa própria, financiamento imobiliário, apartamento*,
           metro quadrado, lançamento* residencia*, moradores de rua, morador de rua,
-          população em situação de rua]
+          população em situação de rua, plano diretor, urbanismo, organização urbana,
+          perda de moradores, diagnóstico habitacional, política habitacional]
         siglas: [MCMV, Urbel, Cohab]
         exemplos: []
       - id: mobilidade
@@ -115,18 +117,6 @@ epicos:
         siglas: [FBSP, Sejusp]
         exemplos:
           - Entenda o que muda com a PEC que reduz a maioridade penal
-      - id: saude
-        nome: Saúde
-        provisorio: true
-        descricao: Atenção primária, filas, saúde ligada ao território. Fica aqui provisoriamente.
-        palavras: [saúde pública, saúde mental, posto de saúde, centro de saúde, hospital*,
-          atenção primária, fila* de cirurgia*, vacina*, vacinação, dengue, covid*, sarampo,
-          epidemia*, médico*, médica*, medicamento*, leito*, plano* de saúde, sistema de saúde]
-        siglas: [SUS, UPA, UPAs, Opas, Anvisa, SAMU]
-        exemplos:
-          - Disparada da COVID-19 mantém Minas e BH em alerta de risco
-          - A saúde mental de quem ensina
-
   - id: saneamento_clima
     nome: Saneamento e clima
     ficha: docs/epicos/02-saneamento-e-clima.md
@@ -139,7 +129,8 @@ epicos:
         descricao: Água, coleta e tratamento de esgoto, perdas de água, resíduos.
         palavras: [saneamento, esgoto*, água potável, abastecimento de água, falta d água, falta de água,
           perdas de água, resíduo*, lixo*, coleta seletiva, reciclag*, aterro sanitário, drenag*,
-          tratamento de água, trata brasil, marco do saneamento, marco legal do saneamento]
+          tratamento de água, trata brasil, marco do saneamento, marco legal do saneamento,
+          limpeza urbana, coleta de lixo, contêiner*, catador*, entulho]
         siglas: [Copasa, SLU, Sinisa, ABES]
         exemplos: []
       - id: clima
@@ -148,7 +139,8 @@ epicos:
         palavras: [chuva*, enchente*, alagamento*, inundaç*, temporal, temporais, calor, onda de calor,
           seca, estiagem, deslizamento*, área de risco, áreas de risco, defesa civil, climátic*,
           aquecimento global, emissões, carbono, desmatamento, arborização, árvore*, queimada*,
-          incêndio florestal, rios urbanos, córrego*, meio ambiente, ambiental, ambientais]
+          incêndio florestal, rios urbanos, córrego*, meio ambiente, ambiental, ambientais,
+          garimpo, barragem, barragens, risco geológico, raio*, ventania, granizo]
         siglas: [INMET, Inmet, Cemaden, COP30, C40, ICLEI]
         exemplos:
           - Aniversário de BH será marcado por calor de 34°C e possibilidade de chuva forte; veja previsão
@@ -174,7 +166,8 @@ epicos:
         descricao: Saldo de vagas por setor, salários, informalidade.
         palavras: [emprego*, desemprego, mercado de trabalho, carteira assinada, salário*, renda,
           informalidade, trabalhador*, trabalhadora*, greve*, sindicato*, pejotização, escala 6x1,
-          escala 5x2, salarial, abono salarial, trabalho escravo, trabalho forçado,
+          escala 5x2, salarial, abono salarial, trabalho escravo, trabalho forçado, bolsa família,
+          transferência de renda, qualificação profissional,
           vagas de trabalho, vagas formais, demissão, demissões]
         siglas: [Caged, CLT, RAIS, PNAD, Pnad]
         exemplos:
@@ -184,9 +177,9 @@ epicos:
         nome: Empresas e investimentos
         descricao: Aberturas e fechamentos, grandes investimentos, setores em alta e em queda.
         palavras: [abertura de empresas, fechamento de empresas, falência*, recuperação judicial,
-          investimento*, nova fábrica, novas fábricas, indústria*, industrial, startup*, fusão, aquisição, montadora*,
-          varejo, comércio, setor de serviços, mineradora*, mineração, agronegócio, exportaç*,
-          importaç*]
+          investimento*, nova fábrica, novas fábricas, indústria*, industrial, startup*, fusão,
+          aquisição, montadora*, varejo, comércio, setor de serviços, mineradora*, mineração,
+          empresas abertas, empreendedor*, microempreendedor*, turismo, turistas, hospedagem]
         siglas: [CNPJ, Fiemg, BNDES, IPO]
         exemplos:
           - Confiança da indústria sobe 2 pontos em dezembro, mas segue baixa
@@ -222,10 +215,9 @@ epicos:
           - "Natal de 2026: consumidores demonstram otimismo e comércio mineiro projeta crescimento nas vendas"
       - id: maquina_publica
         nome: Máquina pública
-        provisorio: true
         descricao: >-
           Quem faz o quê entre União, estado e município; quanto custa a estrutura; metrópole e
-          consórcios; dados e IA no governo. Nome provisório.
+          consórcios; dados e IA no governo.
         palavras: [concurso público, concursos públicos, servidor* público*, servidores, funcionalismo,
           reforma administrativa, consórcio* intermunicipa*, governança metropolitana, pacto federativo, governo digital, dados abertos,
           transparência, licitaç*, privatizaç*, concessão, concessões, parceria público-privada,
@@ -234,6 +226,21 @@ epicos:
         siglas: [PPP, PPPs, RMBH, Granbel]
         exemplos:
           - Uberaba abre chamamento para estudos de concessão do Piscinão
+      - id: conjuntura
+        nome: Conjuntura
+        descricao: >-
+          Dólar, Bolsa, PIB, agro, comércio exterior: o bolso e o cofre do país. Entrou por decisão
+          do dono, para a conjuntura não ficar fora dos épicos (ADR 0013).
+        palavras: [dólar, câmbio, cambial, produto interno bruto, atividade econômica,
+          crescimento da economia, economia brasileira, economia mineira, economia global,
+          recessão, mercado financeiro, investidor*, bolsa de valores, commodities,
+          minério de ferro, petróleo, balança comercial, exportaç*, importaç*, exportador*, importador*,
+          agronegócio, agro,
+          safra*, tarifaço]
+        siglas: [PIB, Ibovespa, B3, FMI, Focus]
+        exemplos:
+          - Dólar sobe 1,71% e fecha próximo de R$ 5,80 em dia de aversão ao risco
+          - Dólar cai para R$ 5,75 nesta sexta-feira, mas sobe 0,74% na semana
 
   - id: redes_humanas
     nome: Redes humanas
@@ -245,23 +252,22 @@ epicos:
     subtemas:
       - id: ocupar_cidade
         nome: Ocupar a cidade
-        provisorio: true
-        descricao: >-
-          Cultura, rua, praça, fachadas ativas, eventos gratuitos, forró e dança. Pode migrar para
-          Direito à cidade.
+        descricao: Cultura, rua, praça, fachadas ativas, eventos gratuitos, forró e dança.
         palavras: [praça*, espaço público, espaços públicos, carnaval, gratuit*, festival*, feira*,
           forró, dança, fachada* ativa*, ocupação cultural, virada cultural, centro cultural,
           museu*, teatro*, show*, exposição, exposições, rua sapucaí, casa do baile, de graça,
-          patrimônio cultural, patrimônio histórico, patrimônio mundial]
+          patrimônio cultural, patrimônio histórico, patrimônio mundial, corrida* de rua, parque*,
+          lazer]
         siglas: []
         exemplos:
           - Casa do Carnaval promove oficina gratuita de customização de abadás em BH
           - Locomotiva iluminada leva Papai Noel à Rua Sapucaí, em BH
       - id: aprendizado_atencao
-        nome: Aprendizado e attensity
+        nome: Aprendizado e atenção
         descricao: >-
           Educação, alfabetização, aprender ao longo da vida, e proteger a atenção num mundo de
-          telas e IA. O termo "attensity" ainda será confirmado pelo dono.
+          telas e IA. A ideia de "attensity" vem do livro Attensity! (The Friends of Attention,
+          Penguin, 2026).
         palavras: [educação, educacional, escola*, ensino, alfabetiza*, professor*, professora*, aluno*,
           aluna*, estudante*, universidade*, creche*, aprendizado, aprendizagem, telas, celular*,
           smartphone*, redes sociais, economia da atenção, leitura, livro*, biblioteca*]
@@ -269,12 +275,20 @@ epicos:
         exemplos: []
       - id: vida_longa
         nome: Vida longa
-        descricao: Envelhecimento, cuidado, cidade amiga da pessoa idosa.
+        descricao: >-
+          Saúde e longevidade: atenção primária, filas, saúde ligada ao território, envelhecimento,
+          cuidado, cidade amiga da pessoa idosa. A saúde veio de Direito à cidade (ADR 0013).
         palavras: [idoso*, idosa*, envelhecimento, terceira idade, aposentad*, cuidador*, cuidadora*,
           longevidade, pessoa idosa, pessoas idosas, demência, alzheimer, cuidados paliativos,
-          sistema de cuidado*, política de cuidado*]
-        siglas: [ILPI, INSS]
-        exemplos: []
+          sistema de cuidado*, política de cuidado*, saúde pública, saúde mental, posto de saúde,
+          centro de saúde, hospital*, atenção primária, fila* de cirurgia*, vacina*, vacinação,
+          dengue, covid*, sarampo, epidemia*, médico*, médica*, medicamento*, leito*,
+          plano* de saúde, sistema de saúde, hiv, aids]
+        siglas: [ILPI, INSS, SUS, UPA, UPAs, Opas, Anvisa, SAMU, PrEP]
+        exemplos:
+          - Disparada da COVID-19 mantém Minas e BH em alerta de risco
+          - A saúde mental de quem ensina
+          - Por que o envelhecimento da população pode ser oportunidade para o Brasil crescer
       - id: convivencia
         nome: Convivência
         descricao: Redes de vizinhança, associações de bairro, solidão, confiança.

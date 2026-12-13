@@ -39,7 +39,8 @@ export const temas = {
   famosos: 'Famosos',
 } as const;
 export type Tema = keyof typeof temas;
-export const recolhidos: Tema[] = ['ocorrencias', 'famosos'];
+// "Outros" também fica recolhido: esporte, loteria e curiosidades (ADR 0013).
+export const recolhidos: Tema[] = ['ocorrencias', 'famosos', 'outros'];
 
 export interface Noticia {
   titulo: string;
@@ -54,6 +55,22 @@ export interface Noticia {
   /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
   foto: string | null;
   credito: string | null;
+  /** Os épicos, por palavras-chave (ADR 0012). Peso 1 pelo título; 0,5 só pela linha fina. */
+  epicos?: MarcaDeEpico[];
+}
+
+export interface MarcaDeEpico {
+  epico: string;
+  peso: number;
+  subtemas: Record<string, number>;
+}
+
+/** Os cinco épicos, na ordem de exibição, vindos de docs/taxonomia.yaml. */
+export interface Epico {
+  id: string;
+  nome: string;
+  pergunta: string;
+  subtemas: { id: string; nome: string }[];
 }
 
 export interface Lei {
@@ -271,6 +288,7 @@ interface Radar {
   atualizado_em: string;
   fontes: { id: string; nome: string; url: string | null; espectro: string | null }[];
   noticias: Noticia[];
+  epicos?: Epico[];
   leis: Lei[];
   eventos: Evento[];
   filmes: Filme[];
@@ -283,6 +301,13 @@ interface Radar {
 }
 
 export const radar = bruto as unknown as Radar;
+export const epicos: Epico[] = radar.epicos ?? [];
+const nomesDosEpicos = new Map(epicos.map((e) => [e.id, e.nome]));
+export const nomeDoEpico = (id: string) => nomesDosEpicos.get(id) ?? id;
+/** "uma|outra", para o filtro ler no HTML. */
+export const idsDosEpicos = (n: Noticia) => (n.epicos ?? []).map((e) => e.epico).join('|');
+export const idsDosSubtemas = (n: Noticia) =>
+  (n.epicos ?? []).flatMap((e) => Object.keys(e.subtemas)).join('|');
 
 /** A página já nasce com a última semana; o resto vem de noticias.json, se alguém pedir. */
 const semanaPassada = Date.parse(radar.atualizado_em) - 7 * 86_400_000;
@@ -290,7 +315,7 @@ export const daSemana = radar.noticias.filter((n) => Date.parse(n.data) >= seman
 export const antigas = radar.noticias.filter((n) => Date.parse(n.data) < semanaPassada);
 
 /** Órgãos públicos que publicam notícias; o resto é jornal. */
-const publicas = new Set(['cmbh_noticias', 'almg_noticias', 'camara_noticias', 'senado_noticias', 'fjp', 'ibge_noticias', 'pbh_cultura', 'agencia_minas', 'agencia_brasil', 'onu_news', 'comissao_europeia', 'casa_branca', 'unesco_patrimonio']);
+const publicas = new Set(['cmbh_noticias', 'almg_noticias', 'camara_noticias', 'senado_noticias', 'fjp', 'ibge_noticias', 'pbh_cultura', 'pbh_temas', 'agencia_minas', 'agencia_brasil', 'onu_news', 'comissao_europeia', 'casa_branca', 'unesco_patrimonio']);
 const comNoticia = new Set(radar.noticias.map((n) => n.fonte));
 const queNoticiam = radar.fontes.filter((f) => comNoticia.has(f.id));
 export const gruposDeFontes = [

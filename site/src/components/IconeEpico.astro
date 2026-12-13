@@ -1,0 +1,39 @@
+---
+// Um ícone por épico, de traço, na cor do texto. Os desenhos seguem os nomes (B9 do backlog):
+// casa com caminho, gota, engrenagem, cofre e duas pessoas.
+interface Props {
+  epico: string;
+  /** Sem título, o ícone é decorativo: o nome já está escrito ao lado. */
+  titulo?: string;
+}
+const { epico, titulo } = Astro.props;
+
+const desenhos: Record<string, string> = {
+  direito_a_cidade: 'M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-5h4v5',
+  saneamento_clima: 'M12 3c3.6 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.4-6.4 6-11zM9 15.5c.6 1.4 1.7 2 3 2',
+  ia_trabalho:
+    'M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
+  orcamento_gestao:
+    'M4 5h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 9.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 12.5h3M7 20v1.5M17 20v1.5',
+  redes_humanas:
+    'M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM16 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM2.5 20a5.5 5.5 0 0 1 11 0M13.8 15.2A5.5 5.5 0 0 1 21.5 20',
+};
+---
+
+<svg
+  class="icone-epico"
+  viewBox="0 0 24 24"
+  width="16"
+  height="16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={titulo ? 'img' : undefined}
+  aria-label={titulo}
+  aria-hidden={titulo ? undefined : 'true'}
+>
+  {titulo && <title>{titulo}</title>}
+  <path d={desenhos[epico] ?? ''} />
+</svg>

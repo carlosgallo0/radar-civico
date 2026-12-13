@@ -49,8 +49,6 @@ def legiveis(linhas: list[dict], preparar: Callable[[dict], Any]) -> list[dict]:
 
 # Crime, acidente e fofoca não ganham foto: expõem gente comum.
 SEM_FOTO = {"ocorrencias", "famosos"}
-# Nem épico: o boletim de ocorrência não é política pública (ADR 0012).
-SEM_EPICO = SEM_FOTO
 
 
 def preparar_noticia(
@@ -67,7 +65,7 @@ def preparar_noticia(
         "eixo": eixo,
         "tema": tema,
         "idioma": classificar.idioma(n),
-        "epicos": [] if tema in SEM_EPICO else epicos.marcar(n["titulo"], n["linha_fina"]),
+        "epicos": epicos.da_noticia(n["titulo"], n["linha_fina"], tema),
         **cultura.foto({} if tema in SEM_FOTO else (fotos or {}).get(n["url"], {})),
     }
 
@@ -307,6 +305,7 @@ def montar(
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
         "noticias": da_imprensa,
+        "epicos": epicos.para_o_site(),
         "em_alta": em_alta.em_alta(da_imprensa, agora),
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
         "nobel": preparar_nobel(nobel),

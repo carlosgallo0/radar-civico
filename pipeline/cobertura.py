@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from pipeline import epicos
-from pipeline.exportar import DESTINO, SEM_EPICO
+from pipeline.exportar import DESTINO
 
 # Fora desta faixa, a lista de épicos está desequilibrada (mapa de ideias, 12/12/2026).
 POUCO, DEMAIS = 0.05, 0.40
@@ -22,17 +22,22 @@ AMOSTRA_SEM_EPICO = 20
 
 def itens(dados: dict[str, Any]) -> list[dict[str, Any]]:
     """Notícias e leis, cada uma com os épicos refeitos e um rótulo de onde veio."""
-    noticias = [
-        {
-            "tipo": "notícia",
-            "titulo": n["titulo"],
-            "lugar": n["lugar"],
-            "eixo": n["eixo"],
-            "epicos": epicos.marcar(n["titulo"], n.get("linha_fina")),
-        }
-        for n in dados.get("noticias", [])
-        if n.get("tema") not in SEM_EPICO
-    ]
+    noticias = []
+    for n in dados.get("noticias", []):
+        tema = n.get("tema", "")
+        marcados = epicos.da_noticia(n["titulo"], n.get("linha_fina"), tema)
+        # Crime e acidente não contam; o tempo, que vem no mesmo tema, conta quando cai em Clima.
+        if tema in epicos.SEM_EPICO or (tema in epicos.SO_SANEAMENTO_E_CLIMA and not marcados):
+            continue
+        noticias.append(
+            {
+                "tipo": "notícia",
+                "titulo": n["titulo"],
+                "lugar": n["lugar"],
+                "eixo": n["eixo"],
+                "epicos": marcados,
+            }
+        )
     leis = [
         {
             "tipo": "lei",
@@ -74,7 +79,8 @@ def relatorio(dados: dict[str, Any], tax: epicos.Taxonomia | None = None) -> str
         f"Radar de {dados.get('atualizado_em', '?')[:16]}: {total} itens "
         f"({sum(i['tipo'] == 'notícia' for i in todos)} notícias e "
         f"{sum(i['tipo'] == 'lei' for i in todos)} projetos e leis). "
-        "Ficam de fora ocorrências, famosos e homenagens.",
+        "Ficam de fora famosos, homenagens, crimes e acidentes; o tempo (chuva, calor) "
+        "conta para Saneamento e clima.",
         "",
         f"**Com ao menos um épico:** {total - len(sem)} ({_pct(total - len(sem), total)}). "
         f"**Sem épico:** {len(sem)} ({_pct(len(sem), total)}).",

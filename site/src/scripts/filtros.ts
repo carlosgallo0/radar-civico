@@ -37,6 +37,9 @@ const escolha = {
   /** '', 'manha', 'tarde' ou 'noite'. */
   periodo: '',
   temaDaNoticia: {} as Record<string, string>,
+  /** Por eixo: o épico e, dentro dele, o subtema. */
+  epico: {} as Record<string, string>,
+  subtema: {} as Record<string, string>,
 };
 
 const criarEntrada = (el: HTMLElement) => ({
@@ -99,7 +102,9 @@ const tipos: Record<string, (el: HTMLElement) => boolean> = {
   noticia: (el) => {
     const { dataset: d } = el;
     const tema = escolha.temaDaNoticia[d.eixo!] ?? '';
-    return passaNoticia(el) && (tema ? d.tema === tema : !recolhidos.has(d.tema));
+    // Com um épico escolhido, o recolhido também vale: o alerta de chuva é Clima.
+    const recolhe = !tema && !escolha.epico[d.eixo!] && recolhidos.has(d.tema);
+    return passaNoticia(el) && passaEpico(d) && (tema ? d.tema === tema : !recolhe);
   },
 };
 
@@ -128,6 +133,14 @@ const passaNoticia = ({ dataset: d }: HTMLElement) =>
   // Um grupo de fontes vem como "uma|outra".
   (!fonte.value || fonte.value.split('|').includes(d.fonte!)) &&
   Number(d.ms) >= Date.now() - Number(periodo.value) * 3_600_000;
+
+const tem = (lista: string | undefined, id: string) => (lista ?? '').split('|').includes(id);
+
+const passaEpico = (d: DOMStringMap) => {
+  const epico = escolha.epico[d.eixo!];
+  const subtema = escolha.subtema[d.eixo!];
+  return !epico || (tem(d.epicos, epico) && (!subtema || tem(d.subtemas, subtema)));
+};
 
 const doTipo = (tipo: string) =>
   listas.flatMap((l) => l.itens).filter((i) => i.el.dataset.item === tipo);
@@ -185,13 +198,15 @@ export function aplicar() {
   desenharTemas(doTipo('lei').filter((i) => temPalavras(i) && tipos.lei(i.el)));
   contarNaturezas(doTipo('lei').filter((i) => temPalavras(i) && passaLei(i.el.dataset)));
   contarTemasDasNoticias(doTipo('noticia').filter((i) => temPalavras(i) && passaNoticia(i.el)));
+  contarEpicos(doTipo('noticia').filter((i) => temPalavras(i) && passaNoticia(i.el)));
   desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
 
   limpar.hidden = !(
     busca.value || fonte.value || deAutor() || casaLegislativa.value || escolha.grupo || gratis.checked ||
     soPortugues.checked || escolha.periodo ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
-    escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean)
+    escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean) ||
+    Object.values(escolha.epico).some(Boolean)
   );
 }
 
@@ -301,6 +316,53 @@ function contarTemasDasNoticias(noticias: Entrada[]) {
     }
     grupo.hidden = botoes.filter((b) => !b.hidden).length < 3;
   }
+}
+
+// Notícias: épicos e subtemas ---------------------------------------------------------------
+
+const deEpico = todos('[data-epicos-de]');
+const deSubtemas = todos('[data-subtemas-de]');
+
+/** Contam com o tema escolhido, para mostrar quanto cada épico tem dentro dele. */
+function contarEpicos(noticias: Entrada[]) {
+  for (const grupo of deEpico) {
+    const eixo = grupo.dataset.epicosDe!;
+    const tema = escolha.temaDaNoticia[eixo] ?? '';
+    const aqui = noticias.filter(
+      ({ el: { dataset: d } }) => d.eixo === eixo && (!tema || d.tema === tema),
+    );
+    for (const botao of todos('button', grupo)) {
+      const id = botao.dataset.epicoBotao!;
+      const n = aqui.filter((i) => tem(i.el.dataset.epicos, id)).length;
+      pegar('b', botao).textContent = String(n);
+      botao.hidden = n === 0 && escolha.epico[eixo] !== id;
+    }
+    for (const linha of deSubtemas.filter((l) => l.dataset.subtemasDe === eixo)) {
+      linha.hidden = linha.dataset.doEpico !== escolha.epico[eixo];
+      if (linha.hidden) continue;
+      for (const botao of todos('button', linha)) {
+        const id = botao.dataset.subtemaBotao!;
+        const n = aqui.filter((i) => tem(i.el.dataset.subtemas, id)).length;
+        pegar('b', botao).textContent = String(n);
+        botao.hidden = n === 0 && escolha.subtema[eixo] !== id;
+      }
+    }
+  }
+}
+
+function escolherEpico(eixo: string, epico: string, subtema = '') {
+  escolha.epico[eixo] = epico;
+  escolha.subtema[eixo] = subtema;
+  for (const grupo of deEpico.filter((g) => g.dataset.epicosDe === eixo)) {
+    marcar(todos('button', grupo), (b) => epico !== '' && b.dataset.epicoBotao === epico);
+  }
+  for (const linha of deSubtemas.filter((l) => l.dataset.subtemasDe === eixo)) {
+    marcar(todos('button', linha), (b) => subtema !== '' && b.dataset.subtemaBotao === subtema);
+  }
+}
+
+function esquecerEpicos() {
+  for (const eixo of Object.keys(escolha.epico)) escolherEpico(eixo, '');
 }
 
 // Cultura: calendário -----------------------------------------------------------------------
@@ -417,6 +479,8 @@ function escolherQuando(quando: string) {
 
 interface Antiga extends Record<'titulo' | 'url' | 'fonte' | 'data' | 'lugar' | 'eixo' | 'tema' | 'idioma' | 'nome' | 'quando', string> {
   imagem: Imagem | null;
+  epicos?: string;
+  subtemas?: string;
 }
 
 let buscouAntigas = false;
@@ -434,7 +498,9 @@ async function buscarAntigas() {
       const li = modelo.cloneNode(true) as HTMLElement;
       Object.assign(li.dataset, {
         lugar: n.lugar, tema: n.tema, fonte: n.fonte, idioma: n.idioma, ms: String(Date.parse(n.data)),
+        epicos: n.epicos ?? '', subtemas: n.subtemas ?? '',
       });
+      li.querySelector('.marcas-epico')?.replaceChildren();
       const link = pegar<HTMLAnchorElement>('a', li);
       link.href = n.url;
       link.textContent = n.titulo;
@@ -471,6 +537,7 @@ export function mudarInstancia(onde: string) {
   if (escolha.onde !== onde) {
     escolha.temaDaNoticia = {};
     escolha.temaDaLei = casaLegislativa.value = '';
+    esquecerEpicos();
   }
   escolha.onde = onde;
   for (const grupo of todos('[data-temas-de]')) {
@@ -575,6 +642,27 @@ for (const grupo of todos('[data-temas-de]')) {
   }
 }
 
+for (const grupo of deEpico) {
+  const eixo = grupo.dataset.epicosDe!;
+  for (const botao of todos('button', grupo)) {
+    botao.addEventListener('click', () => {
+      const id = botao.dataset.epicoBotao!;
+      escolherEpico(eixo, escolha.epico[eixo] === id ? '' : id);
+      recomecar();
+    });
+  }
+}
+for (const linha of deSubtemas) {
+  const eixo = linha.dataset.subtemasDe!;
+  for (const botao of todos('button', linha)) {
+    botao.addEventListener('click', () => {
+      const id = botao.dataset.subtemaBotao!;
+      escolherEpico(eixo, escolha.epico[eixo], escolha.subtema[eixo] === id ? '' : id);
+      recomecar();
+    });
+  }
+}
+
 montarCalendario(escolherQuando, () => aplicar());
 for (const botao of todos('[data-quando]')) {
   botao.addEventListener('click', () => {
@@ -602,6 +690,7 @@ limpar.addEventListener('click', () => {
   for (const grupo of todos('[data-temas-de]')) {
     marcar(todos('button', grupo), (b) => b.dataset.temaBotao === '');
   }
+  esquecerEpicos();
   recomecar();
   busca.focus();
 });

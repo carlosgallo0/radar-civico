@@ -82,6 +82,34 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: pbh_temas
+    nome: Prefeitura de BH (serviços)
+    url: https://prefeitura.pbh.gov.br/noticias
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: bh
+    coleta: >-
+      RSS de nove temas da Prefeitura (10 últimas de cada), para os épicos com pouca notícia:
+      saúde, educação, meio ambiente, Defesa Civil, habitação, limpeza urbana, políticas sociais,
+      transporte e trânsito, emprego e renda. Entram como notícias, não no bloco do Executivo.
+      Sem linha fina, pelo mesmo motivo de pbh_obras. Ver docs/fontes_ideias.md (12/12/2026).
+    feeds:
+      - https://prefeitura.pbh.gov.br/taxonomy/term/14/feed    # saúde
+      - https://prefeitura.pbh.gov.br/taxonomy/term/15/feed    # educação
+      - https://prefeitura.pbh.gov.br/taxonomy/term/21/feed    # meio ambiente
+      - https://prefeitura.pbh.gov.br/taxonomy/term/191/feed   # Defesa Civil
+      - https://prefeitura.pbh.gov.br/taxonomy/term/194/feed   # habitação
+      - https://prefeitura.pbh.gov.br/taxonomy/term/193/feed   # limpeza urbana
+      - https://prefeitura.pbh.gov.br/taxonomy/term/22/feed    # políticas sociais
+      - https://prefeitura.pbh.gov.br/taxonomy/term/196/feed   # transporte e trânsito
+      - https://prefeitura.pbh.gov.br/taxonomy/term/192/feed   # emprego e renda
+    sem_linha_fina: true
+    max_dias_sem_novidade: 30
+    intervalo_horas: 5
+    cron: "a cada 6 horas"
+    onda: MVP
+    ativo: true
+
   - id: pbh_agenda_autoridades
     nome: Agenda de autoridades da PBH
     url: https://prefeitura.pbh.gov.br/agendadeautoridades
@@ -629,6 +657,10 @@ fontes:
       - https://agenciabrasil.ebc.com.br/rss/politica/feed.xml
       - https://agenciabrasil.ebc.com.br/rss/economia/feed.xml
       - https://agenciabrasil.ebc.com.br/rss/internacional/feed.xml
+      # Para os épicos com pouca notícia (Vida longa, Aprendizado e atenção, Clima): 12/12/2026.
+      - https://agenciabrasil.ebc.com.br/rss/saude/feed.xml
+      - https://agenciabrasil.ebc.com.br/rss/educacao/feed.xml
+      - https://agenciabrasil.ebc.com.br/rss/meio-ambiente/feed.xml
     cron: "17 */3 * * *"
     onda: MVP
     ativo: true
