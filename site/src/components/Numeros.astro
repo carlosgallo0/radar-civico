@@ -1,24 +1,11 @@
 ---
 // Números da economia, cada um no seu lugar. O mundo ainda não tem.
 import { dia, radar, type Numero } from '../lib/dados';
+import { nome, tipos } from '../lib/numeros';
 
 const lugares = ['bh', 'mg', 'br'] as const;
 const numeros = radar.numeros ?? [];
 
-const taxa = (casas: number) => (v: number) =>
-  `${v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%`;
-const tipos: Record<Numero['indicador'], { nome: string; fonte: string; escrever: (v: number) => string }> = {
-  selic: { nome: 'Juros ao ano (Selic)', fonte: 'Banco Central', escrever: taxa(2) },
-  dolar: {
-    nome: 'Dólar',
-    fonte: 'Banco Central',
-    escrever: (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-  },
-  inflacao: { nome: 'Inflação em 12 meses', fonte: 'IBGE', escrever: taxa(1) },
-  desemprego: { nome: 'Desemprego', fonte: 'IBGE', escrever: taxa(1) },
-};
-const nome = (n: Numero) =>
-  n.indicador === 'inflacao' && n.lugar === 'bh' ? 'Inflação em 12 meses, Grande BH' : tipos[n.indicador].nome;
 const quandoFoi = (n: Numero) => (/^\d{4}-\d\d-\d\d$/.test(n.referencia) ? dia(n.referencia) : n.referencia);
 ---
 

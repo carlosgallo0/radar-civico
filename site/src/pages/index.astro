@@ -1,17 +1,17 @@
 ---
 import '../styles/global.css';
-import Agenda from '../components/Agenda.astro';
-import Casos from '../components/Casos.astro';
+import Chapeu from '../components/Chapeu.astro';
+import IconeEpico from '../components/IconeEpico.astro';
 import EmAlta from '../components/EmAlta.astro';
-import Noticias from '../components/Noticias.astro';
-import Numeros from '../components/Numeros.astro';
+import Cultura from '../components/Cultura.astro';
+import Economia from '../components/Economia.astro';
 import Politica from '../components/Politica.astro';
-import Premios from '../components/Premios.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
+import VisaoEpicos from '../components/VisaoEpicos.astro';
 import { fotos } from '../lib/fotos';
 import { citacaoDaVez } from '../lib/citacao';
-import { daSemana, eixos, gruposDeFontes, instancias, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
+import { daSemana, eixos, epicos, gruposDeFontes, instancias, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
 
 // O TMDB pede o logo e o aviso em quem usa os cartazes dele.
 const temTmdb = [...radar.filmes, ...radar.eventos].some((i) => i.foto && i.credito === 'Cartaz: TMDB');
@@ -60,7 +60,25 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
   <body>
     <header class="topo">
       <a class="marca" href="#economia-bh">Radar Cívico</a>
-      <nav aria-label="Eixos">
+      {
+        epicos.length > 0 && (
+          <div class="visoes" role="group" aria-label="Ver o radar por">
+            <button type="button" data-visao="eixos" aria-pressed="true">
+              <svg class="icone-visao" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4v16M12 4v16M19 4v16" />
+              </svg>
+              <span>Eixos</span>
+            </button>
+            <button type="button" data-visao="epicos" aria-pressed="false">
+              <svg class="icone-visao" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5h16M4 12h16M4 19h16" />
+              </svg>
+              <span>Épicos</span>
+            </button>
+          </div>
+        )
+      }
+      <nav aria-label="Eixos" data-nav="eixos">
         {
           eixos.map((e) => (
             <div class="menu">
@@ -71,6 +89,25 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                 {instancias.map((i) => (
                   <a href={`#${e.id}-${i.id}`}>
                     {i.nome} <b>{matriz[e.id][i.id]}</b>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </nav>
+      <nav aria-label="Épicos" class="nav-epicos" data-nav="epicos" hidden>
+        {
+          epicos.map((e) => (
+            <div class="menu">
+              <a href={`#epicos-bh-${e.id}`} data-ir-epico={e.id} title={e.nome}>
+                <IconeEpico epico={e.id} /> <span>{e.nome}</span>
+              </a>
+              <div class="caixa">
+                <p class="caixa-pergunta">{e.pergunta}</p>
+                {e.subtemas.map((s) => (
+                  <a href={`#epicos-bh-${e.id}`} data-ir-epico={e.id} data-subtema={s.id}>
+                    {s.nome}
                   </a>
                 ))}
               </div>
@@ -180,6 +217,8 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
 
     <EmAlta />
 
+    <Chapeu />
+
     <main class="faixas" data-matriz={JSON.stringify(matriz)} data-atualizado={Date.parse(radar.atualizado_em)}>
       {
         eixos.map((e) => (
@@ -197,24 +236,14 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                 {e.nome} <span data-em>em BH+</span>
               </h2>
               {e.id === 'politica' && <Politica />}
-              {e.id === 'economia' && <Numeros />}
-              {e.id === 'cultura' && (
-                <Fragment>
-                  <div data-onde="bh">
-                    <Agenda />
-                  </div>
-                  <div data-onde="mundo" hidden>
-                    <Premios />
-                  </div>
-                </Fragment>
-              )}
-              {e.id !== 'politica' && <Noticias eixo={e.id} noticias={doEixo(e.id)} />}
-              {e.id === 'economia' && <Casos />}
+              {e.id === 'economia' && <Economia />}
+              {e.id === 'cultura' && <Cultura />}
             </div>
           </section>
         ))
       }
     </main>
+    <VisaoEpicos />
 
     <footer class="rodape">
       <div class="notas">

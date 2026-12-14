@@ -1,0 +1,140 @@
+---
+// A gaveta das notícias de um eixo. O nível do meio muda de eixo para eixo:
+//   assuntos: os mais citados da semana (Política, Cultura);
+//   épicos: os cinco épicos, com as notícias de cada um (Economia, espaço e vida).
+// Embaixo, a lista inteira, com os filtros de sempre; gavetas.ts a abre quando há filtro.
+import Gaveta from './Gaveta.astro';
+import IconeEpico from './IconeEpico.astro';
+import Noticias from './Noticias.astro';
+import { assuntosDaSemana, daSemanaNo } from '../lib/assuntos';
+import { daSemana, epicos, instancias, nomeDaFonte, plural, quando, type Eixo, type Noticia } from '../lib/dados';
+
+interface Props {
+  eixo: Eixo;
+  id: string;
+  meio?: 'assuntos' | 'epicos';
+  aberta?: boolean;
+}
+const { eixo, id, meio = 'assuntos', aberta = true } = Astro.props;
+
+const MANCHETES = 3;
+const de = { politica: 'de política', economia: 'de economia, espaço e vida', cultura: 'de cultura' }[eixo];
+
+interface Cartao {
+  nome: string;
+  epico?: string;
+  noticias: Noticia[];
+  /** Para o filtro: as posições do assunto no Em alta, ou o épico do chapéu. */
+  ver: Record<string, string>;
+}
+const recentes = (lista: Noticia[]) => [...lista].sort((a, b) => b.data.localeCompare(a.data));
+
+const semana = instancias.map((i) => {
+  const daqui = daSemanaNo(eixo, i.id);
+  const comEpico = daSemana.filter((n) => n.eixo === eixo && n.lugar === i.id);
+  const cartoes: Cartao[] =
+    meio === 'epicos'
+      ? epicos
+          .map((e) => ({
+            nome: e.nome,
+            epico: e.id,
+            // As de peso 1 (pelo título) na frente.
+            // Como no chapéu: um épico pega o que o cita, mesmo entre os crimes (o alerta de chuva).
+            noticias: recentes(comEpico.filter((n) => n.epicos?.some((m) => m.epico === e.id))).sort(
+              (a, b) =>
+                Number(b.epicos!.find((m) => m.epico === e.id)!.peso === 1) -
+                Number(a.epicos!.find((m) => m.epico === e.id)!.peso === 1),
+            ),
+            ver: { 'data-ver-epico': e.id },
+          }))
+          .filter((c) => c.noticias.length > 0)
+          .sort((a, b) => b.noticias.length - a.noticias.length)
+      : assuntosDaSemana(eixo, i.id).map((a) => ({
+          nome: a.termo,
+          noticias: a.noticias,
+          ver: { 'data-ver-assunto': a.termo, 'data-noticias': a.posicoes.join(' ') },
+        }));
+  // Cada cartão mostra primeiro as manchetes que os de cima ainda não mostraram.
+  const mostradas = new Set<Noticia>();
+  const comManchetes = cartoes.map((c) => {
+    const novas = c.noticias.filter((n) => !mostradas.has(n));
+    const manchetes = [...novas, ...c.noticias.filter((n) => mostradas.has(n))].slice(0, MANCHETES);
+    for (const n of manchetes) mostradas.add(n);
+    return { ...c, manchetes };
+  });
+  return { onde: i.id, total: daqui.length, cartoes: comManchetes };
+});
+const doQue = meio === 'epicos' ? 'Os épicos que mais aparecem' : 'Os assuntos que mais aparecem';
+---
+
+<Gaveta id={id} tipo="Notícias" aberta={aberta}>
+  <Fragment slot="titulo">O que está rolando</Fragment>
+  <Fragment slot="pista">
+    {
+      semana.map(({ onde, total, cartoes }) => (
+        <span class="pista-lugar" data-onde={onde} hidden={onde !== 'bh'}>
+          <span class="pista-frase">
+            <b>{plural(total, 'notícia', 'notícias')}</b> {de} nos últimos 7 dias.
+            {cartoes.length > 0 && (
+              <span class="so-fechada">
+                {' '}
+                {doQue}: {cartoes.slice(0, 4).map((c) => `${c.nome} (${c.noticias.length})`).join(', ')}.
+              </span>
+            )}
+            {cartoes.length > 0 && <span class="so-aberta"> Abaixo, {doQue.toLowerCase()}.</span>}
+          </span>
+        </span>
+      ))
+    }
+  </Fragment>
+
+  {
+    semana.map(({ onde, cartoes }) => (
+      <div class:list={['assuntos', { 'por-epico': meio === 'epicos' }]} data-onde={onde} data-assuntos={cartoes.length} hidden={onde !== 'bh'}>
+        {cartoes.map((c) => (
+          <article class="assunto">
+            <h4>
+              <span>
+                {c.epico && <IconeEpico epico={c.epico} />} {c.nome}
+              </span>
+              <span class="conta">{c.noticias.length}</span>
+            </h4>
+            <ul>
+              {c.manchetes.map((n) => (
+                <li>
+                  <a href={n.url} target="_blank" rel="noopener" lang={n.idioma === 'pt' ? undefined : n.idioma}>
+                    {n.titulo}
+                  </a>
+                  <small>
+                    <b>{nomeDaFonte(n.fonte)}</b> <time datetime={n.data}>{quando(n.data)}</time>
+                  </small>
+                </li>
+              ))}
+            </ul>
+            <button type="button" class="ver-assunto" {...c.ver}>
+              Ver as {c.noticias.length} na lista
+            </button>
+          </article>
+        ))}
+      </div>
+    ))
+  }
+  <slot />
+
+  <details class="capitulo todas" data-todas>
+    <summary>
+      <h4>
+        Todas as notícias {de} <span class="conta" data-conta={`lista-${eixo}`}></span>
+      </h4>
+      <span class="pista-curta">Com os filtros por tema, fonte e período.</span>
+    </summary>
+    <Noticias eixo={eixo} noticias={daSemana.filter((n) => n.eixo === eixo)} titulo={false} />
+  </details>
+  <p class="nota mais-votadas">
+    {
+      meio === 'epicos'
+        ? 'Os épicos vêm das palavras-chave de cada notícia; o chapéu, no alto, filtra as três faixas por eles.'
+        : 'Por enquanto, os assuntos são os que mais aparecem nas notícias da semana. Mais adiante, serão os mais votados por quem lê.'
+    }
+  </p>
+</Gaveta>

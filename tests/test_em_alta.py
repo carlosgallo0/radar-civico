@@ -119,3 +119,15 @@ def test_cada_assunto_diz_em_que_noticias_foi_contado():
     assert greve["termo"] == "greve de ônibus"
     assert greve["n"] == 2
     assert greve["noticias"] == [0, 2, 4]
+
+
+def test_nome_proprio_pesa_mais_na_disputa_pela_ultima_vaga():
+    docs = {("bairro",): {1, 2, 3, 4}, ("sanches",): {5, 6, 7}}
+    titulos = dict(docs)
+    assert em_alta.escolher(docs, titulos, quantos=1) == [("bairro",)]
+    assert em_alta.escolher(docs, titulos, {"sanches"}, quantos=1) == [("sanches",)]
+
+
+def test_a_lista_sai_na_ordem_das_contagens():
+    docs = {("bairro",): {1, 2, 3, 4}, ("sanches",): {5, 6, 7}}
+    assert em_alta.escolher(docs, dict(docs), {"sanches"}) == [("bairro",), ("sanches",)]

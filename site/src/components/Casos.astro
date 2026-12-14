@@ -4,6 +4,12 @@
 import IconeEpico from './IconeEpico.astro';
 import { casos as todos, nomeDoEpico } from '../lib/dados';
 
+interface Props {
+  /** Dentro de uma gaveta que já diz o que é, o bloco dispensa o título. */
+  titulo?: boolean;
+}
+const { titulo = true } = Astro.props;
+
 const LIMITE = 6;
 // Um de cada épico por vez, para os primeiros cartões mostrarem a variedade do repertório.
 const porEpico = Map.groupBy(todos, (c) => c.epico);
@@ -16,12 +22,12 @@ const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].ma
 {
   casos.length > 0 && (
     <section class="casos" data-casos data-limite={LIMITE} aria-labelledby="casos-titulo">
-      <h3 id="casos-titulo">
+      <h3 id="casos-titulo" class:list={[{ 'so-leitor': !titulo }]}>
         Cidades que resolvem <span class="conta" data-casos-conta>{casos.length}</span>
       </h3>
       <p class="sub">
         Repertório: o que outras cidades já fizeram com problemas que aparecem nas notícias. Escolha
-        um épico no filtro acima para ver só os casos dele.
+        um épico no alto da página para ver só os casos dele.
       </p>
       <ul>
         {casos.map((c, i) => (
@@ -57,9 +63,9 @@ const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].ma
 }
 
 <script>
-  // Segue o filtro de épicos da faixa sem depender dele: observa qual botão está apertado.
+  // Segue o chapéu de épicos sem depender dele: observa qual botão está apertado.
   const bloco = document.querySelector<HTMLElement>('[data-casos]');
-  const filtro = document.querySelector<HTMLElement>('[data-epicos-de="economia"]');
+  const filtro = document.querySelector<HTMLElement>('[data-chapeu]');
   if (bloco) {
     const cartoes = [...bloco.querySelectorAll<HTMLElement>('[data-caso]')];
     const conta = bloco.querySelector<HTMLElement>('[data-casos-conta]')!;
@@ -72,10 +78,8 @@ const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].ma
       onde?.querySelector<HTMLElement>('button[aria-pressed="true"]')?.dataset[chave] ?? '';
 
     const desenhar = () => {
-      const escolhido = apertado(filtro, 'epicoBotao');
-      // "Outros" e "Crimes" não são épicos: aí vale o repertório inteiro.
-      const epico = escolhido.startsWith('_') ? '' : escolhido;
-      const linha = document.querySelector(`[data-subtemas-de="economia"][data-do-epico="${epico}"]`);
+      const epico = apertado(filtro, 'epicoBotao');
+      const linha = document.querySelector(`[data-chapeu-subtemas][data-do-epico="${epico}"]`);
       const subtema = epico ? apertado(linha, 'subtemaBotao') : '';
       const doEpico = cartoes.filter((c) => !epico || c.dataset.epico === epico);
       const doSubtema = doEpico.filter((c) => !subtema || c.dataset.subtema === subtema);
@@ -93,7 +97,7 @@ const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].ma
       desenhar();
     });
     const observador = new MutationObserver(desenhar);
-    for (const alvo of document.querySelectorAll('[data-epicos-de="economia"], [data-subtemas-de="economia"]')) {
+    for (const alvo of document.querySelectorAll('[data-chapeu], [data-chapeu-subtemas]')) {
       observador.observe(alvo, { subtree: true, attributeFilter: ['aria-pressed'] });
     }
     desenhar();
