@@ -1,8 +1,9 @@
 ---
 // A faixa de Cultura em gavetas, como a de Política (docs/backlog.md):
-//   Para sair (aberta: uns poucos programas dos próximos dias) → Agenda de 3 meses →
+//   Para sair (aberta: uns poucos programas, os de hoje primeiro) → Agenda de 3 meses (aberta) →
 //   Prêmios (no Mundo) → Notícias, abertas, por assunto.
-// A agenda fica inteira dentro da gaveta dela, com o calendário e os filtros de sempre.
+// A agenda fica inteira dentro da gaveta dela, com o calendário e os filtros de sempre,
+// e vem aberta: quem chega à Cultura quer ver o calendário sem ter de pedir.
 import Agenda from './Agenda.astro';
 import Gaveta from './Gaveta.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
@@ -22,12 +23,14 @@ const somar = (dia: string, n: number) => {
 const proximos = Array.from({ length: DIAS }, (_, i) => somar(hoje, i));
 const fimDosDestaques = somar(hoje, 3);
 
-// Para sair: o que tem dia marcado nos próximos 4 dias, com hora, sem aviso de cancelado.
-// Um de cada tipo, primeiro os de graça e os com foto: a amostra mostra a variedade.
+// Para sair: o que tem dia marcado nos próximos 4 dias, sem aviso de cancelado.
+// Os de hoje vêm primeiro; depois, um de cada tipo, primeiro os de graça e os com foto,
+// para a amostra mostrar a variedade.
 const candidatos = eventos
   .filter((e) => e.secao === 'dia' && e.inicio && e.inicio >= hoje && e.inicio <= fimDosDestaques && !e.atencao)
   .sort(
     (a, b) =>
+      Number(b.inicio === hoje) - Number(a.inicio === hoje) ||
       Number(b.gratis) - Number(a.gratis) ||
       Number(!!b.foto) - Number(!!a.foto) ||
       a.inicio!.localeCompare(b.inicio!) ||
@@ -44,6 +47,8 @@ for (const e of candidatos) {
 destaques.sort((a, b) => a.inicio!.localeCompare(b.inicio!) || (a.hora ?? '').localeCompare(b.hora ?? ''));
 const nosProximos = candidatos.length;
 const deGraca = candidatos.filter((e) => e.gratis).length;
+const deHoje = candidatos.filter((e) => e.inicio === hoje).length;
+const soHoje = destaques.every((e) => e.inicio === hoje);
 
 // A agenda inteira: quanto há de cada tipo e um calor dos próximos 14 dias.
 const anunciados = eventos.filter((e) => e.secao === 'dia' || e.secao === 'cartaz');
@@ -67,12 +72,17 @@ const [palma] = cannes.premios;
   {
     destaques.length > 0 && (
       <Gaveta id="cultura-sair" tipo="Para sair" onde="bh" aberta>
-        <Fragment slot="titulo">Nos próximos dias</Fragment>
+        <Fragment slot="titulo">{soHoje ? 'Hoje' : deHoje > 0 ? 'Hoje e nos próximos dias' : 'Nos próximos dias'}</Fragment>
         <Fragment slot="pista">
           <span class="pista-frase">
-            <b>{plural(nosProximos, 'programa', 'programas')}</b> com dia marcado até {cartela(fimDosDestaques).semana},
-            {' '}{deGraca} de graça.
-            <span class="so-aberta"> Abaixo, um de cada tipo.</span>
+            {deHoje > 0 && (
+              <>
+                <b>{plural(deHoje, 'programa', 'programas')} hoje</b>;{' '}
+              </>
+            )}
+            {plural(nosProximos, 'programa', 'programas')} com dia marcado até {cartela(fimDosDestaques).semana},{' '}
+            {deGraca} de graça.
+            <span class="so-aberta"> Abaixo, os de hoje primeiro e um de cada tipo.</span>
           </span>
         </Fragment>
         <div class="assuntos destaques">
@@ -94,19 +104,16 @@ const [palma] = cannes.premios;
             </article>
           ))}
         </div>
-        <button type="button" class="ver-assunto" data-abrir-gaveta="cultura-agenda">
-          Ver a agenda completa
-        </button>
       </Gaveta>
     )
   }
 
   {
     eventos.length > 0 && (
-      <Gaveta id="cultura-agenda" tipo="Agenda" onde="bh">
+      <Gaveta id="cultura-agenda" tipo="Agenda" onde="bh" aberta>
         <Fragment slot="titulo">Os próximos 3 meses</Fragment>
         <Fragment slot="pista">
-          <span class="pista-frase">
+          <span class="pista-frase so-fechada">
             <b>{plural(quantos('musica'), 'show', 'shows')}</b>,{' '}
             <b>{plural(quantos('teatro'), 'espetáculo', 'espetáculos')}</b> e{' '}
             <b>{plural(quantos('exposicoes'), 'exposição', 'exposições')}</b>, {gratisNaAgenda} de graça; e{' '}
