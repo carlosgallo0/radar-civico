@@ -1,0 +1,79 @@
+---
+// A faixa de Economia, espaço e vida em gavetas, como a de Política (docs/backlog.md):
+//   Números (dados) → Cidades que resolvem (repertório) → Notícias, abertas, por épico.
+import Casos from './Casos.astro';
+import Gaveta from './Gaveta.astro';
+import GavetaDeNoticias from './GavetaDeNoticias.astro';
+import Numeros from './Numeros.astro';
+import { casos, nomeDoEpico, radar } from '../lib/dados';
+import { nome, tipos } from '../lib/numeros';
+
+const lugares = ['bh', 'mg', 'br'] as const;
+const numeros = radar.numeros ?? [];
+const comNumeros = lugares.filter((l) => numeros.some((n) => n.lugar === l));
+const lugar = { bh: 'Na Grande BH', mg: 'Em Minas', br: 'No Brasil' };
+
+/** "Na Grande BH, a inflação está acima da do Brasil e o desemprego, abaixo." */
+function frase(onde: (typeof lugares)[number]) {
+  const comparaveis = numeros.filter((n) => n.lugar === onde && n.brasil !== null && n.brasil !== n.valor);
+  if (comparaveis.length === 0) return null;
+  const partes = comparaveis.map(
+    (n) =>
+      `${tipos[n.indicador].nome.split(' ')[0].toLowerCase()} ${n.valor > n.brasil! ? 'acima' : 'abaixo'}`,
+  );
+  return `${lugar[onde]}, ${partes.join(' e ')} da média do Brasil.`;
+}
+
+const cidades = new Set(casos.map((c) => c.cidade)).size;
+const exemplo = casos[0];
+---
+
+<div class="gavetas" data-gavetas>
+  {
+    comNumeros.length > 0 && (
+      <Gaveta id="economia-numeros" tipo="Dados" onde={comNumeros.join(' ')}>
+        <Fragment slot="titulo">Números</Fragment>
+        <Fragment slot="pista">
+          {comNumeros.map((onde) => (
+            <span class="pista-lugar" data-onde={onde} hidden={onde !== 'bh'}>
+              {frase(onde) && <span class="pista-frase">{frase(onde)}</span>}
+              <span class="numerinhos">
+                {numeros
+                  .filter((n) => n.lugar === onde)
+                  .map((n) => (
+                    <span>
+                      <small>{nome(n)}</small>
+                      <b>{tipos[n.indicador].escrever(n.valor)}</b>
+                      {n.brasil !== null && <small>Brasil: {tipos[n.indicador].escrever(n.brasil)}</small>}
+                    </span>
+                  ))}
+              </span>
+            </span>
+          ))}
+        </Fragment>
+        <Numeros />
+      </Gaveta>
+    )
+  }
+
+  {
+    casos.length > 0 && (
+      <Gaveta id="economia-casos" tipo="Repertório">
+        <Fragment slot="titulo">Cidades que resolvem</Fragment>
+        <Fragment slot="pista">
+          <span class="pista-frase">
+            <b>{casos.length} casos</b> de {cidades} cidades que já enfrentaram problemas que aparecem nas notícias.
+          </span>
+          {exemplo && (
+            <span class="teaser so-fechada">
+              <span class="selo">{nomeDoEpico(exemplo.epico)}</span> {exemplo.cidade}: {exemplo.titulo}
+            </span>
+          )}
+        </Fragment>
+        <Casos titulo={false} />
+      </Gaveta>
+    )
+  }
+
+  <GavetaDeNoticias eixo="economia" id="economia-noticias" meio="epicos" />
+</div>

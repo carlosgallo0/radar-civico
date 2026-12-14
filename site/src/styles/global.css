@@ -1403,14 +1403,32 @@ h5 {
   display: grid;
   gap: 12px;
 }
+/* A cor em degraus: quanto mais fundo na hierarquia, mais perto do papel. O fundo da faixa
+   é a cor do eixo; a gaveta fechada, um tom mais claro; aberta, mais claro ainda; os cartões
+   e os capítulos abertos, papel. */
 .gaveta {
+  --degrau-1: color-mix(in oklab, var(--campo) 78%, var(--papel));
+  --degrau-2: color-mix(in oklab, var(--campo) 42%, var(--papel));
   border-radius: 16px;
-  background: light-dark(#ffffffb3, #ffffff0f);
+  background: var(--degrau-1);
   box-shadow: 0 1px 0 var(--linha);
   transition: background-color 0.2s;
 }
 .gaveta[open] {
-  background: light-dark(#ffffffe0, #ffffff14);
+  background: var(--degrau-2);
+}
+.gaveta > summary:hover {
+  background: color-mix(in oklab, var(--campo) 60%, var(--papel));
+}
+.gaveta[open] > summary:hover {
+  background: none;
+}
+.gaveta-miolo .capitulo[open]:not(.todas),
+.gaveta-miolo > .capitulos > .capitulo[open] {
+  margin-inline: -12px;
+  padding: 0 12px 20px;
+  border-radius: 12px;
+  background: var(--papel);
 }
 .gaveta > summary {
   display: grid;
@@ -1632,6 +1650,104 @@ i.rotina {
   justify-content: space-between;
   gap: 10px;
   font-size: 22px;
+}
+.assunto h4 .icone-epico,
+.assunto h4 svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: -2px;
+}
+.por-epico .assunto h4 {
+  font-size: 20px;
+}
+
+/* Economia: os números da pista, lado a lado. */
+.numerinhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(20px, 3vw, 40px);
+}
+.numerinhos > span {
+  display: grid;
+}
+.numerinhos small {
+  color: var(--fraca);
+  font-size: 13px;
+}
+.numerinhos b {
+  font: 600 28px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cultura: o calor dos próximos 14 dias e os programas em destaque. */
+.calor {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 520px;
+}
+.calor > span {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+}
+.calor i {
+  width: 100%;
+  height: 22px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--tom) calc(8% + var(--c) * 92%), var(--papel));
+}
+.calor small {
+  color: var(--fraca);
+  font-size: 11px;
+  line-height: 1;
+}
+.calor .fds small {
+  color: var(--tinta);
+  font-weight: 700;
+}
+.programa {
+  border-top-color: var(--cor, var(--tom));
+}
+.programa-tipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.programa-tipo .selo {
+  margin: 0;
+  font-size: 12.5px;
+}
+.pilula {
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--cor) 14%, var(--papel));
+  color: color-mix(in srgb, var(--cor) 70%, var(--tinta));
+  font-size: 13px;
+  font-weight: 600;
+}
+.programa h4 {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.programa h4 a {
+  text-decoration: none;
+}
+.programa h4 a:hover {
+  color: var(--tom);
+  text-decoration: underline;
+}
+.programa small {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.programa small b {
+  color: var(--tinta);
 }
 .assunto h4 .conta {
   font: 500 14px/1 'Instrument Sans', sans-serif;

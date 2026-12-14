@@ -1,14 +1,11 @@
 ---
 import '../styles/global.css';
-import Agenda from '../components/Agenda.astro';
-import Casos from '../components/Casos.astro';
 import Chapeu from '../components/Chapeu.astro';
 import IconeEpico from '../components/IconeEpico.astro';
 import EmAlta from '../components/EmAlta.astro';
-import Noticias from '../components/Noticias.astro';
-import Numeros from '../components/Numeros.astro';
+import Cultura from '../components/Cultura.astro';
+import Economia from '../components/Economia.astro';
 import Politica from '../components/Politica.astro';
-import Premios from '../components/Premios.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
 import VisaoEpicos from '../components/VisaoEpicos.astro';
@@ -239,19 +236,8 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                 {e.nome} <span data-em>em BH+</span>
               </h2>
               {e.id === 'politica' && <Politica />}
-              {e.id === 'economia' && <Numeros />}
-              {e.id === 'cultura' && (
-                <Fragment>
-                  <div data-onde="bh">
-                    <Agenda />
-                  </div>
-                  <div data-onde="mundo" hidden>
-                    <Premios />
-                  </div>
-                </Fragment>
-              )}
-              {e.id !== 'politica' && <Noticias eixo={e.id} noticias={doEixo(e.id)} />}
-              {e.id === 'economia' && <Casos />}
+              {e.id === 'economia' && <Economia />}
+              {e.id === 'cultura' && <Cultura />}
             </div>
           </section>
         ))

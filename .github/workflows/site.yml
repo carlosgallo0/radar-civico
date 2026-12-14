@@ -81,3 +81,18 @@ jobs:
           # Na primeira vez cria o projeto; nas outras, ele já existe.
           npx --yes wrangler@4.169.0 pages project create radar-civico --production-branch main || true
           npx --yes wrangler@4.169.0 pages deploy site/dist --project-name radar-civico --branch main
+      # Um branch "previa/…" rodado à mão vira uma prévia, com endereço próprio, sem mexer no site
+      # oficial: previa/gavetas-eixos → previa-gavetas-eixos.radar-civico-bkk.pages.dev.
+      - name: Publicar uma prévia
+        if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/previa/')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+          RAMO: ${{ github.ref_name }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Sem CLOUDFLARE_API_TOKEN: a prévia foi montada, mas não publicada."
+            exit 0
+          fi
+          npx --yes wrangler@4.169.0 pages deploy site/dist --project-name radar-civico --branch "${RAMO//\//-}"
