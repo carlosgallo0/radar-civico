@@ -293,6 +293,11 @@ Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
 
 ## Ideias guardadas
 
+- **Sol e lua no cabeçalho**: um ícone discreto com um arco que vai do nascer ao pôr do sol em BH; o sol anda pelo arco conforme a hora em que a página é aberta. Na última hora antes do pôr do sol, o arco fica todo num amarelo de entardecer. À noite, a lua faz o mesmo caminho. Sutil, nada gritante
+- **Agenda fechada já clicável**: com a gaveta de agenda fechada, o calendário e o mapa continuam à vista; clicar num dia do calendário abre a gaveta naquele dia
+- **Eixo aberto mais claro, sobretudo no celular**: no celular as faixas dos eixos ficam na horizontal e confundem (na aba de economia aparece uma faixa escrita "Política" com informação embaixo). Ajuste: o eixo aberto, no azul claro, ganha uma faixa fina (não uma linha) no tom escuro da aba; no celular ela fica mais marcada. As abas minimizadas ficam um pouco mais finas, mas com o nome. O nome do eixo aberto aparece também, com a mesma hierarquia de texto das outras (hoje ele é omitido). Objetivo: quem não conhece a ferramenta saber em qual eixo está
+- **Associação Aliança Verde**: monitorar (ver se há site, feed ou redes, e em qual eixo entra)
+
 - **Agenda com um cabeçalho por dia**: o dia grande ("11, sexta-feira, dezembro") aparece uma vez, e os eventos dele vêm embaixo, só com foto e texto. O dono gostou muito da formatação e da ordem, mas preferiu manter o bilhete na agenda; pode servir em outra lista. O desenho está em [docs/ideias/cabecalho-por-dia.html](ideias/cabecalho-por-dia.html)
 
 ## 8. Depois
