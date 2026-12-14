@@ -2667,7 +2667,13 @@ i.rotina {
     flex: 0 1 auto;
   }
   .icone {
+    width: 36px;
     margin-inline: 0;
+  }
+  /* Quem encolhe é "Economia, espaço e vida", que quebra a linha; os outros não cortam o nome. */
+  .topo .menu,
+  .topo .menu > a {
+    min-width: min-content;
   }
   .marca {
     display: none;
@@ -2880,4 +2886,377 @@ i.rotina {
   margin-top: auto;
   font-size: 14px;
   color: var(--tom);
+}
+
+/* Visões: por eixo ou por épico (docs/epicos/visual.md) ---------------------------------- */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* No cabeçalho, a troca de visão, como no Planner: o mesmo radar, arrumado de outro jeito. */
+.visoes {
+  flex: none;
+  display: flex;
+  margin-right: 12px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 10px;
+}
+.visoes button {
+  min-height: 32px;
+  padding: 2px 12px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 15px;
+  touch-action: manipulation;
+}
+.visoes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Colunas são os eixos; linhas, os épicos, que atravessam os eixos (a matriz). */
+.icone-visao {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.visoes [aria-pressed='true'] {
+  background: #fff;
+  color: var(--azul);
+}
+.nav-epicos .menu > a {
+  gap: 8px;
+  padding-inline: 12px;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.nav-epicos .caixa {
+  width: 280px;
+  background: var(--papel);
+}
+.caixa-pergunta {
+  margin: 4px 12px 8px;
+  color: var(--fraca);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* O chapéu: os épicos acima das faixas. */
+.chapeu {
+  padding: 4px max(3vw, 16px) 14px;
+  border-bottom: 1px solid var(--linha);
+  scroll-margin-top: var(--fixo);
+}
+.chapeu .rotulo {
+  margin-right: 4px;
+  color: var(--fraca);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.chapeu [aria-pressed='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+}
+.chapeu .subtemas {
+  border-left-color: var(--tinta);
+}
+.chapeu .pergunta {
+  flex-basis: 100%;
+  color: var(--fraca);
+  font-style: italic;
+}
+
+/* A visão por épicos: o mapa e o rio. */
+.visao-epicos {
+  min-height: calc(100dvh - var(--fixo));
+  padding: clamp(28px, 4vw, 56px) max(3vw, 16px) 72px;
+  scroll-margin-top: var(--fixo);
+}
+.visao-epicos h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.visao-epicos h2 .icone-epico {
+  width: 30px;
+  height: 30px;
+}
+.visao-epicos .sub {
+  max-width: 62ch;
+  color: var(--fraca);
+}
+.matriz-epicos {
+  width: 100%;
+  max-width: 980px;
+  margin-top: 24px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.matriz-epicos thead th {
+  padding: 8px;
+  color: var(--tom);
+  font: 600 16px/1.2 var(--titulos);
+  text-align: center;
+}
+.matriz-epicos thead th:first-child {
+  width: 34%;
+}
+.matriz-epicos tbody tr {
+  border-top: 1px solid var(--linha);
+}
+.matriz-epicos th[scope='row'] button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 88px;
+  border: 0;
+  text-align: left;
+  font-size: 17px;
+}
+.matriz-epicos th[scope='row'] button:hover span {
+  text-decoration: underline;
+}
+.matriz-epicos th[scope='row'] b {
+  margin-left: auto;
+  color: var(--fraca);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.matriz-epicos td button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 88px;
+  border: 0;
+  border-radius: 12px;
+}
+.matriz-epicos td button:hover:not(:disabled) {
+  background: var(--campo);
+}
+.matriz-epicos td button:disabled {
+  cursor: default;
+  color: var(--fraca);
+}
+.bolha {
+  --diametro: calc(var(--tamanho, 0) * 76px);
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--diametro);
+  height: var(--diametro);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lombo) 78%, transparent);
+  transition:
+    width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.matriz-epicos td b {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  color: var(--sobre-lombo);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--lombo) 70%, transparent);
+}
+.matriz-epicos td button:disabled b {
+  color: var(--fraca);
+  text-shadow: none;
+}
+
+/* O rio dos três fluxos: problemas, soluções e política se encontram na janela (Kingdon). */
+.rio {
+  --problemas: light-dark(#d9581a, #f08a4b);
+  --solucoes: light-dark(#00896e, #2fc4a2);
+  --politica: light-dark(#b30f59, #ff86b8);
+}
+.rio .pergunta {
+  margin: 8px 0 0;
+  font: italic 500 clamp(18px, 2.2vw, 24px) / 1.3 var(--titulos);
+}
+.rio-desenho {
+  display: block;
+  width: 100%;
+  max-width: 1000px;
+  margin-top: 20px;
+  overflow: visible;
+}
+.corrente.problemas {
+  --cor: var(--problemas);
+}
+.corrente.solucoes {
+  --cor: var(--solucoes);
+}
+.corrente.politica {
+  --cor: var(--politica);
+}
+.corrente path {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-width 0.4s;
+}
+.corrente .leito {
+  stroke: color-mix(in srgb, var(--cor) 22%, transparent);
+  stroke-width: calc(var(--largura, 4px) + 12px);
+}
+.corrente .agua {
+  stroke: var(--cor);
+  stroke-width: var(--largura, 4px);
+  stroke-dasharray: 18 12;
+  animation: correnteza 1.6s linear infinite;
+}
+@keyframes correnteza {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+.corrente text {
+  fill: var(--cor);
+  font: 600 18px var(--titulos);
+}
+.corrente a:hover text {
+  text-decoration: underline;
+}
+.janela {
+  fill: color-mix(in srgb, var(--tinta) 6%, var(--papel));
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.janela-rotulo {
+  fill: var(--fraca);
+  font: 600 13px var(--titulos);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.janela-nome {
+  fill: var(--tinta);
+  font: 600 22px var(--titulos);
+}
+.fluxos {
+  display: grid;
+  gap: 28px;
+  margin-top: 28px;
+}
+@media (min-width: 900px) {
+  .fluxos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.fluxo {
+  padding-top: 14px;
+  border-top: 6px solid var(--cor);
+  scroll-margin-top: calc(var(--fixo) + 12px);
+}
+.fluxo.problemas {
+  --cor: var(--problemas);
+}
+.fluxo.solucoes {
+  --cor: var(--solucoes);
+}
+.fluxo.politica {
+  --cor: var(--politica);
+}
+.fluxo h3 {
+  margin: 0;
+  color: var(--cor);
+}
+.fluxo h3 .conta {
+  color: var(--fraca);
+  font-weight: 400;
+}
+.fluxo .sub {
+  margin: 4px 0 8px;
+}
+.fluxo ol,
+.fluxo ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fluxo li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linha);
+}
+.fluxo li a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.fluxo li a:hover {
+  text-decoration: underline;
+}
+.fluxo li small {
+  color: var(--fraca);
+}
+.fluxo .mais-menos button {
+  margin-top: 12px;
+}
+.rio-voltar {
+  margin-top: 36px;
+}
+
+@media (max-width: 760px) {
+  .visoes {
+    margin-right: 4px;
+  }
+  .visoes button {
+    padding-inline: 7px;
+  }
+  .visoes span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rio-desenho .janela {
+    display: none;
+  }
+  .nav-epicos .menu > a {
+    padding-inline: 7px;
+  }
+  .nav-epicos .menu > a span {
+    display: none;
+  }
+  /* No celular o desenho fica pequeno: os nomes estão nas colunas, com as mesmas cores. */
+  .rio-desenho text {
+    display: none;
+  }
+  .matriz-epicos thead th {
+    font-size: 13px;
+  }
+  .matriz-epicos thead th:first-child {
+    width: 40%;
+  }
+  .matriz-epicos th[scope='row'] button {
+    gap: 6px;
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .matriz-epicos th[scope='row'] b {
+    display: none;
+  }
+  .bolha {
+    --diametro: calc(var(--tamanho, 0) * 56px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .corrente .agua {
+    animation: none;
+  }
 }

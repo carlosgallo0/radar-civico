@@ -44,13 +44,14 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 
 **B. Navegação por épicos**
 
-- [ ] **B4.** Mapa do todo: os 5 épicos como cartões, com volume e "temperatura" da semana. Opções de desenho (épico acima do eixo, átomo, tear) em [visual](epicos/visual.md)
+- [x] **B4.** Mapa do todo: a visão por épicos, com o mapa (matriz épico × eixo) e o rio dos três fluxos de cada épico, e o chapéu de épicos sobre as três faixas (14/12/2026; versão anterior em `site-v1.9`, no ar em <https://20d3b640.radar-civico-bkk.pages.dev>). Opções e escolhas em [visual](epicos/visual.md)
+- [ ] **B4, depois.** Constelação (V3) no lugar dos botões do chapéu
 - [ ] **B5.** Ficha de épico no site: pergunta-guia, subtemas, indicadores-âncora, notícias, referências, casos
 - [ ] **B6.** Trilho lateral com dots (o "trilho de navegação" da reestruturação, acima): um por capítulo, prévia ao passar o mouse, o dot ativo acompanha a rolagem
 - [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo). As gavetas da Política já lembram se estavam abertas
 - [x] **B8, primeira fase.** Filtro de épico e subtemas na faixa de Economia, somado à linha de temas ([plano](epicos/filtros.md))
 - [x] **B8, segunda fase.** A linha de épicos substitui a de temas na Economia (13/12/2026; versão anterior em `site-v1.7`)
-- [ ] **B8, terceira fase.** Menus dos eixos com os épicos e "ver também" entre épico, eixo e bairro; épicos como filtro secundário em Política
+- [ ] **B8, terceira fase.** ~~Menus com os épicos~~ (feito: o cabeçalho tem a visão de épicos; o chapéu filtra também a Política). Falta o "ver também" entre épico, eixo e bairro
 - [x] **B9.** Iconografia dos 5 épicos: casa, gota, engrenagem, cofre e duas pessoas, no filtro e nos cartões
 
 **C. Referências**
@@ -158,7 +159,7 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Capa que muda com a instância**: BH, a serra do Curral; Minas, o Pico da Bandeira; Brasil, o país de norte a sul, com o Corcovado escondido num duplo clique em "Brasil"; Mundo, as Américas de ponta a ponta. Para mudar um relevo, ver `site/ferramentas/relevo.py`
 - [x] **Relevos escondidos**: o duplo clique no nome do lugar passa para o próximo. BH: serra da Piedade; Minas: o estado de norte a sul; Brasil: o Corcovado; Mundo: Europa, Ásia, África e o fundo dos oceanos
 - [ ] Ideia: sortear o relevo da capa entre os do lugar marcado, em vez de deixar os outros escondidos
-- [x] **Botão de sugestões**: um aviãozinho de papel no cabeçalho, perto do claro e escuro (14/12/2026; versão anterior em `site-v1.10`, no ar em <https://300908c0.radar-civico-bkk.pages.dev>). Abre um formulário em que nada é obrigatório: eixo e instância em caixinhas de marcar; caixas de texto para novas fontes, funcionalidades (ou um gráfico, uma métrica) e outras ideias; nome e e-mail opcionais. O FormSubmit manda o e-mail de graça, com pote de mel contra robôs. Falta: confirmar o endereço no primeiro envio e trocar o e-mail no código pelo código que o FormSubmit manda
+- [x] **Botão de sugestões**: um aviãozinho de papel no cabeçalho, perto do claro e escuro (14/12/2026). Abre um formulário em que nada é obrigatório: eixo e instância em caixinhas de marcar; caixas de texto para novas fontes, funcionalidades (ou um gráfico, uma métrica) e outras ideias; nome e e-mail opcionais. O FormSubmit manda o e-mail de graça, com pote de mel contra robôs. Falta: confirmar o endereço no primeiro envio e trocar o e-mail no código pelo código que o FormSubmit manda
 - [x] **Assinatura**: "Desenvolvido com ♥ por Carlos Gallo 🐓" logo acima do rodapé; o clique abre o convite para um cafezinho por Pix. Falta a chave Pix (`site/src/lib/autor.ts`)
 - [x] **Rodapé mais enxuto**: só a hora da atualização e desde quando as notícias são guardadas; o resto (sobre os dados, relevo, fontes, créditos das fotos e TMDB) fica atrás de um "+" (14/12/2026)
 - [ ] **Endereço do site**: o atual está ok; mais adiante, um que passe mais credibilidade. Só anotado

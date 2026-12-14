@@ -17,7 +17,7 @@ interface Props {
   titulo?: boolean;
 }
 const { noticias, eixo, mostrar = 13, titulo = true } = Astro.props;
-// Na faixa de Economia, os épicos tomam o lugar dos temas (docs/epicos/filtros.md).
+// Na faixa de Economia, o épico (escolhido no chapéu) toma o lugar dos temas (docs/epicos/filtros.md).
 const comEpicos = eixo === 'economia' && epicos.length > 0;
 const id = `lista-${eixo}`;
 const doEixo = Object.entries(temas).filter(([t]) => noticias.some((n) => n.tema === t));
@@ -32,41 +32,17 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
   {titulo && <h3>Notícias <span class="conta" data-conta={id}></span></h3>}
   {
     comEpicos && (
-      <div class="botoes epicos" role="group" aria-label="Épico das notícias" data-epicos-de={eixo}>
-        <button type="button" data-epico-botao="" aria-pressed="true">
+      <div class="botoes" role="group" aria-label="O que entra na lista" data-grupos-de={eixo}>
+        <button type="button" data-grupo-botao="" aria-pressed="true" title="As notícias que caem em algum épico">
           Tudo <b />
         </button>
-        {epicos.map((e) => (
-          <button type="button" data-epico-botao={e.id} aria-pressed="false" title={e.pergunta}>
-            <IconeEpico epico={e.id} /> {e.nome} <b />
-          </button>
-        ))}
         {recolhidosDoEixo.map((g) => (
-          <button type="button" data-epico-botao={`_${g}`} data-recolhido="1" aria-pressed="false">
+          <button type="button" data-grupo-botao={`_${g}`} data-recolhido="1" aria-pressed="false">
             {temas[g]} <b />
           </button>
         ))}
       </div>
     )
-  }
-  {
-    comEpicos &&
-      epicos.map((e) => (
-        <div
-          class="botoes subtemas"
-          role="group"
-          aria-label={`Subtemas de ${e.nome}`}
-          data-subtemas-de={eixo}
-          data-do-epico={e.id}
-          hidden
-        >
-          {e.subtemas.map((s) => (
-            <button type="button" data-subtema-botao={s.id} aria-pressed="false">
-              {s.nome} <b />
-            </button>
-          ))}
-        </div>
-      ))
   }
   {
     !comEpicos && (

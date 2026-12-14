@@ -41,9 +41,11 @@ const escolha = {
   /** '', 'manha', 'tarde' ou 'noite'. */
   periodo: '',
   temaDaNoticia: {} as Record<string, string>,
-  /** Por eixo: o épico e, dentro dele, o subtema. */
-  epico: {} as Record<string, string>,
-  subtema: {} as Record<string, string>,
+  /** O épico do chapéu, que vale para a página toda, e o subtema dentro dele. */
+  epico: '',
+  subtema: '',
+  /** Na faixa filtrada por épico: '' (o que tem épico) ou um grupo recolhido, como "_outros". */
+  recolhido: {} as Record<string, string>,
   /** Um assunto do Em alta: as notícias em que ele foi contado, pela posição (data-n). */
   assunto: null as { termo: string; onde: string; noticias: Set<string> } | null,
 };
@@ -86,7 +88,7 @@ function intervalo(): [string, string] {
 
 const tipos: Record<string, (el: HTMLElement) => boolean> = {
   lei: ({ dataset: d }) =>
-    passaLei(d) && (!escolha.natureza || d.natureza === escolha.natureza),
+    passaLei(d) && passaEpico(d) && (!escolha.natureza || d.natureza === escolha.natureza),
 
   filme: ({ dataset: d }) =>
     (!escolha.categoria || escolha.categoria === 'cinema') &&
@@ -107,11 +109,15 @@ const tipos: Record<string, (el: HTMLElement) => boolean> = {
 
   noticia: (el) => {
     const { dataset: d } = el;
-    if (!passaNoticia(el)) return false;
-    // Na faixa filtrada por épico, o épico manda; nas outras, o tema.
-    if (d.grupo) return passaEpico(d);
+    if (!passaNoticia(el) || !passaEpico(d)) return false;
+    // Com um épico escolhido, o recolhido que o cita também entra: o alerta de chuva é Clima.
+    if (d.grupo) {
+      const recolhido = escolha.recolhido[d.eixo!] ?? '';
+      if (recolhido) return d.grupo === recolhido.slice(1);
+      return !!escolha.epico || d.grupo === 'epico';
+    }
     const tema = escolha.temaDaNoticia[d.eixo!] ?? '';
-    return tema ? d.tema === tema : !recolhidos.has(d.tema);
+    return tema ? d.tema === tema : !!escolha.epico || !recolhidos.has(d.tema);
   },
 };
 
@@ -163,20 +169,10 @@ export const assuntoEscolhido = () => escolha.assunto;
 
 const tem = (lista: string | undefined, id: string) => (lista ?? '').split('|').includes(id);
 
-/**
- * Sem escolha, só o que tem épico ("Tudo").
- * "_outros", "_ocorrencias" e "_famosos" são os grupos recolhidos. Um épico pega o que o
- * cita, mesmo recolhido: o alerta de chuva, que vem com os crimes, é Clima.
- */
-const passaEpico = (d: DOMStringMap) => {
-  const epico = escolha.epico[d.eixo!] ?? '';
-  const subtema = escolha.subtema[d.eixo!];
-  if (!epico) return d.grupo === 'epico';
-  if (epico.startsWith('_')) return d.grupo === epico.slice(1);
-  return tem(d.epicos, epico) && (!subtema || tem(d.subtemas, subtema));
-};
-const contaNoEpico = (d: DOMStringMap, id: string) =>
-  !id ? d.grupo === 'epico' : id.startsWith('_') ? d.grupo === id.slice(1) : tem(d.epicos, id);
+/** O épico do chapéu, e o subtema dentro dele, valem para notícias e leis de todas as faixas. */
+const passaEpico = (d: DOMStringMap) =>
+  !escolha.epico ||
+  (tem(d.epicos, escolha.epico) && (!escolha.subtema || tem(d.subtemas, escolha.subtema)));
 
 const doTipo = (tipo: string) =>
   listas.flatMap((l) => l.itens).filter((i) => i.el.dataset.item === tipo);
@@ -235,7 +231,12 @@ export function aplicar() {
   desenharTemas(doTipo('lei').filter((i) => temPalavras(i) && tipos.lei(i.el)));
   contarNaturezas(doTipo('lei').filter((i) => temPalavras(i) && passaLei(i.el.dataset)));
   contarTemasDasNoticias(doTipo('noticia').filter((i) => temPalavras(i) && passaNoticia(i.el)));
-  contarEpicos(doTipo('noticia').filter((i) => temPalavras(i) && passaNoticia(i.el)));
+  contarEpicos(
+    doTipo('noticia').filter((i) => temPalavras(i) && passaNoticia(i.el)),
+    doTipo('lei').filter(
+      (i) => temPalavras(i) && passaLei(i.el.dataset) && i.el.dataset.natureza === 'regra',
+    ),
+  );
   desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
 
   limpar.hidden = !(
@@ -243,7 +244,7 @@ export function aplicar() {
     soPortugues.checked || escolha.periodo || escolha.assunto ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
     escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean) ||
-    Object.values(escolha.epico).some(Boolean)
+    !!escolha.epico || Object.values(escolha.recolhido).some(Boolean)
   );
   // Com algum filtro, a lombada de cada faixa diz quanto ela mostra; sem filtro, o total dela.
   for (const secao of todos('.eixo')) {
@@ -372,51 +373,81 @@ function contarTemasDasNoticias(noticias: Entrada[]) {
   }
 }
 
-// Notícias: épicos e subtemas ---------------------------------------------------------------
+// Épicos: o chapéu, os subtemas e os grupos da Economia ---------------------------------------
 
-const deEpico = todos('[data-epicos-de]');
-const deSubtemas = todos('[data-subtemas-de]');
+const chapeu = todos('[data-chapeu] button');
+const linhasDeSubtemas = todos('[data-chapeu-subtemas]');
+const deGrupos = todos('[data-grupos-de]');
 
-/** Contam com o tema escolhido, para mostrar quanto cada épico tem dentro dele. */
-function contarEpicos(noticias: Entrada[]) {
-  for (const grupo of deEpico) {
-    const eixo = grupo.dataset.epicosDe!;
-    const tema = escolha.temaDaNoticia[eixo] ?? '';
-    const aqui = noticias.filter(
-      ({ el: { dataset: d } }) => d.eixo === eixo && (!tema || d.tema === tema),
-    );
-    for (const botao of todos('button', grupo)) {
-      const id = botao.dataset.epicoBotao!;
-      const n = aqui.filter((i) => contaNoEpico(i.el.dataset, id)).length;
+/** O que cada épico tem agora, pelos outros filtros: a visão por épicos desenha com isto. */
+export const porEpico: Record<
+  string,
+  { noticias: HTMLElement[]; leis: HTMLElement[]; porEixo: Record<string, number> }
+> = {};
+
+/** Notícias e leis que passam nos outros filtros, sem olhar o épico. */
+function contarEpicos(noticias: Entrada[], leis: Entrada[]) {
+  for (const botao of chapeu) {
+    const id = botao.dataset.epicoBotao!;
+    if (!id) continue;
+    const ns = noticias.filter((i) => tem(i.el.dataset.epicos, id)).map((i) => i.el);
+    const ls = leis.filter((i) => tem(i.el.dataset.epicos, id)).map((i) => i.el);
+    const porEixo: Record<string, number> = { politica: ls.length, economia: 0, cultura: 0 };
+    for (const n of ns) porEixo[n.dataset.eixo!] += 1;
+    porEpico[id] = { noticias: ns, leis: ls, porEixo };
+    pegar('b', botao).textContent = String(ns.length + ls.length);
+  }
+  const doEpico = [...noticias, ...leis].filter((i) => tem(i.el.dataset.epicos, escolha.epico));
+  for (const linha of linhasDeSubtemas) {
+    linha.hidden = linha.dataset.doEpico !== escolha.epico;
+    if (linha.hidden) continue;
+    for (const botao of todos('button', linha)) {
+      const id = botao.dataset.subtemaBotao!;
+      const n = doEpico.filter((i) => tem(i.el.dataset.subtemas, id)).length;
       pegar('b', botao).textContent = String(n);
-      botao.hidden = n === 0 && id !== '' && (escolha.epico[eixo] ?? '') !== id;
+      botao.hidden = n === 0 && escolha.subtema !== id;
     }
-    for (const linha of deSubtemas.filter((l) => l.dataset.subtemasDe === eixo)) {
-      linha.hidden = linha.dataset.doEpico !== escolha.epico[eixo];
-      if (linha.hidden) continue;
-      for (const botao of todos('button', linha)) {
-        const id = botao.dataset.subtemaBotao!;
-        const n = aqui.filter((i) => tem(i.el.dataset.subtemas, id)).length;
-        pegar('b', botao).textContent = String(n);
-        botao.hidden = n === 0 && escolha.subtema[eixo] !== id;
-      }
+  }
+  for (const grupo of deGrupos) {
+    const eixo = grupo.dataset.gruposDe!;
+    const aqui = noticias.filter(({ el: { dataset: d } }) => d.eixo === eixo && passaEpico(d));
+    for (const botao of todos('button', grupo)) {
+      const id = botao.dataset.grupoBotao!;
+      const n = aqui.filter(({ el: { dataset: d } }) =>
+        id ? d.grupo === id.slice(1) : !!escolha.epico || d.grupo === 'epico',
+      ).length;
+      pegar('b', botao).textContent = String(n);
+      botao.hidden = n === 0 && id !== '' && (escolha.recolhido[eixo] ?? '') !== id;
     }
+    // Sem grupo recolhido para escolher, um "Tudo" sozinho não diz nada.
+    grupo.hidden = todos('[data-grupo-botao]:not([data-grupo-botao=""])', grupo).every((b) => b.hidden);
   }
 }
 
-function escolherEpico(eixo: string, epico: string, subtema = '') {
-  escolha.epico[eixo] = epico;
-  escolha.subtema[eixo] = subtema;
-  for (const grupo of deEpico.filter((g) => g.dataset.epicosDe === eixo)) {
-    marcar(todos('button', grupo), (b) => b.dataset.epicoBotao === epico);
-  }
-  for (const linha of deSubtemas.filter((l) => l.dataset.subtemasDe === eixo)) {
+/** Escolhe o épico do chapéu (ou nenhum, com ''), e quem precisa saber fica sabendo. */
+export function escolherEpico(epico: string, subtema = '') {
+  const mudou = epico !== escolha.epico;
+  escolha.epico = epico;
+  escolha.subtema = subtema;
+  marcar(chapeu, (b) => b.dataset.epicoBotao === epico);
+  for (const linha of linhasDeSubtemas) {
     marcar(todos('button', linha), (b) => subtema !== '' && b.dataset.subtemaBotao === subtema);
+  }
+  if (mudou) document.dispatchEvent(new CustomEvent('epico', { detail: epico }));
+}
+export const epicoEscolhido = () => escolha.epico;
+export const subtemaEscolhido = () => escolha.subtema;
+
+function escolherRecolhido(eixo: string, grupo: string) {
+  escolha.recolhido[eixo] = grupo;
+  for (const linha of deGrupos.filter((g) => g.dataset.gruposDe === eixo)) {
+    marcar(todos('button', linha), (b) => b.dataset.grupoBotao === grupo);
   }
 }
 
 function esquecerEpicos() {
-  for (const grupo of deEpico) escolherEpico(grupo.dataset.epicosDe!, '');
+  escolherEpico('');
+  for (const linha of deGrupos) escolherRecolhido(linha.dataset.gruposDe!, '');
 }
 
 // Cultura: calendário -----------------------------------------------------------------------
@@ -602,7 +633,8 @@ export function mudarInstancia(onde: string) {
   if (escolha.onde !== onde) {
     escolha.temaDaNoticia = {};
     escolha.temaDaLei = casaLegislativa.value = '';
-    esquecerEpicos();
+    // O épico é uma lente acima do lugar: fica. Os grupos da Economia, não.
+    for (const linha of deGrupos) escolherRecolhido(linha.dataset.gruposDe!, '');
   }
   escolha.onde = onde;
   for (const grupo of todos('[data-temas-de]')) {
@@ -707,22 +739,28 @@ for (const grupo of todos('[data-temas-de]')) {
   }
 }
 
-for (const grupo of deEpico) {
-  const eixo = grupo.dataset.epicosDe!;
-  for (const botao of todos('button', grupo)) {
+for (const botao of chapeu) {
+  botao.addEventListener('click', () => {
+    const id = botao.dataset.epicoBotao!;
+    escolherEpico(escolha.epico === id ? '' : id);
+    recomecar();
+  });
+}
+for (const linha of linhasDeSubtemas) {
+  for (const botao of todos('button', linha)) {
     botao.addEventListener('click', () => {
-      const id = botao.dataset.epicoBotao!;
-      escolherEpico(eixo, escolha.epico[eixo] === id ? '' : id);
+      const id = botao.dataset.subtemaBotao!;
+      escolherEpico(escolha.epico, escolha.subtema === id ? '' : id);
       recomecar();
     });
   }
 }
-for (const linha of deSubtemas) {
-  const eixo = linha.dataset.subtemasDe!;
+for (const linha of deGrupos) {
+  const eixo = linha.dataset.gruposDe!;
   for (const botao of todos('button', linha)) {
     botao.addEventListener('click', () => {
-      const id = botao.dataset.subtemaBotao!;
-      escolherEpico(eixo, escolha.epico[eixo], escolha.subtema[eixo] === id ? '' : id);
+      const id = botao.dataset.grupoBotao!;
+      escolherRecolhido(eixo, escolha.recolhido[eixo] === id ? '' : id);
       recomecar();
     });
   }
