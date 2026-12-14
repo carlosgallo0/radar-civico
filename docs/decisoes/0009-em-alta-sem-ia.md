@@ -10,12 +10,14 @@
 - Uma palavra some atrás da expressão que cobre a maior parte das notícias dela ("greve" atrás de "greve de ônibus"); um nome some atrás de outro que já diz o mesmo ("Lula da Silva" atrás de "Lula").
 - Janelas de 24 horas, 7 dias e 60 dias, por instância, comparadas com a janela anterior do mesmo tamanho. A seta de crescimento só aparece quando há notícias guardadas da janela anterior inteira.
 - Crimes, acidentes e famosos ficam de fora: o nome de quem não é figura pública não pode virar assunto (LGPD).
+- Cabem 24 assuntos por janela. Na disputa pelas vagas, um nome próprio ("Diego Sanches", "Vale", "TCE-MG") vale por uma vez e meia (14/12): sem isso, palavras comuns como "bairro" e "obras" tomavam as vagas de quem é o assunto. A lista sai na ordem das contagens de verdade. O preço: às vezes entra um pedaço de nome ("Santa", "Parque").
 
 **Clicar num assunto (revisto em 12/12).**
 
 - Cada assunto leva a lista das notícias em que foi contado, de qualquer data. O clique filtra exatamente essas, e não pelo texto da busca, que lê as palavras soltas, não junta plural e singular e ainda pega o nome do jornal e o crédito da foto. Leis e eventos, que o Em alta não conta, filtram pelo termo no texto.
 - A janela do Em alta e o período das notícias são independentes. As notícias seguem o período escolhido lá em cima, que conta da hora em que as notícias foram lidas, como o Em alta; uma linha diz quantas são e em que faixa, com um atalho para o período da janela.
 - A faixa com mais notícias do assunto se abre sozinha, e a lombada de cada faixa mostra quanto ela tem com os filtros de agora.
+- Antes do clique, uma linha fina sob cada assunto, nas cores das lombadas e na proporção das notícias, diz em que faixa ele está (14/12). A frase do clique sublinha os nomes das faixas nas mesmas cores.
 
 **Por quê.** A nuvem de palavras clássica é bonita de longe e difícil de ler: o tamanho sozinho não diz a ordem nem o número. A linha guarda a ordem, mostra o número e ocupa uma faixa só.
 

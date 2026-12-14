@@ -662,6 +662,10 @@ summary::-webkit-details-marker {
 
 /* Em alta: uma linha de assuntos, do mais citado ao menos -------------- */
 .em-alta {
+  /* As cores das lombadas: a linha sob cada assunto diz em que faixa ele está. */
+  --eixo-politica: light-dark(#c01562, #e0669b);
+  --eixo-economia: light-dark(#1d5bbf, #6f9de8);
+  --eixo-cultura: light-dark(#f5b820, #d79a12);
   padding: clamp(22px, 3vw, 36px) max(3vw, 16px) 18px;
   border-bottom: 1px solid var(--linha);
 }
@@ -741,7 +745,8 @@ summary::-webkit-details-marker {
   background: color-mix(in oklab, var(--tinta) 6%, transparent);
   color: var(--tinta);
 }
-.em-alta li [aria-pressed='true'] {
+.em-alta li [aria-pressed='true'],
+.em-alta li [aria-pressed='true']:hover {
   background: var(--tinta);
   color: var(--papel);
 }
@@ -765,6 +770,31 @@ summary::-webkit-details-marker {
   font-size: 12px;
   font-weight: 600;
   opacity: 0.8;
+}
+/* Em que faixa estão as notícias do assunto, na proporção de cada uma. */
+.em-alta .faixa-do-assunto {
+  justify-self: stretch;
+  height: 3px;
+  margin-top: -2px;
+  border-radius: 2px;
+  opacity: calc(0.45 + var(--g) * 0.55);
+}
+.em-alta [aria-pressed='true'] .faixa-do-assunto {
+  opacity: 1;
+}
+.em-alta .na-faixa {
+  font-weight: 600;
+  text-decoration: underline 3px;
+  text-underline-offset: 4px;
+}
+.em-alta .politica-cor {
+  text-decoration-color: var(--eixo-politica);
+}
+.em-alta .economia-cor {
+  text-decoration-color: var(--eixo-economia);
+}
+.em-alta .cultura-cor {
+  text-decoration-color: var(--eixo-cultura);
 }
 /* O mapa de calor de cada assunto: um quadradinho por pedaço da janela. */
 .em-alta .calor {

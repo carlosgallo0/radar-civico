@@ -26,9 +26,15 @@ if (secao) {
     8760: 'no último ano',
   };
   const noticias = (n: number) => (n === 1 ? '1 notícia' : `${n} notícias`);
+  /** O nome da faixa sublinhado na cor dela, como a linha sob cada assunto. */
+  const nomeDa = (f: { id: string; nome: string }) =>
+    Object.assign(document.createElement('span'), {
+      className: `na-faixa ${f.id}-cor`,
+      textContent: f.nome,
+    });
   /** "a; b e c": os nomes das faixas já têm vírgula. */
-  const lista = (partes: string[]) =>
-    partes.length < 2 ? partes.join('') : `${partes.slice(0, -1).join('; ')} e ${partes.at(-1)}`;
+  const lista = (partes: (string | Node)[][]) =>
+    partes.flatMap((p, i) => [i === 0 ? '' : i === partes.length - 1 ? ' e ' : '; ', ...p]);
   /** Ao escolher um assunto ou mudar o período por aqui, abre a faixa que tem mais notícias. */
   let abrir = false;
 
@@ -74,14 +80,16 @@ if (secao) {
     const em = ondeEstou().dataset.em;
     const quando = nosUltimos[periodo.value] ?? '';
     const comNoticia = faixas.filter((f) => f.n > 0);
-    let onde = '';
-    if (comNoticia.length === 1) onde = `, ${total === 1 ? '' : 'todas '}em ${comNoticia[0].nome}`;
-    else if (comNoticia.length > 1) onde = `: ${lista(comNoticia.map((f) => `${f.n} em ${f.nome}`))}`;
+    let onde: (string | Node)[] = [];
+    if (comNoticia.length === 1)
+      onde = [`, ${total === 1 ? '' : 'todas '}em `, nomeDa(comNoticia[0])];
+    else if (comNoticia.length > 1)
+      onde = [': ', ...lista(comNoticia.map((f) => [`${f.n} em `, nomeDa(f)]))];
     linha.replaceChildren(
       Object.assign(document.createElement('b'), { textContent: assunto.termo }),
-      total === 0
-        ? ` não aparece em nenhuma notícia ${em} ${quando}, com os filtros de agora.`
-        : ` aparece em ${noticias(total)} ${em} ${quando}${onde}.`,
+      ...(total === 0
+        ? [` não aparece em nenhuma notícia ${em} ${quando}, com os filtros de agora.`]
+        : [` aparece em ${noticias(total)} ${em} ${quando}`, ...onde, '.']),
     );
 
     if (abrir) {

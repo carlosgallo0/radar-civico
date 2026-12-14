@@ -40,6 +40,18 @@ function estilo(termos: Assunto[], a: Assunto) {
     `--g:${(1 - posicao / ultimo).toFixed(3)}`,
   ].join(';');
 }
+
+/** A linha sob o assunto, nas cores das faixas, na proporção das notícias de cada uma. */
+function faixas(a: Assunto) {
+  const total = a.eixos.reduce((s, n) => s + n, 0) || 1;
+  let ate = 0;
+  const partes = eixos.map((e, i) => {
+    const de = ate;
+    ate += (a.eixos[i] / total) * 100;
+    return `var(--eixo-${e.id}) ${de.toFixed(1)}% ${ate.toFixed(1)}%`;
+  });
+  return `background:linear-gradient(to right,${partes.join(',')})`;
+}
 ---
 
 {
@@ -76,6 +88,7 @@ function estilo(termos: Assunto[], a: Assunto) {
                             title={explicar(a)}
                           >
                             <span class="termo">{a.termo}</span>
+                            <span class="faixa-do-assunto" aria-hidden="true" style={faixas(a)} />
                             <span class="vezes">
                               <b>{a.n}</b>
                               {muda && <small>{muda}</small>}
@@ -94,6 +107,13 @@ function estilo(termos: Assunto[], a: Assunto) {
                   <p class="sub">Nenhum assunto se repetiu nas notícias {i.em} {j.nas}.</p>
                 )}
                 <p class="nota">
+                  A linha colorida sob cada assunto diz em que faixa estão as notícias dele:{' '}
+                  {eixos.map((e, i) => (
+                    <>
+                      <span class={`na-faixa ${e.id}-cor`}>{e.nome}</span>
+                      {i === 0 ? '; ' : i === 1 ? ' ou ' : '. '}
+                    </>
+                  ))}
                   Palavras e expressões que mais aparecem no título e na linha fina de{' '}
                   {plural(total, 'notícia', 'notícias')} {i.em} {j.nas}, sem crimes nem famosos. Os
                   quadradinhos são a linha do tempo da janela: cada um vale {j.casa}, do mais antigo, à
