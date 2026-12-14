@@ -283,6 +283,21 @@ export interface Assunto {
 type Janela = '24h' | '7d' | '60d';
 export type EmAlta = Record<Janela, Record<Instancia, { total: number; termos: Assunto[] }>>;
 
+/** Um caso do repertório "Cidades que resolvem" (docs/casos.yaml). */
+export interface Caso {
+  id: string;
+  cidade: string;
+  pais: string;
+  quando: string;
+  titulo: string;
+  problema: string;
+  solucao: string;
+  epico: string;
+  subtema?: string;
+  fonte: string;
+  url: string;
+}
+
 interface Radar {
   em_alta?: EmAlta;
   numeros?: Numero[];
@@ -291,6 +306,7 @@ interface Radar {
   fontes: { id: string; nome: string; url: string | null; espectro: string | null }[];
   noticias: Noticia[];
   epicos?: Epico[];
+  casos?: Caso[];
   leis: Lei[];
   eventos: Evento[];
   filmes: Filme[];
@@ -304,6 +320,7 @@ interface Radar {
 
 export const radar = bruto as unknown as Radar;
 export const epicos: Epico[] = radar.epicos ?? [];
+export const casos: Caso[] = radar.casos ?? [];
 const nomesDosEpicos = new Map(epicos.map((e) => [e.id, e.nome]));
 export const nomeDoEpico = (id: string) => nomesDosEpicos.get(id) ?? id;
 /** "uma|outra", para o filtro ler no HTML. */

@@ -316,39 +316,103 @@ a {
   transition: opacity 0.3s;
 }
 /* Segredo: de noite, a lua do dia sobre a serra. Pequena, para quem repara. */
-.lua-da-serra {
+.astro {
+  --tamanho: 32px;
   position: absolute;
-  top: calc(44% - 30px);
-  left: 71%;
-  width: 30px;
-  height: 30px;
+  width: var(--tamanho);
+  height: var(--tamanho);
+  padding: 0;
+  border: 0;
+  background: none;
   color: #fff;
-  opacity: 0.9;
-  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.35));
-  animation: nascer-da-lua 2.4s ease-out both;
+  translate: -50% 50%;
+  cursor: default;
+  animation: nascer-do-astro 2.4s ease-out both;
 }
-/* De dia não aparece; o script marca a noite. */
-.lua-da-serra:not([data-noite]) {
+.astro[hidden] {
   display: none;
 }
-/* O mesmo traço dos ícones do topo: contorno fino, e a parte acesa cheia. */
-.lua-da-serra circle {
+/* O mesmo traço do sol e da lua do botão de claro e escuro. */
+.astro svg {
+  display: none;
+  width: 100%;
+  height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.lua-da-serra path {
-  fill: currentColor;
+.astro[data-astro='lua'] .de-noite,
+.astro[data-astro='sol'] .de-dia {
+  display: block;
 }
-@keyframes nascer-da-lua {
+/* Lua: fica parada logo acima da crista. Nova, é só um contorno apagado. */
+.astro[data-astro='lua'] {
+  z-index: 1;
+  left: 71%;
+  bottom: calc(56% + 16px);
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.4));
+}
+.astro.apagada {
+  opacity: 0.45;
+}
+.astro.apagada svg {
+  stroke-dasharray: 2 3;
+}
+/* Sol: anda da esquerda (leste) para a direita e sobe com a altura de verdade. Baixo, fica dourado e some atrás da serra. */
+.astro[data-astro='sol'] {
+  left: calc(6% + var(--x) * 88%);
+  bottom: calc(31% + var(--y) * 32%);
+  filter: drop-shadow(0 0 8px rgb(255 240 200 / 0.55));
+  transition:
+    left 1s,
+    bottom 1s;
+}
+.astro.baixo {
+  color: #ffd79a;
+  filter: drop-shadow(0 0 10px rgb(255 170 90 / 0.8));
+}
+@keyframes nascer-do-astro {
   from {
     opacity: 0;
-    translate: 0 12px;
   }
+}
+/* O balão do céu: o que está acima da serra agora. */
+.balao-do-ceu {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 3px;
+  max-width: min(270px, calc(100% - 16px));
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgb(8 22 56 / 0.82);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 13.5px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.balao-do-ceu[hidden] {
+  display: none;
+}
+.balao-do-ceu strong {
+  font-weight: 600;
+}
+.balao-do-ceu span {
+  opacity: 0.85;
 }
 .capa-texto {
   position: relative;
   padding: clamp(8px, 2vh, 28px) max(3vw, 16px) 0;
+  /* O texto não tapa o sol para o mouse; só os links, a frase e a previsão recebem cliques. */
+  pointer-events: none;
+}
+.capa-texto a,
+.capa-texto .citacao,
+.previsao {
+  pointer-events: auto;
 }
 h1 {
   font-size: clamp(52px, 9vw, 128px);
@@ -466,9 +530,11 @@ h1 {
   .serra {
     height: 190px;
   }
-  .lua-da-serra {
-    top: auto;
-    bottom: 150px;
+  .astro[data-astro='lua'] {
+    bottom: 166px;
+  }
+  .astro[data-astro='sol'] {
+    bottom: calc(125px + var(--y) * 45px);
   }
 }
 
@@ -2320,7 +2386,7 @@ i.rotina {
   }
   /* A capa cresce com a frase; a serra mantém a altura e fica no pé. */
   .capa {
-    height: 455px;
+    height: 490px;
   }
   .capa-texto .citacao {
     font-size: 14px;
@@ -2335,14 +2401,17 @@ i.rotina {
     height: 200px;
   }
   /* No celular, o céu livre é só a faixa entre a previsão e a crista. */
-  .lua-da-serra {
+  .astro {
+    --tamanho: 28px;
+  }
+  .astro[data-astro='lua'] {
+    left: calc(92% - 14px);
+    bottom: 168px;
+  }
+  /* No celular o céu livre é estreito e o pico da serra fica no meio: o sol passa na frente dela. */
+  .astro[data-astro='sol'] {
     z-index: 1;
-    top: auto;
-    bottom: 140px;
-    left: auto;
-    right: 8%;
-    width: 26px;
-    height: 26px;
+    bottom: calc(150px + var(--y) * 24px);
   }
   /* Os cortes de ponta a ponta aparecem inteiros. */
   .serra.inteiro {
@@ -2460,4 +2529,57 @@ i.rotina {
 }
 .marcas-epico:empty {
   display: none;
+}
+
+/* Cidades que resolvem: o repertório abaixo das notícias da Economia. */
+.casos {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 2px solid var(--linha);
+}
+.casos ul {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.casos li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+.casos li p {
+  margin: 0;
+}
+.casos .onde {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: var(--tom);
+  font-size: 14px;
+}
+.casos .onde span {
+  color: var(--fraca);
+}
+.casos .onde b {
+  color: var(--tom);
+}
+.casos .problema {
+  color: var(--fraca);
+  font-size: 15px;
+}
+.casos .problema span {
+  font-weight: 600;
+}
+.casos li a {
+  margin-top: auto;
+  font-size: 14px;
+  color: var(--tom);
 }

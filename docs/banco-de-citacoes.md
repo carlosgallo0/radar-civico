@@ -202,3 +202,34 @@ Todas conferidas em 12/12/2026. Os clássicos foram conferidos no texto (Latin L
 | A atenção é a forma mais rara e mais pura de generosidade. | Simone Weil | Carta a Joë Bousquet, 1942 |
 | A riqueza de informação cria uma pobreza de atenção. | Herbert Simon | "Designing Organizations for an Information-Rich World", 1971 |
 | Estamos no meio de uma ruptura, não de uma transição. | Mark Carney | Discurso em Davos, 20/01/2026 |
+
+### Frases com data
+
+No dia marcado, a frase passa na frente do sorteio. Nos outros dias, entra no sorteio como as demais. Conferidas em 13/12/2026.
+
+| Data | Frase | Autor | Onde foi conferida |
+|---|---|---|---|
+| 21/4, Tiradentes | Liberdade ainda que tardia. | Lema da Inconfidência Mineira | Virgílio, *Bucólicas*, I, 27 (Latin Library) |
+| 13/5, Abolição | A escravidão permanecerá por muito tempo como a característica nacional do Brasil. | Joaquim Nabuco | *Minha formação*, cap. XX (Wikisource) |
+| 1/6, Dia da Imprensa, e 5/11, nascimento de Rui | A imprensa é a vista da Nação. Por ela é que a Nação acompanha o que lhe passa ao perto e ao longe. | Rui Barbosa | *A imprensa e o dever da verdade*, 1920 (Wikisource) |
+| 5/10, Constituição | Todo o poder emana do povo… | Constituição de 1988 | Art. 1º, parágrafo único (Planalto) |
+| 10/12, Direitos Humanos | Todos os seres humanos nascem livres e iguais em dignidade e direitos. | Declaração Universal | Art. 1º (Unicef Brasil) |
+| 20/1 | Estamos no meio de uma ruptura… | Mark Carney | Davos, 2026 |
+
+**Descartadas na conferência**: "Acabar com a escravidão não nos basta; é preciso destruir a obra da escravidão", muito atribuída a Nabuco, não aparece no texto de *O Abolicionismo*. A frase de Rui sobre "quinhoar desigualmente aos desiguais" (*Oração aos moços*) ficou para depois: o texto não está no Wikisource e não achei uma edição aberta para conferir.
+
+**Próximas datas boas**: 20/11, Consciência Negra (Luiz Gama, domínio público); 7/9; 12/12, aniversário de BH; 5/6, Meio Ambiente.
+
+## 5. Para crescer
+
+Ideias para depois, da mais simples à mais trabalhosa. Nenhuma custa tokens.
+
+1. **Chegar a 60 frases** (um mês sem repetir), equilibrando as lentes: hoje são 8 clássicos e 3 modernos, e nenhum brasileiro. Prioridade: Rui Barbosa e Nabuco (domínio público), discursos oficiais e textos de licença aberta.
+2. ✅ **Frase com data** (no ar desde 13/12/2026): no dia certo, a frase do dia tem prioridade sobre o sorteio. Exemplos: 10/12, Declaração Universal dos Direitos Humanos; 13/5, Nabuco; 21/4, Tiradentes; o aniversário de BH em 12/12; nascimento e morte dos autores.
+3. **Frase que combina com a faixa aberta**: cada frase leva eixo e épico, e a capa escolhe entre as do eixo que a pessoa abriu.
+4. **Da frase para a ação**: uma linha curta embaixo ligando a frase a um item do próprio Radar (Péricles → a próxima audiência pública; Weil → um evento cultural de hoje). É o "ocupe o mundo" na prática.
+5. **Página com todas as frases**, com o original e a fonte, por transparência.
+6. **Sugestões de visitantes**, pelo botão de sugestões: chegam com autor e obra, e o dono confere antes de entrar.
+7. **Uma pergunta no lugar da frase**, de vez em quando: "O que depende de você no seu bairro esta semana?"
+
+**Cuidados**: nada de políticos com mandato ou candidatos, e nenhum vivo da política local: frase de capa vira propaganda. Autor vivo, só com trecho curto. E o mesmo teste de autoria para todas.
