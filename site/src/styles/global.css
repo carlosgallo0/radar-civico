@@ -2932,6 +2932,11 @@ i.rotina {
   background: #fff;
   color: var(--azul);
 }
+/* A cópia de dentro da página é só do celular; no computador, a troca fica no topo. */
+.visoes.no-conteudo,
+.nome-curto {
+  display: none;
+}
 .nav-epicos .menu > a {
   gap: 8px;
   padding-inline: 12px;
@@ -3210,19 +3215,27 @@ i.rotina {
 }
 
 @media (max-width: 760px) {
-  .visoes {
-    margin-right: 4px;
+  /* No celular, o topo fica só com os eixos; a troca de visão desce para junto do Em alta. */
+  .visoes.no-topo,
+  .nome-longo {
+    display: none;
   }
-  .visoes button {
-    padding-inline: 7px;
+  .nome-curto {
+    display: inline;
   }
-  .visoes span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .visoes.no-conteudo {
+    display: flex;
+    margin: 16px 16px 0;
+    border-color: var(--linha);
+  }
+  .visoes.no-conteudo button {
+    flex: 1;
+    justify-content: center;
+    min-height: 36px;
+  }
+  .visoes.no-conteudo [aria-pressed='true'] {
+    background: var(--tinta);
+    color: var(--papel);
   }
   .rio-desenho .janela {
     display: none;

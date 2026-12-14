@@ -12,6 +12,7 @@ import Premios from '../components/Premios.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
 import VisaoEpicos from '../components/VisaoEpicos.astro';
+import Visoes from '../components/Visoes.astro';
 import { autor, enderecoDasSugestoes } from '../lib/autor';
 import { fotos } from '../lib/fotos';
 import { citacaoDaVez } from '../lib/citacao';
@@ -34,6 +35,9 @@ const camposDaSugestao = [
   { nome: 'Funcionalidades', rotulo: 'Funcionalidade, gráfico ou métrica', exemplo: 'O que você queria ver aqui?' },
   { nome: 'Outras ideias', rotulo: 'Outras ideias ou informações', exemplo: 'Um erro, um elogio, uma dica…' },
 ];
+
+// No topo do celular não cabe o nome inteiro.
+const curtos: Partial<Record<Eixo, string>> = { economia: 'Espaço' };
 
 const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
 
@@ -79,30 +83,20 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
   <body>
     <header class="topo">
       <a class="marca" href="#economia-bh">Radar Cívico</a>
-      {
-        epicos.length > 0 && (
-          <div class="visoes" role="group" aria-label="Ver o radar por">
-            <button type="button" data-visao="eixos" aria-pressed="true">
-              <svg class="icone-visao" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 4v16M12 4v16M19 4v16" />
-              </svg>
-              <span>Eixos</span>
-            </button>
-            <button type="button" data-visao="epicos" aria-pressed="false">
-              <svg class="icone-visao" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 5h16M4 12h16M4 19h16" />
-              </svg>
-              <span>Épicos</span>
-            </button>
-          </div>
-        )
-      }
+      {epicos.length > 0 && <Visoes class="no-topo" />}
       <nav aria-label="Eixos" data-nav="eixos">
         {
           eixos.map((e) => (
             <div class="menu">
               <a href={`#${e.id}-bh`} data-ir={e.id}>
-                {e.nome}
+                {curtos[e.id] ? (
+                  <Fragment>
+                    <span class="nome-longo">{e.nome}</span>
+                    <span class="nome-curto">{curtos[e.id]}</span>
+                  </Fragment>
+                ) : (
+                  e.nome
+                )}
               </a>
               <div class={`caixa ${e.id}`}>
                 {instancias.map((i) => (
@@ -307,6 +301,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
       </div>
     </div>
 
+    {epicos.length > 0 && <Visoes class="no-conteudo" />}
     <EmAlta />
 
     <Chapeu />
