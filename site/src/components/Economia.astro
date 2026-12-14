@@ -1,6 +1,6 @@
 ---
 // A faixa de Economia, espaço e vida em gavetas, como a de Política (docs/backlog.md):
-//   Números (dados) → Cidades que resolvem (repertório) → Notícias, abertas, por épico.
+//   Números (dados) → Notícias, abertas, por épico → Cidades que resolvem (repertório).
 import Casos from './Casos.astro';
 import Gaveta from './Gaveta.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
@@ -56,6 +56,8 @@ const exemplo = casos[0];
     )
   }
 
+  <GavetaDeNoticias eixo="economia" id="economia-noticias" meio="epicos" />
+
   {
     casos.length > 0 && (
       <Gaveta id="economia-casos" tipo="Repertório">
@@ -74,6 +76,4 @@ const exemplo = casos[0];
       </Gaveta>
     )
   }
-
-  <GavetaDeNoticias eixo="economia" id="economia-noticias" meio="epicos" />
 </div>

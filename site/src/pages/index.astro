@@ -213,11 +213,10 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
         </details>
         <button type="button" id="limpar" hidden>Limpar</button>
       </div>
+      <Chapeu />
     </div>
 
     <EmAlta />
-
-    <Chapeu />
 
     <main class="faixas" data-matriz={JSON.stringify(matriz)} data-atualizado={Date.parse(radar.atualizado_em)}>
       {
