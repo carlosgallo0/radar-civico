@@ -27,6 +27,9 @@ EIXOS = ("politica", "economia", "cultura")
 FORA = {"ocorrencias", "famosos"}
 QUANTOS = 24
 MINIMO = 2
+# Para entrar na lista, um nome próprio ("Diego Sanches", "Vale") vale por uma vez e meia: senão
+# palavras comuns ("bairro", "obras") tomam as vagas de quem é, de fato, o assunto.
+PESO_DO_NOME = 1.5
 
 # Nunca são assunto, nem dentro de uma expressão.
 PARADAS = set(
@@ -254,10 +257,19 @@ def escolher(
     - Uma expressão some quando nada acrescenta a um assunto já escolhido: "Lula da Silva"
       atrás de "Lula", porque "Silva" só aparece junto com ele. Vale só para nomes próprios
       (`nomes`): "greve de ônibus" é um assunto dentro de "ônibus", não outro nome para ele.
+    - Na disputa pelas vagas, nome próprio pesa `PESO_DO_NOME`; a lista sai na ordem das contagens.
     """
+
+    def peso(t: tuple) -> float:
+        nome = all(c in nomes for c in set(t) - LIGAS)
+        return len(docs[t]) * (PESO_DO_NOME if nome else 1)
+
+    def contagem(t: tuple) -> tuple:
+        return (-len(docs[t]), -len(titulos[t]), t)
+
     ordem = sorted(
         (t for t, d in docs.items() if len(d) >= MINIMO and titulos.get(t)),
-        key=lambda t: (-len(docs[t]), -len(titulos[t]), t),
+        key=lambda t: (-peso(t), *contagem(t)),
     )
     maiores = defaultdict(list)
     for t in ordem:
@@ -293,7 +305,7 @@ def escolher(
             escolhidos[igual] = t
         if len(escolhidos) == quantos:
             break
-    return escolhidos
+    return sorted(escolhidos, key=contagem)
 
 
 def em_alta(noticias: list[dict[str, Any]], agora: datetime) -> dict[str, Any]:
