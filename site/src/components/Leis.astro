@@ -2,7 +2,7 @@
 import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
 import { imagemDaLei } from '../lib/fotos';
-import { diaEAno, plural, radar, type Lei } from '../lib/dados';
+import { diaEAno, idsDosEpicos, idsDosSubtemas, plural, radar, type Lei } from '../lib/dados';
 
 const { leis } = radar;
 const naturezas = [
@@ -159,6 +159,8 @@ const situacao = ({ casa, situacao }: Lei) =>
                 data-especie={l.especie === 'projeto' ? 'projeto' : 'lei'}
                 data-temas={l.temas.join('|')}
                 data-natureza={l.natureza}
+                data-epicos={idsDosEpicos(l)}
+                data-subtemas={idsDosSubtemas(l)}
                 data-lugar={l.lugar}
                 data-casa-legislativa={l.casa}
                 data-autores={l.autores.map((a) => a.nome).join('|')}

@@ -44,13 +44,14 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 
 **B. Navegação por épicos**
 
-- [ ] **B4.** Mapa do todo: os 5 épicos como cartões, com volume e "temperatura" da semana. Opções de desenho (épico acima do eixo, átomo, tear) em [visual](epicos/visual.md)
+- [x] **B4.** Mapa do todo: a visão por épicos, com o mapa (matriz épico × eixo) e o rio dos três fluxos de cada épico, e o chapéu de épicos sobre as três faixas (14/12/2026; versão anterior em `site-v1.9`, no ar em <https://20d3b640.radar-civico-bkk.pages.dev>). Opções e escolhas em [visual](epicos/visual.md)
+- [ ] **B4, depois.** Constelação (V3) no lugar dos botões do chapéu
 - [ ] **B5.** Ficha de épico no site: pergunta-guia, subtemas, indicadores-âncora, notícias, referências, casos
 - [ ] **B6.** Trilho lateral com dots (o "trilho de navegação" da reestruturação, acima): um por capítulo, prévia ao passar o mouse, o dot ativo acompanha a rolagem
 - [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo). As gavetas da Política já lembram se estavam abertas
 - [x] **B8, primeira fase.** Filtro de épico e subtemas na faixa de Economia, somado à linha de temas ([plano](epicos/filtros.md))
 - [x] **B8, segunda fase.** A linha de épicos substitui a de temas na Economia (13/12/2026; versão anterior em `site-v1.7`)
-- [ ] **B8, terceira fase.** Menus dos eixos com os épicos e "ver também" entre épico, eixo e bairro; épicos como filtro secundário em Política
+- [ ] **B8, terceira fase.** ~~Menus com os épicos~~ (feito: o cabeçalho tem a visão de épicos; o chapéu filtra também a Política). Falta o "ver também" entre épico, eixo e bairro
 - [x] **B9.** Iconografia dos 5 épicos: casa, gota, engrenagem, cofre e duas pessoas, no filtro e nos cartões
 
 **C. Referências**
