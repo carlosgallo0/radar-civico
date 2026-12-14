@@ -1,4 +1,6 @@
 // Em alta: trocar a janela; clicar num assunto filtra o radar pelas notícias em que ele foi contado.
+// Com Ctrl (⌘ no Mac), soma outros assuntos: passa a notícia que tem um ou outro. Enquanto filtra,
+// o Em alta fica preso no alto, embaixo da barra, para se ver o que está escolhido.
 // A janela do Em alta e o período das notícias são independentes: o assunto filtra as notícias
 // no período escolhido lá em cima, e uma linha diz quantas são e em que faixa estão.
 import { marcar, pegar, todos } from './dom';
@@ -41,17 +43,36 @@ if (secao) {
   const ondeEsta = (b: HTMLElement) => b.closest<HTMLElement>('[data-onde]')!.dataset.onde!;
   const ondeEstou = () => pegar('[data-instancia][aria-pressed="true"]');
 
-  function escolher(botao: HTMLElement | undefined) {
+  function escolher(botoes: HTMLElement[]) {
     escolherAssunto(
-      botao
+      botoes.length > 0
         ? {
-            termo: botao.dataset.assunto!,
-            onde: ondeEsta(botao),
-            noticias: new Set(botao.dataset.noticias!.split(' ')),
+            termos: botoes.map((b) => b.dataset.assunto!),
+            onde: ondeEsta(botoes[0]),
+            noticias: new Set(botoes.flatMap((b) => b.dataset.noticias!.split(' '))),
           }
         : null,
     );
   }
+
+  /** O botão de um assunto num lugar, de preferência na janela que está à vista. */
+  const botaoDe = (termo: string, onde: string) => {
+    const doLugar = assuntos.filter((b) => b.dataset.assunto === termo && ondeEsta(b) === onde);
+    return (
+      doLugar.find((b) => b.closest<HTMLElement>('.janela')!.dataset.janela === secao.dataset.janela) ??
+      doLugar[0]
+    );
+  };
+
+  /** Preso no alto, o Em alta empurra para baixo o que se prende embaixo dele (as lombadas, as âncoras). */
+  const largo = matchMedia('(min-width: 761px)');
+  const medir = () =>
+    document.documentElement.style.setProperty(
+      '--em-alta',
+      secao.classList.contains('filtrando') && largo.matches ? `${secao.offsetHeight}px` : '0px',
+    );
+  new ResizeObserver(medir).observe(secao);
+  largo.addEventListener('change', medir);
 
   /** Notícias achadas em cada faixa, da que tem mais para a que tem menos. */
   const porFaixa = () =>
@@ -65,14 +86,16 @@ if (secao) {
   function contar() {
     const assunto = assuntoEscolhido();
     const aqui = ondeEstou().dataset.instancia!;
-    // Mudou de lugar: o mesmo assunto, se ele também está em alta aqui; se não, nenhum.
+    // Mudou de lugar: os mesmos assuntos, os que também estão em alta aqui; se nenhum, nada.
     if (assunto && assunto.onde !== aqui) {
-      const igual = assuntos.find((b) => ondeEsta(b) === aqui && b.dataset.assunto === assunto.termo);
-      queueMicrotask(() => escolher(igual));
+      const iguais = assunto.termos.map((t) => botaoDe(t, aqui)).filter((b) => b !== undefined);
+      queueMicrotask(() => escolher(iguais));
       return;
     }
-    marcar(assuntos, (b) => !!assunto && b.dataset.assunto === assunto.termo && ondeEsta(b) === aqui);
+    marcar(assuntos, (b) => !!assunto && assunto.termos.includes(b.dataset.assunto!) && ondeEsta(b) === aqui);
     linha.hidden = !assunto;
+    secao!.classList.toggle('filtrando', !!assunto);
+    medir();
     if (!assunto) return;
 
     const faixas = porFaixa();
@@ -85,12 +108,26 @@ if (secao) {
       onde = [`, ${total === 1 ? '' : 'todas '}em `, nomeDa(comNoticia[0])];
     else if (comNoticia.length > 1)
       onde = [': ', ...lista(comNoticia.map((f) => [`${f.n} em `, nomeDa(f)]))];
+    const { termos } = assunto;
+    const aparece = termos.length > 1 ? 'aparecem' : 'aparece';
     linha.replaceChildren(
-      Object.assign(document.createElement('b'), { textContent: assunto.termo }),
+      // "greve, ônibus ou metrô"
+      ...termos.flatMap((t, i) => [
+        i === 0 ? '' : i === termos.length - 1 ? ' ou ' : ', ',
+        Object.assign(document.createElement('b'), { textContent: t }),
+      ]),
       ...(total === 0
-        ? [` não aparece em nenhuma notícia ${em} ${quando}, com os filtros de agora.`]
-        : [` aparece em ${noticias(total)} ${em} ${quando}`, ...onde, '.']),
+        ? [` não ${aparece} em nenhuma notícia ${em} ${quando}, com os filtros de agora.`]
+        : [` ${aparece} em ${noticias(total)} ${em} ${quando}`, ...onde, '.']),
     );
+    if (termos.length === 1) {
+      linha.append(
+        ' ',
+        Object.assign(document.createElement('small'), {
+          textContent: 'Com Ctrl, soma outro assunto.',
+        }),
+      );
+    }
 
     if (abrir) {
       abrir = false;
@@ -124,11 +161,25 @@ if (secao) {
   }
 
   for (const botao of assuntos) {
-    botao.addEventListener('click', () => {
-      const tirar = botao.getAttribute('aria-pressed') === 'true';
+    botao.addEventListener('click', (e) => {
+      const onde = ondeEsta(botao);
+      const termo = botao.dataset.assunto!;
+      const atual = assuntoEscolhido();
+      const termos = atual && atual.onde === onde ? atual.termos : [];
+      // Com Ctrl, põe ou tira este da soma; sem, fica só este (ou nenhum, se já era só ele).
+      const novos =
+        e.ctrlKey || e.metaKey
+          ? termos.includes(termo)
+            ? termos.filter((t) => t !== termo)
+            : [...termos, termo]
+          : termos.length === 1 && termos[0] === termo
+            ? []
+            : [termo];
       // As notícias do assunto podem estar todas noutra faixa: abre a que tem mais.
-      abrir = !tirar;
-      escolher(tirar ? undefined : botao);
+      abrir = novos.length > 0;
+      escolher(
+        novos.map((t) => (t === termo ? botao : botaoDe(t, onde))).filter((b) => b !== undefined),
+      );
     });
   }
   aoFiltrar.push(contar);

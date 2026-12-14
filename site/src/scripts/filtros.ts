@@ -46,8 +46,9 @@ const escolha = {
   subtema: '',
   /** Na faixa filtrada por épico: '' (o que tem épico) ou um grupo recolhido, como "_outros". */
   recolhido: {} as Record<string, string>,
-  /** Um assunto do Em alta: as notícias em que ele foi contado, pela posição (data-n). */
-  assunto: null as { termo: string; onde: string; noticias: Set<string> } | null,
+  /** Assuntos do Em alta (com Ctrl, mais de um): as notícias em que algum deles foi contado,
+   * pela posição (data-n). O filtro soma: passa o que tem um ou outro. */
+  assunto: null as { termos: string[]; onde: string; noticias: Set<string> } | null,
 };
 
 const criarEntrada = (el: HTMLElement) => ({
@@ -152,15 +153,15 @@ export const achadosPorLista: Record<string, number> = {};
 /** Quem quer saber quando o filtro muda; o Em alta, por exemplo. */
 export const aoFiltrar: (() => void)[] = [];
 
-/** Um assunto escolhido no Em alta: nas notícias, as que ele contou; no resto, o termo no texto. */
+/** Assuntos escolhidos no Em alta: nas notícias, as que eles contaram; no resto, algum termo no texto. */
 function passaAssunto({ el, texto }: Entrada) {
   const { assunto } = escolha;
   if (!assunto) return true;
   if (el.dataset.item === 'noticia') return assunto.noticias.has(el.dataset.n!);
-  return texto.includes(normalizar(assunto.termo));
+  return assunto.termos.some((t) => texto.includes(normalizar(t)));
 }
 
-/** Escolhe um assunto do Em alta, ou nenhum, e redesenha. */
+/** Escolhe assuntos do Em alta, ou nenhum, e redesenha. */
 export function escolherAssunto(assunto: typeof escolha.assunto) {
   escolha.assunto = assunto;
   recomecar({ animar: false });

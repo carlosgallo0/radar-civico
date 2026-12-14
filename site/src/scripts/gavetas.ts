@@ -70,7 +70,7 @@ for (const todas of todos<HTMLDetailsElement>('[data-todas]')) {
   for (const botao of todos('[data-ver-assunto]', gaveta)) {
     botao.addEventListener('click', () => {
       escolherAssunto({
-        termo: botao.dataset.verAssunto!,
+        termos: [botao.dataset.verAssunto!],
         onde: botao.closest<HTMLElement>('[data-onde]')!.dataset.onde!,
         noticias: new Set(botao.dataset.noticias!.split(' ')),
       });
