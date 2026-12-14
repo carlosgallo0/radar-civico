@@ -42,6 +42,13 @@
   /* O que fica preso no alto da tela. */
   --fixo: calc(var(--topo) + var(--barra) + var(--em-alta, 0px));
   --tira: 76px;
+  /* As cores dos épicos: tons longe dos das faixas (magenta, azul royal, amarelo) para não parecer
+     que um épico é de uma faixa só; ele atravessa as três. */
+  --epico-direito_a_cidade: light-dark(#2e8540, #5fbf73);
+  --epico-saneamento_clima: light-dark(#0b84a5, #4fc0e0);
+  --epico-ia_trabalho: light-dark(#cf3b26, #f0735e);
+  --epico-orcamento_gestao: light-dark(#7b3fb8, #b28be6);
+  --epico-redes_humanas: light-dark(#e47a12, #f4a24e);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -2820,7 +2827,8 @@ i.rotina {
 }
 
 /* Cultura em três perguntas: Quando, O quê, Onde ----------------------------------------- */
-.pergunta {
+/* Só as seções: "pergunta" também é a frase de cada épico, no chapéu e no mapa. */
+section.pergunta {
   margin-top: clamp(36px, 5vw, 64px);
   padding-top: clamp(18px, 2vw, 26px);
   border-top: 3px solid var(--tom);
@@ -3313,11 +3321,15 @@ i.rotina {
   align-items: center;
   gap: 8px 16px;
 }
-/* Um pouco menores que os outros botões: estão na barra fixa. */
+/* Um pouco menores que os outros botões: estão na barra fixa. A borda de cima é a cor do épico. */
 .chapeu .botoes button {
   min-height: 38px;
   padding: 5px 12px;
+  border-top: 4px solid var(--cor-epico, var(--linha));
   font-size: 15px;
+}
+.chapeu .botoes.subtemas button {
+  border-top-color: color-mix(in oklab, var(--cor-epico) 50%, var(--papel));
 }
 .chapeu [aria-pressed='true'] {
   background: var(--tinta);
@@ -3325,7 +3337,7 @@ i.rotina {
   color: var(--papel);
 }
 .chapeu .subtemas {
-  border-left-color: var(--tinta);
+  border-left-color: color-mix(in oklab, var(--cor-epico) 50%, var(--papel));
 }
 .chapeu .pergunta {
   /* Depois dos subtemas, na mesma linha: a barra fixa não pode crescer demais. */
