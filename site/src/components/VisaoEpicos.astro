@@ -1,0 +1,138 @@
+---
+// A visão por épicos (docs/epicos/visual.md): o mesmo radar, visto pelos épicos em vez dos eixos.
+// Sem épico escolhido, o mapa: a matriz épico × eixo. Com um, o rio dos três fluxos (Kingdon):
+// problemas (notícias), soluções (casos de outras cidades) e política (leis e projetos).
+// Os números e as listas vêm do mesmo filtro da página (lugar, período, busca), em visao.ts.
+import IconeEpico from './IconeEpico.astro';
+import { casos, eixos, epicos } from '../lib/dados';
+
+const fluxos = [
+  { id: 'problemas', nome: 'Problemas', diz: 'O que as notícias contam, de todas as faixas.', y: 50 },
+  { id: 'solucoes', nome: 'Soluções', diz: 'O que outras cidades já fizeram.', y: 124 },
+  { id: 'politica', nome: 'Política', diz: 'Leis e projetos sobre o tema.', y: 198 },
+] as const;
+// Os três fluxos correm separados e se juntam na janela, à direita.
+const curva = (y: number) => `M0 ${y} C 380 ${y}, 500 124, 740 124`;
+---
+
+<main class="visao-epicos" id="visao-epicos" hidden>
+  <section class="mapa" data-mapa aria-labelledby="mapa-titulo">
+    <h2 id="mapa-titulo" tabindex="-1">Os épicos <span data-em>em BH+</span></h2>
+    <p class="sub">
+      Onde cada épico aparece em cada eixo, em notícias e leis, no lugar e no período escolhidos. Clique
+      num épico para ver o rio dele, ou num cruzamento para abrir aquela faixa já filtrada.
+    </p>
+    <table class="matriz-epicos">
+      <thead>
+        <tr>
+          <th scope="col"><span class="so-leitor">Épico</span></th>
+          {eixos.map((x) => <th scope="col" class={x.id}>{x.nome}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          epicos.map((e) => (
+            <tr>
+              <th scope="row">
+                <button type="button" data-ver-epico={e.id} title={e.pergunta}>
+                  <IconeEpico epico={e.id} /> <span>{e.nome}</span> <b data-matriz-total={e.id} />
+                </button>
+              </th>
+              {eixos.map((x) => (
+                <td class={x.id}>
+                  <button
+                    type="button"
+                    data-celula={`${e.id}|${x.id}`}
+                    aria-label={`${e.nome} em ${x.nome}`}
+                  >
+                    <span class="bolha" aria-hidden="true" />
+                    <b data-matriz={`${e.id}|${x.id}`} />
+                  </button>
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="rio" data-rio hidden>
+    {
+      epicos.map((e) => (
+        <header class="rio-topo" data-rio-de={e.id} data-nome={e.nome} hidden>
+          <h2 tabindex="-1">
+            <IconeEpico epico={e.id} /> {e.nome} <span data-em>em BH+</span>
+          </h2>
+          <p class="pergunta">{e.pergunta}</p>
+        </header>
+      ))
+    }
+    <svg class="rio-desenho" viewBox="0 0 1000 244" role="img" aria-labelledby="rio-legenda">
+      <title id="rio-legenda">Os três fluxos do épico se encontram na janela</title>
+      {
+        fluxos.map((f) => (
+          <g class={`corrente ${f.id}`}>
+            <path class="leito" d={curva(f.y)} />
+            <path class="agua" d={curva(f.y)} data-rio-traco={f.id} />
+            <a href={`#fluxo-${f.id}`} data-rio-ir={f.id}>
+              <text x="8" y={f.y - 24} data-rio-rotulo={f.id}>{f.nome}</text>
+            </a>
+          </g>
+        ))
+      }
+      <rect class="janela" x="740" y="68" width="252" height="112" rx="16" />
+      <text class="janela-rotulo" x="866" y="108" text-anchor="middle">janela de oportunidade</text>
+      <text class="janela-nome" x="866" y="144" text-anchor="middle" data-rio-nome></text>
+    </svg>
+    <p class="sub rio-explica">
+      Uma mudança acontece quando três correntes se encontram: um problema que aparece, uma solução pronta
+      e a política disposta a agir (John Kingdon). Abaixo, cada corrente do épico.
+    </p>
+    <div class="fluxos">
+      {
+        fluxos.map((f) => (
+          <section class={`fluxo ${f.id}`} id={`fluxo-${f.id}`}>
+            <h3>
+              {f.nome} <span class="conta" data-rio-conta={f.id} />
+            </h3>
+            <p class="sub">{f.diz}</p>
+            {f.id === 'solucoes' ? (
+              <ul class="rio-casos">
+                {casos.map((c) => (
+                  <li data-rio-caso data-epico={c.epico} data-subtema={c.subtema ?? ''} hidden>
+                    <a href={c.url} target="_blank" rel="noopener">
+                      {c.titulo}
+                    </a>
+                    <small>
+                      {c.cidade} · {c.quando}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ol data-rio-lista={f.id} />
+            )}
+            <p class="sub" data-rio-vazio={f.id} hidden>
+              Nada neste lugar e período.
+            </p>
+            {f.id !== 'solucoes' && (
+              <div class="mais-menos">
+                <button type="button" data-rio-mais={f.id} hidden>
+                  Mostrar mais
+                </button>
+              </div>
+            )}
+          </section>
+        ))
+      }
+    </div>
+    <p class="rio-voltar">
+      <button type="button" data-voltar-mapa>Ver todos os épicos no mapa</button>
+    </p>
+  </section>
+</main>
+
+<script>
+  import '../scripts/visao';
+</script>

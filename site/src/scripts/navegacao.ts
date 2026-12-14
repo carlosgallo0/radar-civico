@@ -1,6 +1,7 @@
-// As três faixas (eixos) e as instâncias. O endereço guarda onde se está: #cultura-bh.
+// As três faixas (eixos) e as instâncias, ou a visão por épicos. O endereço guarda onde se está:
+// #cultura-bh, #epicos-bh (o mapa) ou #epicos-bh-saneamento_clima (o rio de um épico).
 import { marcar, pegar, todos } from './dom';
-import { mudarInstancia } from './filtros';
+import { epicoEscolhido, escolherEpico, mudarInstancia } from './filtros';
 
 const faixas = pegar('.faixas');
 const matriz: Record<string, Record<string, number>> = JSON.parse(faixas.dataset.matriz!);
@@ -8,13 +9,28 @@ const eixos = todos('.eixo');
 const instancias = todos('[data-instancia]');
 const relevos = todos('[data-relevo]');
 const barra = pegar('.barra');
+const visaoDeEpicos = document.querySelector<HTMLElement>('#visao-epicos');
+const chapeu = document.querySelector<HTMLElement>('[data-chapeu-bloco]');
+const botoesDeVisao = todos('[data-visao]');
+const navs = todos('[data-nav]');
 
-const atual = { eixo: 'economia', onde: 'bh' };
+const atual = { visao: 'eixos', eixo: 'economia', onde: 'bh' };
+type Lugar = typeof atual;
 
-function lerEndereco() {
-  const [eixo, onde] = location.hash.slice(1).split('-');
-  if (!(eixo in matriz)) return null;
-  return { eixo, onde: onde in matriz[eixo] ? onde : 'bh' };
+const enderecoDe = ({ visao, eixo, onde }: Lugar) =>
+  visao === 'epicos'
+    ? `#epicos-${onde}${epicoEscolhido() ? `-${epicoEscolhido()}` : ''}`
+    : `#${eixo}-${onde}`;
+
+function lerEndereco(): Lugar | null {
+  const [primeiro, onde, epico] = location.hash.slice(1).split('-');
+  const lugar = onde && onde in matriz.economia ? onde : 'bh';
+  if (primeiro === 'epicos' && visaoDeEpicos) {
+    escolherEpico(epico && document.querySelector(`[data-ver-epico="${epico}"]`) ? epico : '');
+    return { visao: 'epicos', eixo: atual.eixo, onde: lugar };
+  }
+  if (!(primeiro in matriz)) return null;
+  return { visao: 'eixos', eixo: primeiro, onde: lugar };
 }
 
 /** O CSS faz o resto: o relevo que sai desce e o que entra sobe. */
@@ -22,10 +38,23 @@ function mostrarRelevo(qual: string) {
   for (const r of relevos) r.classList.toggle('de-pe', r.dataset.relevo === qual);
 }
 
-function mostrar({ eixo, onde }: typeof atual) {
+function mostrar({ visao, eixo, onde }: Lugar) {
   const trocouDeEixo = eixo !== atual.eixo;
   const trocouDeLugar = onde !== atual.onde;
-  Object.assign(atual, { eixo, onde });
+  Object.assign(atual, { visao, eixo, onde });
+
+  // As duas visões mostram o mesmo radar: uma por eixo, a outra por épico.
+  const porEpico = visao === 'epicos';
+  faixas.hidden = porEpico;
+  if (visaoDeEpicos) visaoDeEpicos.hidden = !porEpico;
+  marcar(botoesDeVisao, (b) => b.dataset.visao === visao);
+  for (const nav of navs) nav.hidden = nav.dataset.nav !== visao;
+  for (const link of todos<HTMLAnchorElement>('[data-ir-epico]')) {
+    link.href = `#epicos-${onde}-${link.dataset.irEpico}`;
+    if (porEpico && !link.dataset.subtema && link.dataset.irEpico === epicoEscolhido()) {
+      link.setAttribute('aria-current', 'true');
+    } else link.removeAttribute('aria-current');
+  }
 
   for (const secao of eixos) {
     const aberta = secao.dataset.eixo === eixo;
@@ -39,30 +68,43 @@ function mostrar({ eixo, onde }: typeof atual) {
   for (const el of todos('h2 [data-em]')) el.textContent = em;
   for (const link of todos<HTMLAnchorElement>('.topo [data-ir]')) {
     link.href = `#${link.dataset.ir}-${onde}`;
-    if (link.dataset.ir === eixo) link.setAttribute('aria-current', 'true');
+    if (!porEpico && link.dataset.ir === eixo) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   }
-  pegar<HTMLAnchorElement>('.marca').href = `#${eixo}-${onde}`;
+  pegar<HTMLAnchorElement>('.marca').href = enderecoDe(atual);
   // Filtrar a página toda é pesado: espera o relevo começar a se mexer, para ele não engasgar.
   if (trocouDeLugar) requestAnimationFrame(() => setTimeout(() => mudarInstancia(atual.onde)));
   else mudarInstancia(onde);
   return trocouDeEixo;
 }
 
-/** Leva ao começo das faixas, logo abaixo da barra fixa. */
+/** Leva ao começo das faixas (ou do chapéu de épicos, que fica em cima delas), abaixo da barra fixa. */
 function irParaAsFaixas() {
-  faixas.scrollIntoView();
+  (chapeu ?? faixas).scrollIntoView();
 }
 
-function ir(destino: typeof atual, { rolar = true } = {}) {
-  history.pushState(null, '', `#${destino.eixo}-${destino.onde}`);
+function ir(destino: Lugar, { rolar = true } = {}) {
+  history.pushState(null, '', enderecoDe(destino));
   mostrar(destino);
   if (rolar) irParaAsFaixas();
 }
 
 /** Abre outra faixa no mesmo lugar, sem rolar a página. */
 export function abrirEixo(eixo: string) {
-  if (eixo !== atual.eixo) ir({ ...atual, eixo }, { rolar: false });
+  if (eixo !== atual.eixo || atual.visao !== 'eixos') ir({ ...atual, visao: 'eixos', eixo }, { rolar: false });
+}
+
+/** Abre uma faixa já filtrada pelo épico do chapéu (vem do mapa dos épicos). */
+export function verEixo(eixo: string) {
+  ir({ ...atual, visao: 'eixos', eixo });
+  pegar('h2', pegar(`.eixo.${eixo}`)).focus({ preventScroll: true });
+}
+
+/** Abre o rio de um épico; sem épico, o mapa. */
+export function verEpico(epico: string, subtema = '') {
+  escolherEpico(epico, subtema);
+  ir({ ...atual, visao: 'epicos' });
+  pegar<HTMLElement>(epico ? `[data-rio-de="${epico}"] h2` : '#mapa-titulo').focus({ preventScroll: true });
 }
 
 for (const secao of eixos) {
@@ -91,19 +133,43 @@ for (const botao of instancias) {
     mostrarRelevo(fila[(fila.indexOf(agora) + 1) % fila.length]);
   });
 }
-for (const link of todos<HTMLAnchorElement>('.topo nav a')) {
+for (const link of todos<HTMLAnchorElement>('[data-nav="eixos"] a')) {
   link.addEventListener('click', (e) => {
     e.preventDefault();
     const [eixo, onde] = link.hash.slice(1).split('-');
-    ir({ eixo, onde });
+    ir({ visao: 'eixos', eixo, onde });
     link.blur(); // fecha a caixinha
   });
 }
+for (const link of todos<HTMLAnchorElement>('[data-ir-epico]')) {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    verEpico(link.dataset.irEpico!, link.dataset.subtema);
+    link.blur();
+  });
+}
+for (const botao of botoesDeVisao) {
+  botao.addEventListener('click', () => {
+    if (botao.dataset.visao !== atual.visao) ir({ ...atual, visao: botao.dataset.visao! });
+  });
+}
+// Na visão por épicos, o épico do chapéu entra no endereço: dá para guardar o rio de um épico.
+document.addEventListener('epico', () => {
+  if (atual.visao !== 'epicos') return;
+  history.replaceState(null, '', enderecoDe(atual));
+  pegar<HTMLAnchorElement>('.marca').href = enderecoDe(atual);
+  for (const link of todos('[data-ir-epico]:not([data-subtema])')) {
+    if (link.dataset.irEpico === epicoEscolhido()) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
+});
 pegar('.marca').addEventListener('click', (e) => {
   e.preventDefault();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
-addEventListener('popstate', () => mostrar(lerEndereco() ?? { eixo: 'economia', onde: 'bh' }));
+addEventListener('popstate', () =>
+  mostrar(lerEndereco() ?? { visao: 'eixos', eixo: 'economia', onde: 'bh' }),
+);
 
 // Abre onde o endereço manda; sem endereço, em Economia, espaço e vida de BH+.
 const inicial = lerEndereco();

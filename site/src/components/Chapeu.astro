@@ -1,0 +1,41 @@
+---
+// O chapéu: os cinco épicos acima dos eixos (docs/epicos/visual.md). Escolher um filtra as três
+// faixas, e na visão por épicos escolhe qual rio aparece. Os números contam notícias e leis.
+import IconeEpico from './IconeEpico.astro';
+import { epicos } from '../lib/dados';
+---
+
+{
+  epicos.length > 0 && (
+    <div class="chapeu" data-chapeu-bloco>
+      <div class="botoes epicos" role="group" aria-label="Épico" data-chapeu>
+        <span class="rotulo">Épicos</span>
+        <button type="button" data-epico-botao="" aria-pressed="true">
+          Todos
+        </button>
+        {epicos.map((e) => (
+          <button type="button" data-epico-botao={e.id} aria-pressed="false" title={e.pergunta}>
+            <IconeEpico epico={e.id} /> {e.nome} <b />
+          </button>
+        ))}
+      </div>
+      {epicos.map((e) => (
+        <div
+          class="botoes subtemas"
+          role="group"
+          aria-label={`Subtemas de ${e.nome}`}
+          data-chapeu-subtemas
+          data-do-epico={e.id}
+          hidden
+        >
+          <span class="pergunta">{e.pergunta}</span>
+          {e.subtemas.map((s) => (
+            <button type="button" data-subtema-botao={s.id} aria-pressed="false">
+              {s.nome} <b />
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
