@@ -755,8 +755,13 @@ for (const botao of deCasa) {
     const { casaBotao } = botao.dataset;
     escolherCasa(escolha.casa === casaBotao ? '' : casaBotao!);
     recomecar();
-    // Quem escolhe a casa em Onde quer ver a agenda dela.
-    if (escolha.casa && botao.closest('.onde')) pegar('#agenda').scrollIntoView({ behavior: 'smooth' });
+    // Quem escolhe a casa em Onde quer ver a agenda dela: abre a gaveta Quando e vai até ela.
+    if (escolha.casa && botao.closest('.onde')) {
+      const quando = pegar('#agenda');
+      const gaveta = quando.closest('details');
+      if (gaveta) gaveta.open = true;
+      (gaveta ?? quando).scrollIntoView({ behavior: 'smooth' });
+    }
   });
 }
 
@@ -806,12 +811,13 @@ for (const botao of todos('[data-quando]')) {
     if (escolha.quando !== botao.dataset.quando) escolherQuando(botao.dataset.quando!);
   });
 }
-// Passar o mouse num evento acende o dia dele.
-const agenda = pegar('#agenda');
-agenda.addEventListener('mouseover', (e) => {
-  acender((e.target as HTMLElement).closest<HTMLElement>('[data-item="evento"]')?.dataset.inicio);
-});
-agenda.addEventListener('mouseleave', () => acender(undefined));
+// Passar o mouse num evento acende o dia dele, nas três gavetas da agenda.
+for (const parte of todos('[data-agenda]')) {
+  parte.addEventListener('mouseover', (e) => {
+    acender((e.target as HTMLElement).closest<HTMLElement>('[data-item="evento"]')?.dataset.inicio);
+  });
+  parte.addEventListener('mouseleave', () => acender(undefined));
+}
 
 limpar.addEventListener('click', () => {
   busca.value = fonte.value = casaLegislativa.value = '';
