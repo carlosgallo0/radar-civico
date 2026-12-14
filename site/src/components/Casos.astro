@@ -4,6 +4,12 @@
 import IconeEpico from './IconeEpico.astro';
 import { casos as todos, nomeDoEpico } from '../lib/dados';
 
+interface Props {
+  /** Dentro de uma gaveta que já diz o que é, o bloco dispensa o título. */
+  titulo?: boolean;
+}
+const { titulo = true } = Astro.props;
+
 const LIMITE = 6;
 // Um de cada épico por vez, para os primeiros cartões mostrarem a variedade do repertório.
 const porEpico = Map.groupBy(todos, (c) => c.epico);
@@ -16,7 +22,7 @@ const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].ma
 {
   casos.length > 0 && (
     <section class="casos" data-casos data-limite={LIMITE} aria-labelledby="casos-titulo">
-      <h3 id="casos-titulo">
+      <h3 id="casos-titulo" class:list={[{ 'so-leitor': !titulo }]}>
         Cidades que resolvem <span class="conta" data-casos-conta>{casos.length}</span>
       </h3>
       <p class="sub">
