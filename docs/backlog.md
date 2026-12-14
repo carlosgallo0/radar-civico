@@ -175,7 +175,8 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Cinema em duas colunas**, embaixo da agenda: independentes e outros cinemas
 - [x] **Calendário com setas** para os próximos meses. A coleta passa de 30 para 90 dias, o que custa uma página a mais de leitura. Para trás, só até hoje
 - [x] **Dia marcado ou em cartaz**: em cartaz é o que dura mais de uma semana ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)). Cinema com título e bloco próprios; Carnaval e programação das casas em grupos que abrem
-- [x] **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…)
+- [x] **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…); os grupos saíram em 14/12, ver abaixo
+- [x] **Agenda em três perguntas** (14/12/2026), dentro da gaveta Agenda: **Quando** (o dia em segmentos e os turnos no próprio calendário; resumo dos próximos 7 dias, com a parte grátis; os últimos dias de cartaz; a linha "Agora" na lista de hoje, com os que já começaram recolhidos acima dela), **O quê** (Cinema e Carnaval como gavetas do mesmo nível) e **Onde** (as casas com mais programas filtram a agenda, no lugar da fileira de tipos de lugar; espaço reservado para o mapa; programação no site da casa). Com a gaveta fechada, a pista mostra o calor de 14 dias; aberta, o resumo de 7 dias
 - [ ] **Cores do calendário mais evidentes**: as bolinhas confundem. Testar ícone com bolinha; pede uma identidade visual, de preferência a mesma do mapa
 - [x] **Tipos em pílulas**: filtro de tipo em pílulas com cor forte e ícone, no lugar das bolinhas; o número do calendário sozinho diz pouco (12/12/2026)
 - [ ] **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar. O cinema ainda está misturado com o resto

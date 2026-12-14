@@ -124,7 +124,7 @@ const [palma] = cannes.premios;
             <b>{plural(quantos('exposicoes'), 'exposição', 'exposições')}</b>, {gratisNaAgenda} de graça; e{' '}
             {plural(filmes.length, 'filme', 'filmes')} em cartaz.
           </span>
-          <span class="calor" aria-hidden="true">
+          <span class="calor so-fechada" aria-hidden="true">
             {calor.map((c) => (
               <span class:list={[{ fds: c.semana === 'sáb' || c.semana === 'dom' }]} style={`--c:${(c.n / maisCheio).toFixed(2)}`}>
                 <i />
