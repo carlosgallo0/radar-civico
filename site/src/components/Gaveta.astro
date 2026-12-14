@@ -1,0 +1,34 @@
+---
+// Uma gaveta da faixa: fechada, mostra o nome e uma pista do que guarda; aberta, o resto.
+// Abre e fecha sem script; gavetas.ts só lembra quais a pessoa deixou abertas.
+interface Props {
+  /** Nome curto, para lembrar se a gaveta estava aberta. */
+  id: string;
+  /** Que tipo de coisa ela guarda: Legislativo, Executivo, Dados, Notícias. */
+  tipo: string;
+  aberta?: boolean;
+  /** As instâncias em que ela aparece, como "bh mg br"; sem nada, em todas. */
+  onde?: string;
+}
+const { id, tipo, aberta = false, onde } = Astro.props;
+---
+
+<details
+  class="gaveta"
+  data-gaveta={id}
+  open={aberta}
+  data-onde={onde}
+  hidden={onde !== undefined && !onde.split(' ').includes('bh')}
+>
+  <summary>
+    <span class="gaveta-cabeca">
+      <span class="gaveta-tipo">{tipo}</span>
+      <h3><slot name="titulo" /></h3>
+    </span>
+    <span class="pista"><slot name="pista" /></span>
+    <span class="gaveta-seta" aria-hidden="true"></span>
+  </summary>
+  <div class="gaveta-miolo">
+    <slot />
+  </div>
+</details>

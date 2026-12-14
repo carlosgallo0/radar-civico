@@ -13,8 +13,10 @@ interface Props {
   noticias: Noticia[];
   eixo: Eixo;
   mostrar?: number;
+  /** Dentro de uma gaveta que já diz o que é, a lista dispensa o título. */
+  titulo?: boolean;
 }
-const { noticias, eixo, mostrar = 13 } = Astro.props;
+const { noticias, eixo, mostrar = 13, titulo = true } = Astro.props;
 // Na faixa de Economia, os épicos tomam o lugar dos temas (docs/epicos/filtros.md).
 const comEpicos = eixo === 'economia' && epicos.length > 0;
 const id = `lista-${eixo}`;
@@ -27,7 +29,7 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
 ---
 
 <div class="lista noticias" data-lista data-mostrar={mostrar} id={id}>
-  <h3>Notícias <span class="conta" data-conta={id}></span></h3>
+  {titulo && <h3>Notícias <span class="conta" data-conta={id}></span></h3>}
   {
     comEpicos && (
       <div class="botoes epicos" role="group" aria-label="Épico das notícias" data-epicos-de={eixo}>

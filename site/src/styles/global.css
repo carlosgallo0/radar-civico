@@ -1206,13 +1206,17 @@ input[type='checkbox'] {
   }
 }
 .painel-temas {
-  margin: 28px 0 36px;
+  margin: 24px 0;
+  border-block: 1px solid var(--linha);
+}
+.painel-temas[open] {
+  padding-bottom: 16px;
 }
 .legenda {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: 14px;
+  margin: 4px 0 0;
   font:
     400 14px/1 'Instrument Sans',
     sans-serif;
@@ -1334,6 +1338,339 @@ i.lei {
 .resto > ul {
   margin-top: 0;
 }
+/* Um capítulo com pista: a frase fica embaixo do título, alinhada a ele. */
+.capitulo > summary:has(.pista-curta) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  padding-block: 14px;
+}
+.pista-curta {
+  flex: 1 0 100%;
+  padding-left: 18px;
+  color: var(--fraca);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.capitulo[open] > summary .pista-curta {
+  display: none;
+}
+.capitulos > .capitulo {
+  border-top: 1px solid var(--linha);
+}
+.capitulos > .capitulo[open] {
+  padding-bottom: 20px;
+}
+h5 {
+  font: 600 18px/1.15 var(--titulos);
+  margin: 0;
+}
+
+/* Gavetas da Política: do macro ao micro ---------------------------------
+   Fechada, a gaveta é uma linha com o nome e uma pista do que guarda (uma frase, um
+   medidor). Aberta, mostra os capítulos, que também abrem; dentro deles, gráficos e listas. */
+.gavetas {
+  display: grid;
+  gap: 12px;
+}
+.gaveta {
+  border-radius: 16px;
+  background: light-dark(#ffffffb3, #ffffff0f);
+  box-shadow: 0 1px 0 var(--linha);
+  transition: background-color 0.2s;
+}
+.gaveta[open] {
+  background: light-dark(#ffffffe0, #ffffff14);
+}
+.gaveta > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 20px;
+  padding: 20px clamp(16px, 2.4vw, 28px);
+  border: 0;
+  border-radius: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .gaveta > summary {
+    grid-template-columns: minmax(180px, 15rem) minmax(0, 1fr) auto;
+    gap: 10px clamp(20px, 3vw, 40px);
+  }
+}
+.gaveta-cabeca {
+  display: block;
+}
+.gaveta-tipo {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--fraca);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gaveta h3 {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+.gaveta > summary:hover h3 {
+  color: var(--tom);
+}
+.gaveta-seta {
+  grid-column: -2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--tom);
+  border-radius: 50%;
+  color: var(--tom);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.gaveta-seta::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate 0.2s, margin 0.2s;
+}
+.gaveta[open] > summary .gaveta-seta::before {
+  rotate: 225deg;
+  margin-top: 4px;
+}
+.gaveta > summary:hover .gaveta-seta {
+  background: var(--tom);
+  color: var(--sobre-tom);
+}
+/* Em tela estreita, a pista desce para baixo do nome e ocupa a largura toda. */
+.pista {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .pista {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+.pista-lugar {
+  display: grid;
+  gap: 10px;
+}
+.pista-frase {
+  display: block;
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.pista-frase b {
+  color: var(--tom);
+  font-weight: 650;
+}
+.teaser {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-width: 70ch;
+  color: var(--fraca);
+  font-size: 15px;
+}
+.teaser .selo {
+  margin: 0 4px 0 0;
+  font-size: 12.5px;
+}
+.gaveta[open] .so-fechada,
+.gaveta:not([open]) .so-aberta,
+[data-filtrando] .so-aberta {
+  display: none;
+}
+/* Quanto do que a casa produziu muda regra, é homenagem ou rotina. */
+.proporcao {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  max-width: 520px;
+}
+.proporcao i,
+.legenda-pista i {
+  border-radius: 3px;
+}
+.legenda-pista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.legenda-pista i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 2px;
+}
+i.regra {
+  background: var(--tom);
+}
+i.homenagem {
+  background: var(--tom-claro);
+}
+i.rotina {
+  background: color-mix(in srgb, var(--tom) 22%, transparent);
+}
+/* Três medidores pequenos: quanto do previsto já foi, e a linha de quanto do ano passou. */
+.mini-medidores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 8px clamp(16px, 2.4vw, 32px);
+  max-width: 640px;
+}
+.mini {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.mini b {
+  font-variant-numeric: tabular-nums;
+}
+.mini .trilho {
+  height: 8px;
+}
+.mini .trilho u {
+  inset-block: -3px;
+}
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.fichas b {
+  color: var(--tinta);
+  font-weight: 600;
+}
+.fichas u {
+  display: inline-block;
+  height: 12px;
+  margin-right: 4px;
+  border-left: 2px dashed var(--tinta);
+  vertical-align: -1px;
+}
+.gaveta-miolo {
+  display: grid;
+  gap: 20px;
+  padding: 0 clamp(16px, 2.4vw, 28px) 24px;
+}
+.gaveta[open] > summary {
+  padding-bottom: 16px;
+}
+.gaveta-miolo > .leis > .botoes:first-child {
+  margin-top: 0;
+}
+/* Os assuntos da semana: três ou quatro cartões, abertos, com as manchetes de cada um. */
+.assuntos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 14px;
+}
+[data-filtrando] .assuntos {
+  display: none;
+}
+.assunto {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 12px;
+  border: 1px solid var(--linha);
+  border-top: 4px solid var(--tom);
+  border-radius: 12px;
+  background: var(--papel);
+}
+.assunto h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 22px;
+}
+.assunto h4 .conta {
+  font: 500 14px/1 'Instrument Sans', sans-serif;
+}
+.assunto ul {
+  flex: 1;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.assunto li {
+  padding: 9px 0;
+  border-top: 1px solid var(--linha);
+}
+.assunto li a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.32;
+  text-decoration: none;
+}
+.assunto li a:hover {
+  color: var(--tom);
+  text-decoration: underline;
+}
+.assunto small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 3px;
+  color: var(--fraca);
+  font-size: 13px;
+}
+.ver-assunto {
+  align-self: flex-start;
+  min-height: 36px;
+  margin-top: 6px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--tom);
+  font-weight: 600;
+}
+.ver-assunto::after {
+  content: ' →';
+}
+.ver-assunto:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.todas {
+  border-top: 1px solid var(--linha);
+}
+.todas .noticias {
+  margin-top: 4px;
+}
+.mais-votadas {
+  margin: 0;
+  color: var(--fraca);
+  font-size: 13.5px;
+}
+[data-filtrando] .mais-votadas {
+  display: none;
+}
+
 .premio .selo {
   margin: 14px 0 6px;
 }
