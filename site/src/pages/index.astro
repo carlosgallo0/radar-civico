@@ -60,24 +60,6 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
   <body>
     <header class="topo">
       <a class="marca" href="#economia-bh">Radar Cívico</a>
-      {
-        epicos.length > 0 && (
-          <div class="visoes" role="group" aria-label="Ver o radar por">
-            <button type="button" data-visao="eixos" aria-pressed="true">
-              <svg class="icone-visao" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 4v16M12 4v16M19 4v16" />
-              </svg>
-              <span>Eixos</span>
-            </button>
-            <button type="button" data-visao="epicos" aria-pressed="false">
-              <svg class="icone-visao" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 5h16M4 12h16M4 19h16" />
-              </svg>
-              <span>Épicos</span>
-            </button>
-          </div>
-        )
-      }
       <nav aria-label="Eixos" data-nav="eixos">
         {
           eixos.map((e) => (

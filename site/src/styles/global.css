@@ -40,7 +40,7 @@
   --topo: 56px;
   --barra: 69px;
   /* O que fica preso no alto da tela. */
-  --fixo: calc(var(--topo) + var(--barra));
+  --fixo: calc(var(--topo) + var(--barra) + var(--em-alta, 0px));
   --tira: 76px;
 }
 :root[data-theme='dark'] {
@@ -657,6 +657,26 @@ summary::-webkit-details-marker {
   --eixo-cultura: light-dark(#f5b820, #d79a12);
   padding: clamp(22px, 3vw, 36px) max(3vw, 16px) 18px;
   border-bottom: 1px solid var(--linha);
+}
+/* Filtrando, o Em alta fica preso embaixo da barra. */
+@media (min-width: 761px) {
+  .em-alta.filtrando {
+    position: sticky;
+    top: calc(var(--topo) + var(--barra));
+    z-index: 3;
+    padding-block: 10px 12px;
+    background: var(--papel);
+  }
+  .em-alta.filtrando ol {
+    margin-top: 6px;
+  }
+  .em-alta.filtrando .escolhido {
+    margin-top: 4px;
+  }
+}
+.em-alta .escolhido small {
+  color: var(--fraca);
+  font-size: 13px;
 }
 .em-alta-topo {
   position: relative;
@@ -2649,12 +2669,15 @@ i.rotina {
     padding: 0 16px 12px;
     border-bottom: 1px solid var(--linha);
   }
-  .chapeu .botoes.epicos {
-    flex-wrap: nowrap;
+  .chapeu-linha {
     margin-inline: -16px;
     padding-inline: 16px;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  .chapeu .botoes.epicos {
+    flex: none;
+    flex-wrap: nowrap;
   }
   .chapeu .botoes.epicos > * {
     flex: none;
@@ -2722,7 +2745,8 @@ i.rotina {
   flex: none;
   vertical-align: -3px;
 }
-.botoes.epicos button {
+.botoes.epicos button,
+.botoes.subtemas button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2804,13 +2828,13 @@ i.rotina {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* No cabeçalho, a troca de visão, como no Planner: o mesmo radar, arrumado de outro jeito. */
+/* No fim da linha dos épicos, a troca de visão, como no Planner: o mesmo radar, arrumado de outro jeito.
+   Tem o desenho das instâncias, uma linha acima. */
 .visoes {
   flex: none;
   display: flex;
-  margin-right: 12px;
   padding: 3px;
-  border: 1px solid rgb(255 255 255 / 0.45);
+  border: 1px solid var(--linha);
   border-radius: 10px;
 }
 .visoes button {
@@ -2836,8 +2860,8 @@ i.rotina {
   stroke-linecap: round;
 }
 .visoes [aria-pressed='true'] {
-  background: #fff;
-  color: var(--azul);
+  background: var(--tinta);
+  color: var(--papel);
 }
 .nav-epicos .menu > a {
   gap: 8px;
@@ -2866,13 +2890,17 @@ i.rotina {
 .chapeu .botoes.subtemas {
   margin-top: 8px;
 }
-.chapeu .rotulo {
-  margin-right: 4px;
-  color: var(--fraca);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* Os épicos e, logo depois, a troca de visão. */
+.chapeu-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+}
+/* Um pouco menores que os outros botões: estão na barra fixa. */
+.chapeu .botoes button {
+  min-height: 38px;
+  padding: 5px 12px;
+  font-size: 15px;
 }
 .chapeu [aria-pressed='true'] {
   background: var(--tinta);
@@ -2883,8 +2911,8 @@ i.rotina {
   border-left-color: var(--tinta);
 }
 .chapeu .pergunta {
-  /* Na mesma linha dos subtemas: a barra fixa não pode crescer demais. */
-  margin-right: 4px;
+  /* Depois dos subtemas, na mesma linha: a barra fixa não pode crescer demais. */
+  margin-left: 4px;
   color: var(--fraca);
   font-style: italic;
 }
