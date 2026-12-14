@@ -10,7 +10,6 @@ const instancias = todos('[data-instancia]');
 const relevos = todos('[data-relevo]');
 const barra = pegar('.barra');
 const visaoDeEpicos = document.querySelector<HTMLElement>('#visao-epicos');
-const chapeu = document.querySelector<HTMLElement>('[data-chapeu-bloco]');
 const botoesDeVisao = todos('[data-visao]');
 const navs = todos('[data-nav]');
 
@@ -78,9 +77,9 @@ function mostrar({ visao, eixo, onde }: Lugar) {
   return trocouDeEixo;
 }
 
-/** Leva ao começo das faixas (ou do chapéu de épicos, que fica em cima delas), abaixo da barra fixa. */
+/** Leva ao começo das faixas (ou da visão por épicos), abaixo da barra fixa. */
 function irParaAsFaixas() {
-  (chapeu ?? faixas).scrollIntoView();
+  (faixas.hidden ? visaoDeEpicos : faixas)?.scrollIntoView();
 }
 
 function ir(destino: Lugar, { rolar = true } = {}) {
@@ -175,6 +174,12 @@ addEventListener('popstate', () =>
 const inicial = lerEndereco();
 mostrar(inicial ?? atual);
 if (inicial) irParaAsFaixas();
+
+// A barra fixa cresce com o chapéu (os subtemas aparecem quando se escolhe um épico):
+// o que vem embaixo dela precisa saber a altura de verdade.
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--barra', `${barra.offsetHeight}px`);
+}).observe(barra);
 
 // A marca aparece no cabeçalho quando o título grande sai da tela.
 new IntersectionObserver(([alvo]) => {

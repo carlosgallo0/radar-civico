@@ -659,6 +659,7 @@ summary::-webkit-details-marker {
   border-bottom: 1px solid var(--linha);
 }
 .em-alta-topo {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -706,8 +707,13 @@ summary::-webkit-details-marker {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
+  /* A barra de rolagem só aparece com o mouse em cima; transparente, não muda a altura ao surgir. */
   scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
   mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent);
+}
+.em-alta ol:hover {
+  scrollbar-color: color-mix(in oklab, var(--tinta) 35%, transparent) transparent;
 }
 /* Cada assunto traz o tamanho (--s) e o tom (--g) pela sua contagem. */
 .em-alta li {
@@ -796,12 +802,52 @@ summary::-webkit-details-marker {
   border-radius: 1.5px;
   background: color-mix(in oklab, currentColor calc(10% + var(--c) * 85%), transparent);
 }
-.em-alta .nota {
-  max-width: 88ch;
-  margin: 8px 0 0;
+/* Como ler: um "?" que abre a explicação ao passar o mouse ou tocar. */
+.em-alta .ajuda {
+  align-self: center;
+}
+.em-alta .ajuda button {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  padding: 0;
+  color: var(--fraca);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+.em-alta .ajuda button:hover,
+.em-alta .ajuda button:focus-visible {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+.em-alta .ajuda-texto {
+  position: absolute;
+  /* Presa ao cabeçalho do Em alta, e não ao "?": assim não sai da tela no celular. */
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: min(420px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--papel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
   color: var(--fraca);
   font-size: 13.5px;
   line-height: 1.45;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+}
+.em-alta .ajuda:hover .ajuda-texto,
+.em-alta .ajuda:focus-within .ajuda-texto {
+  opacity: 1;
+  visibility: visible;
 }
 /* Com um assunto escolhido: quantas notícias ele tem no radar, e onde. */
 .em-alta .escolhido {
@@ -1706,6 +1752,10 @@ i.rotina {
   color: var(--tinta);
   font-weight: 700;
 }
+/* Os programas para sair: até cinco, numa linha só quando cabe. */
+.assuntos.destaques {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
 .programa {
   border-top-color: var(--cor, var(--tom));
 }
@@ -2594,6 +2644,21 @@ i.rotina {
   .busca input {
     flex-basis: 100%;
   }
+  /* No celular o chapéu não fica preso, e os épicos rolam de lado numa linha só: tomariam a tela. */
+  .chapeu {
+    padding: 0 16px 12px;
+    border-bottom: 1px solid var(--linha);
+  }
+  .chapeu .botoes.epicos {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chapeu .botoes.epicos > * {
+    flex: none;
+  }
   .faixas {
     flex-direction: column;
     min-height: 0;
@@ -2791,11 +2856,15 @@ i.rotina {
   font-style: italic;
 }
 
-/* O chapéu: os épicos acima das faixas. */
+/* O chapéu: os épicos, na barra fixa, embaixo das instâncias e da busca. */
 .chapeu {
-  padding: 4px max(3vw, 16px) 14px;
-  border-bottom: 1px solid var(--linha);
-  scroll-margin-top: var(--fixo);
+  flex-basis: 100%;
+}
+.chapeu .botoes {
+  margin-top: 0;
+}
+.chapeu .botoes.subtemas {
+  margin-top: 8px;
 }
 .chapeu .rotulo {
   margin-right: 4px;
@@ -2814,7 +2883,8 @@ i.rotina {
   border-left-color: var(--tinta);
 }
 .chapeu .pergunta {
-  flex-basis: 100%;
+  /* Na mesma linha dos subtemas: a barra fixa não pode crescer demais. */
+  margin-right: 4px;
   color: var(--fraca);
   font-style: italic;
 }

@@ -1,6 +1,6 @@
 ---
 // A faixa de Cultura em gavetas, como a de Política (docs/backlog.md):
-//   Para sair (aberta: uns poucos programas, os de hoje primeiro) → Agenda de 3 meses (aberta) →
+//   Para sair (aberta: até cinco programas, os de hoje primeiro) → Agenda de 3 meses (aberta) →
 //   Prêmios (no Mundo) → Notícias, abertas, por assunto.
 // A agenda fica inteira dentro da gaveta dela, com o calendário e os filtros de sempre,
 // e vem aberta: quem chega à Cultura quer ver o calendário sem ter de pedir.
@@ -12,7 +12,7 @@ import { cannes } from '../lib/cannes';
 import { cartela, hoje, horaCurta, nomeDaCategoria, plural, radar, type Categoria, type Evento } from '../lib/dados';
 
 const { eventos, filmes } = radar;
-const DESTAQUES = 4;
+const DESTAQUES = 5;
 const DIAS = 14;
 
 const somar = (dia: string, n: number) => {
@@ -25,7 +25,8 @@ const fimDosDestaques = somar(hoje, 3);
 
 // Para sair: o que tem dia marcado nos próximos 4 dias, sem aviso de cancelado.
 // Os de hoje vêm primeiro; depois, um de cada tipo, primeiro os de graça e os com foto,
-// para a amostra mostrar a variedade.
+// para a amostra mostrar a variedade. Com menos tipos que lugares, completa com os seguintes da fila.
+// O critério ainda vai ser discutido; por ora, até cinco.
 const candidatos = eventos
   .filter((e) => e.secao === 'dia' && e.inicio && e.inicio >= hoje && e.inicio <= fimDosDestaques && !e.atencao)
   .sort(
@@ -39,10 +40,14 @@ const candidatos = eventos
 const destaques: Evento[] = [];
 const tipos = new Set<Categoria>();
 for (const e of candidatos) {
+  if (destaques.length === DESTAQUES) break;
   if (tipos.has(e.categoria)) continue;
   destaques.push(e);
   tipos.add(e.categoria);
+}
+for (const e of candidatos) {
   if (destaques.length === DESTAQUES) break;
+  if (!destaques.includes(e)) destaques.push(e);
 }
 destaques.sort((a, b) => a.inicio!.localeCompare(b.inicio!) || (a.hora ?? '').localeCompare(b.hora ?? ''));
 const nosProximos = candidatos.length;
@@ -82,7 +87,7 @@ const [palma] = cannes.premios;
             )}
             {plural(nosProximos, 'programa', 'programas')} com dia marcado até {cartela(fimDosDestaques).semana},{' '}
             {deGraca} de graça.
-            <span class="so-aberta"> Abaixo, os de hoje primeiro e um de cada tipo.</span>
+            <span class="so-aberta"> Abaixo, os de hoje primeiro e um pouco de cada tipo.</span>
           </span>
         </Fragment>
         <div class="assuntos destaques">
