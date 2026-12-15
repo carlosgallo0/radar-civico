@@ -17,12 +17,13 @@ const forte = (termo: string) => /^\p{Lu}/u.test(termo) || termo.includes(' ');
  * Um assunto cujas notícias já estão quase todas num escolhido antes fica de fora ("China" e
  * "Chinese"). Por enquanto, a contagem decide; mais adiante, os votos de quem lê.
  */
-export function assuntosDaSemana(eixo: Eixo, onde: Instancia, quantos = 4): AssuntoDaSemana[] {
+export function assuntosDaSemana(eixo: Eixo, onde: Instancia, quantos = 5): AssuntoDaSemana[] {
   const posicao = eixos.findIndex((e) => e.id === eixo);
-  const termos = radar.em_alta?.['7d']?.[onde]?.termos ?? [];
+  const semana = radar.em_alta?.['7d']?.[onde];
   const daqui = new Set(daSemanaNo(eixo, onde));
+  // Contados só nas notícias da faixa, quando o radar.json já os traz; senão, os da lista geral.
+  const termos = semana?.eixos?.[eixo] ?? (semana?.termos ?? []).filter((t) => (t.eixos[posicao] ?? 0) >= 2);
   const candidatos = termos
-    .filter((t) => (t.eixos[posicao] ?? 0) >= 2)
     .map((t) => ({
       termo: t.termo,
       posicoes: t.noticias,
@@ -34,9 +35,10 @@ export function assuntosDaSemana(eixo: Eixo, onde: Instancia, quantos = 4): Assu
     .filter((c) => c.noticias.length >= 2)
     .sort((a, b) => Number(forte(b.termo)) - Number(forte(a.termo)) || b.noticias.length - a.noticias.length);
 
-  // Primeiro, só os que têm ao menos três notícias; se não der três assuntos, valem os de duas.
+  // Primeiro, os que têm ao menos três notícias; se não completar a fileira, entram os de duas.
   const comTres = escolher(candidatos.filter((c) => c.noticias.length >= 3), quantos);
-  return comTres.length >= 3 ? comTres : escolher(candidatos, quantos);
+  if (comTres.length >= quantos) return comTres;
+  return escolher([...comTres, ...candidatos.filter((c) => !comTres.includes(c))], quantos);
 }
 
 /** "China" e "Chinese": o mesmo assunto com outra terminação. "Bolsa" e "Bolsonaro", não. */
@@ -56,6 +58,14 @@ function escolher(candidatos: AssuntoDaSemana[], quantos: number) {
     escolhidos.push(c);
     for (const n of c.noticias) usadas.add(n);
     if (escolhidos.length === quantos) break;
+  }
+  // Fileira incompleta: entram os que repetem bastante, desde que tragam alguma notícia nova.
+  for (const c of candidatos) {
+    if (escolhidos.length >= quantos) break;
+    if (escolhidos.includes(c) || escolhidos.some((e) => mesmoAssunto(e.termo, c.termo))) continue;
+    if (c.noticias.every((n) => usadas.has(n))) continue;
+    escolhidos.push(c);
+    for (const n of c.noticias) usadas.add(n);
   }
   return escolhidos;
 }

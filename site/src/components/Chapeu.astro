@@ -4,6 +4,8 @@
 // No fim da linha, a troca de visão: o mesmo radar por eixos ou por épicos.
 // Cada épico tem a sua cor (--epico-*, em global.css), na borda de cima do botão; os subtemas
 // usam a mesma cor, mais clara.
+// Com um assunto do Em alta escolhido, ele aparece no fim da linha, numa etiqueta que tira o filtro:
+// o Em alta não fica mais preso no alto (em-alta.ts).
 import IconeEpico from './IconeEpico.astro';
 import { epicos } from '../lib/dados';
 ---
@@ -42,6 +44,10 @@ import { epicos } from '../lib/dados';
             <span>Épicos</span>
           </button>
         </div>
+        <button type="button" class="assunto-etiqueta" data-assunto-etiqueta hidden>
+          <span class="assunto-etiqueta-nome" data-assunto-nome></span>
+          <span class="assunto-etiqueta-x" aria-hidden="true">✕</span>
+        </button>
       </div>
       {epicos.map((e) => (
         <div

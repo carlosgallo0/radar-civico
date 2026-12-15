@@ -282,7 +282,12 @@ export interface Assunto {
   noticias: number[];
 }
 type Janela = '24h' | '7d' | '60d';
-export type EmAlta = Record<Janela, Record<Instancia, { total: number; termos: Assunto[] }>>;
+/** Na janela de 7 dias, os assuntos contados só nas notícias de cada faixa. */
+export type AssuntoDaFaixa = Pick<Assunto, 'termo' | 'noticias'>;
+export type EmAlta = Record<
+  Janela,
+  Record<Instancia, { total: number; termos: Assunto[]; eixos?: Record<Eixo, AssuntoDaFaixa[]> }>
+>;
 
 /** Um caso do repertório "Cidades que resolvem" (docs/casos.yaml). */
 export interface Caso {

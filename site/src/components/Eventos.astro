@@ -23,6 +23,8 @@ const { eventos, id, mostrar, rolagem = false, tipo = true, agrupar = false } = 
 const pedeConferir = (e: Evento) =>
   e.secao === 'carnaval' || (e.secao === 'cartaz' && ['teatro', 'musica'].includes(e.categoria));
 const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
+/** Sai de cartaz nos próximos 7 dias: um selo no lugar do antigo bloco de últimos dias. */
+const emUmaSemana = new Date(Date.parse(`${hoje}T12:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
 ---
 
 <!-- O Astro escreve data-rolagem="false": o atributo só pode existir quando vale. -->
@@ -35,12 +37,6 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
   id={id}
 >
   <ul>
-    {/* A linha do agora: o que já começou fica acima dela, recolhido; o que vem, abaixo. */}
-    <li class="linha-agora" data-linha-agora hidden>
-      <span class="agora-ponto" aria-hidden="true"></span>
-      <b>Agora</b> <time data-relogio></time>
-      <button type="button" class="ja-foi" data-ja-foi aria-expanded="false" hidden></button>
-    </li>
     {
       eventos.map((e, i) => {
         const comecou = !e.inicio || e.inicio < hoje || e.secao === 'cartaz';
@@ -98,6 +94,9 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
                 </p>
               )}
               <small>
+                {e.secao === 'cartaz' && e.fim && e.fim >= hoje && e.fim <= emUmaSemana && (
+                  <span class="ultimos-dias">últimos dias</span>
+                )}
                 {e.casa && e.casa !== e.titulo && <b>{e.casa}</b>}
                 {dias && <span>{dias}</span>}
                 {data && e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}

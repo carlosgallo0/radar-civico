@@ -10,16 +10,14 @@ import Premios from './Premios.astro';
 import { cannes } from '../lib/cannes';
 import { cartela, hoje, horaCurta, nomeDaCategoria, plural, radar, type Categoria, type Evento } from '../lib/dados';
 
-const { eventos, filmes } = radar;
+const { eventos } = radar;
 const DESTAQUES = 5;
-const DIAS = 14;
 
 const somar = (dia: string, n: number) => {
   const d = new Date(`${dia}T12:00:00-03:00`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 };
-const proximos = Array.from({ length: DIAS }, (_, i) => somar(hoje, i));
 const fimDosDestaques = somar(hoje, 3);
 
 // Para sair: o que tem dia marcado nos próximos 4 dias, sem aviso de cancelado.
@@ -54,15 +52,6 @@ const deGraca = candidatos.filter((e) => e.gratis).length;
 const deHoje = candidatos.filter((e) => e.inicio === hoje).length;
 const soHoje = destaques.every((e) => e.inicio === hoje);
 
-// A agenda inteira: quanto há de cada tipo e um calor dos próximos 14 dias.
-const anunciados = eventos.filter((e) => e.secao === 'dia' || e.secao === 'cartaz');
-const quantos = (c: Categoria) => anunciados.filter((e) => e.categoria === c).length;
-const noDia = (dia: string) =>
-  eventos.filter((e) => e.secao === 'dia' && e.inicio && e.inicio <= dia && (e.fim ?? e.inicio) >= dia).length;
-const calor = proximos.map((dia) => ({ dia, n: noDia(dia), ...cartela(dia) }));
-const maisCheio = Math.max(1, ...calor.map((c) => c.n));
-const gratisNaAgenda = anunciados.filter((e) => e.gratis).length;
-
 // Onde: as casas com mais programas, para a pista da gaveta.
 const porCasa = new Map<string, number>();
 for (const e of eventos) {
@@ -93,7 +82,6 @@ const [palma] = cannes.premios;
             )}
             {plural(nosProximos, 'programa', 'programas')} com dia marcado até {cartela(fimDosDestaques).semana},{' '}
             {deGraca} de graça.
-            <span class="so-aberta"> Abaixo, os de hoje primeiro e um pouco de cada tipo.</span>
           </span>
         </Fragment>
         <div class="assuntos destaques">
@@ -123,23 +111,6 @@ const [palma] = cannes.premios;
     eventos.length > 0 && (
       <Gaveta id="cultura-agenda" tipo="Agenda" onde="bh" aberta>
         <Fragment slot="titulo">Quando</Fragment>
-        <Fragment slot="pista">
-          <span class="pista-frase">
-            Nos próximos 3 meses, <b>{plural(quantos('musica'), 'show', 'shows')}</b>,{' '}
-            <b>{plural(quantos('teatro'), 'espetáculo', 'espetáculos')}</b> e{' '}
-            <b>{plural(quantos('exposicoes'), 'exposição', 'exposições')}</b>, {gratisNaAgenda} de graça; e{' '}
-            {plural(filmes.length, 'filme', 'filmes')} em cartaz.
-          </span>
-          <span class="calor so-fechada" aria-hidden="true">
-            {calor.map((c) => (
-              <span class:list={[{ fds: c.semana === 'sáb' || c.semana === 'dom' }]} style={`--c:${(c.n / maisCheio).toFixed(2)}`}>
-                <i />
-                <small>{c.semana.slice(0, 1)}</small>
-              </span>
-            ))}
-          </span>
-          <span class="legenda-pista so-fechada">Quanto mais escuro, mais programas no dia, a começar por hoje.</span>
-        </Fragment>
         <Agenda parte="quando" />
       </Gaveta>
       <Gaveta id="cultura-programas" tipo="Agenda" onde="bh">

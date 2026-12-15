@@ -81,7 +81,6 @@ const doQue = meio === 'epicos' ? 'Os épicos que mais aparecem' : 'Os assuntos 
                 {doQue}: {cartoes.slice(0, 4).map((c) => `${c.nome} (${c.noticias.length})`).join(', ')}.
               </span>
             )}
-            {cartoes.length > 0 && <span class="so-aberta"> Abaixo, {doQue.toLowerCase()}.</span>}
           </span>
         </span>
       ))

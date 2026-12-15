@@ -131,3 +131,19 @@ def test_nome_proprio_pesa_mais_na_disputa_pela_ultima_vaga():
 def test_a_lista_sai_na_ordem_das_contagens():
     docs = {("bairro",): {1, 2, 3, 4}, ("sanches",): {5, 6, 7}}
     assert em_alta.escolher(docs, dict(docs), {"sanches"}) == [("bairro",), ("sanches",)]
+
+
+def test_na_semana_cada_faixa_tem_os_seus_assuntos():
+    # Na lista geral, "ônibus" toma a frente; contado só na Cultura, "Teatro" aparece.
+    noticias = [noticia(f"Ônibus muda {i}", horas=i + 1) for i in range(5)]
+    noticias += [
+        noticia("Teatro Marília reabre", eixo="cultura", tema="cultura", horas=2),
+        noticia("Festival de Teatro em BH", eixo="cultura", tema="cultura", horas=3),
+        noticia("Ônibus para o Teatro", eixo="cultura", tema="cultura", horas=4),
+    ]
+    semana = em_alta.em_alta(noticias, AGORA)["7d"]["bh"]
+    cultura = {a["termo"]: a["noticias"] for a in semana["eixos"]["cultura"]}
+    assert cultura["Teatro"] == [5, 6, 7]
+    assert "ônibus" not in cultura  # uma notícia só, na Cultura
+    assert semana["eixos"]["politica"] == []
+    assert "eixos" not in em_alta.em_alta(noticias, AGORA)["24h"]["bh"]
