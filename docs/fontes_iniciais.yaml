@@ -44,12 +44,14 @@ fontes:
   - id: dom_bh
     nome: Diário Oficial do Município de BH
     url: https://dom-web.pbh.gov.br/
-    tipo: html
-    pilares: [politica, economia, cultura]
+    tipo: api
+    pilares: [politica, economia]
     instancia: bh
-    coleta: "Raspagem diária dos atos (leis, decretos, editais, licenciamento)."
-    cron: "0 9 * * *"
+    coleta: "API que alimenta o site (api-dom.pbh.gov.br), as mesmas rotas públicas que ele chama. Atos do Executivo: decretos, leis, vetos, portarias, licitações, contratos e chamamentos; fora notificações, autos, concursos e seleções, que têm nomes de cidadãos. O robots.txt da API fecha tudo, mas é órgão público: vale a LAI (ver docs/decisoes/0015-fontes-publicas-seguem-a-lai.md)."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
     onda: MVP
+    ativo: true
 
   # As duas repetem notícias entre si. A de obras vem antes: é ela que fica com as repetidas.
   - id: pbh_obras

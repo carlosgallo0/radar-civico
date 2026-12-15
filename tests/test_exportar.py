@@ -159,3 +159,19 @@ def test_dia_em_que_o_evento_comecou_sobrevive_no_banco(conn):
         banco.gravar(conn, [raw], [])
     [e] = exportar.ler(conn)["eventos"]
     assert (e["inicio"], e["secao"]) == ("2026-01-01", "cartaz")
+
+
+def test_diario_oficial_entra_no_executivo():
+    def ato(i, data, resumo):
+        payload = {
+            "categoria": "Decreto", "numero": f"DECRETO Nº {i}", "resumo": resumo,
+            "orgao": "GP", "orgao_nome": "Gabinete do Prefeito", "data": data, "edicao": 1,
+        }  # fmt: skip
+        return {"url": f"https://dom-web.pbh.gov.br/visualizacao/ato/{i}", "payload": payload}
+
+    diario = [ato(1, "2026-12-14", "Altera o decreto."), ato(2, "2026-12-15", None), {"url": "x"}]
+    dados = exportar.montar([], [], [], [], {}, [], [], [], AGORA, diario=diario)
+    assert [(e["tipo"], e["titulo"], e["categoria"]) for e in dados["executivo"]] == [
+        ("diario", "DECRETO Nº 2", "Decreto"),  # sem ementa, fica o número; o mais novo antes
+        ("diario", "Altera o decreto.", "Decreto"),
+    ]

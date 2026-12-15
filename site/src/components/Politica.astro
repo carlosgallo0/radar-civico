@@ -86,8 +86,10 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
         <Fragment slot="pista">
           <span class="pista-frase">
             O que a Prefeitura faz: <b>{plural(prefeitura.obras, 'obra acompanhada', 'obras acompanhadas')}</b>
-            {prefeitura.concluidas > 0 && `, ${plural(prefeitura.concluidas, 'concluída', 'concluídas')}`}, e{' '}
-            {plural(prefeitura.governo, 'notícia', 'notícias')} do governo. Mais as agendas do prefeito e do vice.
+            {prefeitura.concluidas > 0 && `, ${plural(prefeitura.concluidas, 'concluída', 'concluídas')}`}
+            {prefeitura.diario > 0
+              ? `, ${plural(prefeitura.governo, 'notícia', 'notícias')} do governo e ${plural(prefeitura.diario, 'ato', 'atos')} do Diário Oficial na semana`
+              : ` e ${plural(prefeitura.governo, 'notícia', 'notícias')} do governo`}. Mais as agendas do prefeito e do vice.
           </span>
           {prefeitura.destaque && (
             <span class="teaser so-fechada">
