@@ -1,6 +1,6 @@
 ---
 // Compacto de propósito: três de cada, e o resto recolhido. O título vem da gaveta da Prefeitura.
-import { quando, radar } from '../lib/dados';
+import { dia, quando, radar } from '../lib/dados';
 
 const TOPO = 3;
 const colunas = [
@@ -15,6 +15,18 @@ const colunas = [
       .sort((a, b) => Number(!!b.etapa) - Number(!!a.etapa)),
   }))
   .filter((c) => c.itens.length > 0);
+// Diário Oficial: decretos, leis e vetos na frente; compras e contratos depois.
+const ORDEM_DO_DIARIO = ['Decreto', 'Lei', 'Veto', 'Portaria', 'Licitação', 'Contrato', 'Chamamento'];
+// "Veto total" e "Veto parcial" contam como "Veto".
+const ordem = (c?: string) => ORDEM_DO_DIARIO.indexOf((c ?? '').split(' ')[0]);
+const diario = radar.executivo
+  .filter((a) => a.tipo === 'diario')
+  .sort(
+    (a, b) =>
+      b.data.localeCompare(a.data) ||
+      ordem(a.categoria) - ordem(b.categoria),
+  );
+const NO_DIARIO = 6;
 const agendas = [
   {
     nome: 'Agenda do prefeito',
@@ -62,6 +74,47 @@ const agendas = [
       })
     }
   </div>
+  {
+    diario.length > 0 && (
+      <div class="lista diario">
+        <h4>
+          Diário Oficial{' '}
+          <small>
+            <a href="https://dom-web.pbh.gov.br/" target="_blank" rel="noopener">
+              abrir o DOM
+            </a>
+          </small>
+        </h4>
+        {[diario.slice(0, NO_DIARIO), diario.slice(NO_DIARIO)].map((itens, i) => {
+          const lista = (
+            <ul>
+              {itens.map((a) => (
+                <li>
+                  <span class="selo">{a.categoria}</span>{' '}
+                  <a href={a.url} target="_blank" rel="noopener" title={a.numero}>
+                    {a.titulo}
+                  </a>
+                  <small>
+                    {a.orgao} · <time datetime={a.data}>{dia(a.data)}</time>
+                  </small>
+                </li>
+              ))}
+            </ul>
+          );
+          return i === 0 ? (
+            lista
+          ) : (
+            itens.length > 0 && (
+              <details class="resto">
+                <summary>Ver mais ({itens.length})</summary>
+                {lista}
+              </details>
+            )
+          );
+        })}
+      </div>
+    )
+  }
   <div class="duas iguais">
     {
       agendas.map((a) => (

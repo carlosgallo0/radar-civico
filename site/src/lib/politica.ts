@@ -44,11 +44,14 @@ export function pistaDaCasa(onde: Lugar) {
 
 export function pistaDaPrefeitura() {
   const obras = radar.executivo.filter((a) => a.tipo === 'obra');
+  const diario = radar.executivo.filter((a) => a.tipo === 'diario');
   const comEtapa = obras.filter((a) => a.etapa);
-  const destaque = comEtapa[0] ?? obras[0] ?? radar.executivo[0];
+  const decreto = diario.find((a) => a.categoria === 'Decreto');
+  const destaque = comEtapa[0] ?? obras[0] ?? decreto ?? radar.executivo[0];
   return {
     obras: obras.length,
-    governo: radar.executivo.length - obras.length,
+    governo: radar.executivo.filter((a) => a.tipo === 'governo').length,
+    diario: diario.length,
     concluidas: obras.filter((a) => a.etapa === 'Concluída').length,
     destaque,
   };

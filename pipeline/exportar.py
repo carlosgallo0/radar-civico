@@ -137,6 +137,26 @@ def preparar_executivo(n: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# Atos do Diário Oficial de BH: só os da última semana, e no máximo tantos, para o radar.json
+# não crescer à toa. O resto fica no banco e no próprio DOM.
+DIARIO_DIAS = 7
+DIARIO_MAXIMO = 150
+
+
+def preparar_diario(linha: dict[str, Any]) -> dict[str, Any]:
+    dados = linha["payload"]
+    return {
+        "tipo": "diario",
+        "titulo": dados["resumo"] or dados["numero"],
+        "url": linha["url"],
+        "data": date.fromisoformat(dados["data"]).isoformat(),
+        "etapa": None,
+        "categoria": dados["categoria"],
+        "numero": dados["numero"],
+        "orgao": dados["orgao"],
+    }
+
+
 def preparar_nobel(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Só o ano mais recente, com o de Literatura na frente."""
     premios = [{**linha["payload"], "url": linha["url"]} for linha in linhas]
@@ -223,6 +243,14 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         pix = _versoes_atuais(cur, "emendas_pix")
         pagamentos = _versoes_atuais(cur, "gasto_bh")
         numeros = [n for f in ("bcb_sgs", "ibge_sidra") for n in _versoes_atuais(cur, f)]
+        diario = cur.execute(
+            """
+            select distinct on (url) url, payload from civico.raw_item
+            where source_id = 'dom_bh' and coletado_em > now() - make_interval(days => %s)
+            order by url, coletado_em desc, id desc
+            """,
+            (DIARIO_DIAS,),
+        ).fetchall()
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
@@ -243,6 +271,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         pix,
         pagamentos,
         numeros,
+        diario,
     )
 
 
@@ -285,6 +314,7 @@ def montar(
     pix: list | None = None,
     pagamentos: list | None = None,
     numeros: list | None = None,
+    diario: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -307,6 +337,9 @@ def montar(
     pix = legiveis(pix or [], lambda x: emendas.preparar([x]))
     pagamentos = legiveis(pagamentos or [], lambda x: gasto.preparar([x]))
     numeros = legiveis(numeros or [], lambda x: preparar_numeros([x]))
+    diario = sorted(
+        legiveis(diario or [], preparar_diario), key=lambda d: d["payload"]["data"], reverse=True
+    )[:DIARIO_MAXIMO]
 
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
@@ -323,7 +356,8 @@ def montar(
         "epicos": epicos.para_o_site(),
         "casos": casos.para_o_site(),
         "em_alta": em_alta.em_alta(da_imprensa, agora),
-        "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
+        "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO]
+        + [preparar_diario(d) for d in diario],
         "nobel": preparar_nobel(nobel),
         "contas": contas.preparar(siconfi),
         "emendas": emendas.preparar(pix),

@@ -173,12 +173,17 @@ export interface Filme {
 
 /** O que a Prefeitura anuncia: obras e atos de governo. */
 export interface Anuncio {
-  tipo: 'obra' | 'governo';
+  /** `diario`: ato do Diário Oficial de BH (decreto, portaria, licitação, contrato…). */
+  tipo: 'obra' | 'governo' | 'diario';
   titulo: string;
   url: string;
   data: string;
   /** Só nas obras, quando o título diz. */
   etapa: string | null;
+  /** Só no Diário Oficial. */
+  categoria?: string;
+  numero?: string;
+  orgao?: string;
 }
 
 export interface Nobel {
