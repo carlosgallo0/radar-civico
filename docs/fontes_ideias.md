@@ -2,6 +2,21 @@
 
 Testadas em 11/12/2026, com o leitor do projeto e respeitando o robots.txt. **O dono escolhe; o que for escolhido vai para `fontes_iniciais.yaml`.** "Pronta" quer dizer que o RSS respondeu: conectar é só cadastrar. O teste foi feito no computador; a nuvem pode ser recusada, como aconteceu com o Substack.
 
+## Rios urbanos e o Arrudas (14/12/2026)
+
+Levantamento feito a partir da audiência do Parque Linear Arrudas na Câmara. O caso e todos os atores estão em [O Arrudas e os rios urbanos de BH](ideias/rio-arruda.md). Cada feed foi lido uma vez com o `ClienteEducado`.
+
+| Fonte | Feed | O que traz | Observação |
+|---|---|---|---|
+| Projeto Manuelzão (UFMG) | `https://manuelzao.ufmg.br/feed/` | Rio das Velhas, rios urbanos, Comam, Serra do Curral. 10 itens de 30/09 a 07/12 | **Pronta.** Robots aberto (ao contrário do da UFMG); sem termos publicados. Projeto de extensão com posição forte na defesa dos rios |
+| CBH Rio das Velhas | `https://cbhvelhas.org.br/feed/` | Comitê de bacia: plenárias, enquadramento, subcomitês (há um do Arrudas). 6 itens de 04 a 14/12 | **Pronta.** O robots só barra o Scrapy. O servidor recusa clientes genéricos (403), mas aceita o nosso |
+| Agência Peixe Vivo | `https://agenciapeixevivo.org.br/feed/` | Agência dos comitês: seleções, cobrança pelo uso da água | Fraca para o tema |
+| Instituto Guaicuy | `https://guaicuy.org.br/feed/` | Quase só a reparação de Brumadinho | Fraca para o tema; serve a Minas |
+
+**De fora:** UFMG (robots fecha), IAB-MG (certificado HTTPS vencido), Copasa (site só em JavaScript, sem RSS), Igam e Semad (sem RSS; o Estado chega pela Agência Minas), Change.org (termos proíbem acesso automatizado fora do robots; o abaixo-assinado entra só como link).
+
+**Só no Instagram, ou sem site achado:** Aliança BH Verde, Coletivo Árvore Legal, Verdejar BH, Bora Plantar, Instituto Levante Verde, Pasme! Águas do Arrudas, Movimento Deixem o Onça Beber Água Limpa e BH em Ciclo (o domínio não responde mais). Pergunta ao dono em [ideias em aberto](ideias-em-aberto.md).
+
 ## Para os épicos (12/12/2026)
 
 Levantamento para os subtemas com pouca notícia na [cobertura](epicos/cobertura.md): Saneamento, Moradia, Convivência, Vida longa e o épico Redes humanas. Cada feed foi lido uma vez com o leitor do projeto, e os títulos passaram pela marcação de épicos. A coluna "Cai em épico" diz quantos dos últimos itens ganharam épico pelo título.
