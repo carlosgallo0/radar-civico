@@ -67,9 +67,13 @@ function sigla(partido: string | null) {
 }
 const semCargo = (nome: string) => nome.replace(/^(?:Deputad[oa]|Senadora?) /, '');
 
-/** "Apresentado", ou "Chegou ao Senado" onde há mais de uma casa. */
+/** A situação; onde há mais de uma casa e ela não diz mais que "Apresentado", só onde chegou. */
 const situacao = ({ casa, situacao }: Lei) =>
-  casa ? `Chegou ${casa === 'Senado' ? 'ao' : 'à'} ${casa}` : situacao;
+  casa && (!situacao || situacao === 'Apresentado')
+    ? `Chegou ${casa === 'Senado' ? 'ao' : 'à'} ${casa}`
+    : casa
+      ? `${casa}: ${situacao}`
+      : situacao;
 ---
 
 <div class="leis" id="leis">

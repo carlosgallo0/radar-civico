@@ -1,66 +1,97 @@
-from datetime import UTC, datetime
+import json
+from datetime import UTC, date, datetime
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from connectors import senado
 from connectors.leis import RespostaInesperada
-from connectors.senado import ConectorSenado
+from connectors.senado import ConectorSenado, situacao
 
 DESDE = datetime(2026, 12, 8, tzinfo=UTC)
 
 
 class ClienteFalso:
-    def __init__(self, cheia, vazia):
-        self.cheia, self.vazia, self.pedidos = cheia, vazia, []
+    def __init__(self, apresentados, deliberados):
+        self.respostas = {"Apresentacao": apresentados, "Deliberacao": deliberados}
+        self.pedidos = []
 
-    def obter(self, url):
-        self.pedidos.append(url)
-        return self.cheia if url.endswith("/t/PL/o/TIPO_ANO_NUMERO_DESC/p/1") else self.vazia
+    def obter(self, url, cabecalhos=None):
+        assert cabecalhos == {"Accept": "application/json"}
+        consulta = {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
+        self.pedidos.append(consulta)
+        filtro = "Apresentacao" if "dataInicioApresentacao" in consulta else "Deliberacao"
+        return self.respostas[filtro] if consulta["sigla"] == "PL" else b"[]"
 
 
 @pytest.fixture
 def cliente(fixture):
-    return ClienteFalso(fixture("senado_novas.html"), fixture("senado_vazio.html"))
+    return ClienteFalso(fixture("senado_apresentados.json"), fixture("senado_deliberados.json"))
 
 
-def test_projeto(cliente):
+@pytest.fixture(autouse=True)
+def hoje(monkeypatch):
+    monkeypatch.setattr(senado, "hoje_em_bh", lambda: date(2026, 12, 15))
+
+
+def test_pede_apresentados_e_votados_na_semana_de_cada_tipo(cliente):
+    ConectorSenado("senado", cliente).fetch(DESDE)
+    filtros = [
+        (p["sigla"], next(k for k in p if k.startswith("dataInicio"))) for p in cliente.pedidos
+    ]
+    assert filtros == [
+        ("PL", "dataInicioApresentacao"), ("PL", "dataInicioDeliberacao"),
+        ("PLP", "dataInicioApresentacao"), ("PLP", "dataInicioDeliberacao"),
+        ("PEC", "dataInicioApresentacao"), ("PEC", "dataInicioDeliberacao"),
+    ]  # fmt: skip
+    assert cliente.pedidos[0]["dataInicioApresentacao"] == "2026-12-08"
+    assert cliente.pedidos[0]["dataFimApresentacao"] == "2026-12-15"
+
+
+def test_projeto_apresentado(cliente):
     conector = ConectorSenado("senado", cliente)
     raw = conector.fetch(DESDE)[0]
-    assert raw.url.endswith("/materia/176940")
-    assert raw.payload["ementa"] == 'Altera a Lei nº 1, para ampliar o prazo "de teste".'
+    assert raw.url == "https://www25.senado.leg.br/web/atividade/materias/-/materia/176769"
+    assert raw.payload["situacao"] == "Aguardando recebimento de emendas"
     assert raw.payload["autores"] == [
-        {"nome": "Senadora Fulana de Teste", "partido": "PXX/MS", "parlamentar": True},
-        {"nome": "Senador Beltrano", "partido": "PYY/RO", "parlamentar": True},
+        {"nome": "Senadora Leany Lemos", "partido": "PSB/DF", "parlamentar": True}
     ]
     [item] = conector.parse(raw)
     assert item.tipo == "proposicao"
-    assert item.titulo.startswith("Projeto de lei 6.247/2026: Altera a Lei nº 1")
-    assert item.publicado_em == datetime(2026, 12, 10, 15, tzinfo=UTC)
+    assert item.titulo.startswith("Projeto de lei 6.156/2026: Altera o art. 48 da Lei nº 9.394")
 
 
-def test_complemento_no_nome_e_autor_que_nao_e_senador(cliente):
-    raw = ConectorSenado("senado", cliente).fetch(DESDE)[1]
-    assert (raw.payload["numero"], raw.payload["ano"]) == ("4614", "2019")
-    assert raw.payload["autores"] == [
+def test_projetos_votados(cliente):
+    raws = {r.payload["numero"]: r.payload for r in ConectorSenado("senado", cliente).fetch(DESDE)}
+    assert raws["781"]["situacao"] == "Aprovado, foi à Câmara"
+    assert raws["781"]["data"] == "2026-12-11"  # a data do voto, não a de 2022
+    assert raws["2238"]["situacao"] == "Virou lei"
+    # "PL 2905/2022 (Substitutivo-CD)": o complemento não atrapalha.
+    assert raws["2905"]["ano"] == "2022"
+    assert raws["4606"]["autores"] == [
         {"nome": "Câmara dos Deputados", "partido": None, "parlamentar": False}
     ]
 
 
-def test_le_todas_as_paginas_e_todos_os_tipos(cliente):
-    ConectorSenado("senado", cliente).fetch(DESDE)
-    pedidos = [
-        u.split("/novas/")[1].replace("/o/TIPO_ANO_NUMERO_DESC", "") for u in cliente.pedidos
-    ]
-    assert pedidos == [
-        "t/PL/p/1", "t/PL/p/2", "t/PLP/p/1", "t/PEC/p/1",
-    ]  # fmt: skip
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("AGUARDANDO DESPACHO", "Aguardando despacho"),
+        ("REMETIDA À SANÇÃO", "Aprovado, foi à sanção"),
+        ("AGUARDANDO LEITURA EM PLENÁRIO", "Aguardando leitura em Plenário"),
+        ("RETORNADA À CÂMARA DOS DEPUTADOS", "Retornada à Câmara dos Deputados"),
+        (None, "Apresentado"),
+    ],
+)
+def test_situacao(texto, esperado):
+    assert situacao(texto) == esperado
 
 
-def test_semana_sem_projetos_nao_e_erro(fixture):
-    vazia = fixture("senado_vazio.html")
-    assert ConectorSenado("senado", ClienteFalso(vazia, vazia)).fetch(DESDE) == []
+def test_semana_sem_projetos_nao_e_erro():
+    assert ConectorSenado("senado", ClienteFalso(b"[]", b"[]")).fetch(DESDE) == []
 
 
-def test_pagina_irreconhecivel_e_erro():
-    cliente = ClienteFalso(b"<html>Em manutencao</html>", b"")
+def test_resposta_irreconhecivel_e_erro():
+    cliente = ClienteFalso(json.dumps({"erro": "manutencao"}).encode(), b"[]")
     with pytest.raises(RespostaInesperada):
         ConectorSenado("senado", cliente).fetch(DESDE)
