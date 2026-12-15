@@ -8,6 +8,24 @@ A edição semanal **não** é prioridade. O que importa é a ferramenta trazer 
 
 O desenho geral, os padrões dos pedidos e uma ordem possível estão no [mapa de ideias](mapa-de-ideias.md) (12/12/2026).
 
+## Fontes públicas pela Lei de Acesso à Informação
+
+Pedido de 15/12/2026. Órgãos públicos seguem a LAI, que manda permitir o acesso automatizado; o robots.txt deles não proíbe mais ([ADR 0015](decisoes/0015-fontes-publicas-seguem-a-lai.md)). Refazer as conexões nesta ordem:
+
+- [x] Regra no cliente HTTP, no CLAUDE.md e na ADR 0015
+- [ ] **Diário Oficial de BH**, pela API que alimenta o site (`api-dom.pbh.gov.br`)
+- [ ] **Projetos da Câmara de BH**, pela busca de proposições
+- [ ] **Situação dos projetos no Senado**, pela API de dados abertos
+- [ ] **Planalto e STF**: os dois recusam qualquer um, robô ou navegador (conexão derrubada e 403). Caminhos: leis pela Câmara dos Deputados (já), atos pela base aberta do Diário Oficial da União, decisões por outra porta do STF
+- [ ] **Mercosul**: não é órgão brasileiro, a LAI não vale; segue o robots.txt e os termos
+- [ ] **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`)
+- [ ] **Licitações e contratos pelo PNCP** (abaixo, no Executivo)
+- Fora desta rodada, por pedido do dono: agenda do vice-prefeito e BHAZ (que vai ter conversa própria)
+
+**Prioridade da próxima rodada de funcionalidades:**
+
+- [ ] **Placar da transparência**: uma página do Radar com cada órgão público que lemos ou tentamos ler, se permite a leitura automática, por onde (API, RSS, página) e, quando recusa, o motivo (robots.txt, 403, conexão derrubada, captcha) e o artigo da LAI que vale. A própria coleta gera o dado: cada recusa já vira erro registrado. Mostra os fatos, sem adjetivo, com a data da última tentativa
+
 ## Próximo pacote fácil
 
 Pedidos de 12/12/2026 que não dependem de decisão do dono.

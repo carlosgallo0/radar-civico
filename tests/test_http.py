@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from connectors.http import ClienteEducado, ColetaNaoPermitida
+from connectors.http import ClienteEducado, ColetaNaoPermitida, eh_orgao_publico
 
 
 def cliente(rotas, vistos=None):
@@ -83,3 +83,48 @@ def test_consulta_envia_o_formulario_com_as_mesmas_regras():
     assert (vistos[-1].method, vistos[-1].content) == ("POST", b"tipo=lei")
     with pytest.raises(ColetaNaoPermitida):
         c.consultar("https://site.example/votar", {})
+
+
+@pytest.mark.parametrize(
+    ("url", "publico"),
+    [
+        ("https://api-dom.pbh.gov.br/v1/edicoes", True),
+        ("https://legis.senado.leg.br/dadosabertos/materia", True),
+        ("https://portal.stf.jus.br/", True),
+        ("https://www.mpmg.mp.br/", True),
+        ("https://dados.mg.gov.br/api/3/action/package_search", True),
+        ("https://www.ufmg.br/", True),
+        ("https://bhaz.com.br/feed", False),
+        ("https://gov.br.example.com/", False),
+        ("https://naoufmg.br/", False),
+    ],
+)
+def test_reconhece_orgao_publico(url, publico):
+    assert eh_orgao_publico(url) is publico
+
+
+def test_orgao_publico_nao_e_barrado_pelo_robots():
+    vistos = []
+    rotas = {"/robots.txt": (200, "User-agent: *\nDisallow: /"), "/v1/atos": (200, "atos")}
+    c = cliente(rotas, vistos)
+    assert c.obter("https://api-dom.pbh.gov.br/v1/atos") == b"atos"
+    assert vistos[-1].headers["User-Agent"].startswith("RadarCivico/")
+
+
+def test_orgao_publico_com_robots_recusado_segue():
+    rotas = {"/robots.txt": (403, ""), "/dadosabertos/x": (200, "ok")}
+    assert cliente(rotas).obter("https://legis.senado.leg.br/dadosabertos/x") == b"ok"
+
+
+def test_orgao_publico_que_recusa_a_pagina_continua_recusado():
+    rotas = {"/robots.txt": (403, ""), "/": (403, "")}
+    with pytest.raises(httpx.HTTPStatusError):
+        cliente(rotas).obter("https://portal.stf.jus.br/")
+
+
+def test_orgao_publico_espera_no_maximo_o_teto(monkeypatch):
+    esperas = []
+    monkeypatch.setattr("connectors.http.time.sleep", esperas.append)
+    c = cliente({"/robots.txt": (200, "User-agent: *\nCrawl-delay: 3600"), "/rss": (200, "x")})
+    c.obter("https://www.fapesp.gov.br/rss")
+    assert sum(esperas) == 60

@@ -1,4 +1,10 @@
-"""Cliente HTTP educado: identifica-se, obedece ao robots.txt e espera entre requisições."""
+"""Cliente HTTP educado: identifica-se, obedece ao robots.txt e espera entre requisições.
+
+Órgãos públicos seguem a Lei de Acesso à Informação, que manda permitir o acesso automatizado
+por sistemas externos (Lei 12.527/2011, art. 8º, § 3º, III): neles, o robots.txt não proíbe, só
+diz quanto esperar. O que a fonte recusa de fato (401, 403, conexão derrubada) continua recusado.
+Ver docs/decisoes/0015-fontes-publicas-seguem-a-lai.md.
+"""
 
 import os
 import time
@@ -11,6 +17,18 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 NOME_DO_ROBO = "RadarCivico"
 TAMANHO_MAXIMO = 10 * 1024 * 1024
 ESPERA_MAXIMA = 60  # segundos
+
+# Domínios que o registro.br só entrega a órgãos públicos, e órgãos públicos fora deles.
+SUFIXOS_PUBLICOS = (".gov.br", ".leg.br", ".jus.br", ".mp.br", ".def.br")
+OUTROS_PUBLICOS = {"ufmg.br"}
+
+
+def eh_orgao_publico(url: str) -> bool:
+    """Se a URL é de um órgão público brasileiro, sujeito à Lei de Acesso à Informação."""
+    host = (urlsplit(url).hostname or "").lower()
+    return host.endswith(SUFIXOS_PUBLICOS) or any(
+        host == d or host.endswith(f".{d}") for d in OUTROS_PUBLICOS
+    )
 
 
 class ColetaNaoPermitida(Exception):
@@ -101,12 +119,16 @@ class ClienteEducado:
     def _esperar_o_que_a_fonte_pede(self, url: str) -> None:
         """Crawl-delay do robots.txt, além da pausa padrão."""
         pedido = float(self._robots_de(url).crawl_delay(NOME_DO_ROBO) or 0)
+        if pedido > ESPERA_MAXIMA and eh_orgao_publico(url):
+            pedido = ESPERA_MAXIMA  # a espera é cortesia; a lei não deixa virar proibição
         if pedido > ESPERA_MAXIMA:
             raise ColetaNaoPermitida(f"robots.txt pede {pedido:.0f} s entre acessos a {url}")
         if pedido > self._pausa:
             time.sleep(pedido - self._pausa)
 
     def _exigir_permissao(self, url: str) -> None:
+        if eh_orgao_publico(url):
+            return  # a LAI manda permitir; o robots.txt só regula a espera
         if not self._robots_de(url).can_fetch(NOME_DO_ROBO, url):
             raise ColetaNaoPermitida(f"robots.txt não permite coletar {url}")
 
