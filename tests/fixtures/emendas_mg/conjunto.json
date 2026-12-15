@@ -1,0 +1,69 @@
+{
+ "success": true,
+ "result": {
+  "name": "portal_emendas_estaduais",
+  "title": "Emendas Parlamentares Estaduais",
+  "resources": [
+   {
+    "name": "Emendas Estaduais - Execução",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/55a1c9a5-2647-4c6f-a4e8-e98249009e13/download/vw_sg_v2_ep_ce_indicacao_tw.csv",
+    "last_modified": "2026-12-09T13:56:10.312651"
+   },
+   {
+    "name": "Emendas Estaduais - Indicações",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/d85d9a92-dd8e-473d-bcb4-a4f3d13309b1/download/vw_sg_v2_ep_indic_recursos_tw.csv",
+    "last_modified": "2026-12-09T14:32:23.736730"
+   },
+   {
+    "name": "Execução 2022",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/9e277aa5-2c8e-42ce-a256-ab9285775107/download/execucao2022.csv",
+    "last_modified": "2026-12-09T14:33:41.471922"
+   },
+   {
+    "name": "Execução 2023",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/e5a8ea02-10a6-4252-93cf-b387c159166f/download/execucao2023.csv",
+    "last_modified": "2026-12-09T14:35:27.796892"
+   },
+   {
+    "name": "Execução 2024",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/0dd9f0fa-e329-43d2-a2b7-9884d2b3327f/download/execucao2024.csv",
+    "last_modified": "2026-12-09T14:37:18.850312"
+   },
+   {
+    "name": "Execução 2025",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/031fca2e-7873-43e8-a9f1-44f019588f3d/download/execucao2025.csv",
+    "last_modified": "2026-12-09T14:40:06.223507"
+   },
+   {
+    "name": "Execução 2026",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/75d2b877-33fb-40d6-ba2a-217f349b1223/download/execucao2026.csv",
+    "last_modified": "2026-12-09T11:35:23.720469"
+   },
+   {
+    "name": "datapackage.json",
+    "format": "JSON",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/38d2fc43-3fd0-421b-9645-32c951194f1a/download/datapackage.json",
+    "last_modified": "2026-12-09T14:37:25.235325"
+   },
+   {
+    "name": "Execução 2021",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/a80cdc2c-b9e0-44cf-8334-0c02724d341a/download/execucao2021.csv",
+    "last_modified": "2026-12-09T11:35:43.303516"
+   },
+   {
+    "name": "Insira um título humanamente legível para este recurso.",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/cb15911f-859f-4bb4-ad0c-71334b29bbb5/download/emendas-impositivas.csv",
+    "last_modified": "2026-12-09T13:41:01.936736"
+   }
+  ]
+ }
+}

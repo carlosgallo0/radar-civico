@@ -861,6 +861,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: emendas_mg
+    nome: Portal de dados abertos de Minas (emendas estaduais)
+    url: https://dados.mg.gov.br/dataset/portal_emendas_estaduais
+    tipo: api
+    pilares: [politica]
+    instancia: [bh, mg]
+    coleta: "Emendas de deputados estaduais do ano, pela API CKAN do portal: quem indicou, para qual cidade e entidade, para quê e quanto já foi pago. O arquivo das indicações vem inteiro (uns 40 MB), porque a busca filtrada do portal está vazia. O robots.txt fecha /api/ e pede 10 s entre acessos: é órgão público, vale a LAI, e a espera é respeitada (ver docs/decisoes/0015-fontes-publicas-seguem-a-lai.md). Os dados bancários do arquivo não são guardados."
+    cron: "uma vez por semana"
+    intervalo_horas: 160
+    onda: MVP
+    ativo: true
+
   - id: gasto_bh
     nome: Prefeitura de BH (despesas, dados abertos)
     url: https://dados.pbh.gov.br/dataset/despesas-orcamentarias

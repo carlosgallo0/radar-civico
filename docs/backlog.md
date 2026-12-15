@@ -18,7 +18,7 @@ Pedido de 15/12/2026. Órgãos públicos seguem a LAI, que manda permitir o aces
 - [x] **Situação dos projetos no Senado**, pela API de dados abertos (15/12/2026): apresentados e votados na semana, com a situação atual ("Aprovado, foi à Câmara", "Virou lei", "Aguardando despacho")
 - [ ] **Planalto e STF**: os dois recusam qualquer um, robô ou navegador (conexão derrubada e 403). Caminhos: leis pela Câmara dos Deputados (já), atos pela base aberta do Diário Oficial da União, decisões por outra porta do STF
 - [ ] **Mercosul**: não é órgão brasileiro, a LAI não vale; segue o robots.txt e os termos
-- [ ] **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`)
+- [x] **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`), começando pelas emendas de deputados estaduais (15/12/2026): quem indicou, para qual cidade e entidade, para quê e quanto já foi pago, em BH e em Minas. Outros conjuntos que valem um conector: voos oficiais do governador, viagens e diárias, convênios
 - [ ] **Licitações e contratos pelo PNCP** (abaixo, no Executivo)
 - Fora desta rodada, por pedido do dono: agenda do vice-prefeito e BHAZ (que vai ter conversa própria)
 
@@ -258,7 +258,8 @@ Quanto cada governo arrecada, gasta e deve, em BH, em Minas e no Brasil. Um cliq
 - [x] **Gasto diário de BH**: pagamentos por dia e por empresa (dados abertos da Prefeitura, pela API, que entrega só as colunas pedidas)
 - [ ] **Segunda fase, tempo**: rombo da previdência; "de cada R$ 100"; histórico corrigido pela inflação; dívida do Brasil em % do PIB (Banco Central)
 - [ ] **Terceira fase, seguir o dinheiro**: repasses da União para Minas e BH; BH contra outras capitais
-- [ ] Demais emendas (federais, estaduais e de vereadores): falta fonte. O Portal da Transparência barra robôs, o portal de dados de Minas não permite usar a API e o da Prefeitura não tem
+- [x] Emendas estaduais, pelo portal de dados de Minas (15/12/2026)
+- [ ] Demais emendas (federais que não são Pix, e de vereadores): falta fonte. O Portal da Transparência barra robôs e o portal da Prefeitura não tem
 - [ ] Uma vez por ano: atualizar a população em `pipeline/contas.py`
 
 ## 4. Economia, espaço e vida

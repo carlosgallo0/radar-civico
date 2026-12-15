@@ -20,6 +20,7 @@ from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.cmbh import ConectorCmbh
 from connectors.cmbh_plenario import ConectorCmbhPlenario
 from connectors.dom_bh import ConectorDomBH
+from connectors.emendas_mg import ConectorEmendasMG
 from connectors.emendas_pix import ConectorEmendasPix
 from connectors.feeds import ConectorFeeds
 from connectors.gasto_bh import ConectorGastoBH
@@ -90,6 +91,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "inmet": ConectorInmet,
         "siconfi": ConectorSiconfi,
         "emendas_pix": ConectorEmendasPix,
+        "emendas_mg": ConectorEmendasMG,
         "gasto_bh": ConectorGastoBH,
         "bcb_sgs": ConectorBcb,
         "ibge_sidra": ConectorIbge,
