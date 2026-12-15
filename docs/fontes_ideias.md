@@ -67,7 +67,8 @@ Levantamento para os subtemas com pouca notícia na [cobertura](epicos/cobertura
 | Banco Central (mais séries) | Endividamento das famílias, prévia do PIB de Minas | Baixo |
 | Novo Caged | Emprego por cidade e setor | Médio |
 | TSE | Votos por zona de BH, dinheiro de campanha | Alto, uma vez |
-| Querido Diário | Diários do entorno (Contagem consta da lista) | Médio: conferir se está em dia |
+| Querido Diário | Diários do entorno (Contagem consta da lista) | Médio: conferir se está em dia. O de BH parou em 25/03/2026 |
+| PNCP | Licitações, compras e contratos da Prefeitura de BH, com fornecedor e valor | Baixo: API aberta, JSON, por CNPJ e data |
 
 ## De fora, e por quê
 
