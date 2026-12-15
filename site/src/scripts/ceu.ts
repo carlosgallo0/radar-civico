@@ -1,12 +1,17 @@
-// O céu da capa: de dia, o sol anda da esquerda (leste) para a direita e sobe e desce com a hora;
-// de noite, a lua do dia, com a forma de hoje. Ao passar o mouse (ou tocar), um balão conta mais.
-// Vale para todas as instâncias: é sempre o céu de BH.
+// O céu da capa: um arco discreto, do nascer ao pôr do sol, no céu livre entre o texto e a serra.
+// De dia, o sol anda por ele da esquerda (leste) para a direita; de noite, a lua do dia, com a forma
+// de hoje, faz o mesmo caminho, do pôr do sol ao nascer seguinte. Ao passar o mouse (ou tocar),
+// um balão conta mais. Vale para todas as instâncias: é sempre o céu de BH.
+import { type Arco, crista, desenhoDoArco, encaixar, pontoDoArco, pontosDoRelevo } from '../lib/arco';
 import { alturaDoSol, desenhoDaLua, lua, meiaNoite, nascerEPor } from '../lib/ceu';
 
 const capa = document.querySelector<HTMLElement>('.capa')!;
 const astro = document.querySelector<HTMLButtonElement>('#astro')!;
 const balao = document.querySelector<HTMLElement>('#balao-do-ceu')!;
 const contornoDaLua = astro.querySelector('.de-noite path')!;
+const arcoDoCeu = document.querySelector<SVGSVGElement>('#arco-do-ceu')!;
+const trilho = arcoDoCeu.querySelector('.trilho')!;
+const andado = arcoDoCeu.querySelector('.andado')!;
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const HORA = 3600e3;
@@ -45,6 +50,81 @@ let linhas: string[] = [];
 const outraHora = new URLSearchParams(location.search).get('ceu');
 const fixa = outraHora ? new Date(`${outraHora}-03:00`) : undefined;
 
+// O arco ----------------------------------------------------------------------
+
+/** O arco não passa desta altura em relação à meia largura (menor, mais achatado). */
+const ACHATAMENTO = 0.6;
+/** Quanto do céu livre o arco usa: 0 rente à crista, 1 até perto do texto. */
+const USO = 0.8;
+
+let arco: Arco | undefined;
+/** Onde o astro está no caminho: 0 numa ponta, 1 na outra. */
+let fracao = 0.5;
+
+/** O que o arco não pode cruzar: cada linha de texto da capa e a previsão do tempo inteira. */
+function obstaculos(c: DOMRect) {
+  const caixas: DOMRect[] = [];
+  for (const el of capa.querySelectorAll('.capa-texto > :not(.previsao)')) {
+    const trecho = document.createRange();
+    trecho.selectNodeContents(el);
+    caixas.push(...trecho.getClientRects());
+  }
+  const previsao = capa.querySelector('.previsao');
+  if (previsao) caixas.push(previsao.getBoundingClientRect());
+  return caixas
+    .filter((b) => b.width > 0 && b.height > 0)
+    .map((b) => ({ x0: b.left - c.left, y0: b.top - c.top, x1: b.right - c.left, y1: b.bottom - c.top }));
+}
+
+/** Acha o lugar do arco no céu de agora: muda com a largura da tela, a frase do dia e o relevo à vista. */
+function encaixarArco() {
+  const c = capa.getBoundingClientRect();
+  const serra = capa.querySelector<HTMLElement>('.serra.de-pe') ?? capa.querySelector<HTMLElement>('.serra')!;
+  const s = serra.getBoundingClientRect();
+  const camadas = [...serra.querySelectorAll('path')].map((p) => pontosDoRelevo(p.getAttribute('d')!));
+  const caixa = { x0: s.left - c.left, y0: s.top - c.top, x1: s.right - c.left, y1: s.bottom - c.top };
+  const raio = astro.offsetWidth / 2 || 16;
+  const cristaEm = crista(camadas, caixa, c.width, 4);
+  const evitar = obstaculos(c);
+  // Com folga: o astro passa inteiro entre o texto e a crista.
+  arco = encaixar(c.width, cristaEm, evitar, {
+    folga: raio + 8,
+    folgaDaCrista: raio + 4,
+    afundar: raio,
+    achatamento: ACHATAMENTO,
+    uso: USO,
+    minimo: 2 * raio + 12,
+    largura: 0.55,
+  });
+  // No céu estreito (celular, notebook baixo), aperta: o fio ainda passa abaixo do texto e acima
+  // da crista, mas o astro, no pico, pode encostar no topo do morro, e o arco pode ficar só
+  // no céu livre ao lado do texto.
+  arco ??= encaixar(c.width, cristaEm, evitar, {
+    folga: raio + 3,
+    folgaDaCrista: 5,
+    afundar: raio,
+    achatamento: ACHATAMENTO,
+    uso: USO,
+    minimo: 20,
+    largura: 0.4,
+  });
+  arcoDoCeu.setAttribute('viewBox', `0 0 ${c.width} ${c.height}`);
+  desenharArco();
+}
+
+function desenharArco() {
+  arcoDoCeu.classList.toggle('visivel', !!arco);
+  astro.classList.toggle('no-arco', !!arco);
+  if (!arco) return;
+  trilho.setAttribute('d', desenhoDoArco(arco));
+  andado.setAttribute('d', desenhoDoArco(arco, fracao));
+  const [x, y] = pontoDoArco(arco, fracao);
+  astro.style.setProperty('--ax', `${x.toFixed(1)}px`);
+  astro.style.setProperty('--ay', `${y.toFixed(1)}px`);
+}
+
+// O céu ---------------------------------------------------------------------
+
 function olhar() {
   const agora = fixa && !Number.isNaN(fixa.getTime()) ? fixa : new Date();
   const altura = alturaDoSol(agora);
@@ -63,11 +143,15 @@ function olhar() {
     astro.style.setProperty('--x', String(Math.min(Math.max(x, -0.02), 1.02)));
     astro.style.setProperty('--y', String(y));
     astro.classList.toggle('baixo', y < 0.4);
+    fracao = x;
+    // Na última hora antes do pôr do sol, o arco inteiro fica no amarelo do entardecer.
+    const falta = por.getTime() - agora.getTime();
+    arcoDoCeu.classList.toggle('poente', falta > 0 && falta <= HORA);
+    arcoDoCeu.classList.remove('noite');
 
     const ontem = nascerEPor(new Date(agora.getTime() - 24 * HORA));
     const hoje = por.getTime() - nascer.getTime();
     const diferenca = Math.round((hoje - (ontem.por.getTime() - ontem.nascer.getTime())) / 60e3);
-    const falta = por.getTime() - agora.getTime();
     const { dia: dd, mes } = emBrasilia(agora);
     linhas = [
       `Sol nasceu às ${hora(nascer)} e se põe às ${hora(por)}`,
@@ -85,6 +169,15 @@ function olhar() {
     const l = lua(agora);
     const luz = Math.round(l.luz * 100);
     const crescendo = l.giro < 0.5;
+    // A noite vai do pôr do sol ao nascer seguinte: a lua anda no arco nesse tempo.
+    const deHoje = nascerEPor(agora);
+    const [de, ate] =
+      agora < deHoje.nascer
+        ? [nascerEPor(new Date(agora.getTime() - 24 * HORA)).por, deHoje.nascer]
+        : [deHoje.por, nascerEPor(new Date(agora.getTime() + 24 * HORA)).nascer];
+    fracao = (agora.getTime() - de.getTime()) / (ate.getTime() - de.getTime());
+    arcoDoCeu.classList.remove('poente');
+    arcoDoCeu.classList.add('noite');
     astro.dataset.astro = 'lua';
     astro.classList.remove('baixo');
     astro.classList.toggle('apagada', l.luz < 0.03);
@@ -97,6 +190,7 @@ function olhar() {
     ];
   }
   linhas = linhas.filter(Boolean);
+  desenharArco();
   astro.setAttribute('aria-label', linhas[0]);
   if (!balao.hidden) mostrar();
 }
@@ -137,3 +231,18 @@ astro.addEventListener('keydown', (e) => e.key === 'Escape' && esconder());
 
 olhar();
 setInterval(olhar, 60 * 1000);
+
+// O arco se reencaixa quando a tela, o texto (a frase troca de hora em hora), a previsão ou o relevo mudam.
+let pedidoDeEncaixe = 0;
+function reencaixar() {
+  cancelAnimationFrame(pedidoDeEncaixe);
+  pedidoDeEncaixe = requestAnimationFrame(encaixarArco);
+}
+const observador = new ResizeObserver(reencaixar);
+observador.observe(capa);
+for (const el of capa.querySelectorAll('.capa-texto > *')) observador.observe(el);
+const mudanca = new MutationObserver(reencaixar);
+mudanca.observe(capa.querySelector('.capa-texto')!, { subtree: true, childList: true, characterData: true });
+for (const serra of capa.querySelectorAll('.serra')) mudanca.observe(serra, { attributeFilter: ['class'] });
+document.fonts.ready.then(reencaixar);
+encaixarArco();
