@@ -1,4 +1,4 @@
-// O céu da capa: de dia, o sol anda da esquerda (leste) para a direita e sobe e desce com a hora;
+// O céu da capa: um arco do nascer ao pôr; de dia, o sol anda por ele da esquerda (leste) para a direita;
 // de noite, a lua do dia, com a forma de hoje. Ao passar o mouse (ou tocar), um balão conta mais.
 // Vale para todas as instâncias: é sempre o céu de BH.
 import { alturaDoSol, desenhoDaLua, lua, meiaNoite, nascerEPor } from '../lib/ceu';
@@ -7,27 +7,21 @@ const capa = document.querySelector<HTMLElement>('.capa')!;
 const astro = document.querySelector<HTMLButtonElement>('#astro')!;
 const balao = document.querySelector<HTMLElement>('#balao-do-ceu')!;
 const contornoDaLua = astro.querySelector('.de-noite path')!;
-const arco = document.querySelector<HTMLElement>('#arco-do-ceu');
+const arco = document.querySelector<SVGSVGElement>('#arco-do-ceu');
 
-/** O ícone do topo: o astro sobre um arco de meio círculo, na fração `f` do caminho (0 a 1). */
-function pintarArco(astroAgora: 'sol' | 'lua', f: number, poente: boolean, titulo: string, giro = 0) {
+/**
+ * Põe o astro sobre o arco, na fração `f` do caminho (0 no leste, 1 no oeste), e desenha o pedaço
+ * já andado. O arco é meia elipse: a altura em `f` é 2√(f(1−f)).
+ */
+function pintarArco(f: number, poente: boolean) {
+  const x = Math.min(Math.max(f, 0), 1);
+  const y = 2 * Math.sqrt(x * (1 - x));
+  astro.style.setProperty('--x', String(x));
+  astro.style.setProperty('--y', String(y));
   if (!arco) return;
-  const angulo = Math.PI * (1 - Math.min(Math.max(f, 0), 1));
-  const x = 20 + 16 * Math.cos(angulo);
-  const y = 19 - 16 * Math.sin(angulo);
-  arco.hidden = false;
-  arco.dataset.astro = astroAgora;
+  arco.style.removeProperty('display');
   arco.classList.toggle('poente', poente);
-  arco.title = titulo;
-  arco.setAttribute('aria-label', titulo);
-  arco.querySelector('.andado')!.setAttribute('d', `M4 19A16 16 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`);
-  const sol = arco.querySelector('.disco')!;
-  sol.setAttribute('cx', x.toFixed(2));
-  sol.setAttribute('cy', y.toFixed(2));
-  const lua = arco.querySelector('.luazinha')!;
-  lua.setAttribute('x', (x - 4).toFixed(2));
-  lua.setAttribute('y', (y - 4).toFixed(2));
-  lua.querySelector('path')!.setAttribute('d', desenhoDaLua(giro));
+  arco.querySelector('.andado')!.setAttribute('d', `M0 100A50 100 0 0 1 ${(100 * x).toFixed(2)} ${(100 - 100 * y).toFixed(2)}`);
 }
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -73,30 +67,18 @@ function olhar() {
   astro.hidden = false;
 
   if (altura > -2) {
-    // Dia: a posição sai da hora (esquerda ao nascer, direita ao pôr) e da altura do sol.
+    // Dia: a posição no arco sai da hora (esquerda ao nascer, direita ao pôr).
     const { nascer, por } = nascerEPor(agora);
-    const meioDia = new Date((nascer.getTime() + por.getTime()) / 2);
-    const pico = Math.sin(Math.max(alturaDoSol(meioDia), 1) * (Math.PI / 180));
     const x = (agora.getTime() - nascer.getTime()) / (por.getTime() - nascer.getTime());
-    // A raiz abre as alturas baixas: perto do nascer e do pôr, o sol ainda aparece, raspando a crista.
-    const proporcao = Math.sin(altura * (Math.PI / 180)) / pico;
-    const y = Math.sign(proporcao) * Math.sqrt(Math.abs(proporcao));
     astro.dataset.astro = 'sol';
-    astro.style.setProperty('--x', String(Math.min(Math.max(x, -0.02), 1.02)));
-    astro.style.setProperty('--y', String(y));
-    astro.classList.toggle('baixo', y < 0.4);
+    pintarArco(x, por.getTime() - agora.getTime() > 0 && por.getTime() - agora.getTime() <= HORA);
+    astro.classList.toggle('baixo', x < 0.08 || x > 0.92);
 
     const ontem = nascerEPor(new Date(agora.getTime() - 24 * HORA));
     const hoje = por.getTime() - nascer.getTime();
     const diferenca = Math.round((hoje - (ontem.por.getTime() - ontem.nascer.getTime())) / 60e3);
     const falta = por.getTime() - agora.getTime();
     const { dia: dd, mes } = emBrasilia(agora);
-    pintarArco(
-      'sol',
-      x,
-      falta > 0 && falta <= HORA,
-      falta > 0 ? `Sol: nasceu às ${hora(nascer)}, se põe às ${hora(por)}` : `O sol se pôs às ${hora(por)}`,
-    );
     linhas = [
       `Sol nasceu às ${hora(nascer)} e se põe às ${hora(por)}`,
       falta > 0 && falta < 3 * HORA ? `Faltam ${duracao(falta)} para o pôr do sol` : '',
@@ -119,13 +101,7 @@ function olhar() {
       agora < hoje.nascer
         ? [nascerEPor(new Date(agora.getTime() - 24 * HORA)).por, hoje.nascer]
         : [hoje.por, nascerEPor(new Date(agora.getTime() + 24 * HORA)).nascer];
-    pintarArco(
-      'lua',
-      (agora.getTime() - de.getTime()) / (ate.getTime() - de.getTime()),
-      false,
-      `${l.nome}; o sol nasce às ${hora(ate)}`,
-      l.giro,
-    );
+    pintarArco((agora.getTime() - de.getTime()) / (ate.getTime() - de.getTime()), false);
     astro.dataset.astro = 'lua';
     astro.classList.remove('baixo');
     astro.classList.toggle('apagada', l.luz < 0.03);

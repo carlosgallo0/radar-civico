@@ -9,12 +9,31 @@ import Politica from '../components/Politica.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
 import VisaoEpicos from '../components/VisaoEpicos.astro';
+import { autor, enderecoDasSugestoes } from '../lib/autor';
 import { fotos } from '../lib/fotos';
 import { citacaoDaVez } from '../lib/citacao';
 import { daSemana, eixos, epicos, gruposDeFontes, instancias, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
 
 // O TMDB pede o logo e o aviso em quem usa os cartazes dele.
 const temTmdb = [...radar.filmes, ...radar.eventos].some((i) => i.foto && i.credito === 'Cartaz: TMDB');
+
+// O que o rodapé guarda atrás de um "+": cada botão abre um painel.
+const maisDoRodape = [
+  { id: 'dados', nome: 'Sobre os dados' },
+  { id: 'relevo', nome: 'Relevo da capa' },
+  { id: 'fontes', nome: 'Fontes' },
+  { id: 'fotos', nome: 'Créditos das fotos' },
+];
+
+// As caixas de texto do avião de papel; o nome vira o rótulo no e-mail.
+const camposDaSugestao = [
+  { nome: 'Novas fontes', rotulo: 'Fontes que faltam', exemplo: 'Um site, um perfil, uma base de dados…' },
+  { nome: 'Funcionalidades', rotulo: 'Funcionalidade, gráfico ou métrica', exemplo: 'O que você queria ver aqui?' },
+  { nome: 'Outras ideias', rotulo: 'Outras ideias ou informações', exemplo: 'Um erro, um elogio, uma dica…' },
+];
+
+// No topo do celular não cabe o nome inteiro.
+const curtos: Partial<Record<Eixo, string>> = { economia: 'Espaço' };
 
 const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
 
@@ -65,7 +84,14 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           eixos.map((e) => (
             <div class="menu">
               <a href={`#${e.id}-bh`} data-ir={e.id}>
-                {e.nome}
+                {curtos[e.id] ? (
+                  <Fragment>
+                    <span class="nome-longo">{e.nome}</span>
+                    <span class="nome-curto">{curtos[e.id]}</span>
+                  </Fragment>
+                ) : (
+                  e.nome
+                )}
               </a>
               <div class={`caixa ${e.id}`}>
                 {instancias.map((i) => (
@@ -97,17 +123,21 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           ))
         }
       </nav>
-      <!-- O arco do dia: do nascer ao pôr do sol (de noite, do pôr ao nascer), com o astro onde está agora. -->
-      <span class="arco-do-ceu" id="arco-do-ceu" role="img" hidden>
-        <svg viewBox="0 0 40 22" aria-hidden="true">
-          <path class="trilho" d="M4 19A16 16 0 0 1 36 19"></path>
-          <path class="andado"></path>
-          <path class="chao" d="M1 19.5h38"></path>
-          <circle class="disco" r="3"></circle>
-          <svg class="luazinha" width="8" height="8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path></path></svg>
+      <button
+        type="button"
+        class="icone sugerir"
+        id="sugerir"
+        aria-haspopup="dialog"
+        aria-controls="sugestao"
+        title="Mandar uma sugestão"
+        aria-label="Mandar uma sugestão"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21.5 2.5 2.5 10l7 3.2 3.3 7.3 8.7-18Z"></path>
+          <path d="M21.5 2.5 9.5 13.2"></path>
         </svg>
-      </span>
-      <button type="button" class="aparencia" id="aparencia">
+      </button>
+      <button type="button" class="icone aparencia" id="aparencia">
         <svg class="lua" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
         </svg>
@@ -120,8 +150,72 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
       </button>
     </header>
 
+    <dialog class="sugestao" id="sugestao" aria-labelledby="sugestao-titulo">
+      <form id="form-sugestao" data-endereco={enderecoDasSugestoes} data-email={autor.email} novalidate>
+        <div class="sugestao-topo">
+          <h2 id="sugestao-titulo">Mande uma sugestão</h2>
+          <button type="button" class="fechar" data-fechar aria-label="Fechar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <p class="sub">
+          Nada é obrigatório: preencha o que quiser e vai direto para o e-mail de quem faz o Radar.
+        </p>
+        <fieldset class="marcar">
+          <legend>Eixo</legend>
+          {
+            eixos.map((e) => (
+              <label>
+                <input type="checkbox" name="eixo" value={e.nome} /> {e.nome}
+              </label>
+            ))
+          }
+        </fieldset>
+        <fieldset class="marcar">
+          <legend>Instância</legend>
+          {
+            instancias.map((i) => (
+              <label>
+                <input type="checkbox" name="instancia" value={i.nome} /> {i.nome}
+              </label>
+            ))
+          }
+        </fieldset>
+        {
+          camposDaSugestao.map((c) => (
+            <label>
+              {c.rotulo}
+              <textarea name={c.nome} rows="2" maxlength="3000" placeholder={c.exemplo} />
+            </label>
+          ))
+        }
+        <div class="campos">
+          <label>
+            Nome <span>opcional</span>
+            <input type="text" name="nome" autocomplete="name" maxlength="120" />
+          </label>
+          <label>
+            E-mail, se quiser resposta <span>opcional</span>
+            <input type="email" name="email" autocomplete="email" maxlength="200" />
+          </label>
+        </div>
+        <!-- Pote de mel: gente não vê nem preenche; robô preenche e a mensagem não vai. -->
+        <input type="text" name="_honey" class="mel" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="lgpd">Seu nome e seu e-mail só servem para responder você. Não escreva dados de outras pessoas.</p>
+        <div class="sugestao-pe">
+          <p class="aviso" id="sugestao-aviso" role="status"></p>
+          <button type="submit" class="enviar">Enviar</button>
+        </div>
+      </form>
+    </dialog>
+
     <div class="capa">
       <!-- O sol vem antes da serra: perto do horizonte, ele some atrás dela. -->
+      <!-- O arco do dia: do nascer ao pôr do sol (de noite, do pôr ao nascer). O astro anda sobre ele. -->
+      <svg class="arco-do-ceu" id="arco-do-ceu" style="display: none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="trilho" d="M0 100A50 100 0 0 1 100 100"></path>
+        <path class="andado"></path>
+      </svg>
       <button type="button" class="astro" id="astro" aria-describedby="balao-do-ceu" hidden>
         <svg class="de-noite" viewBox="0 0 24 24" aria-hidden="true"><path></path></svg>
         <svg class="de-dia" viewBox="0 0 24 24" aria-hidden="true">
@@ -236,40 +330,94 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     </main>
     <VisaoEpicos />
 
+    <div class="autoria">
+      <details>
+        <summary>
+          Desenvolvido com <span class="coracao" role="img" aria-label="amor">♥</span> por {autor.nome}
+          <span class="galinho" aria-hidden="true">🐓</span>
+        </summary>
+        <div class="cafezinho">
+          <p>Gostou do Radar? Mande um cafezinho <span aria-hidden="true">☕</span> para o desenvolvedor pelo Pix.</p>
+          {
+            autor.chavePix ? (
+              <p class="chave">
+                <code>{autor.chavePix}</code>
+                <button type="button" data-copiar={autor.chavePix}>
+                  Copiar chave
+                </button>
+              </p>
+            ) : (
+              <p class="chave">A chave Pix chega em breve.</p>
+            )
+          }
+        </div>
+      </details>
+    </div>
+
     <footer class="rodape">
-      <div class="notas">
-        <p>
-          <b>Atualizado em {quando(radar.atualizado_em)}.</b> As notícias são guardadas desde 10/12/2026, então o
-          mês e o ano vão se completar aos poucos. A agenda cobre os próximos 3 meses; confirme data e preço
-          antes de sair.
+      <div class="rodape-linha">
+        <p class="frescor">
+          <b>Atualizado em {quando(radar.atualizado_em)}</b>
+          <br />
+          Notícias guardadas desde 10/12/2026
         </p>
+        <div class="mais" role="group" aria-label="Mais sobre o Radar">
+          {
+            maisDoRodape.map((m) => (
+              <button type="button" aria-expanded="false" aria-controls={`mais-${m.id}`}>
+                {m.nome}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="painel" id="mais-dados" hidden>
         <p>
-          O relevo da capa muda com o lugar e é sempre o perfil real, com a altura aumentada: a serra do Curral
-          vista do Centro de BH; o Pico da Bandeira visto do lado mineiro; o Brasil de norte a sul; e as
-          Américas vistas do Pacífico, do Alasca à Terra do Fogo (relevo: Terrain Tiles, Mapzen/AWS; fronteira: IBGE).
+          As notícias são guardadas desde 10/12/2026, então o mês e o ano vão se completar aos poucos. A agenda
+          cobre os próximos 3 meses; confirme data e preço antes de sair.
         </p>
       </div>
-      {
-        temTmdb && (
-          <p class="tmdb">
-            <a href="https://www.themoviedb.org" target="_blank" rel="noopener">
-              <img src="/tmdb.svg" alt="TMDB" width="108" height="14" loading="lazy" />
-            </a>
-            <span>
-              Parte dos cartazes de filmes vem do TMDB. Este site usa o TMDB e as APIs do TMDB, mas não é
-              endossado, certificado nem de outra forma aprovado pelo TMDB.
-            </span>
-          </p>
-        )
-      }
-      <details>
-        <summary>Créditos das fotos</summary>
+      <div class="painel" id="mais-relevo" hidden>
+        <p>
+          O relevo da capa muda com o lugar e é sempre o perfil real, com a altura aumentada: a serra do Curral
+          vista do Centro de BH; o Pico da Bandeira visto do lado mineiro; o Brasil de norte a sul; e as Américas
+          vistas do Pacífico, do Alasca à Terra do Fogo (relevo: Terrain Tiles, Mapzen/AWS; fronteira: IBGE).
+        </p>
+      </div>
+      <div class="painel" id="mais-fontes" hidden>
+        <ul>
+          {
+            radar.fontes.map((f) => (
+              <li>
+                <a href={f.url ?? '#'} target="_blank" rel="noopener">
+                  {f.nome}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="painel" id="mais-fotos" hidden>
         <p>
           Para ver de quem é uma foto, deixe o mouse parado sobre ela. As da Agência Minas e da Agência Brasil
           vêm da própria notícia; as de eventos e filmes, da divulgação de cada casa. As demais são ilustrações,
           e não fotos do que o texto conta: vêm da Wikimedia Commons e seguem a licença de cada uma, também nas
           versões daqui. Todas foram recortadas e recoloridas.
         </p>
+        {
+          temTmdb && (
+            <p class="tmdb">
+              <a href="https://www.themoviedb.org" target="_blank" rel="noopener">
+                <img src="/tmdb.svg" alt="TMDB" width="108" height="14" loading="lazy" />
+              </a>
+              <span>
+                Parte dos cartazes de filmes vem do TMDB. Este site usa o TMDB e as APIs do TMDB, mas não é
+                endossado, certificado nem de outra forma aprovado pelo TMDB.
+              </span>
+            </p>
+          )
+        }
         <ul>
           {
             fotos.map((f) => (
@@ -286,26 +434,13 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
             ))
           }
         </ul>
-      </details>
-      <details>
-        <summary>Fontes</summary>
-        <ul>
-          {
-            radar.fontes.map((f) => (
-              <li>
-                <a href={f.url ?? '#'} target="_blank" rel="noopener">
-                  {f.nome}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </details>
+      </div>
     </footer>
 
     <script src="../scripts/navegacao.ts"></script>
     <script src="../scripts/aparencia.ts"></script>
     <script src="../scripts/ceu.ts"></script>
     <script src="../scripts/citacao.ts"></script>
+    <script src="../scripts/contato.ts"></script>
   </body>
 </html>
