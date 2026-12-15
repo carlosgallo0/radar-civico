@@ -211,8 +211,15 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
 
     <div class="capa">
       <!-- O sol vem antes da serra: perto do horizonte, ele some atrás dela. -->
+      <!-- O arco do dia: o caminho do sol (de noite, da lua), encaixado no céu livre por ceu.ts. -->
+      <svg class="arco-do-ceu" id="arco-do-ceu" aria-hidden="true">
+        <path class="trilho"></path>
+        <path class="andado"></path>
+      </svg>
       <button type="button" class="astro" id="astro" aria-describedby="balao-do-ceu" hidden>
-        <svg class="de-noite" viewBox="0 0 24 24" aria-hidden="true"><path></path></svg>
+        <svg class="de-noite" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+        </svg>
         <svg class="de-dia" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="4"></circle>
           <path

@@ -365,18 +365,12 @@ a {
 .astro[data-astro='sol'] .de-dia {
   display: block;
 }
-/* Lua: fica parada logo acima da crista. Nova, é só um contorno apagado. */
+/* Lua: o mesmo desenho do botão de claro e escuro. Sem lugar para o arco, fica parada logo acima da crista. */
 .astro[data-astro='lua'] {
   z-index: 1;
   left: 71%;
   bottom: calc(56% + 16px);
   filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.4));
-}
-.astro.apagada {
-  opacity: 0.45;
-}
-.astro.apagada svg {
-  stroke-dasharray: 2 3;
 }
 /* Sol: anda da esquerda (leste) para a direita e sobe com a altura de verdade. Baixo, fica dourado e some atrás da serra. */
 .astro[data-astro='sol'] {
@@ -395,6 +389,63 @@ a {
   from {
     opacity: 0;
   }
+}
+/* O arco do dia: o caminho do sol (de noite, da lua). ceu.ts o encaixa no céu livre, por baixo de todo
+   texto; as pontas descem atrás da serra. Discreto: o que falta andar, tracejado; o que o astro já
+   andou, um fio contínuo. */
+.arco-do-ceu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  animation: nascer-do-astro 2.4s ease-out both;
+}
+/* Só aparece depois de encaixado; sem lugar no céu, fica de fora. */
+.arco-do-ceu:not(.visivel) {
+  display: none;
+}
+.arco-do-ceu path {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  transition:
+    stroke 1.2s,
+    opacity 1.2s;
+}
+.arco-do-ceu.noite {
+  opacity: 0.75;
+}
+.arco-do-ceu .trilho {
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+  opacity: 0.32;
+}
+.arco-do-ceu .andado {
+  stroke-width: 1.5;
+  opacity: 0.5;
+}
+/* Na última hora antes do pôr do sol, o arco inteiro fica no amarelo do entardecer. */
+.arco-do-ceu.poente path {
+  stroke: #ffd27a;
+}
+.arco-do-ceu.poente .trilho {
+  opacity: 0.6;
+}
+.arco-do-ceu.poente .andado {
+  opacity: 0.75;
+}
+/* Sobre o arco, o astro vai para o ponto da hora; perto das pontas, some atrás da serra. */
+.capa .astro.no-arco {
+  z-index: auto;
+  top: var(--ay);
+  bottom: auto;
+  left: var(--ax);
+  translate: -50% -50%;
+  transition:
+    left 1s,
+    top 1s;
 }
 /* O balão do céu: o que está acima da serra agora. */
 .balao-do-ceu {
@@ -2832,9 +2883,14 @@ i.rotina {
   .caixa {
     display: none;
   }
-  /* A capa cresce com a frase; a serra mantém a altura e fica no pé. */
+  /* A capa cresce com a frase (que pode ter três linhas); a serra mantém a altura e fica no pé.
+     Acima dela, sempre 70px de céu, por onde passa o arco do dia. */
   .capa {
-    height: 490px;
+    height: auto;
+    min-height: 490px;
+  }
+  .capa-texto {
+    padding-bottom: 270px;
   }
   .capa-texto .citacao {
     font-size: 14px;

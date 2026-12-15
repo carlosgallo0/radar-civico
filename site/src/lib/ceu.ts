@@ -165,21 +165,3 @@ export function lua(agora: Date): Lua {
     giro,
   };
 }
-
-/**
- * O desenho da parte acesa, num quadro de 24 × 24 com a lua de raio r no centro.
- * No hemisfério sul a lua aparece invertida: crescendo, acende à esquerda e forma um C.
- */
-export function desenhoDaLua(giro: number, r = 8.5) {
-  const topo = 12 - r;
-  const pe = 12 + r;
-  const crescendo = giro < 0.5;
-  const luz = (1 - Math.cos(2 * Math.PI * giro)) / 2;
-  const rx = (r * Math.abs(1 - 2 * luz)).toFixed(2);
-  const fina = luz < 0.5;
-  // Borda: do topo ao pé, pelo lado aceso. Linha da sombra: do pé de volta ao topo.
-  const borda = crescendo ? 0 : 1;
-  // Fina, a sombra curva para o lado aceso; cheia demais, para o outro.
-  const sombra = crescendo === fina ? 1 : 0;
-  return `M12 ${topo}A${r} ${r} 0 0 ${borda} 12 ${pe}A${rx} ${r} 0 0 ${sombra} 12 ${topo}Z`;
-}
