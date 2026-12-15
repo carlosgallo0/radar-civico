@@ -3787,7 +3787,10 @@ i.rotina {
   .visoes {
     margin-right: 4px;
   }
+  /* O botão segura o nome escondido: sem isso, o span absoluto escapa da linha que rola de lado,
+     alarga a página para ~1170px e o celular abre tudo encolhido num terço da tela. */
   .visoes button {
+    position: relative;
     padding-inline: 7px;
   }
   .visoes span {
