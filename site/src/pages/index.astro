@@ -325,30 +325,6 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     </main>
     <VisaoEpicos />
 
-    <div class="autoria">
-      <details>
-        <summary>
-          Desenvolvido com <span class="coracao" role="img" aria-label="amor">♥</span> por {autor.nome}
-          <span class="galinho" aria-hidden="true">🐓</span>
-        </summary>
-        <div class="cafezinho">
-          <p>Gostou do Radar? Mande um cafezinho <span aria-hidden="true">☕</span> para o desenvolvedor pelo Pix.</p>
-          {
-            autor.chavePix ? (
-              <p class="chave">
-                <code>{autor.chavePix}</code>
-                <button type="button" data-copiar={autor.chavePix}>
-                  Copiar chave
-                </button>
-              </p>
-            ) : (
-              <p class="chave">A chave Pix chega em breve.</p>
-            )
-          }
-        </div>
-      </details>
-    </div>
-
     <footer class="rodape">
       <div class="rodape-linha">
         <p class="frescor">
@@ -429,6 +405,29 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
             ))
           }
         </ul>
+      </div>
+      <div class="autoria">
+        <details>
+          <summary>
+            Desenvolvido com <span class="coracao" role="img" aria-label="amor">♥</span> por {autor.nome}
+            <span class="galinho" aria-hidden="true">🐓</span>
+          </summary>
+          <div class="cafezinho">
+            <p>Gostou do Radar? Mande um cafezinho <span aria-hidden="true">☕</span> para o desenvolvedor pelo Pix.</p>
+            {
+              autor.chavePix ? (
+                <p class="chave">
+                  <code>{autor.chavePix}</code>
+                  <button type="button" data-copiar={autor.chavePix}>
+                    Copiar chave
+                  </button>
+                </p>
+              ) : (
+                <p class="chave">A chave Pix chega em breve.</p>
+              )
+            }
+          </div>
+        </details>
       </div>
     </footer>
 

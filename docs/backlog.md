@@ -139,7 +139,8 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] Período: 24 horas, 3 dias, 7 dias, 30 dias e 1 ano; a fonte virou filtro secundário
 - [x] Capa com o perfil real da serra do Curral
 - [x] Endereço público, refeito a cada coleta
-- [ ] Confirmar que a coleta dispara sozinha (tenta a cada 3 horas; cada fonte é lida a cada 5 ou mais). Se o GitHub continuar sem disparar, chamar a coleta de fora (Cloudflare ou Supabase)
+- [x] **A coleta dispara sozinha**: o Worker do Cloudflare (`disparador/`) chama a Coleta 4 vezes por dia, às 0h07, 6h07, 12h07 e 18h07 de Brasília, desde a noite de 11/12/2026, sem falhar um horário. O cron do GitHub segue ligado como reserva e dispara de vez em quando; a repetição não pesa, porque cada fonte é lida a cada 5 horas ou mais ([ADR 0014](decisoes/0014-disparo-pelo-cloudflare.md))
+- [ ] **Coleta vermelha quando a ALMG cai**: as 5 coletas que falharam de 12 a 14/12 tiveram a mesma causa. Nos horários em que poucas fontes estavam na vez (a `almg`, a `almg_noticias` e a `bhaz`; no dia 14, também a `fjp` e a `metro_quadrado`, com erros próprios), o site da ALMG não respondeu (ConnectTimeout e "Network is unreachable") e a BHAZ é sempre barrada pelo robots.txt (issue 55); como nenhuma fonte funcionou, a execução saiu com erro. Nada se perdeu: a coleta seguinte leu as duas fontes da ALMG. A decidir: pausar a BHAZ, que nunca funciona, e tentar a ALMG de novo depois de alguns minutos
 - [x] Botão discreto de modo claro e escuro; o site abre sempre no claro
 - [x] Foto na cor do eixo (rosa, azul, amarelo) na notícia principal: 22 fotos livres de BH, Minas e Brasil, escolhidas pelo título e pelo tema. Para acrescentar uma, ver `site/ferramentas/fotos.mjs`
 - [x] Mais fotos no banco, por tema. Continuam faltando as do dono
