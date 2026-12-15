@@ -1,4 +1,4 @@
-# 0008 — Disparo automático pelo Cloudflare
+# 0014 — Disparo automático pelo Cloudflare
 
 **Data:** 11/12/2026
 
@@ -11,3 +11,5 @@
 **A chave.** É do GitHub, do tipo *fine-grained*: só este repositório, só *Actions: write*. Fica guardada como segredo do Worker, e quem a cria é o dono do projeto. Quando vencer, o disparo para: é preciso criar outra.
 
 **Os horários do GitHub continuam ligados, de reserva.** A repetição não pesa: a coleta pula o que leu há menos de 5 horas.
+
+**Situação em 14/12/2026.** Publicado: desde a noite de 11/12, o Worker dispara a Coleta nos quatro horários, sem falhar um. O cron do GitHub dispara de vez em quando, fora de hora.

@@ -81,7 +81,7 @@ O que se repete nos pedidos, mesmo quando o assunto muda.
 ### Automação e bastidores
 
 - ✅ Um conector que quebra não derruba os outros; aviso de fonte que falhou
-- 🟡 Disparo da coleta: o [status](status.md) de 12/12 mostra até 4 coletas por dia em cada fonte. O disparo de reserva pela Cloudflare ainda está num PR aberto; no último teste, faltava o subdomínio workers.dev
+- ✅ Disparo da coleta: um Worker do Cloudflare chama a coleta 4 vezes por dia desde 11/12; o cron do GitHub fica de reserva ([ADR 0014](decisoes/0014-disparo-pelo-cloudflare.md))
 - ⬜ Newsletters por e-mail (Vem Curtir, Culturadoria)
 - ✅ **Em alta sem IA**: contar palavras do título e da linha fina na exportação e comparar com a janela anterior
 - ⬜ **Regras aprendidas**: cada reclassificação do dono vira uma palavra-chave ou exceção, revista por ele antes de valer

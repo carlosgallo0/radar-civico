@@ -1,4 +1,4 @@
-// O agendador do GitHub não dispara (ADR 0008). O Cloudflare acorda este código e ele manda rodar.
+// O agendador do GitHub não dispara (ADR 0014). O Cloudflare acorda este código e ele manda rodar.
 
 const REPOSITORIO = 'carlosgallo0/radar-civico';
 const TENTATIVAS = 3;
