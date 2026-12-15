@@ -327,6 +327,8 @@ interface Radar {
   nobel: Nobel[];
   contas: Contas;
   emendas: Emendas;
+  /** Emendas de deputados estaduais: BH e Minas. */
+  emendas_mg?: Emendas;
   /** Só de BH. */
   gasto: Gasto | null;
 }

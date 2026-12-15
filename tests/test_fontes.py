@@ -22,6 +22,7 @@ def test_catalogo_valido():
         "onu_news", "comissao_europeia", "casa_branca", "cgtn", "mercopress",
         "art_newspaper", "unesco_patrimonio",
         "emendas_pix",
+        "emendas_mg",
         "gasto_bh",
         "cmbh_plenario",
         "dom_bh",

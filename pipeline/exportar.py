@@ -26,6 +26,7 @@ from pipeline import (
     cultura,
     em_alta,
     emendas,
+    emendas_mg,
     epicos,
     gasto,
     repetidas,
@@ -242,6 +243,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         previsao = _versoes_atuais(cur, "inmet")
         siconfi = _versoes_atuais(cur, "siconfi")
         pix = _versoes_atuais(cur, "emendas_pix")
+        estaduais = _versoes_atuais(cur, "emendas_mg")
         pagamentos = _versoes_atuais(cur, "gasto_bh")
         numeros = [n for f in ("bcb_sgs", "ibge_sidra") for n in _versoes_atuais(cur, f)]
         diario = cur.execute(
@@ -273,6 +275,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         pagamentos,
         numeros,
         diario,
+        estaduais,
     )
 
 
@@ -316,6 +319,7 @@ def montar(
     pagamentos: list | None = None,
     numeros: list | None = None,
     diario: list | None = None,
+    estaduais: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -336,6 +340,7 @@ def montar(
     nobel = legiveis(nobel or [], lambda x: preparar_nobel([x]))
     siconfi = legiveis(siconfi or [], lambda x: contas.preparar([x]))
     pix = legiveis(pix or [], lambda x: emendas.preparar([x]))
+    estaduais = legiveis(estaduais or [], lambda x: emendas_mg.preparar([x]))
     pagamentos = legiveis(pagamentos or [], lambda x: gasto.preparar([x]))
     numeros = legiveis(numeros or [], lambda x: preparar_numeros([x]))
     diario = sorted(
@@ -362,6 +367,7 @@ def montar(
         "nobel": preparar_nobel(nobel),
         "contas": contas.preparar(siconfi),
         "emendas": emendas.preparar(pix),
+        "emendas_mg": emendas_mg.preparar(estaduais),
         "gasto": gasto.preparar(pagamentos),
         "numeros": preparar_numeros(numeros),
         "leis": escolher_leis(leis),

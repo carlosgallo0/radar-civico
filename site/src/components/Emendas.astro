@@ -1,15 +1,19 @@
 ---
-// Emendas Pix do ano. Mesmas peças de Contas.astro: barras que abrem, sem script.
+// Emendas do ano: as Pix (federais) e as estaduais. Mesmas peças de Contas.astro: barras que abrem, sem script.
 import Barras from './Barras.astro';
 import { dinheiro, porcento, radar, type Barra, type Emendas } from '../lib/dados';
 
 interface Props {
   onde: keyof Emendas;
+  /** Emendas de deputados estaduais, do portal de dados de Minas; senão, as Pix. */
+  estaduais?: boolean;
 }
-const { onde } = Astro.props;
-const { ano, total, pago, impedido, quem, destino, areas } = radar.emendas[onde]!;
+const { onde, estaduais = false } = Astro.props;
+const { ano, total, pago, impedido, quem, destino, areas } = (estaduais ? radar.emendas_mg! : radar.emendas)[onde]!;
 
-const lugar = { bh: 'para a Prefeitura', mg: 'para Minas', br: 'no Brasil' }[onde];
+const titulo = estaduais
+  ? `Emendas estaduais ${{ bh: 'em BH', mg: 'em Minas', br: '' }[onde]}`
+  : `Emendas Pix ${{ bh: 'para a Prefeitura', mg: 'para Minas', br: 'no Brasil' }[onde]}`;
 const destinatario = { bh: 'a Prefeitura', mg: 'o governo e as cidades de Minas', br: 'estados e cidades' }[onde];
 const escala = (lista: Barra[]) => `--max:${Math.max(...lista.map((b) => b.valor))}`;
 const fatia = (pago / total) * 100;
@@ -17,7 +21,7 @@ const fatia = (pago / total) * 100;
 
 <details class="capitulo contas">
   <summary>
-    <h4>Emendas Pix {lugar}</h4>
+    <h4>{titulo}</h4>
     <span class="pista-curta">
       {dinheiro(total)} em {ano}{quem[0] && `; quem mais mandou: ${quem[0].nome}, com ${dinheiro(quem[0].valor)}`}.
     </span>
@@ -26,22 +30,32 @@ const fatia = (pago / total) * 100;
   <div class="duas iguais">
     <div>
       <p class="numero">{dinheiro(total)}</p>
-      <p>
-        em {ano}. É dinheiro federal que deputados e senadores mandam direto para {destinatario}, sem convênio.
-      </p>
+      {
+        estaduais ? (
+          <p>
+            em {ano}. É dinheiro do orçamento de Minas que deputados estaduais, sozinhos, em bloco ou em
+            bancada, indicam para prefeituras, escolas, polícia e entidades.
+          </p>
+        ) : (
+          <p>
+            em {ano}. É dinheiro federal que deputados e senadores mandam direto para {destinatario}, sem convênio.
+          </p>
+        )
+      }
       <div class="trilho" aria-hidden="true">
         <i style={`width:${Math.min(100, fatia).toFixed(1)}%`}></i>
       </div>
       <p class="nota">
         Já pagos: {dinheiro(pago)} ({porcento(fatia)}).
-        {impedido > 0 && ` Outros ${dinheiro(impedido)} foram impedidos e não entram na conta.`}
+        {impedido > 0 &&
+          ` Outros ${dinheiro(impedido)} foram ${estaduais ? 'reprovados pelo órgão' : 'impedidos'} e não entram na conta.`}
       </p>
       {
         destino.length > 0 ? (
           <div class="areas origens" style={escala(destino)}>
             <h5>Quem recebeu</h5>
             <Barras itens={destino} topo={5} />
-            {onde === 'mg' && <p class="nota">Só os 30 que mais receberam.</p>}
+            {onde === 'mg' && <p class="nota">Só {estaduais ? 'as 30 cidades' : 'os 30'} que mais receberam.</p>}
           </div>
         ) : (
           <div class="areas origens" style={escala(areas)}>
@@ -56,7 +70,11 @@ const fatia = (pago / total) * 100;
       <div class="areas" style={escala(quem)}>
         <h5>Quem mandou</h5>
         <Barras itens={quem} topo={5} />
-        {onde !== 'bh' && <p class="nota">Só os 30 maiores. Um senador tem cota maior que um deputado.</p>}
+        {
+          onde !== 'bh' && (
+            <p class="nota">Só os 30 maiores.{!estaduais && ' Um senador tem cota maior que um deputado.'}</p>
+          )
+        }
       </div>
       {
         destino.length > 0 && (
@@ -70,6 +88,17 @@ const fatia = (pago / total) * 100;
   </div>
 
   <p class="nota">
-    Fonte: <a href="https://www.gov.br/transferegov/pt-br" target="_blank" rel="noopener">Transferegov</a>, do governo federal.
+    {
+      estaduais ? (
+        <Fragment>
+          Fonte: <a href="https://dados.mg.gov.br/dataset/portal_emendas_estaduais" target="_blank" rel="noopener">portal de dados abertos de Minas</a>, com as indicações da Secretaria de Governo.
+        </Fragment>
+      ) : (
+        <Fragment>
+          Fonte: <a href="https://www.gov.br/transferegov/pt-br" target="_blank" rel="noopener">Transferegov</a>, do
+          governo federal.
+        </Fragment>
+      )
+    }
   </p>
 </details>

@@ -145,6 +145,7 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
             <Contas onde={onde} />
             {onde === 'bh' && radar.gasto && <Gasto />}
             {radar.emendas[onde] && <Emendas onde={onde} />}
+            {radar.emendas_mg?.[onde] && <Emendas onde={onde} estaduais />}
           </div>
         ))}
       </Gaveta>

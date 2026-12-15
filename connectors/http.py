@@ -63,8 +63,14 @@ class ClienteEducado:
         self._pausa = pausa
         self._robots: dict[str, RobotFileParser] = {}
 
-    def obter(self, url: str, cabecalhos: dict[str, str] | None = None) -> bytes:
-        return self._pedir("GET", url, cabecalhos=cabecalhos)
+    def obter(
+        self,
+        url: str,
+        cabecalhos: dict[str, str] | None = None,
+        maximo: int = TAMANHO_MAXIMO,
+    ) -> bytes:
+        """`maximo` só sobe para arquivo de dados abertos que se sabe grande."""
+        return self._pedir("GET", url, cabecalhos=cabecalhos, maximo=maximo)
 
     def consultar(self, url: str, campos: dict[str, str]) -> bytes:
         """Envia um formulário público de busca, com as mesmas regras de `obter`.
@@ -79,6 +85,7 @@ class ClienteEducado:
         url: str,
         campos: dict[str, str] | None = None,
         cabecalhos: dict[str, str] | None = None,
+        maximo: int = TAMANHO_MAXIMO,
     ) -> bytes:
         self._exigir_permissao(url)
         self._esperar_o_que_a_fonte_pede(url)
@@ -86,7 +93,7 @@ class ClienteEducado:
         resposta.raise_for_status()
         if str(resposta.url) != url:
             self._exigir_permissao(str(resposta.url))
-        if len(resposta.content) > TAMANHO_MAXIMO:
+        if len(resposta.content) > maximo:
             raise ValueError(f"Resposta grande demais ({len(resposta.content)} bytes): {url}")
         return resposta.content
 
