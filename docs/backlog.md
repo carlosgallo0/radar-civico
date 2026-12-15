@@ -163,6 +163,8 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [ ] **Assinatura**: "Desenvolvido com ❤️ por Carlos Gallo", ou algo assim, no rodapé ou no cabeçalho. Só anotado
 - [ ] **Endereço do site**: o atual está ok; mais adiante, um que passe mais credibilidade. Só anotado
 - [x] **Citação que muda a cada 12 horas**, embaixo de "Saia do scroll e ocupe o mundo": estoicos, teoria política, atenção, cidade, Brasil e lideranças de agora. Lista feita à mão, só com autoria conferida na fonte, troca por conta no navegador (sem coleta, sem IA). Pensadores, fontes e regras no [banco de citações](banco-de-citacoes.md). No ar com 11 frases; falta crescer a lista
+- [x] **Arco do sol no topo**: ao lado do botão claro/escuro, um arco discreto do nascer ao pôr do sol, com o sol onde está agora; na última hora antes do pôr, o arco fica dourado. De noite, a lua com a forma de hoje faz o caminho do pôr ao nascer
+- [x] **Eixo aberto marcado**: uma faixa no tom escuro da lombada à esquerda do eixo aberto (mais grossa no celular). No celular, a lombada do aberto aparece, com o mesmo texto das outras, e as fechadas afinam
 
 ## 2. Cultura
 
@@ -199,6 +201,8 @@ Fontes pendentes:
 - [ ] SouBH: agenda ampla, com data, casa e preço, mas em forma de notícia; medir a cobertura e os repetidos antes de adotar
 - [ ] Casas sem agenda na web (Nicolau Bar, Mina Jazz Bar, Casa Outono, igrejas e corais): Instagram, só pela API oficial
 - [ ] Sympla e Shotgun: a política da Sympla não permite, e o Shotgun recusa a leitura automática
+
+- [x] **Agenda fechada com calendário**: fechada a gaveta Quando, o calendário e um atalho para o mapa das casas ficam à vista; escolher um dia abre a gaveta já filtrada. O mapa de verdade ainda espera as coordenadas das casas
 
 ## 3. Política
 
@@ -294,10 +298,7 @@ Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
 
 ## Ideias guardadas
 
-- **Sol e lua no cabeçalho**: um ícone discreto com um arco que vai do nascer ao pôr do sol em BH; o sol anda pelo arco conforme a hora em que a página é aberta. Na última hora antes do pôr do sol, o arco fica todo num amarelo de entardecer. À noite, a lua faz o mesmo caminho. Sutil, nada gritante
-- **Agenda fechada já clicável**: com a gaveta de agenda fechada, o calendário e o mapa continuam à vista; clicar num dia do calendário abre a gaveta naquele dia
-- **Eixo aberto mais claro, sobretudo no celular**: no celular as faixas dos eixos ficam na horizontal e confundem (na aba de economia aparece uma faixa escrita "Política" com informação embaixo). Ajuste: o eixo aberto, no azul claro, ganha uma faixa fina (não uma linha) no tom escuro da aba; no celular ela fica mais marcada. As abas minimizadas ficam um pouco mais finas, mas com o nome. O nome do eixo aberto aparece também, com a mesma hierarquia de texto das outras (hoje ele é omitido). Objetivo: quem não conhece a ferramenta saber em qual eixo está
-- **Associação Aliança Verde**: monitorar (ver se há site, feed ou redes, e em qual eixo entra)
+- **Associação Aliança Verde**: monitorar. A busca não achou site, feed nem CNPJ com esse nome em BH (achou a Aliança Empreendedora, outra coisa). Falta o dono passar o link ou o Instagram
 
 - **Agenda com um cabeçalho por dia**: o dia grande ("11, sexta-feira, dezembro") aparece uma vez, e os eventos dele vêm embaixo, só com foto e texto. O dono gostou muito da formatação e da ordem, mas preferiu manter o bilhete na agenda; pode servir em outra lista. O desenho está em [docs/ideias/cabecalho-por-dia.html](ideias/cabecalho-por-dia.html)
 

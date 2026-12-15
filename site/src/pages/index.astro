@@ -97,6 +97,16 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           ))
         }
       </nav>
+      <!-- O arco do dia: do nascer ao pôr do sol (de noite, do pôr ao nascer), com o astro onde está agora. -->
+      <span class="arco-do-ceu" id="arco-do-ceu" role="img" hidden>
+        <svg viewBox="0 0 40 22" aria-hidden="true">
+          <path class="trilho" d="M4 19A16 16 0 0 1 36 19"></path>
+          <path class="andado"></path>
+          <path class="chao" d="M1 19.5h38"></path>
+          <circle class="disco" r="3"></circle>
+          <svg class="luazinha" width="8" height="8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path></path></svg>
+        </svg>
+      </span>
       <button type="button" class="aparencia" id="aparencia">
         <svg class="lua" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>

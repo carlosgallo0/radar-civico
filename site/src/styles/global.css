@@ -42,6 +42,7 @@
   /* O que fica preso no alto da tela. */
   --fixo: calc(var(--topo) + var(--barra) + var(--em-alta, 0px));
   --tira: 76px;
+  --marca-do-eixo: 8px;
   /* As cores dos épicos: tons longe dos das faixas (magenta, azul royal, amarelo) para não parecer
      que um épico é de uma faixa só; ele atravessa as três. */
   --epico-direito_a_cidade: light-dark(#2e8540, #5fbf73);
@@ -208,6 +209,67 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+.arco-do-ceu {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-left: 10px;
+  opacity: 0.85;
+}
+.arco-do-ceu[hidden] {
+  display: none;
+}
+.arco-do-ceu > svg {
+  display: block;
+  width: 40px;
+  height: 22px;
+  overflow: visible;
+}
+.arco-do-ceu path {
+  fill: none;
+  stroke-linecap: round;
+}
+.arco-do-ceu .trilho {
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-dasharray: 1.5 2.5;
+  opacity: 0.45;
+}
+.arco-do-ceu .andado {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.8;
+}
+.arco-do-ceu .chao {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.3;
+}
+.arco-do-ceu .disco {
+  fill: #ffd76a;
+}
+.arco-do-ceu .luazinha circle {
+  fill: currentColor;
+  opacity: 0.25;
+}
+.arco-do-ceu .luazinha path {
+  fill: #f3f0e2;
+  stroke: none;
+}
+.arco-do-ceu[data-astro='sol'] .luazinha,
+.arco-do-ceu[data-astro='lua'] .disco {
+  display: none;
+}
+/* Na última hora antes do pôr do sol, o arco todo fica no dourado do entardecer. */
+.arco-do-ceu.poente :is(.trilho, .andado) {
+  stroke: #f5a742;
+  stroke-dasharray: none;
+  stroke-width: 1.6;
+  opacity: 1;
+}
+.arco-do-ceu.poente .disco {
+  fill: #f5a742;
+}
 .aparencia {
   flex: none;
   width: 44px;
@@ -948,6 +1010,8 @@ summary::-webkit-details-marker {
 .eixo.aberto {
   flex-grow: 1;
   background: var(--campo);
+  /* Uma faixa no tom da lombada, à esquerda: diz em que eixo se está. */
+  box-shadow: inset var(--marca-do-eixo) 0 0 var(--lombo);
 }
 .lombada {
   position: sticky;
@@ -2173,6 +2237,41 @@ i.rotina {
     top: calc(var(--fixo) + 20px);
   }
 }
+/* A agenda fechada: o calendário e o atalho do mapa, logo abaixo da gaveta. */
+.agenda-fechada {
+  display: grid;
+  gap: 12px;
+  margin-top: -6px;
+}
+.agenda-fechada[hidden] {
+  display: none;
+}
+@media (min-width: 700px) {
+  .agenda-fechada {
+    grid-template-columns: minmax(300px, 380px) minmax(180px, 260px);
+    align-items: start;
+  }
+}
+.mapa-atalho {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 16px;
+  border: 1px dashed var(--linha);
+  border-radius: 14px;
+  background: var(--cartao);
+  text-align: left;
+}
+.mapa-atalho span {
+  font-size: 22px;
+}
+.mapa-atalho small {
+  color: var(--fraca);
+}
+.gaveta:not([open]):has(+ .agenda-fechada:not([hidden])) .calor,
+.gaveta:not([open]):has(+ .agenda-fechada:not([hidden])) .legenda-pista {
+  display: none;
+}
 .calendario {
   padding: 12px;
   border-radius: 14px;
@@ -2583,7 +2682,9 @@ i.rotina {
 @media (max-width: 760px) {
   :root {
     --fixo: 53px;
-    --tira: 52px;
+    /* As fechadas afinam; a aberta mostra o nome igual a elas, e a faixa marca mais. */
+    --tira: 42px;
+    --marca-do-eixo: 10px;
   }
   .topo {
     position: static;
@@ -2725,7 +2826,28 @@ i.rotina {
     padding: 0 20px;
     justify-content: space-between;
     writing-mode: horizontal-tb;
-    font-size: 24px;
+    font-size: 20px;
+  }
+  /* A aberta não some: a mesma lombada, presa no alto, com a marca de aberta. */
+  .aberto .lombada {
+    display: flex;
+    position: sticky;
+    top: calc(var(--fixo) + var(--antes, 0) * var(--tira));
+    z-index: 2;
+    padding-left: calc(20px + var(--marca-do-eixo));
+    background: var(--lombo);
+    cursor: default;
+  }
+  .aberto .lombada span::after {
+    content: ' ▾';
+    font-size: 0.7em;
+    opacity: 0.7;
+  }
+  .eixo:nth-child(2) {
+    --antes: 1;
+  }
+  .eixo:nth-child(3) {
+    --antes: 2;
   }
   .lombada:hover {
     padding-top: 0;

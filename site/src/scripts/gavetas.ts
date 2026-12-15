@@ -88,6 +88,47 @@ for (const todas of todos<HTMLDetailsElement>('[data-todas]')) {
   }
 }
 
+// A agenda fechada não esconde o calendário: ele sai da gaveta e fica à vista, ao lado de um atalho
+// para o mapa das casas. Escolher um dia (ou "Hoje", ou um turno) abre a gaveta, já filtrada.
+const agenda = gavetas.find((g) => g.dataset.gaveta === 'cultura-agenda');
+const calendario = agenda?.querySelector<HTMLElement>('.calendario');
+if (agenda && calendario) {
+  const casa = calendario.parentElement!;
+  const depois = calendario.nextSibling;
+  const vitrine = document.createElement('div');
+  vitrine.className = 'agenda-fechada';
+  const mapa = document.createElement('button');
+  mapa.type = 'button';
+  mapa.className = 'mapa-atalho';
+  mapa.dataset.abrirGaveta = 'cultura-onde';
+  mapa.innerHTML = '<span aria-hidden="true">📍</span><b>Mapa das casas</b><small>Onde há programa: abrir</small>';
+  vitrine.append(mapa);
+  agenda.after(vitrine);
+
+  const arrumar = () => {
+    vitrine.hidden = agenda.open || agenda.hidden;
+    if (agenda.open) casa.insertBefore(calendario, depois);
+    else vitrine.prepend(calendario);
+  };
+  agenda.addEventListener('toggle', arrumar);
+  new MutationObserver(arrumar).observe(agenda, { attributes: true, attributeFilter: ['hidden'] });
+  arrumar();
+
+  // Na captura: o calendário redesenha os dias ao escolher, e o botão clicado sai da página.
+  vitrine.addEventListener(
+    'click',
+    (e) => {
+      const botao = (e.target as HTMLElement).closest('button');
+      if (!botao || agenda.open || !calendario.contains(botao) || botao.closest('.calendario-mes')) return;
+      requestAnimationFrame(() => {
+        agenda.open = true;
+        agenda.scrollIntoView({ behavior: 'smooth' });
+      });
+    },
+    true,
+  );
+}
+
 // "Ver a agenda completa": abre outra gaveta e leva até ela.
 for (const botao of todos('[data-abrir-gaveta]')) {
   botao.addEventListener('click', () => {
