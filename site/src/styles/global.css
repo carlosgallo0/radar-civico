@@ -1481,6 +1481,8 @@ h5 {
    e os capítulos abertos, papel. */
 .gaveta {
   --degrau-1: color-mix(in oklab, var(--campo) 78%, var(--papel));
+  /* Quem rola até uma gaveta a vê inteira, abaixo da barra fixa. */
+  scroll-margin-top: calc(var(--fixo) + 12px);
   --degrau-2: color-mix(in oklab, var(--campo) 42%, var(--papel));
   border-radius: 16px;
   background: var(--degrau-1);
@@ -2826,29 +2828,8 @@ i.rotina {
   color: var(--tom);
 }
 
-/* Cultura em três perguntas: Quando, O quê, Onde ----------------------------------------- */
-/* Só as seções: "pergunta" também é a frase de cada épico, no chapéu e no mapa. */
-section.pergunta {
-  margin-top: clamp(36px, 5vw, 64px);
-  padding-top: clamp(18px, 2vw, 26px);
-  border-top: 3px solid var(--tom);
-}
-.pergunta > header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 20px;
-}
-.pergunta > header h3 {
-  font-size: clamp(30px, 3.4vw, 42px);
-  letter-spacing: -0.01em;
-}
-.pergunta > header p {
-  margin: 0;
-  color: var(--fraca);
-  max-width: 56ch;
-}
-.pergunta .agenda-grade {
+/* A agenda da Cultura em três gavetas: Quando, Programas e Onde ---------------------------- */
+.parte-agenda .agenda-grade {
   margin-top: 20px;
 }
 
@@ -3106,11 +3087,11 @@ section.pergunta {
   font-size: 13px;
 }
 
-/* O quê: o cinema e as temporadas, como gavetas do mesmo nível. */
-.pergunta .gavetas {
-  margin-top: 20px;
+/* Programas: o cinema e as temporadas, gavetas dentro da gaveta. */
+.parte-agenda .gavetas {
+  margin-top: 4px;
 }
-.pergunta .gaveta {
+.parte-agenda .gaveta {
   background: var(--cartao);
 }
 .gaveta .cinemas {

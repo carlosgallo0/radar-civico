@@ -6,6 +6,12 @@ import {
   type Categoria, type Evento, type Grupo, type Periodo,
 } from '../lib/dados';
 
+interface Props {
+  /** Cada parte vai numa gaveta da Cultura: Quando (com os filtros), Programas e Onde. */
+  parte: 'quando' | 'programas' | 'onde';
+}
+const { parte } = Astro.props;
+
 const { eventos, filmes } = radar;
 const daSecao = (secao: Evento['secao']) => eventos.filter((e) => e.secao === secao);
 // A hierarquia dos tipos vale dentro de cada dia.
@@ -89,11 +95,9 @@ const quandos = [
 ];
 ---
 
-<div id="agenda">
-  <h3>
-    {plural(quantos('musica'), 'show', 'shows')}, {plural(quantos('teatro'), 'espetáculo', 'espetáculos')} e{' '}
-    {plural(quantos('exposicoes'), 'exposição', 'exposições')} nos próximos 3 meses
-  </h3>
+{
+  parte === 'quando' && (
+<div id="agenda" class="parte-agenda" data-agenda>
   <div class="botoes corrida tipos" role="group" aria-label="Preço e tipo de programa">
     <label class="so-gratis">
       <input type="checkbox" id="gratis" role="switch" />
@@ -112,11 +116,6 @@ const quandos = [
     </button>
   </div>
 
-  <section class="pergunta" aria-labelledby="pergunta-quando">
-    <header>
-      <h3 id="pergunta-quando">Quando</h3>
-      <p>O que tem para fazer, dia a dia. Escolha um dia no calendário e as listas acompanham.</p>
-    </header>
     <div class="agenda-grade">
       <div class="agenda-margem">
         <div class="agenda-lado">
@@ -200,13 +199,13 @@ const quandos = [
         </div>
       </div>
     </div>
-  </section>
+</div>
+  )
+}
 
-  <section class="pergunta" aria-labelledby="pergunta-oque">
-    <header>
-      <h3 id="pergunta-oque">O quê</h3>
-      <p>O que pede um jeito próprio de ver: o filme e onde ele passa; a temporada e seus ensaios.</p>
-    </header>
+{
+  parte === 'programas' && (
+<div class="parte-agenda" data-agenda>
     <div class="gavetas">
       <details class="gaveta" open data-some-vazio>
         <summary>
@@ -260,13 +259,13 @@ const quandos = [
         </div>
       </details>
     </div>
-  </section>
+</div>
+  )
+}
 
-  <section class="pergunta" aria-labelledby="pergunta-onde">
-    <header>
-      <h3 id="pergunta-onde">Onde</h3>
-      <p>As casas com mais programas nos próximos 3 meses. Escolha uma para ver só o que ela oferece.</p>
-    </header>
+{
+  parte === 'onde' && (
+<div class="parte-agenda" data-agenda>
     <div class="onde">
       <div class="mapa-vaga" role="img" aria-label="Lugar reservado para o mapa das casas">
         <span aria-hidden="true">📍</span>
@@ -335,5 +334,6 @@ const quandos = [
         }
       </div>
     </div>
-  </section>
 </div>
+  )
+}

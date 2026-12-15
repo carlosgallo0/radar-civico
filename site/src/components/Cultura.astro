@@ -1,9 +1,8 @@
 ---
 // A faixa de Cultura em gavetas, como a de Política (docs/backlog.md):
-//   Para sair (aberta: até cinco programas, os de hoje primeiro) → Agenda de 3 meses (aberta) →
-//   Prêmios (no Mundo) → Notícias, abertas, por assunto.
-// A agenda fica inteira dentro da gaveta dela, com o calendário e os filtros de sempre,
-// e vem aberta: quem chega à Cultura quer ver o calendário sem ter de pedir.
+//   Para sair (aberta: até cinco programas, os de hoje primeiro) → a agenda de 3 meses em três gavetas:
+//   Quando (aberta, com o calendário e os filtros, que valem para as três), Programas (cinema e
+//   temporadas) e Onde (as casas) → Prêmios (no Mundo) → Notícias, abertas, por assunto.
 import Agenda from './Agenda.astro';
 import Gaveta from './Gaveta.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
@@ -64,6 +63,13 @@ const calor = proximos.map((dia) => ({ dia, n: noDia(dia), ...cartela(dia) }));
 const maisCheio = Math.max(1, ...calor.map((c) => c.n));
 const gratisNaAgenda = anunciados.filter((e) => e.gratis).length;
 
+// Onde: as casas com mais programas, para a pista da gaveta.
+const porCasa = new Map<string, number>();
+for (const e of eventos) {
+  if (e.casa && !/^(Rua|Av|Avenida|Alameda|Redes)\b/.test(e.casa)) porCasa.set(e.casa, (porCasa.get(e.casa) ?? 0) + 1);
+}
+const maisCasas = [...porCasa].sort((a, b) => b[1] - a[1]).map(([nome]) => nome);
+
 const quandoE = (e: Evento) => {
   const c = cartela(e.inicio!);
   return `${e.inicio === hoje ? 'hoje' : `${c.semana} ${c.numero}/${e.inicio!.slice(5, 7)}`}${e.hora && e.hora !== '00:01' ? `, ${horaCurta(e.hora)}` : ''}`;
@@ -116,10 +122,10 @@ const [palma] = cannes.premios;
   {
     eventos.length > 0 && (
       <Gaveta id="cultura-agenda" tipo="Agenda" onde="bh" aberta>
-        <Fragment slot="titulo">Os próximos 3 meses</Fragment>
+        <Fragment slot="titulo">Quando</Fragment>
         <Fragment slot="pista">
-          <span class="pista-frase so-fechada">
-            <b>{plural(quantos('musica'), 'show', 'shows')}</b>,{' '}
+          <span class="pista-frase">
+            Nos próximos 3 meses, <b>{plural(quantos('musica'), 'show', 'shows')}</b>,{' '}
             <b>{plural(quantos('teatro'), 'espetáculo', 'espetáculos')}</b> e{' '}
             <b>{plural(quantos('exposicoes'), 'exposição', 'exposições')}</b>, {gratisNaAgenda} de graça; e{' '}
             {plural(filmes.length, 'filme', 'filmes')} em cartaz.
@@ -134,7 +140,29 @@ const [palma] = cannes.premios;
           </span>
           <span class="legenda-pista so-fechada">Quanto mais escuro, mais programas no dia, a começar por hoje.</span>
         </Fragment>
-        <Agenda />
+        <Agenda parte="quando" />
+      </Gaveta>
+      <Gaveta id="cultura-programas" tipo="Agenda" onde="bh">
+        <Fragment slot="titulo">Programas</Fragment>
+        <Fragment slot="pista">
+          <span class="pista-frase">
+            O que pede um jeito próprio de ver: <b data-conta="lista-sessoes" /> sessões de cinema com dia e hora,{' '}
+            <b data-conta="lista-independentes" /> filmes nos independentes, <b data-conta="lista-redes" /> nos
+            outros cinemas e <b data-conta="lista-carnaval" /> ensaios de carnaval.
+          </span>
+        </Fragment>
+        <Agenda parte="programas" />
+      </Gaveta>
+      <Gaveta id="cultura-onde" tipo="Agenda" onde="bh">
+        <Fragment slot="titulo">Onde</Fragment>
+        <Fragment slot="pista">
+          <span class="pista-frase">
+            <b>{plural(porCasa.size, 'casa', 'casas')}</b> com programa na agenda
+            {maisCasas.length >= 3 && <>; as que mais têm: {maisCasas.slice(0, 3).join(', ')}</>}. Escolha uma
+            para ver só o que ela oferece.
+          </span>
+        </Fragment>
+        <Agenda parte="onde" />
       </Gaveta>
     )
   }
