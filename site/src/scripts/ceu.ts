@@ -1,14 +1,13 @@
 // O céu da capa: um arco discreto, do nascer ao pôr do sol, no céu livre entre o texto e a serra.
-// De dia, o sol anda por ele da esquerda (leste) para a direita; de noite, a lua do dia, com a forma
-// de hoje, faz o mesmo caminho, do pôr do sol ao nascer seguinte. Ao passar o mouse (ou tocar),
+// De dia, o sol anda por ele da esquerda (leste) para a direita; de noite, a lua, com o mesmo desenho
+// do botão de claro e escuro, faz o mesmo caminho, do pôr do sol ao nascer seguinte. Ao passar o mouse (ou tocar),
 // um balão conta mais. Vale para todas as instâncias: é sempre o céu de BH.
 import { type Arco, crista, desenhoDoArco, encaixar, pontoDoArco, pontosDoRelevo } from '../lib/arco';
-import { alturaDoSol, desenhoDaLua, lua, meiaNoite, nascerEPor } from '../lib/ceu';
+import { alturaDoSol, lua, meiaNoite, nascerEPor } from '../lib/ceu';
 
 const capa = document.querySelector<HTMLElement>('.capa')!;
 const astro = document.querySelector<HTMLButtonElement>('#astro')!;
 const balao = document.querySelector<HTMLElement>('#balao-do-ceu')!;
-const contornoDaLua = astro.querySelector('.de-noite path')!;
 const arcoDoCeu = document.querySelector<SVGSVGElement>('#arco-do-ceu')!;
 const trilho = arcoDoCeu.querySelector('.trilho')!;
 const andado = arcoDoCeu.querySelector('.andado')!;
@@ -165,7 +164,7 @@ function olhar() {
         : '',
     ];
   } else {
-    // Noite: a lua de hoje, com a forma que tem no céu.
+    // Noite: a lua, com o desenho do botão de claro e escuro; a fase de hoje vai no balão.
     const l = lua(agora);
     const luz = Math.round(l.luz * 100);
     const crescendo = l.giro < 0.5;
@@ -180,8 +179,6 @@ function olhar() {
     arcoDoCeu.classList.add('noite');
     astro.dataset.astro = 'lua';
     astro.classList.remove('baixo');
-    astro.classList.toggle('apagada', l.luz < 0.03);
-    contornoDaLua.setAttribute('d', l.luz < 0.03 ? 'M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17Z' : desenhoDaLua(l.giro));
     linhas = [
       `${l.nome} até ${dia(l.ate, agora)}, às ${hora(l.ate)}`,
       `No céu, ${luz}% iluminada, ${crescendo ? 'crescendo' : 'minguando'}`,

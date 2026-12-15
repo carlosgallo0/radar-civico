@@ -365,18 +365,12 @@ a {
 .astro[data-astro='sol'] .de-dia {
   display: block;
 }
-/* Lua: fica parada logo acima da crista. Nova, é só um contorno apagado. */
+/* Lua: o mesmo desenho do botão de claro e escuro. Sem lugar para o arco, fica parada logo acima da crista. */
 .astro[data-astro='lua'] {
   z-index: 1;
   left: 71%;
   bottom: calc(56% + 16px);
   filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.4));
-}
-.astro.apagada {
-  opacity: 0.45;
-}
-.astro.apagada svg {
-  stroke-dasharray: 2 3;
 }
 /* Sol: anda da esquerda (leste) para a direita e sobe com a altura de verdade. Baixo, fica dourado e some atrás da serra. */
 .astro[data-astro='sol'] {
