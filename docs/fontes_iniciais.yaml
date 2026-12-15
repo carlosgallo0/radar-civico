@@ -27,6 +27,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: cmbh_plenario
+    nome: Câmara de BH (plenário)
+    url: https://www.cmbh.mg.gov.br/atividade-legislativa/pesquisar-reunioes
+    tipo: html
+    pilares: [politica]
+    instancia: bh
+    coleta: "Busca de reuniões do portal: o resultado de cada reunião do plenário (.docx), com cada projeto votado, ementa, autoria e o que aconteceu (aprovado, rejeitado, adiado, retirado). A busca de projetos recusa robôs mesmo com o formulário como a página envia: não usar (ver docs/decisoes/0015-fontes-publicas-seguem-a-lai.md). O robots.txt pede 10 s entre acessos."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: cmbh_noticias
     nome: Câmara de BH (notícias)
     url: https://www.cmbh.mg.gov.br

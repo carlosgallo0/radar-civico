@@ -35,6 +35,7 @@ BRASILIA = timezone(timedelta(hours=-3))
 # fonte → (lugar, nome da casa quando o lugar tem mais de uma)
 CASAS_LEGISLATIVAS = {
     "cmbh": ("bh", None),
+    "cmbh_plenario": ("bh", None),
     "almg": ("mg", None),
     "camara_deputados": ("br", "Câmara"),
     "senado": ("br", "Senado"),

@@ -13,8 +13,8 @@ O desenho geral, os padrões dos pedidos e uma ordem possível estão no [mapa d
 Pedido de 15/12/2026. Órgãos públicos seguem a LAI, que manda permitir o acesso automatizado; o robots.txt deles não proíbe mais ([ADR 0015](decisoes/0015-fontes-publicas-seguem-a-lai.md)). Refazer as conexões nesta ordem:
 
 - [x] Regra no cliente HTTP, no CLAUDE.md e na ADR 0015
-- [ ] **Diário Oficial de BH**, pela API que alimenta o site (`api-dom.pbh.gov.br`)
-- [ ] **Projetos da Câmara de BH**, pela busca de proposições
+- [x] **Diário Oficial de BH**, pela API que alimenta o site (`api-dom.pbh.gov.br`): decretos, leis, vetos, portarias, licitações, contratos e chamamentos na gaveta da Prefeitura (15/12/2026)
+- [x] **Projetos da Câmara de BH**, pelo resultado de cada reunião do plenário (15/12/2026): número, ementa, autoria e o que aconteceu. A busca de proposições continua recusando ("Pesquisa de fonte não autorizada"), mesmo com o formulário como a página envia: é recusa de fato, e fica registrada para o Placar. Projetos que ainda não foram a plenário só aparecem quando forem
 - [ ] **Situação dos projetos no Senado**, pela API de dados abertos
 - [ ] **Planalto e STF**: os dois recusam qualquer um, robô ou navegador (conexão derrubada e 403). Caminhos: leis pela Câmara dos Deputados (já), atos pela base aberta do Diário Oficial da União, decisões por outra porta do STF
 - [ ] **Mercosul**: não é órgão brasileiro, a LAI não vale; segue o robots.txt e os termos
@@ -234,7 +234,7 @@ Fontes pendentes:
 - [ ] **Dois capítulos, Legislativo e Executivo**: primeiro as leis, como hoje; depois o que a Prefeitura e o governo de Minas estão fazendo. Fontes: Diário Oficial, notícias da Prefeitura, agenda do prefeito, Agência Minas
 - Aprovado pelo dono, a repetir em BH e no Brasil: projetos e decretos lado a lado, com as notícias embaixo
 - [x] Leis e decretos de BH, pela busca do site da Câmara
-- [ ] Projetos e votações da Câmara de BH: a busca de projetos recusa a leitura automática ([ADR 0007](decisoes/0007-casas-legislativas.md)). Pedir autorização à Câmara ou ler os arquivos da pauta do plenário
+- [x] Projetos e votações da Câmara de BH, pelo resultado das reuniões do plenário (15/12/2026). Falta: projetos que ainda não chegaram ao plenário (a busca de projetos recusa robôs) e o voto de cada vereador, que o resultado não traz
 - [x] Projetos e leis do Brasil, da Câmara e do Senado
 - [ ] Situação atual dos projetos federais: hoje só se sabe quando chegaram. A API do Senado recusa nossos acessos
 - [ ] **Ficha do político**, nesta ordem: o que propõe, como vota, o que dizem dele e, agora, quanto gasta (verba do gabinete). Abre ao clicar na cabecinha do plenário

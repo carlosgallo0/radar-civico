@@ -18,6 +18,7 @@ from connectors.cine_santa_tereza import ConectorCineSantaTereza
 from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.cmbh import ConectorCmbh
+from connectors.cmbh_plenario import ConectorCmbhPlenario
 from connectors.dom_bh import ConectorDomBH
 from connectors.emendas_pix import ConectorEmendasPix
 from connectors.feeds import ConectorFeeds
@@ -77,6 +78,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
     proprios = {
         "almg": ConectorAlmg,
         "cmbh": ConectorCmbh,
+        "cmbh_plenario": ConectorCmbhPlenario,
         "dom_bh": ConectorDomBH,
         "camara_deputados": ConectorCamaraDeputados,
         "senado": ConectorSenado,

@@ -26,6 +26,8 @@ ESPECIES: dict[str, tuple[str, Especie]] = {
     "LCP": ("Lei complementar", "lei"),
     "EMC": ("Emenda à Constituição", "lei"),
     "ELO": ("Emenda à Lei Orgânica", "lei"),
+    "PELO": ("Proposta de emenda à Lei Orgânica", "projeto"),  # na Câmara de BH
+    "PRE": ("Projeto de resolução", "projeto"),
     "DEC": ("Decreto", "decreto"),
 }
 _TIPOS: dict[Especie, TipoItem] = {
