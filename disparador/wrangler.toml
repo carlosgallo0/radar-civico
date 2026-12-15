@@ -1,0 +1,19 @@
+# Publicar: ver "Disparo automático" no README.
+name = "radar-civico-disparador"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Ninguém precisa visitar: sem endereço na internet.
+workers_dev = false
+preview_urls = false
+
+[triggers]
+# Em UTC. Cada linha tem par em ROTINAS, no worker.js. No Cloudflare, domingo é SUN (0 não existe).
+crons = [
+  "7 3,9,15,21 * * *", # Coleta: 0h07, 6h07, 12h07 e 18h07 em Brasília
+  "40 10 * * *",       # Diário: 7h40
+  "30 6 * * SUN",      # Backup: domingo, 3h30
+]
+
+[observability]
+enabled = true

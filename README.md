@@ -46,6 +46,20 @@ Em **Actions → Coleta → Run workflow**. Funciona também pelo app do GitHub 
 | Backup | Domingo, 3h30 | Guarda uma cópia do esquema `civico` por 90 dias. |
 | CI | A cada PR | Testes. |
 
+### Disparo automático
+
+O agendador do GitHub falha, então quem chama a Coleta (0h07, 6h07, 12h07 e 18h07), o Diário e o Backup é um Worker do Cloudflare, em [disparador/](disparador/). O porquê está na [ADR 0014](docs/decisoes/0014-disparo-pelo-cloudflare.md).
+
+Para publicar, com o Node instalado:
+
+```powershell
+npx.cmd --yes wrangler@4.169.0 login
+npx.cmd --yes wrangler@4.169.0 deploy --config disparador/wrangler.toml
+npx.cmd --yes wrangler@4.169.0 secret put GITHUB_TOKEN --config disparador/wrangler.toml
+```
+
+O último comando pede a chave: um [token fine-grained do GitHub](https://github.com/settings/personal-access-tokens/new), só para este repositório e só com *Actions: Read and write*. Quando ela vencer, crie outra e repita só esse comando.
+
 ## Pausar ou ligar uma fonte
 
 Troque `ativo` em [docs/fontes_iniciais.yaml](docs/fontes_iniciais.yaml).
