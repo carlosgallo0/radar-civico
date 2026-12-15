@@ -112,7 +112,11 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 
 - [x] **Primeira versão, em BH**: obras (com a etapa, quando o título diz) e notícias de governo da Prefeitura; as agendas do prefeito e do vice, recolhidas, são só links
 - [ ] **Grandes obras**, com valor e andamento. Os dados abertos da Prefeitura não servem: só trazem as 598 já concluídas, sem valor nem data. Procurar outra fonte
-- [ ] **Diário Oficial de BH**: o site recusa a leitura automática e o Querido Diário parou em 25/03/2026. Caminho que resta: pedir os dados à Prefeitura (Lei de Acesso à Informação)
+- [ ] **Diário Oficial de BH**, revisto em 14/12/2026. O site é só a vitrine de uma API (`api-dom.pbh.gov.br`), e o `robots.txt` dela fecha tudo; o Querido Diário parou em 25/03/2026; o Leis Municipais pede captcha. O que sai do diário por outros caminhos:
+  - Leis e decretos: já vêm da Câmara de BH
+  - Licitações, compras e contratos: **PNCP**, abaixo
+  - Portarias, nomeações e licenciamento: só com autorização. Pedir à Prefeitura, pela Lei de Acesso à Informação, que libere a API para robôs ou publique os atos como dado aberto. Os dados abertos da Prefeitura (`ckan.pbh.gov.br`) estavam fora do ar em 14/12; testar de novo, porque podem ter alvarás
+- [ ] **Licitações e contratos da Prefeitura, pelo PNCP** (Portal Nacional de Contratações Públicas, API aberta do governo federal, onde a Lei 14.133 obriga a publicar). Pelo CNPJ da Prefeitura (18.715.383/0001-40), de 1 a 14/12/2026: 17 licitações e compras diretas, com órgão, objeto e valor estimado (arroz, feijão, material hospitalar, energia), e 123 contratos, com fornecedor e valor (o maior, R$ 278 milhões para a Unimed-BH). Serve ao Executivo e ao "Quem recebe" das contas públicas. Faltam os CNPJs da Sudecap, BHTrans, Urbel e dos fundos municipais
 - [ ] **Compromissos do prefeito e do vice na página**: o Google não permite a leitura automática da agenda do vice, e a do prefeito não foi encontrada
 - [ ] Governo de Minas: separar, na Agência Minas, o que é do Executivo. O portal de dados abertos do Estado recusa a leitura automática
 - [ ] Incluir o Executivo na busca
@@ -273,7 +277,8 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 ## 6. Entender melhor
 
 - [ ] IA dá a cada item eixo, instância, tema e relevância, no lugar das regras de hoje. Estimativa: de 2 a 4 dólares por mês, com uma síntese semanal. Falta a chave da Anthropic
-- [ ] A mesma notícia em vários veículos vira um assunto só. Tentar primeiro sem IA, com o mesmo mecanismo do "Em alta" (palavras em comum nos títulos); o excesso de itens repetidos vai crescer com as fontes
+- [x] **A mesma notícia em vários veículos vira um cartão só** (14/12/2026), sem IA: títulos com 75% das palavras em comum, até 48 horas de distância e os mesmos números. O cartão fica com quem publicou primeiro e mostra "também em", com o link de cada veículo; o filtro de fonte acha a notícia por qualquer um deles, e o Em alta conta cada notícia uma vez. Em 10 a 14/12, juntou 31 repetidas de 1.568, quase todas Agência Brasil republicada pelo Diário do Comércio, e Estado de Minas com O Tempo. Regras e exemplos em `pipeline/repetidas.py`
+- [ ] **O mesmo assunto, um degrau abaixo**: as quatro notícias sobre a eleição de Diego Sanches na Câmara de BH dividem só de 50% a 60% das palavras, e a essa altura já há erros ("alerta de chuva em BH" com "em Contagem"). Pede outro critério, como nome próprio em comum, ou a IA
 - [ ] Barra de equilíbrio: quantos veículos de cada lado cobriram (o dono preenche o `espectro`)
 - [x] Fontes: O Tempo, Nexo, Nexo Políticas Públicas, cultura da Prefeitura
 - [ ] Mais fontes: o dono escolhe em [ideias de fontes](fontes_ideias.md). Itatiaia, Hoje em Dia e Metrópoles MG não permitem ou não têm caminho

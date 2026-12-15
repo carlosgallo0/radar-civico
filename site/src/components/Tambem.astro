@@ -1,0 +1,21 @@
+---
+// "Também em": os outros veículos que deram a mesma notícia (pipeline/repetidas.py), cada um com o
+// seu link. O cartão fica com a versão publicada primeiro.
+import { nomeDaFonte } from '../lib/dados';
+
+interface Props {
+  tambem: { fonte: string; url: string }[];
+}
+const { tambem } = Astro.props;
+---
+
+<span class="tambem"
+  >{'também em '}{
+    tambem.map((t, i) => (
+      <>
+        {i > 0 && (i === tambem.length - 1 ? ' e ' : ', ')}
+        <a href={t.url} target="_blank" rel="noopener">{nomeDaFonte(t.fonte)}</a>
+      </>
+    ))
+  }</span
+>

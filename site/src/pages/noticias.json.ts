@@ -1,5 +1,5 @@
 import {
-  antigas, grupoDa, idsDosEpicos, idsDosSubtemas, nomeDaFonte, posicaoDa, quando,
+  antigas, fontesDa, grupoDa, idsDosEpicos, idsDosSubtemas, nomeDaFonte, posicaoDa, quando,
 } from '../lib/dados';
 import { imagemDaNoticia } from '../lib/fotos';
 
@@ -12,7 +12,7 @@ export const GET = () =>
         titulo: n.titulo,
         linha_fina: n.linha_fina ?? '',
         url: n.url,
-        fonte: n.fonte,
+        fonte: fontesDa(n),
         data: n.data,
         lugar: n.lugar,
         eixo: n.eixo,
@@ -22,6 +22,7 @@ export const GET = () =>
         subtemas: idsDosSubtemas(n),
         grupo: grupoDa(n),
         nome: nomeDaFonte(n.fonte),
+        tambem: (n.tambem ?? []).map((t) => ({ nome: nomeDaFonte(t.fonte), url: t.url })),
         quando: quando(n.data),
         imagem: imagemDaNoticia(n),
       })),

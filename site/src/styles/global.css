@@ -1085,6 +1085,16 @@ input[type='checkbox'] {
 .lista small b {
   font-weight: 600;
 }
+/* A mesma notícia em outros veículos (pipeline/repetidas.py). */
+.lista small .tambem a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+.lista small .tambem a:hover {
+  color: var(--tinta);
+}
 .lista {
   scroll-margin-top: calc(var(--fixo) + 16px);
 }

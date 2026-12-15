@@ -57,6 +57,8 @@ export interface Noticia {
   credito: string | null;
   /** Os épicos, por palavras-chave (ADR 0012). Peso 1 pelo título; 0,5 só pela linha fina. */
   epicos?: MarcaDeEpico[];
+  /** Os outros veículos que deram a mesma notícia, do primeiro ao último (pipeline/repetidas.py). */
+  tambem?: { fonte: string; url: string }[];
 }
 
 export interface MarcaDeEpico {
@@ -354,12 +356,17 @@ export const antigas = radar.noticias.filter((n) => Date.parse(n.data) < semanaP
 
 /** Órgãos públicos que publicam notícias; o resto é jornal. */
 const publicas = new Set(['cmbh_noticias', 'almg_noticias', 'camara_noticias', 'senado_noticias', 'fjp', 'ibge_noticias', 'pbh_cultura', 'pbh_temas', 'agencia_minas', 'agencia_brasil', 'onu_news', 'comissao_europeia', 'casa_branca', 'unesco_patrimonio']);
-const comNoticia = new Set(radar.noticias.map((n) => n.fonte));
+const comNoticia = new Set(radar.noticias.flatMap((n) => fontesDa(n).split(' ')));
 const queNoticiam = radar.fontes.filter((f) => comNoticia.has(f.id));
 export const gruposDeFontes = [
   { nome: 'Páginas públicas', todas: 'Todas as páginas públicas', fontes: queNoticiam.filter((f) => publicas.has(f.id)) },
   { nome: 'Jornais', todas: 'Todos os jornais', fontes: queNoticiam.filter((f) => !publicas.has(f.id)) },
 ].filter((g) => g.fontes.length > 0);
+
+/** Todos os veículos que deram a notícia, separados por espaço: o filtro de fonte acha qualquer um. */
+export function fontesDa(n: Noticia) {
+  return [n.fonte, ...(n.tambem ?? []).map((t) => t.fonte)].join(' ');
+}
 
 const nomes = new Map(radar.fontes.map((f) => [f.id, f.nome]));
 export const nomeDaFonte = (id: string) => nomes.get(id) ?? id;

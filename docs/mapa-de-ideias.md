@@ -76,7 +76,7 @@ O que se repete nos pedidos, mesmo quando o assunto muda.
 - ⬜ **Reclassificar** pelo menu, com marca para o sistema aprender (11/12)
 - ⬜ **Ligar itens**: a lei com a notícia sobre ela; favoritar (novo, 12/12)
 - ⬜ **Voto dos usuários** na classificação, com o voto do dono acima de todos (novo, 12/12)
-- ⬜ A mesma notícia em vários veículos vira um assunto só
+- ✅ A mesma notícia em vários veículos vira um cartão só, com "também em" (14/12, sem IA)
 
 ### Automação e bastidores
 
