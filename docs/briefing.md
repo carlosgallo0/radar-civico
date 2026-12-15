@@ -14,7 +14,7 @@ Leia os anexos antes de começar. **Antes de escrever código, me mostre o plano
 
 1. **Tudo que é recorrente roda na nuvem**, sem depender do meu computador. O computador é só para desenvolver.
 2. **Custo baixo:** serviços gratuitos sempre que possível; IA barata (Haiku) para o volume e um modelo maior só para a síntese semanal.
-3. **Respeito às fontes:** nunca contornar paywall, login ou captcha. De conteúdo pago, guardar só título, linha fina, link e data. Respeitar robots.txt e termos de uso, coletar com baixa frequência, User-Agent identificado com contato. Se uma fonte exigir login ou captcha, pare e me pergunte.
+3. **Respeito às fontes:** nunca contornar paywall, login ou captcha. De conteúdo pago, guardar só título, linha fina, link e data. Respeitar robots.txt e termos de uso, coletar com baixa frequência, User-Agent identificado com contato. Se uma fonte exigir login ou captcha, pare e me pergunte. *Atualizado em 15/12/2026:* órgãos públicos seguem a Lei de Acesso à Informação, e o robots.txt deles não proíbe ([ADR 0015](decisoes/0015-fontes-publicas-seguem-a-lai.md)).
 4. **Pilares são lentes, não gavetas:** um item pode pertencer a vários pilares, com peso de 0 a 1 em cada. A fonte só sugere pilares prováveis; o conteúdo decide.
 5. **Conectores independentes:** se um quebra, os outros seguem, e eu sou avisado.
 6. **Equilíbrio editorial:** veículos de diferentes espectros políticos lado a lado; notícias boas e avanços também entram, não só problemas.

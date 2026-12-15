@@ -221,7 +221,7 @@ Quando os três se alinham, abre-se uma **janela**. Exemplo hipotético: uma enc
 
 **Pipeline:**
 
-1. Coletar títulos, datas, links e PDFs. Respeitar robots.txt e termos de uso; nada de contornar paywall.
+1. Coletar títulos, datas, links e PDFs. Respeitar robots.txt e termos de uso; nada de contornar paywall. Órgãos públicos seguem a Lei de Acesso à Informação ([ADR 0015](decisoes/0015-fontes-publicas-seguem-a-lai.md)).
 2. Classificar com Haiku: épico(s) com peso, subtema, fluxo (problema/solução/política), tipo (estudo, caso de sucesso, dado, debate), idioma, abrangência (global, América Latina, Brasil, BH).
 3. Resumir em ficha curta: o que é, 3 achados, "o que BH pode aprender" e link para o original.
 4. Deduplicar, por exemplo o mesmo relatório divulgado por várias fontes.
