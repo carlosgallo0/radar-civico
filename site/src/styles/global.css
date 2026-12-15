@@ -450,6 +450,12 @@ a {
 .capa .astro.chegando {
   visibility: hidden;
 }
+/* Na troca de relevo, o arco e o astro esmaecem enquanto a serra cai; depois, a abertura de novo. */
+.arco-do-ceu.saindo,
+.capa .astro.saindo {
+  opacity: 0;
+  transition: opacity 0.25s ease-in;
+}
 /* O balão do céu: o que está acima da serra agora. */
 .balao-do-ceu {
   position: absolute;

@@ -118,13 +118,15 @@ function encaixarArco() {
   // O desenho do astro vai até uns 40% da caixa; o vão deixa uns 4px de céu em volta.
   vao.setAttribute('r', String(Math.round(raio + 2)));
   desenharArco();
-  if (arco && !abriu) {
+  if (arco && !abriu && !trocando) {
     abriu = true;
-    abrir();
+    abrir(depoisDaPintura());
   }
 }
 
 function desenharArco() {
+  // Enquanto o relevo troca, o arco velho só esmaece: o novo aparece depois, desenhado do zero.
+  if (trocando) return;
   arcoDoCeu.classList.toggle('visivel', !!arco);
   astro.classList.toggle('no-arco', !!arco);
   if (!arco) return;
@@ -140,24 +142,43 @@ function desenharArco() {
 
 // A abertura: a serra sobe; perto do fim da subida, o fio se desenha de leste a oeste e o astro
 // sai de trás da serra e corre por ele até a hora de agora, chegando com um balanço leve.
-// Só na primeira vez que o arco aparece, e nunca para quem pede menos movimento.
+// Ao abrir a página e a cada troca de relevo (de instância, ou o duplo clique no nome do lugar),
+// e nunca para quem pede menos movimento.
 
 let abriu = false;
+/** O relevo trocou e o arco está esmaecendo: nada se desenha até o novo começar a subir. */
+let trocando = false;
+/** Cada abertura ganha um número; a que foi passada para trás por outra para no meio. */
+let vez = 0;
+let relogio: ReturnType<typeof setTimeout> | undefined;
 const ESPERA = 950; // ms depois da primeira pintura: a serra quase toda de pé
+const SAIDA = 280; // ms: o relevo que sai cai, e o arco esmaece junto
+const SUBIDA = 900; // ms depois da troca: o relevo que entra quase todo de pé
 const FIO = 1400; // ms: o fio de ponta a ponta
+
+const poucoMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Quanto falta para a serra da primeira pintura estar quase de pé: o script pode chegar depois dela. */
+function depoisDaPintura() {
+  const pintura = performance.getEntriesByType('paint')[0]?.startTime ?? performance.now();
+  return Math.max(250, pintura + ESPERA - performance.now());
+}
 
 const suave = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 /** Desacelera e passa um tiquinho do ponto, antes de assentar. */
 const balanco = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
 
-function abrir() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+function abrir(atraso: number) {
+  const esta = ++vez;
+  clearTimeout(relogio);
+  if (poucoMovimento()) return;
   desenhado = 0;
   andou = 0;
   astro.classList.add('chegando');
   desenharArco();
   let inicio = 0;
   const passo = (agora: number) => {
+    if (esta !== vez) return;
     inicio ||= agora;
     const t = agora - inicio;
     // O astro leva mais tempo quanto mais longe vai, sem ficar lento: de 0,6 s a 1,3 s.
@@ -172,15 +193,31 @@ function abrir() {
     desenharArco();
     if (andou !== undefined) requestAnimationFrame(passo);
   };
-  // A serra começa a subir na primeira pintura; o script pode chegar depois dela.
-  const pintura = performance.getEntriesByType('paint')[0]?.startTime ?? performance.now();
-  setTimeout(
-    () => {
-      astro.classList.remove('chegando');
-      requestAnimationFrame(passo);
-    },
-    Math.max(250, pintura + ESPERA - performance.now()),
-  );
+  relogio = setTimeout(() => {
+    astro.classList.remove('chegando');
+    requestAnimationFrame(passo);
+  }, atraso);
+}
+
+/** O relevo trocou: o arco e o astro esmaecem enquanto ele cai e voltam com a abertura quando o novo sobe. */
+function trocarRelevo() {
+  if (poucoMovimento()) return;
+  vez++; // a abertura que estiver correndo para onde está
+  clearTimeout(relogio);
+  trocando = true;
+  arcoDoCeu.classList.add('saindo');
+  astro.classList.add('saindo');
+  relogio = setTimeout(() => {
+    trocando = false;
+    desenhado = 1;
+    andou = undefined;
+    arcoDoCeu.classList.remove('saindo');
+    astro.classList.remove('saindo', 'chegando');
+    desenharArco();
+    if (!arco) return; // o novo relevo não deixa lugar para o arco: o astro volta ao jeito antigo
+    abriu = true;
+    abrir(SUBIDA - SAIDA);
+  }, SAIDA);
 }
 
 // O céu ---------------------------------------------------------------------
@@ -301,6 +338,14 @@ observador.observe(capa);
 for (const el of capa.querySelectorAll('.capa-texto > *')) observador.observe(el);
 const mudanca = new MutationObserver(reencaixar);
 mudanca.observe(capa.querySelector('.capa-texto')!, { subtree: true, childList: true, characterData: true });
-for (const serra of capa.querySelectorAll('.serra')) mudanca.observe(serra, { attributeFilter: ['class'] });
+const relevoDePe = () => capa.querySelector<HTMLElement>('.serra.de-pe')?.dataset.relevo;
+let relevo = relevoDePe();
+const troca = new MutationObserver(() => {
+  if (relevoDePe() === relevo) return;
+  relevo = relevoDePe();
+  trocarRelevo();
+  reencaixar();
+});
+for (const serra of capa.querySelectorAll('.serra')) troca.observe(serra, { attributeFilter: ['class'] });
 document.fonts.ready.then(reencaixar);
 encaixarArco();
