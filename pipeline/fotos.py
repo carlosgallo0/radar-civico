@@ -7,8 +7,10 @@ item sai dele. Foto que falha não derruba nada: o site usa uma geral no lugar.
 import hashlib
 import io
 import json
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -16,7 +18,8 @@ from urllib.parse import urlsplit
 from PIL import Image, ImageOps
 
 from connectors.http import ClienteEducado
-from pipeline.exportar import DESTINO
+from pipeline import cartazes
+from pipeline.exportar import BRASILIA, DESTINO
 
 PASTA = Path(__file__).parent.parent / "site" / "public" / "fotos" / "itens"
 DEITADA = (480, 360)
@@ -49,6 +52,14 @@ def reduzir(conteudo: bytes) -> bytes:
     return saida.getvalue()
 
 
+def so_converter(conteudo: bytes) -> bytes:
+    """O cartaz inteiro e em cores: o TMDB não quer versões dele. O corte e a cor são do CSS."""
+    saida = io.BytesIO()
+    with Image.open(io.BytesIO(conteudo), formats=("JPEG", "PNG", "WEBP")) as imagem:
+        imagem.convert("RGB").save(saida, "WEBP", quality=72)
+    return saida.getvalue()
+
+
 def baixar(urls: list[str], pasta: Path, cliente: ClienteEducado, ate: float) -> None:
     """As fotos de um mesmo servidor, uma de cada vez."""
     falhas = 0
@@ -56,7 +67,8 @@ def baixar(urls: list[str], pasta: Path, cliente: ClienteEducado, ate: float) ->
         if time.monotonic() > ate or falhas >= FALHAS_SEGUIDAS:
             return
         try:
-            miniatura = reduzir(cliente.obter(url))
+            tratar = so_converter if url.startswith(cartazes.IMAGENS) else reduzir
+            miniatura = tratar(cliente.obter(url))
         except Exception as erro:  # rede, robots.txt, arquivo que não é imagem…
             falhas += 1
             print(f"Sem foto: {url} ({type(erro).__name__}: {erro})")
@@ -93,5 +105,15 @@ def preparar(dados: dict[str, Any], pasta: Path, criar_cliente=ClienteEducado) -
 
 if __name__ == "__main__":
     dados = json.loads(DESTINO.read_text(encoding="utf-8"))
+    if token := os.environ.get("TMDB_TOKEN"):
+        PASTA.mkdir(parents=True, exist_ok=True)
+        hoje = datetime.now(BRASILIA).date()
+        # Uma API oficial aguenta pausas mais curtas que as de um site.
+        cliente = ClienteEducado(pausa=0.5)
+        cartazes.preencher(dados, PASTA / "cartazes.json", cliente, token, hoje)
+        try:
+            cartazes.notas_do_imdb(dados, cliente)
+        except Exception as erro:  # sem nota, o site segue igual
+            print(f"IMDb: sem notas ({type(erro).__name__}: {erro})")
     preparar(dados, PASTA)
     DESTINO.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8", newline="\n")

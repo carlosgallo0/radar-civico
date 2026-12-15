@@ -1,0 +1,147 @@
+---
+// Em alta: os assuntos mais citados, numa linha que vai do mais forte ao mais fraco.
+// A contagem vem pronta de pipeline/em_alta.py; aqui só se desenha.
+import { eixos, instancias, plural, radar, type Assunto } from '../lib/dados';
+
+const janelas = [
+  { id: '24h', nome: '24 horas', nas: 'nas últimas 24 horas', horas: 24, casa: 'duas horas' },
+  { id: '7d', nome: '7 dias', nas: 'nos últimos 7 dias', horas: 168, casa: 'um dia' },
+  { id: '60d', nome: '60 dias', nas: 'nos últimos 60 dias', horas: 1440, casa: 'seis dias' },
+] as const;
+const emAlta = radar.em_alta;
+
+const vezes = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+/** Só aparece quando há com o que comparar e a mudança é grande. */
+function mudanca({ n, antes }: Assunto): string | null {
+  if (antes === null) return null;
+  if (antes === 0) return n >= 3 ? 'novo' : null;
+  if (n >= 1.5 * antes) return `↑ ${vezes(n / antes)}×`;
+  if (n <= antes / 1.5) return '↓';
+  return null;
+}
+
+/** "77 notícias, 52 no título. 40 em Economia, espaço e vida e 37 em Política. Na janela anterior: 12." */
+function explicar(a: Assunto): string {
+  const porEixo = eixos
+    .map((e, i) => [e.nome, a.eixos[i]] as const)
+    .filter(([, n]) => n > 0)
+    .sort((x, y) => y[1] - x[1])
+    .map(([nome, n]) => `${n} em ${nome}`);
+  const antes = a.antes === null ? '' : ` Na janela anterior: ${a.antes}.`;
+  return `${plural(a.n, 'notícia', 'notícias')}, ${a.titulo} no título. ${porEixo.join('; ')}.${antes}`;
+}
+
+/** Tamanho pela contagem, cor pela posição: a linha vai clareando até sumir. */
+function estilo(termos: Assunto[], a: Assunto) {
+  const ultimo = Math.max(1, termos.length - 1);
+  const posicao = termos.indexOf(a);
+  return [
+    `--s:${((a.n / termos[0].n) ** 0.7).toFixed(3)}`,
+    `--g:${(1 - posicao / ultimo).toFixed(3)}`,
+  ].join(';');
+}
+
+/** A linha sob o assunto, nas cores das faixas, na proporção das notícias de cada uma. */
+function faixas(a: Assunto) {
+  const total = a.eixos.reduce((s, n) => s + n, 0) || 1;
+  let ate = 0;
+  const partes = eixos.map((e, i) => {
+    const de = ate;
+    ate += (a.eixos[i] / total) * 100;
+    return `var(--eixo-${e.id}) ${de.toFixed(1)}% ${ate.toFixed(1)}%`;
+  });
+  return `background:linear-gradient(to right,${partes.join(',')})`;
+}
+---
+
+{
+  emAlta && (
+    <section class="em-alta" data-janela="7d" aria-labelledby="em-alta-titulo">
+      <div class="em-alta-topo">
+        <h2 id="em-alta-titulo">Em alta</h2>
+        <div class="abas" role="group" aria-label="Janela de tempo">
+          {janelas.map((j) => (
+            <button type="button" data-janela-botao={j.id} data-horas={j.horas} aria-pressed={j.id === '7d' ? 'true' : 'false'}>
+              {j.nome}
+            </button>
+          ))}
+        </div>
+        <span class="ajuda">
+          <button type="button" aria-label="Como ler o Em alta" aria-describedby="em-alta-ajuda">?</button>
+          <span class="ajuda-texto" id="em-alta-ajuda" role="tooltip">
+            {instancias.map((i) => (
+              <span data-onde={i.id} hidden={i.id !== 'bh'}>
+                {janelas.map((j) => {
+                  const { total } = emAlta[j.id][i.id];
+                  return (
+                    <span class="janela" data-janela={j.id}>
+                      A linha colorida sob cada assunto diz em que faixa estão as notícias dele:{' '}
+                      {eixos.map((e, n) => (
+                        <>
+                          <span class={`na-faixa ${e.id}-cor`}>{e.nome}</span>
+                          {n === 0 ? '; ' : n === 1 ? ' ou ' : '. '}
+                        </>
+                      ))}
+                      Palavras e expressões que mais aparecem no título e na linha fina de{' '}
+                      {plural(total, 'notícia', 'notícias')} {i.em} {j.nas}, sem crimes nem famosos. Os
+                      quadradinhos são a linha do tempo da janela: cada um vale {j.casa}, do mais antigo, à
+                      esquerda, ao mais recente; quanto mais escuro, mais notícias do assunto naquele pedaço.
+                      Clique num assunto para filtrar o radar; com Ctrl (⌘ no Mac), some outros assuntos.
+                    </span>
+                  );
+                })}
+              </span>
+            ))}
+          </span>
+        </span>
+      </div>
+      {instancias.map((i) => (
+        <div data-onde={i.id} hidden={i.id !== 'bh'}>
+          {janelas.map((j) => {
+            const { termos } = emAlta[j.id][i.id];
+            return (
+              <div class="janela" data-janela={j.id}>
+                {termos.length > 0 ? (
+                  <ol>
+                    {termos.map((a) => {
+                      const pico = Math.max(...a.calor);
+                      const muda = mudanca(a);
+                      return (
+                        <li style={estilo(termos, a)}>
+                          <button
+                            type="button"
+                            data-assunto={a.termo}
+                            data-noticias={a.noticias.join(' ')}
+                            aria-pressed="false"
+                            title={explicar(a)}
+                          >
+                            <span class="termo">{a.termo}</span>
+                            <span class="faixa-do-assunto" aria-hidden="true" style={faixas(a)} />
+                            <span class="vezes">
+                              <b>{a.n}</b>
+                              {muda && <small>{muda}</small>}
+                            </span>
+                            <span class="calor" aria-hidden="true">
+                              {a.calor.map((c) => (
+                                <i style={`--c:${(c / pico).toFixed(2)}`} />
+                              ))}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : (
+                  <p class="sub">Nenhum assunto se repetiu nas notícias {i.em} {j.nas}.</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      <p class="escolhido" data-escolhido aria-live="polite" hidden></p>
+    </section>
+  )
+}
+
+<script src="../scripts/em-alta.ts"></script>

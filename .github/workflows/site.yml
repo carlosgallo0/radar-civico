@@ -1,7 +1,11 @@
 name: Site
 on:
   pull_request:
-    paths: ["site/**", "pipeline/exportar.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/contas.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "pipeline/exportar.py", "pipeline/em_alta.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/cartazes.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", "pipeline/epicos.py", "pipeline/casos.py", "docs/taxonomia.yaml", "docs/casos.yaml", ".github/workflows/site.yml"]
+  # Mudança no site entra no ar ao juntar o PR, sem esperar a próxima coleta.
+  push:
+    branches: [main]
+    paths: ["site/**", "pipeline/exportar.py", "pipeline/em_alta.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/cartazes.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", "pipeline/epicos.py", "pipeline/casos.py", "docs/taxonomia.yaml", "docs/casos.yaml", ".github/workflows/site.yml"]
   workflow_run:
     workflows: [Coleta]
     branches: [main]
@@ -36,8 +40,11 @@ jobs:
       - name: Baixar e reduzir as fotos
         env:
           CONTATO_COLETA: ${{ secrets.CONTATO_COLETA }}
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }} # sem ele, os filmes ficam com fotos gerais
         run: uv run --no-sync python -m pipeline.fotos
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Mesmo se outra montagem cancelar esta: o que já foi baixado serve para ela.
+      - if: ${{ always() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: site/public/fotos/itens
           key: fotos-${{ github.run_id }}-${{ github.run_attempt }}
@@ -74,3 +81,18 @@ jobs:
           # Na primeira vez cria o projeto; nas outras, ele já existe.
           npx --yes wrangler@4.169.0 pages project create radar-civico --production-branch main || true
           npx --yes wrangler@4.169.0 pages deploy site/dist --project-name radar-civico --branch main
+      # Um branch "previa/…" rodado à mão vira uma prévia, com endereço próprio, sem mexer no site
+      # oficial: previa/gavetas-eixos → previa-gavetas-eixos.radar-civico-bkk.pages.dev.
+      - name: Publicar uma prévia
+        if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/previa/')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+          RAMO: ${{ github.ref_name }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Sem CLOUDFLARE_API_TOKEN: a prévia foi montada, mas não publicada."
+            exit 0
+          fi
+          npx --yes wrangler@4.169.0 pages deploy site/dist --project-name radar-civico --branch "${RAMO//\//-}"

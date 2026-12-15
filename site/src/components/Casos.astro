@@ -1,0 +1,105 @@
+---
+// Cidades que resolvem: o repertório da faixa de Economia (docs/epicos/casos.md). Os casos vêm
+// de docs/casos.yaml e seguem o épico escolhido no filtro das notícias, logo acima.
+import IconeEpico from './IconeEpico.astro';
+import { casos as todos, nomeDoEpico } from '../lib/dados';
+
+interface Props {
+  /** Dentro de uma gaveta que já diz o que é, o bloco dispensa o título. */
+  titulo?: boolean;
+}
+const { titulo = true } = Astro.props;
+
+const LIMITE = 6;
+// Um de cada épico por vez, para os primeiros cartões mostrarem a variedade do repertório.
+const porEpico = Map.groupBy(todos, (c) => c.epico);
+const voltas = Math.max(0, ...[...porEpico.values()].map((l) => l.length));
+const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].map((l) => l[i]))
+  .flat()
+  .filter((c) => c !== undefined);
+---
+
+{
+  casos.length > 0 && (
+    <section class="casos" data-casos data-limite={LIMITE} aria-labelledby="casos-titulo">
+      <h3 id="casos-titulo" class:list={[{ 'so-leitor': !titulo }]}>
+        Cidades que resolvem <span class="conta" data-casos-conta>{casos.length}</span>
+      </h3>
+      <p class="sub">
+        Repertório: o que outras cidades já fizeram com problemas que aparecem nas notícias. Escolha
+        um épico no alto da página para ver só os casos dele.
+      </p>
+      <ul>
+        {casos.map((c, i) => (
+          <li data-caso data-epico={c.epico} data-subtema={c.subtema ?? ''} hidden={i >= LIMITE}>
+            <p class="onde">
+              <IconeEpico epico={c.epico} titulo={nomeDoEpico(c.epico)} />
+              <span>
+                <b>{c.cidade}</b>
+                {c.pais !== c.cidade ? `, ${c.pais}` : ''} · {c.quando}
+              </span>
+            </p>
+            <h4>{c.titulo}</h4>
+            <p class="problema">
+              <span>Problema:</span> {c.problema}
+            </p>
+            <p>{c.solucao}</p>
+            <a href={c.url} target="_blank" rel="noopener">
+              Fonte: {c.fonte}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="sub" data-casos-vazio hidden>
+        Ainda não há caso deste épico no repertório.
+      </p>
+      <div class="mais-menos">
+        <button type="button" data-casos-mais hidden={casos.length <= LIMITE}>
+          Ver todos os casos
+        </button>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  // Segue o chapéu de épicos sem depender dele: observa qual botão está apertado.
+  const bloco = document.querySelector<HTMLElement>('[data-casos]');
+  const filtro = document.querySelector<HTMLElement>('[data-chapeu]');
+  if (bloco) {
+    const cartoes = [...bloco.querySelectorAll<HTMLElement>('[data-caso]')];
+    const conta = bloco.querySelector<HTMLElement>('[data-casos-conta]')!;
+    const vazio = bloco.querySelector<HTMLElement>('[data-casos-vazio]')!;
+    const mais = bloco.querySelector<HTMLButtonElement>('[data-casos-mais]')!;
+    const limite = Number(bloco.dataset.limite);
+    let abertos = false;
+
+    const apertado = (onde: ParentNode | null, chave: string) =>
+      onde?.querySelector<HTMLElement>('button[aria-pressed="true"]')?.dataset[chave] ?? '';
+
+    const desenhar = () => {
+      const epico = apertado(filtro, 'epicoBotao');
+      const linha = document.querySelector(`[data-chapeu-subtemas][data-do-epico="${epico}"]`);
+      const subtema = epico ? apertado(linha, 'subtemaBotao') : '';
+      const doEpico = cartoes.filter((c) => !epico || c.dataset.epico === epico);
+      const doSubtema = doEpico.filter((c) => !subtema || c.dataset.subtema === subtema);
+      // Sem caso do subtema, mostra os do épico: melhor que um bloco vazio.
+      const lista = doSubtema.length > 0 ? doSubtema : doEpico;
+      const visiveis = new Set(abertos ? lista : lista.slice(0, limite));
+      for (const c of cartoes) c.hidden = !visiveis.has(c);
+      conta.textContent = String(lista.length);
+      vazio.hidden = lista.length > 0;
+      mais.hidden = abertos || lista.length <= limite;
+    };
+
+    mais.addEventListener('click', () => {
+      abertos = true;
+      desenhar();
+    });
+    const observador = new MutationObserver(desenhar);
+    for (const alvo of document.querySelectorAll('[data-chapeu], [data-chapeu-subtemas]')) {
+      observador.observe(alvo, { subtree: true, attributeFilter: ['aria-pressed'] });
+    }
+    desenhar();
+  }
+</script>

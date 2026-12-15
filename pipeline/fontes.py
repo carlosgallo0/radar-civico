@@ -11,14 +11,18 @@ from pydantic import BaseModel, BeforeValidator
 from connectors.agenda_bh import ConectorAgendaBH
 from connectors.almg import ConectorAlmg
 from connectors.base import Conector
+from connectors.bcb import ConectorBcb
 from connectors.camara_deputados import ConectorCamaraDeputados
 from connectors.casas import CASAS, ConectorCasa
 from connectors.cine_santa_tereza import ConectorCineSantaTereza
 from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.cmbh import ConectorCmbh
+from connectors.emendas_pix import ConectorEmendasPix
 from connectors.feeds import ConectorFeeds
+from connectors.gasto_bh import ConectorGastoBH
 from connectors.http import ClienteEducado
+from connectors.ibge import ConectorIbge
 from connectors.imagens import LEITORES
 from connectors.inmet import ConectorInmet
 from connectors.nobel import ConectorNobel
@@ -55,6 +59,8 @@ class Fonte(BaseModel):
     secoes: list[str] = []
     max_dias_sem_novidade: int = 7
     sem_linha_fina: bool = False
+    pular_categorias: list[str] = []
+    pode_vir_vazio: bool = False
 
 
 def carregar(caminho: Path = CATALOGO) -> list[Fonte]:
@@ -79,6 +85,10 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "nobel": ConectorNobel,
         "inmet": ConectorInmet,
         "siconfi": ConectorSiconfi,
+        "emendas_pix": ConectorEmendasPix,
+        "gasto_bh": ConectorGastoBH,
+        "bcb_sgs": ConectorBcb,
+        "ibge_sidra": ConectorIbge,
     }
     if fonte.id in proprios:
         return proprios[fonte.id](fonte.id, cliente)
@@ -96,6 +106,8 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
             max_dias_sem_novidade=fonte.max_dias_sem_novidade,
             ler_foto=LEITORES.get(fonte.id),
             sem_linha_fina=fonte.sem_linha_fina,
+            pular_categorias=fonte.pular_categorias,
+            pode_vir_vazio=fonte.pode_vir_vazio,
         )
     raise ValueError(f"A fonte {fonte.id} está ativa, mas não tem conector")
 

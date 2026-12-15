@@ -1,0 +1,159 @@
+---
+// A faixa de Política em gavetas, do macro ao micro:
+//   gaveta (Câmara, Prefeitura, Dinheiro público, Notícias) → capítulo (as contas, as emendas…)
+//   → gráfico ou lista.
+// Fechada, cada gaveta mostra uma pista do que guarda. Só as notícias vêm abertas, por assunto.
+// O que está dentro é o mesmo de antes: os filtros de filtros.ts continuam valendo.
+import Contas from './Contas.astro';
+import Emendas from './Emendas.astro';
+import Executivo from './Executivo.astro';
+import Gasto from './Gasto.astro';
+import Gaveta from './Gaveta.astro';
+import Leis from './Leis.astro';
+import GavetaDeNoticias from './GavetaDeNoticias.astro';
+import { dinheiro, plural, porcento, radar } from '../lib/dados';
+import { casaDe, lugares, pistaDaCasa, pistaDaPrefeitura, pistaDoDinheiro } from '../lib/politica';
+
+const comLeis = lugares.filter((l) => radar.leis.some((x) => x.lugar === l));
+const casas = comLeis.map((onde) => ({ onde, ...casaDe[onde], pista: pistaDaCasa(onde) }));
+const prefeitura = radar.executivo.length > 0 ? pistaDaPrefeitura() : null;
+const comContas = lugares.filter((l) => radar.contas[l]);
+const dinheiros = comContas.map((onde) => ({ onde, pista: pistaDoDinheiro(onde)! }));
+
+const largura = (fatia: number) => `width:${Math.min(100, Math.max(0, fatia * 100)).toFixed(1)}%`;
+const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'rotina' };
+---
+
+<div class="gavetas" data-gavetas>
+  {
+    casas.length > 0 && (
+      <Gaveta id="casa" tipo="Legislativo" onde={comLeis.join(' ')}>
+        <Fragment slot="titulo">
+          {casas.map((c) => (
+            <span data-onde={c.onde} hidden={c.onde !== 'bh'}>
+              {c.nome}
+            </span>
+          ))}
+        </Fragment>
+        <Fragment slot="pista">
+          {casas.map(({ onde, faz, pista: p }) => (
+            <span class="pista-lugar" data-onde={onde} hidden={onde !== 'bh'}>
+              <span class="pista-frase">
+                {faz}. Dos <b>{p.total}</b> textos mais recentes, <b>{p.regras}</b> mudam alguma regra{p.tema && <Fragment>; o tema que mais aparece neles é <b>{p.tema.nome}</b></Fragment>}.
+              </span>
+              <span class="proporcao" aria-hidden="true">
+                {p.partes
+                  .filter((x) => x.n > 0)
+                  .map((x) => (
+                    <i class={x.id} style={`flex-grow:${x.n}`} />
+                  ))}
+              </span>
+              <span class="legenda-pista">
+                {p.partes
+                  .filter((x) => x.n > 0)
+                  .map((x) => (
+                    <span>
+                      <i class={x.id} /> {x.n} {nomeDaParte[x.id]}
+                    </span>
+                  ))}
+              </span>
+              {p.ultima && (
+                <span class="teaser so-fechada">
+                  <span class="selo">Mais recente</span> {p.ultima.resumo ?? p.ultima.ementa}
+                </span>
+              )}
+            </span>
+          ))}
+        </Fragment>
+        <Leis />
+      </Gaveta>
+    )
+  }
+  {
+    lugares
+      .filter((l) => !comLeis.includes(l))
+      .map((l) => (
+        <p class="sub" data-onde={l} hidden={l !== 'bh'}>
+          As leis daqui ainda não foram coletadas.
+        </p>
+      ))
+  }
+
+  {
+    prefeitura && (
+      <Gaveta id="prefeitura" tipo="Executivo" onde="bh">
+        <Fragment slot="titulo">Prefeitura</Fragment>
+        <Fragment slot="pista">
+          <span class="pista-frase">
+            O que a Prefeitura faz: <b>{plural(prefeitura.obras, 'obra acompanhada', 'obras acompanhadas')}</b>
+            {prefeitura.concluidas > 0 && `, ${plural(prefeitura.concluidas, 'concluída', 'concluídas')}`}, e{' '}
+            {plural(prefeitura.governo, 'notícia', 'notícias')} do governo. Mais as agendas do prefeito e do vice.
+          </span>
+          {prefeitura.destaque && (
+            <span class="teaser so-fechada">
+              {prefeitura.destaque.etapa && <span class="selo">{prefeitura.destaque.etapa}</span>}{' '}
+              {prefeitura.destaque.titulo}
+            </span>
+          )}
+        </Fragment>
+        <Executivo />
+      </Gaveta>
+    )
+  }
+
+  {
+    dinheiros.length > 0 && (
+      <Gaveta id="dinheiro" tipo="Dados" onde={comContas.join(' ')}>
+        <Fragment slot="titulo">Dinheiro público</Fragment>
+        <Fragment slot="pista">
+          {dinheiros.map(({ onde, pista: p }) => (
+            <span class="pista-lugar" data-onde={onde} hidden={onde !== 'bh'}>
+              <span class="pista-frase">{p.frase}</span>
+              <span class="mini-medidores">
+                {p.linhas.map((l) => (
+                  <span class="mini">
+                    <span>
+                      {l.nome} <b>{porcento(l.fatia * 100)}</b>
+                    </span>
+                    <span class="trilho" aria-hidden="true">
+                      <i style={largura(l.fatia)} />
+                      <u style={`left:${(p.corrido * 100).toFixed(1)}%`} />
+                    </span>
+                  </span>
+                ))}
+              </span>
+              <span class="fichas">
+                <span>
+                  Folha: <b>{porcento(p.folha.percentual, 1)}</b> da receita (limite {porcento(p.folha.maximo)})
+                </span>
+                {p.emendas && (
+                  <span>
+                    Emendas Pix: <b>{dinheiro(p.emendas.total)}</b> em {p.emendas.ano}
+                  </span>
+                )}
+                <span class="so-fechada">
+                  <u aria-hidden="true" /> o tracejado é quanto do ano já passou
+                </span>
+              </span>
+            </span>
+          ))}
+        </Fragment>
+        {comContas.map((onde) => (
+          <div class="capitulos" data-onde={onde} hidden={onde !== 'bh'}>
+            <Contas onde={onde} />
+            {onde === 'bh' && radar.gasto && <Gasto />}
+            {radar.emendas[onde] && <Emendas onde={onde} />}
+          </div>
+        ))}
+      </Gaveta>
+    )
+  }
+
+  <GavetaDeNoticias eixo="politica" id="noticias">
+    <p class="sub" data-onde="mundo" hidden>
+      As fontes oficiais, como a Casa Branca e a CGTN, contam a versão de cada governo.
+    </p>
+  </GavetaDeNoticias>
+</div>
+
+<script src="../scripts/gavetas.ts"></script>

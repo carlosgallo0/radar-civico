@@ -18,7 +18,7 @@ from psycopg.rows import dict_row
 from connectors.casas import CASAS
 from connectors.imagens import LEITORES
 from connectors.leis import eh_parlamentar, especie, rotulo
-from pipeline import banco, classificar, contas, cultura
+from pipeline import banco, casos, classificar, contas, cultura, em_alta, emendas, epicos, gasto
 
 BRASILIA = timezone(timedelta(hours=-3))
 # fonte → (lugar, nome da casa quando o lugar tem mais de uma)
@@ -64,6 +64,8 @@ def preparar_noticia(
         "lugar": classificar.lugar(n),
         "eixo": eixo,
         "tema": tema,
+        "idioma": classificar.idioma(n),
+        "epicos": epicos.da_noticia(n["titulo"], n["linha_fina"], tema),
         **cultura.foto({} if tema in SEM_FOTO else (fotos or {}).get(n["url"], {})),
     }
 
@@ -88,6 +90,9 @@ def preparar_lei(linha: dict[str, Any]) -> dict[str, Any]:
         "data": date.fromisoformat(dados["data"]).isoformat(),
         "url": linha["url"],
         "natureza": classificar.natureza(dados["ementa"]),
+        "epicos": []
+        if classificar.natureza(dados["ementa"]) == "homenagem"
+        else epicos.marcar(dados["ementa"]),
     }
 
 
@@ -138,6 +143,34 @@ def preparar_previsao(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str
     ]
 
 
+# Na ordem em que aparecem no site.
+INDICADORES = ("selic", "dolar", "inflacao", "desemprego")
+
+
+def preparar_numeros(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Um número por indicador e lugar. Em BH e em Minas, vai junto o do Brasil, para comparar."""
+    por_indicador = {linha["payload"]["indicador"]: linha for linha in linhas}
+    numeros = []
+    for indicador in INDICADORES:
+        if indicador not in por_indicador:
+            continue
+        linha = por_indicador[indicador]
+        dados = linha["payload"]
+        numeros += [
+            {
+                "indicador": indicador,
+                "lugar": lugar,
+                "valor": dados["valores"][lugar],
+                "brasil": dados["valores"].get("br") if lugar != "br" else None,
+                "referencia": dados["referencia"],
+                "url": linha["url"],
+            }
+            for lugar in ("bh", "mg", "br")
+            if lugar in dados["valores"]
+        ]
+    return numeros
+
+
 def ler(conn: psycopg.Connection) -> dict[str, Any]:
     with conn.cursor(row_factory=dict_row) as cur:
         noticias = cur.execute(
@@ -176,6 +209,9 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         nobel = _versoes_atuais(cur, "nobel")
         previsao = _versoes_atuais(cur, "inmet")
         siconfi = _versoes_atuais(cur, "siconfi")
+        pix = _versoes_atuais(cur, "emendas_pix")
+        pagamentos = _versoes_atuais(cur, "gasto_bh")
+        numeros = [n for f in ("bcb_sgs", "ibge_sidra") for n in _versoes_atuais(cur, f)]
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
@@ -193,14 +229,21 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         nobel,
         {linha["url"]: linha["payload"] for linha in fotos},
         siconfi,
+        pix,
+        pagamentos,
+        numeros,
     )
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
-    """O que a fonte disse por último sobre cada página, e se a página sumiu de lá."""
+    """O que a fonte disse por último sobre cada página, e se a página sumiu de lá.
+
+    `comecou` é o dia de começo que a fonte já informou, agora ou antes.
+    """
     return cur.execute(
         """
         select distinct on (r.url) r.url, r.payload,
+               max(r.payload ->> 'inicio') over (partition by r.url) as comecou,
                coalesce(i.atualizado_em < ultima.inicio, false) as sumiu
         from civico.raw_item r
         left join civico.item i on i.source_id = r.source_id and i.url = r.url
@@ -228,6 +271,9 @@ def montar(
     nobel: list | None = None,
     fotos: dict[str, dict[str, Any]] | None = None,
     siconfi: list | None = None,
+    pix: list | None = None,
+    pagamentos: list | None = None,
+    numeros: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -247,21 +293,29 @@ def montar(
     previsao = legiveis(previsao or [], lambda x: preparar_previsao([x], hoje))
     nobel = legiveis(nobel or [], lambda x: preparar_nobel([x]))
     siconfi = legiveis(siconfi or [], lambda x: contas.preparar([x]))
+    pix = legiveis(pix or [], lambda x: emendas.preparar([x]))
+    pagamentos = legiveis(pagamentos or [], lambda x: gasto.preparar([x]))
+    numeros = legiveis(numeros or [], lambda x: preparar_numeros([x]))
 
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
     )
+    da_imprensa = [preparar_noticia(n, fotos) for n in noticias if n["source_id"] not in EXECUTIVO]
     return {
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
-        "noticias": [
-            preparar_noticia(n, fotos) for n in noticias if n["source_id"] not in EXECUTIVO
-        ],
+        "noticias": da_imprensa,
+        "epicos": epicos.para_o_site(),
+        "casos": casos.para_o_site(),
+        "em_alta": em_alta.em_alta(da_imprensa, agora),
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO],
         "nobel": preparar_nobel(nobel),
         "contas": contas.preparar(siconfi),
+        "emendas": emendas.preparar(pix),
+        "gasto": gasto.preparar(pagamentos),
+        "numeros": preparar_numeros(numeros),
         "leis": escolher_leis(leis),
-        "eventos": cultura.juntar_palacio(agenda, palacio, hoje),
+        "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),
         "previsao": preparar_previsao(previsao, hoje),
         "filmes": cultura.juntar_filmes(
             cultura.preparar_filmes(filmes, hoje),

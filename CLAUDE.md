@@ -1,6 +1,6 @@
 # Radar Cívico
 
-Portal pessoal sobre política, economia e cultura de Belo Horizonte. O briefing completo, com as fases, está em `docs/briefing.md`; a ordem de trabalho atual, em `docs/backlog.md`. Responda em português.
+Portal pessoal sobre política, economia e cultura de Belo Horizonte. O briefing completo, com as fases, está em `docs/briefing.md`; a ordem de trabalho atual, em `docs/backlog.md`. Os 5 épicos, a filosofia de produto (os três fluxos) e o capítulo de Referências estão em `docs/EPICOS_E_REFERENCIAS.md`, que vale como fonte de verdade para nomes e conceitos dos épicos. Responda em português.
 
 ## Princípios (não negociáveis)
 
@@ -21,11 +21,21 @@ uv run ruff format . && uv run ruff check .
 uv run python -m pipeline.coletar    # grava no banco de verdade
 uv run python -m pipeline.smoke      # só lê as fontes
 uv run python -m pipeline.exportar   # banco → site/src/data/radar.json
+uv run python -m pipeline.cobertura  # quantos itens do radar.json caem em cada épico
 uv run python -m pipeline.fotos      # baixa e reduz as fotos citadas no radar.json
 npm --prefix site run dev            # site (precisa do radar.json)
 ```
 
 `TEST_DATABASE_URL` precisa ser um Postgres local: os testes apagam o esquema `civico`.
+
+## Merge: sempre, sem perguntar
+
+Autorização permanente do dono do projeto. Terminou uma alteração: commit, push, PR, esperar o CI (`gh pr checks --watch`) e, passando, juntar na `main` (`gh pr merge --merge`). Depois avisar o que foi ao ar, com o link do PR.
+
+- **Nunca** terminar com "quer que eu faça o merge?" nem pergunta parecida. A resposta é sempre sim; perguntar só atrasa e deixa coisa fora do ar.
+- CI falhou: corrigir e tentar de novo. Só parar e explicar se não der para corrigir.
+- Se o dono pedir rollback, reverter com um PR de `git revert` e juntar do mesmo jeito.
+- Não vale para: tornar o repositório público, criar contas, mexer em senhas ou segredos, rodar `supabase db push`.
 
 ## Convenções
 

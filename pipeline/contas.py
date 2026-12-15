@@ -40,6 +40,40 @@ COMPOSICAO = {
     "PrecatoriosPosterioresA05052000VencidosENaoPagos": "Precatórios vencidos",
 }
 
+# De onde vem o dinheiro.
+ORIGENS = {
+    "Impostos e taxas": ("ReceitaTributaria",),
+    "Contribuições": ("ReceitaDeContribuicoes",),
+    "Repasses da União": (
+        "TransferenciasCorrentesDaUniaoEDeSuasEntidades",
+        "TransferenciasDeCapitalDaUniaoEDeSuasEntidades",
+    ),
+    "Repasses do Estado": (
+        "TransferenciasCorrentesDosEstadosEDoDistritoFederalEDeSuasEntidades",
+        "TransferenciasDeCapitalDosEstadosEDoDistritoFederalEDeSuasEntidades",
+    ),
+    "Fundeb, para a educação": ("TransferenciasCorrentesDeOutrasInstituicoesPublicas",),
+    "Aplicações e patrimônio": ("ReceitaPatrimonial",),
+    "Serviços e produção": ("ReceitaDeServicos", "ReceitaIndustrial", "ReceitaAgropecuaria"),
+    "Empréstimos": ("ReceitasDeOperacoesDeCredito",),
+    "Venda de bens": ("AlienacaoDeBens",),
+}
+TRIBUTOS = {
+    "ICMSLiquidoExcetoTransferenciasEFUNDEB": "ICMS",
+    "IPVALiquidoExcetoTransferenciasEFUNDEB": "IPVA",
+    "ITCDLiquidoExcetoTransferenciasEFUNDEB": "ITCD, sobre heranças e doações",
+    "ISSLiquidoExcetoTransferenciasEFUNDEB": "ISS, sobre serviços",
+    "IPTULiquidoExcetoTransferenciasEFUNDEB": "IPTU",
+    "ITBILiquidoExcetoTransferenciasEFUNDEB": "ITBI, na compra de imóveis",
+    "IRRFLiquidoExcetoTransferenciasEFUNDEB": "Imposto de renda dos servidores",
+    "OutrasReceitasTributarias": "Taxas e outros",
+}
+TOTAL_DOS_TRIBUTOS = "ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB"
+CONTRIBUICOES = {
+    "ContribuicaoEmpregadoresETrabalhadoresParaSeguridadeSocial": "INSS",
+    "ContribuicoesParaPISPASEP": "PIS/Pasep",
+}
+
 
 def preparar(linhas: list[dict[str, Any]]) -> dict[str, Any]:
     """Uma entrada por instância: `bh`, `mg` e `br`."""
@@ -57,6 +91,7 @@ def preparar_ente(dados: dict[str, Any]) -> dict[str, Any]:
             "linhas": _orcamento(ente, dados["contas"], dados["contas_do_ano_anterior"]),
             "venda_de_bens": dados["contas"].get("AlienacaoDeBens", {}).get("realizado", 0),
         },
+        "origens": preparar_origens(dados),
         "areas": preparar_areas(dados["areas"]),
         "folha": {
             **dados["folha"],
@@ -99,6 +134,51 @@ def _resumo(ente: str, contas: dict[str, dict[str, float]]) -> dict[str, dict[st
         "Gastou": despesa,
         "Investiu": contas["Investimentos"],
     }
+
+
+def preparar_origens(dados: dict[str, Any]) -> dict[str, Any] | None:
+    """De onde veio o dinheiro, da maior fonte para a menor."""
+    receitas = dados.get("receitas")
+    if not receitas:
+        return None  # lido antes de o conector trazer a receita aberta
+    uniao = dados["ente"] == "br"
+    # Na União, sem empréstimo e venda de bens, como em "Arrecadou".
+    total = _resumo(dados["ente"], dados["contas"])["Arrecadou"]["realizado"]
+    tributos = dados["tributos"]
+    partes = {"Impostos e taxas": _abrir(receitas["ReceitaTributaria"], tributos, TRIBUTOS)}
+    if uniao:
+        partes["Contribuições"] = _abrir(
+            receitas.get("ReceitaDeContribuicoes", 0), tributos, CONTRIBUICOES, "Cofins e outras"
+        )
+    fontes = []
+    for origem, codigos in ORIGENS.items():
+        valor = sum(receitas.get(c, 0) for c in codigos)
+        de_fora = uniao and origem in ("Empréstimos", "Venda de bens")
+        if valor >= total * 0.01 and not de_fora:
+            fontes.append(
+                {"nome": origem, "valor": valor, "divida": False, "partes": partes.get(origem, [])}
+            )
+    fontes.sort(key=lambda f: -f["valor"])
+    outras = total - _soma(fontes)
+    if outras > 0:
+        fontes.append({"nome": "Outras fontes", "valor": outras, "divida": False, "partes": []})
+    bruto = tributos.get(TOTAL_DOS_TRIBUTOS, 0)
+    icms = tributos.get("ICMSLiquidoExcetoTransferenciasEFUNDEB", 0)
+    return {"fontes": fontes, "icms": icms / bruto if icms and bruto else None}
+
+
+def _abrir(
+    total: float, valores: dict[str, float], nomes: dict[str, str], resto: str | None = None
+) -> list[dict[str, Any]]:
+    """As partes de uma receita, se somarem o total dela (ou se houver nome para o resto)."""
+    partes = [{"nome": n, "valor": valores[c]} for c, n in nomes.items() if valores.get(c, 0) > 0]
+    falta = total - _soma(partes)
+    if resto and partes and falta > 0:
+        partes.append({"nome": resto, "valor": falta})
+        falta = 0
+    if not partes or abs(falta) > total * 0.01:
+        return []
+    return sorted(partes, key=lambda p: -p["valor"])
 
 
 def preparar_areas(areas: list[dict[str, Any]]) -> list[dict[str, Any]]:

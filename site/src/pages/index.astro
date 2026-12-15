@@ -1,19 +1,42 @@
 ---
 import '../styles/global.css';
-import Agenda from '../components/Agenda.astro';
-import Contas from '../components/Contas.astro';
-import Executivo from '../components/Executivo.astro';
-import Leis from '../components/Leis.astro';
-import Noticias from '../components/Noticias.astro';
-import Premios from '../components/Premios.astro';
+import Chapeu from '../components/Chapeu.astro';
+import IconeEpico from '../components/IconeEpico.astro';
+import EmAlta from '../components/EmAlta.astro';
+import Cultura from '../components/Cultura.astro';
+import Economia from '../components/Economia.astro';
+import Politica from '../components/Politica.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
+import VisaoEpicos from '../components/VisaoEpicos.astro';
+import { autor, enderecoDasSugestoes } from '../lib/autor';
 import { fotos } from '../lib/fotos';
-import { daSemana, eixos, gruposDeFontes, instancias, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
+import { citacaoDaVez } from '../lib/citacao';
+import { daSemana, eixos, epicos, gruposDeFontes, instancias, quando, radar, recolhidos, type Eixo, type Instancia } from '../lib/dados';
+
+// O TMDB pede o logo e o aviso em quem usa os cartazes dele.
+const temTmdb = [...radar.filmes, ...radar.eventos].some((i) => i.foto && i.credito === 'Cartaz: TMDB');
+
+// O que o rodapé guarda atrás de um "+": cada botão abre um painel.
+const maisDoRodape = [
+  { id: 'dados', nome: 'Sobre os dados' },
+  { id: 'relevo', nome: 'Relevo da capa' },
+  { id: 'fontes', nome: 'Fontes' },
+  { id: 'fotos', nome: 'Créditos das fotos' },
+];
+
+// As caixas de texto do avião de papel; o nome vira o rótulo no e-mail.
+const camposDaSugestao = [
+  { nome: 'Novas fontes', rotulo: 'Fontes que faltam', exemplo: 'Um site, um perfil, uma base de dados…' },
+  { nome: 'Funcionalidades', rotulo: 'Funcionalidade, gráfico ou métrica', exemplo: 'O que você queria ver aqui?' },
+  { nome: 'Outras ideias', rotulo: 'Outras ideias ou informações', exemplo: 'Um erro, um elogio, uma dica…' },
+];
+
+// No topo do celular não cabe o nome inteiro.
+const curtos: Partial<Record<Eixo, string>> = { economia: 'Espaço' };
 
 const doEixo = (eixo: Eixo) => daSemana.filter((n) => n.eixo === eixo);
 
-const comLeis = [...new Set(radar.leis.map((l) => l.lugar as string))];
 // A matriz: quanto há em cada cruzamento de eixo e instância.
 const contar = (eixo: Eixo, onde: Instancia) => {
   const n = doEixo(eixo).filter((x) => x.lugar === onde && !recolhidos.includes(x.tema)).length;
@@ -28,6 +51,7 @@ const matriz = Object.fromEntries(
   eixos.map((e) => [e.id, Object.fromEntries(instancias.map((i) => [i.id, contar(e.id, i.id)]))]),
 );
 
+const citacao = citacaoDaVez();
 const hoje = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
   day: 'numeric',
@@ -55,12 +79,19 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
   <body>
     <header class="topo">
       <a class="marca" href="#economia-bh">Radar Cívico</a>
-      <nav aria-label="Eixos">
+      <nav aria-label="Eixos" data-nav="eixos">
         {
           eixos.map((e) => (
             <div class="menu">
               <a href={`#${e.id}-bh`} data-ir={e.id}>
-                {e.nome}
+                {curtos[e.id] ? (
+                  <Fragment>
+                    <span class="nome-longo">{e.nome}</span>
+                    <span class="nome-curto">{curtos[e.id]}</span>
+                  </Fragment>
+                ) : (
+                  e.nome
+                )}
               </a>
               <div class={`caixa ${e.id}`}>
                 {instancias.map((i) => (
@@ -73,7 +104,40 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           ))
         }
       </nav>
-      <button type="button" class="aparencia" id="aparencia">
+      <nav aria-label="Épicos" class="nav-epicos" data-nav="epicos" hidden>
+        {
+          epicos.map((e) => (
+            <div class="menu">
+              <a href={`#epicos-bh-${e.id}`} data-ir-epico={e.id} title={e.nome}>
+                <IconeEpico epico={e.id} /> <span>{e.nome}</span>
+              </a>
+              <div class="caixa">
+                <p class="caixa-pergunta">{e.pergunta}</p>
+                {e.subtemas.map((s) => (
+                  <a href={`#epicos-bh-${e.id}`} data-ir-epico={e.id} data-subtema={s.id}>
+                    {s.nome}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </nav>
+      <button
+        type="button"
+        class="icone sugerir"
+        id="sugerir"
+        aria-haspopup="dialog"
+        aria-controls="sugestao"
+        title="Mandar uma sugestão"
+        aria-label="Mandar uma sugestão"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21.5 2.5 2.5 10l7 3.2 3.3 7.3 8.7-18Z"></path>
+          <path d="M21.5 2.5 9.5 13.2"></path>
+        </svg>
+      </button>
+      <button type="button" class="icone aparencia" id="aparencia">
         <svg class="lua" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
         </svg>
@@ -86,11 +150,87 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
       </button>
     </header>
 
+    <dialog class="sugestao" id="sugestao" aria-labelledby="sugestao-titulo">
+      <form id="form-sugestao" data-endereco={enderecoDasSugestoes} data-email={autor.email} novalidate>
+        <div class="sugestao-topo">
+          <h2 id="sugestao-titulo">Mande uma sugestão</h2>
+          <button type="button" class="fechar" data-fechar aria-label="Fechar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <p class="sub">
+          Nada é obrigatório: preencha o que quiser e vai direto para o e-mail de quem faz o Radar.
+        </p>
+        <fieldset class="marcar">
+          <legend>Eixo</legend>
+          {
+            eixos.map((e) => (
+              <label>
+                <input type="checkbox" name="eixo" value={e.nome} /> {e.nome}
+              </label>
+            ))
+          }
+        </fieldset>
+        <fieldset class="marcar">
+          <legend>Instância</legend>
+          {
+            instancias.map((i) => (
+              <label>
+                <input type="checkbox" name="instancia" value={i.nome} /> {i.nome}
+              </label>
+            ))
+          }
+        </fieldset>
+        {
+          camposDaSugestao.map((c) => (
+            <label>
+              {c.rotulo}
+              <textarea name={c.nome} rows="2" maxlength="3000" placeholder={c.exemplo} />
+            </label>
+          ))
+        }
+        <div class="campos">
+          <label>
+            Nome <span>opcional</span>
+            <input type="text" name="nome" autocomplete="name" maxlength="120" />
+          </label>
+          <label>
+            E-mail, se quiser resposta <span>opcional</span>
+            <input type="email" name="email" autocomplete="email" maxlength="200" />
+          </label>
+        </div>
+        <!-- Pote de mel: gente não vê nem preenche; robô preenche e a mensagem não vai. -->
+        <input type="text" name="_honey" class="mel" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="lgpd">Seu nome e seu e-mail só servem para responder você. Não escreva dados de outras pessoas.</p>
+        <div class="sugestao-pe">
+          <p class="aviso" id="sugestao-aviso" role="status"></p>
+          <button type="submit" class="enviar">Enviar</button>
+        </div>
+      </form>
+    </dialog>
+
     <div class="capa">
+      <!-- O sol vem antes da serra: perto do horizonte, ele some atrás dela. -->
+      <button type="button" class="astro" id="astro" aria-describedby="balao-do-ceu" hidden>
+        <svg class="de-noite" viewBox="0 0 24 24" aria-hidden="true"><path></path></svg>
+        <svg class="de-dia" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path
+            d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"
+          ></path>
+        </svg>
+      </button>
       <Serra />
+      <div class="balao-do-ceu" id="balao-do-ceu" role="tooltip" hidden></div>
       <div class="capa-texto">
         <h1>Radar Cívico</h1>
-        <p class="subtitulo">Ocupar espaço na cidade e no mundo</p>
+        <p class="subtitulo">Saia do scroll e ocupe o mundo</p>
+        <p class="citacao" id="citacao">
+          <q>{citacao.texto}</q>
+          <cite>
+            <a href={citacao.url} title={citacao.obra} target="_blank" rel="noopener">{citacao.autor}</a>
+          </cite>
+        </p>
         <p>{hoje.replace(/^./, (l) => l.toUpperCase())}</p>
         <Previsao />
       </div>
@@ -123,8 +263,12 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           <option value="72">3 dias</option>
           <option value="168" selected>7 dias</option>
           <option value="720">30 dias</option>
+          <option value="1440">60 dias</option>
           <option value="8760">1 ano</option>
         </select>
+        <label class="so-portugues">
+          <input type="checkbox" id="so-portugues" /> Apenas notícias em português
+        </label>
         <details class="mais-filtros">
           <summary>Mais filtros</summary>
           <div>
@@ -150,9 +294,12 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
         </details>
         <button type="button" id="limpar" hidden>Limpar</button>
       </div>
+      <Chapeu />
     </div>
 
-    <main class="faixas" data-matriz={JSON.stringify(matriz)}>
+    <EmAlta />
+
+    <main class="faixas" data-matriz={JSON.stringify(matriz)} data-atualizado={Date.parse(radar.atualizado_em)}>
       {
         eixos.map((e) => (
           <section class:list={['eixo', e.id, { aberto: e.id === 'economia' }]} data-eixo={e.id}>
@@ -168,72 +315,104 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
               <h2 tabindex="-1">
                 {e.nome} <span data-em>em BH+</span>
               </h2>
-              {e.id === 'politica' && (
-                <Fragment>
-                  <div data-onde={comLeis.join(' ')} hidden={!comLeis.includes('bh')}>
-                    <Leis />
-                  </div>
-                  {['bh', 'mg', 'br'].filter((l) => !comLeis.includes(l)).map((l) => (
-                    <p class="sub" data-onde={l} hidden={l !== 'bh'}>
-                      As leis daqui ainda não foram coletadas.
-                    </p>
-                  ))}
-                  {radar.executivo.length > 0 && (
-                    <div data-onde="bh">
-                      <Executivo />
-                    </div>
-                  )}
-                  {(['bh', 'mg', 'br'] as const).map(
-                    (onde) =>
-                      radar.contas[onde] && (
-                        <div data-onde={onde} hidden={onde !== 'bh'}>
-                          <Contas onde={onde} />
-                        </div>
-                      ),
-                  )}
-                </Fragment>
-              )}
-              {e.id === 'cultura' && (
-                <Fragment>
-                  <div data-onde="bh">
-                    <Agenda />
-                  </div>
-                  <div data-onde="mundo" hidden>
-                    <Premios />
-                  </div>
-                </Fragment>
-              )}
-              <p class="sub" data-onde="mundo" hidden>
-                Por enquanto, só o que as fontes brasileiras contam do resto do mundo.
-              </p>
-              <Noticias eixo={e.id} noticias={doEixo(e.id)} />
+              {e.id === 'politica' && <Politica />}
+              {e.id === 'economia' && <Economia />}
+              {e.id === 'cultura' && <Cultura />}
             </div>
           </section>
         ))
       }
     </main>
+    <VisaoEpicos />
+
+    <div class="autoria">
+      <details>
+        <summary>
+          Desenvolvido com <span class="coracao" role="img" aria-label="amor">♥</span> por {autor.nome}
+          <span class="galinho" aria-hidden="true">🐓</span>
+        </summary>
+        <div class="cafezinho">
+          <p>Gostou do Radar? Mande um cafezinho <span aria-hidden="true">☕</span> para o desenvolvedor pelo Pix.</p>
+          {
+            autor.chavePix ? (
+              <p class="chave">
+                <code>{autor.chavePix}</code>
+                <button type="button" data-copiar={autor.chavePix}>
+                  Copiar chave
+                </button>
+              </p>
+            ) : (
+              <p class="chave">A chave Pix chega em breve.</p>
+            )
+          }
+        </div>
+      </details>
+    </div>
 
     <footer class="rodape">
-      <div class="notas">
-        <p>
-          <b>Atualizado em {quando(radar.atualizado_em)}.</b> As notícias são guardadas desde 10/12/2026, então o
-          mês e o ano vão se completar aos poucos. A agenda cobre os próximos 3 meses; confirme data e preço
-          antes de sair.
+      <div class="rodape-linha">
+        <p class="frescor">
+          <b>Atualizado em {quando(radar.atualizado_em)}</b>
+          <br />
+          Notícias guardadas desde 10/12/2026
         </p>
+        <div class="mais" role="group" aria-label="Mais sobre o Radar">
+          {
+            maisDoRodape.map((m) => (
+              <button type="button" aria-expanded="false" aria-controls={`mais-${m.id}`}>
+                {m.nome}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="painel" id="mais-dados" hidden>
         <p>
-          O relevo da capa muda com o lugar e é sempre o perfil real, com a altura aumentada: a serra do Curral
-          vista do Centro de BH; o Pico da Bandeira visto do lado mineiro; o Brasil de norte a sul; e as
-          Américas vistas do Pacífico, do Alasca à Terra do Fogo (relevo: Terrain Tiles, Mapzen/AWS; fronteira: IBGE).
+          As notícias são guardadas desde 10/12/2026, então o mês e o ano vão se completar aos poucos. A agenda
+          cobre os próximos 3 meses; confirme data e preço antes de sair.
         </p>
       </div>
-      <details>
-        <summary>Créditos das fotos</summary>
+      <div class="painel" id="mais-relevo" hidden>
+        <p>
+          O relevo da capa muda com o lugar e é sempre o perfil real, com a altura aumentada: a serra do Curral
+          vista do Centro de BH; o Pico da Bandeira visto do lado mineiro; o Brasil de norte a sul; e as Américas
+          vistas do Pacífico, do Alasca à Terra do Fogo (relevo: Terrain Tiles, Mapzen/AWS; fronteira: IBGE).
+        </p>
+      </div>
+      <div class="painel" id="mais-fontes" hidden>
+        <ul>
+          {
+            radar.fontes.map((f) => (
+              <li>
+                <a href={f.url ?? '#'} target="_blank" rel="noopener">
+                  {f.nome}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="painel" id="mais-fotos" hidden>
         <p>
           Para ver de quem é uma foto, deixe o mouse parado sobre ela. As da Agência Minas e da Agência Brasil
           vêm da própria notícia; as de eventos e filmes, da divulgação de cada casa. As demais são ilustrações,
           e não fotos do que o texto conta: vêm da Wikimedia Commons e seguem a licença de cada uma, também nas
           versões daqui. Todas foram recortadas e recoloridas.
         </p>
+        {
+          temTmdb && (
+            <p class="tmdb">
+              <a href="https://www.themoviedb.org" target="_blank" rel="noopener">
+                <img src="/tmdb.svg" alt="TMDB" width="108" height="14" loading="lazy" />
+              </a>
+              <span>
+                Parte dos cartazes de filmes vem do TMDB. Este site usa o TMDB e as APIs do TMDB, mas não é
+                endossado, certificado nem de outra forma aprovado pelo TMDB.
+              </span>
+            </p>
+          )
+        }
         <ul>
           {
             fotos.map((f) => (
@@ -250,24 +429,13 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
             ))
           }
         </ul>
-      </details>
-      <details>
-        <summary>Fontes</summary>
-        <ul>
-          {
-            radar.fontes.map((f) => (
-              <li>
-                <a href={f.url ?? '#'} target="_blank" rel="noopener">
-                  {f.nome}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </details>
+      </div>
     </footer>
 
     <script src="../scripts/navegacao.ts"></script>
     <script src="../scripts/aparencia.ts"></script>
+    <script src="../scripts/ceu.ts"></script>
+    <script src="../scripts/citacao.ts"></script>
+    <script src="../scripts/contato.ts"></script>
   </body>
 </html>

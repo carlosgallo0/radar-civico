@@ -1,0 +1,307 @@
+# Taxonomia do Radar Cívico: eixos, instâncias, épicos, subtemas, lentes e fluxos.
+#
+# Fonte de verdade para nomes e conceitos: docs/EPICOS_E_REFERENCIAS.md.
+# `pipeline/epicos.py` lê este arquivo para marcar épicos e subtemas por palavras-chave.
+#
+# Como escrever as palavras:
+#   - `palavras`: sem diferença entre maiúsculas e minúsculas nem acentos. Valem palavras
+#     inteiras ou expressões; um `*` no fim aceita qualquer final ("alugu*" pega "aluguel"
+#     e "aluguéis").
+#   - `siglas`: exatamente como escritas, com maiúsculas e acentos ("IA", "Metrô").
+#   - `exemplos`: títulos reais do radar. Os testes conferem que cada um cai no subtema.
+#
+# Ao mudar um nome ou conceito de épico, pergunte antes ao dono (seção 9 do briefing).
+
+versao: 2
+atualizado_em: 2026-12-12
+
+eixos:
+  - id: politica
+    nome: Política
+  - id: economia
+    nome: Economia, espaço e vida
+  - id: cultura
+    nome: Cultura
+
+instancias:
+  - id: bh
+    nome: BH+
+  - id: mg
+    nome: Minas
+  - id: br
+    nome: Brasil
+  - id: mundo
+    nome: Mundo
+
+tipos_de_conteudo:
+  - id: noticia
+    nome: Notícias
+    descricao: O que aconteceu.
+  - id: dado
+    nome: Dados
+    descricao: Indicadores com fonte e data.
+  - id: referencia
+    nome: Referências
+    descricao: Estudos, relatórios e casos de outras cidades.
+
+# Valem para todos os épicos. Ainda não são marcadas automaticamente.
+lentes:
+  - id: desigualdade_territorial
+    nome: Desigualdade territorial
+    descricao: Quem é afetado, em qual regional, bairro ou município da RMBH.
+  - id: evidencia
+    nome: Evidência
+    descricao: O que funcionou em outros lugares (Brasil e exterior) e o que diz a pesquisa.
+
+# Os três fluxos de Kingdon (seção 4 do briefing). Ainda não são marcados automaticamente:
+# o campo `fluxo` é o item D15 do backlog.
+fluxos:
+  - id: problema
+    nome: Problema
+    descricao: O que a sociedade reconhece como problema, puxado por dados, crises e tragédias.
+    exemplos:
+      - Demandas de moradores, denúncias, indicadores que pioram.
+  - id: solucao
+    nome: Solução
+    descricao: Propostas que técnicos e acadêmicos guardam, às vezes por anos, esperando a vez.
+    exemplos:
+      - Estudos, casos de sucesso, projetos prontos.
+  - id: politica
+    nome: Política
+    descricao: O humor do momento, eleições, quem governa, orçamento.
+    exemplos:
+      - Votações, orçamento aprovado, mudança de governo.
+
+# Ordem de exibição: a da lista. Um item pode ter vários épicos, com peso de 0 a 1.
+epicos:
+  - id: direito_a_cidade
+    nome: Direito à cidade
+    ficha: docs/epicos/01-direito-a-cidade.md
+    icone_sugerido: casa com caminho
+    pergunta: >-
+      Todo mundo consegue viver com dignidade em BH, com casa, transporte, segurança, saúde e
+      acesso aos recursos da cidade?
+    # A saúde foi para Vida longa, em Redes humanas (ADR 0013).
+    subtemas:
+      - id: moradia
+        nome: Moradia
+        descricao: Déficit, aluguel, favelas e comunidades urbanas, Centro e reocupação, regularização.
+        palavras: [aluguel, alugueis, aluguéis, moradia*, habitacional, habitacao, déficit habitacional,
+          favela*, comunidade urbana, comunidades urbanas, ocupação urbana, ocupações urbanas,
+          izidora, minha casa minha vida, regularização fundiária, despejo*, sem-teto, sem teto,
+          mercado imobiliário, imobiliári*, retrofit, hipercentro, reocupação, centro de bh,
+          aglomerado, vila viva, casa própria, financiamento imobiliário, apartamento*,
+          metro quadrado, lançamento* residencia*, moradores de rua, morador de rua,
+          população em situação de rua, plano diretor, urbanismo, organização urbana,
+          perda de moradores, diagnóstico habitacional, política habitacional, galpões, residencial,
+          residenciais]
+        siglas: [MCMV, Urbel, Cohab]
+        exemplos: []
+      - id: mobilidade
+        nome: Mobilidade
+        descricao: Transporte coletivo e quem paga por ele, tempo de deslocamento, segurança viária, mobilidade ativa.
+        palavras: [ônibus, transporte coletivo, transporte público, mobilidade, tarifa de ônibus, tarifa do ônibus,
+          tarifa do transporte, passagem de ônibus,
+          ciclovia*, ciclofaixa*, bicicleta*, ciclista*, pedestre*, calçada*, trânsito, engarrafamento*,
+          congestionamento*, anel rodoviário, rodoanel, tarifa zero, segurança viária, faixa exclusiva,
+          linha 2 do metrô, metrô de bh, rodovia*, estrada*, deslocamento*]
+        siglas: [BRT, MOVE, BHTrans, Metrô, NTU]
+        exemplos:
+          - Novo contrato de ônibus em BH precisa permitir participação de empresas estrangeiras, diz vereador
+      - id: seguranca
+        nome: Segurança
+        descricao: Violência letal, mortes por causa indeterminada, sensação de segurança, prevenção.
+        palavras: [homicídio*, violência, criminalidade, segurança pública, feminicídio*, maioridade penal,
+          guarda municipal, atlas da violência, letalidade, sensação de segurança, facção, facções,
+          crime organizado, armas de fogo, desarmamento, câmeras corporais, sistema prisional,
+          presídio*, polícia militar, polícia civil, policiamento, câmeras de segurança,
+          videomonitoramento, câmeras nas ruas]
+        siglas: [FBSP, Sejusp]
+        exemplos:
+          - Entenda o que muda com a PEC que reduz a maioridade penal
+  - id: saneamento_clima
+    nome: Saneamento e clima
+    ficha: docs/epicos/02-saneamento-e-clima.md
+    icone_sugerido: gota d'água
+    pergunta: >-
+      A cidade tem água, esgoto e lixo resolvidos, e aguenta o calor e a chuva que vêm aí?
+    subtemas:
+      - id: saneamento
+        nome: Saneamento
+        descricao: Água, coleta e tratamento de esgoto, perdas de água, resíduos.
+        palavras: [saneamento, esgoto*, água potável, abastecimento de água, falta d água, falta de água,
+          perdas de água, resíduo*, lixo*, coleta seletiva, reciclag*, aterro sanitário, drenag*,
+          tratamento de água, trata brasil, marco do saneamento, marco legal do saneamento,
+          limpeza urbana, coleta de lixo, contêiner*, catador*, entulho]
+        siglas: [Copasa, SLU, Sinisa, ABES]
+        exemplos: []
+      - id: clima
+        nome: Clima
+        descricao: Chuva, enchente, calor extremo, áreas de risco, alertas, verde e rios urbanos.
+        palavras: [chuva*, enchente*, alagamento*, inundaç*, temporal, temporais, calor, onda de calor,
+          seca, estiagem, deslizamento*, área de risco, áreas de risco, defesa civil, climátic*,
+          aquecimento global, emissões, carbono, desmatamento, arborização, árvore*, queimada*,
+          incêndio florestal, rios urbanos, córrego*, meio ambiente, ambiental, ambientais,
+          garimpo, barragem, barragens, risco geológico, raio*, ventania, granizo]
+        siglas: [INMET, Inmet, Cemaden, COP30, C40, ICLEI]
+        exemplos:
+          - Aniversário de BH será marcado por calor de 34°C e possibilidade de chuva forte; veja previsão
+
+  - id: ia_trabalho
+    nome: IA e trabalho
+    ficha: docs/epicos/03-ia-e-trabalho.md
+    icone_sugerido: engrenagem com faísca
+    pergunta: >-
+      Quem está crescendo, quem está perdendo e o que a IA muda no trabalho e na vida econômica de BH?
+    subtemas:
+      - id: ia_disrupcao
+        nome: IA e disrupções do trabalho
+        descricao: Automação, novos modelos de trabalho, plataformas, requalificação, IA no setor público.
+        palavras: [inteligência artificial, automação, automatiza*, robô*, robótica, algoritmo*,
+          plataforma digital, plataformas digitais, motorista* de aplicativo, entregador*,
+          trabalho por aplicativo, requalificação, big tech*, chatbot*, data center*, delivery,
+          veículo autônomo, veículos autônomos]
+        siglas: [IA, IAs, AI, ChatGPT, OpenAI, Anthropic, Nvidia, Uber, iFood]
+        exemplos:
+          - Alerta sobre os riscos da IA
+      - id: emprego_renda
+        nome: Emprego e renda
+        descricao: Saldo de vagas por setor, salários, informalidade.
+        palavras: [emprego*, desemprego, mercado de trabalho, carteira assinada, salário*, renda,
+          informalidade, trabalhador*, trabalhadora*, greve*, sindicato*, pejotização, escala 6x1,
+          escala 5x2, salarial, abono salarial, trabalho escravo, trabalho forçado, bolsa família,
+          transferência de renda, qualificação profissional,
+          vagas de trabalho, vagas formais, demissão, demissões, layoff, funcionários]
+        siglas: [Caged, CLT, RAIS, PNAD, Pnad]
+        exemplos:
+          - Mercado de trabalho perde dinamismo e mantém desafio da qualidade do emprego
+          - "'Tive que tirar do meu bolso': vendedora desabafa sobre greve em BH"
+      - id: empresas_investimentos
+        nome: Empresas e investimentos
+        descricao: Aberturas e fechamentos, grandes investimentos, setores em alta e em queda.
+        palavras: [abertura de empresas, fechamento de empresas, falência*, recuperação judicial,
+          investimento*, nova fábrica, novas fábricas, indústria*, industrial, startup*, fusão,
+          aquisição, montadora*, varejo, comércio, setor de serviços, mineradora*, mineração,
+          empresas abertas, empreendedor*, microempreendedor*, turismo, turistas, hospedagem,
+          logística, centro de distribuição, porto seco, setor bancário, bancos, nova unidade,
+          novas unidades, franquia*, rede de lojas, fecha as portas, vai embora do brasil]
+        siglas: [CNPJ, Fiemg, FIEMG, BNDES, IPO, MEI]
+        exemplos:
+          - Confiança da indústria sobe 2 pontos em dezembro, mas segue baixa
+
+  - id: orcamento_gestao
+    nome: Orçamento e gestão
+    ficha: docs/epicos/04-orcamento-e-gestao.md
+    icone_sugerido: cofre
+    pergunta: Quem paga a conta, quanto devemos e o dinheiro público vira resultado?
+    subtemas:
+      - id: financas_publicas
+        nome: Finanças públicas
+        descricao: Orçamento, dívida, receita, gastos obrigatórios, quanto custa cada política.
+        palavras: [orçamento*, orçamentári*, dívida pública, dívida, dívidas, déficit, superávit,
+          arcabouço fiscal, ajuste fiscal, imposto*, tributári*, tributação, arrecadação,
+          gasto público, gastos públicos, despesa*, previdência, emenda parlamentar,
+          emendas parlamentares, emendas pix, recuperação fiscal, precatório*,
+          responsabilidade fiscal, teto de gastos, reforma tributária, desoneração, subsídio*,
+          contas públicas, rombo, alíquota*, taxação, receita impositiva]
+        siglas: [LDO, LOA, PPA, LRF, IPTU, IPVA, ICMS, ISS, CBS, IBS, Propag, RRF, STN, IFI, Siconfi]
+        exemplos:
+          - Comissão Mista de Orçamento aprova texto-base da LDO de 2027
+          - Congresso promulga emenda constitucional do ajuste fiscal
+      - id: financas_privadas
+        nome: Finanças privadas
+        descricao: Endividamento das famílias, custo de vida, renda disponível. "O bolso e o cofre".
+        palavras: [endividamento, endividad*, inadimplência, inadimplente*, custo de vida, inflação,
+          preço*, cesta básica, juros, crédito, cartão de crédito, empréstimo*, consignado,
+          poupança, poder de compra, superendividamento, consumidor*, conta de luz, gasolina, bets,
+          apostas online, gás de cozinha, gás do povo]
+        siglas: [IPCA, INPC, Selic, Serasa, Copom, Desenrola]
+        exemplos:
+          - "Natal de 2026: consumidores demonstram otimismo e comércio mineiro projeta crescimento nas vendas"
+      - id: maquina_publica
+        nome: Máquina pública
+        descricao: >-
+          Quem faz o quê entre União, estado e município; quanto custa a estrutura; metrópole e
+          consórcios; dados e IA no governo.
+        palavras: [concurso público, concursos públicos, servidor* público*, servidores, funcionalismo,
+          reforma administrativa, consórcio* intermunicipa*, governança metropolitana, pacto federativo, governo digital, dados abertos,
+          transparência, licitaç*, privatizaç*, concessão, concessões, parceria público-privada,
+          parcerias público-privadas, estatal, estatais, autarquia*, chamamento, supersalário*,
+          agência metropolitana, gestão metropolitana, corrupção]
+        siglas: [PPP, PPPs, RMBH, Granbel]
+        exemplos:
+          - Uberaba abre chamamento para estudos de concessão do Piscinão
+      - id: conjuntura
+        nome: Conjuntura
+        descricao: >-
+          Dólar, Bolsa, PIB, agro, comércio exterior: o bolso e o cofre do país. Entrou por decisão
+          do dono, para a conjuntura não ficar fora dos épicos (ADR 0013).
+        palavras: [dólar, câmbio, cambial, produto interno bruto, atividade econômica,
+          crescimento da economia, economia brasileira, economia mineira, economia global,
+          recessão, mercado financeiro, investidor*, bolsa de valores, commodities,
+          minério de ferro, petróleo, balança comercial, exportaç*, importaç*, exportador*, importador*,
+          agronegócio, agro,
+          safra*, tarifaço, gás natural, crescimento econômico, previsão de crescimento,
+          economia cresce, acordo comercial, acordo mercosul, guerra comercial, agroindústria*,
+          produtores rurais, biometano, transição energética, energia renovável, energia solar]
+        siglas: [PIB, Ibovespa, B3, FMI, Focus]
+        exemplos:
+          - Dólar sobe 1,71% e fecha próximo de R$ 5,80 em dia de aversão ao risco
+          - Dólar cai para R$ 5,75 nesta sexta-feira, mas sobe 0,74% na semana
+
+  - id: redes_humanas
+    nome: Redes humanas
+    ficha: docs/epicos/05-redes-humanas.md
+    icone_sugerido: mãos dadas
+    pergunta: >-
+      Onde e como as pessoas se encontram, aprendem e envelhecem, e como proteger a atenção
+      humana na era da IA?
+    subtemas:
+      - id: ocupar_cidade
+        nome: Ocupar a cidade
+        descricao: Cultura, rua, praça, fachadas ativas, eventos gratuitos, forró e dança.
+        palavras: [praça*, espaço público, espaços públicos, carnaval, gratuit*, festival*, feira*,
+          forró, dança, fachada* ativa*, ocupação cultural, virada cultural, centro cultural,
+          museu*, teatro*, show*, exposição, exposições, rua sapucaí, casa do baile, de graça,
+          patrimônio cultural, patrimônio histórico, patrimônio mundial, corrida* de rua, parque*,
+          lazer, tombamento, tombado, tombada]
+        siglas: []
+        exemplos:
+          - Casa do Carnaval promove oficina gratuita de customização de abadás em BH
+          - Locomotiva iluminada leva Papai Noel à Rua Sapucaí, em BH
+      - id: aprendizado_atencao
+        nome: Aprendizado e atenção
+        descricao: >-
+          Educação, alfabetização, aprender ao longo da vida, e proteger a atenção num mundo de
+          telas e IA. A ideia de "attensity" vem do livro Attensity! (The Friends of Attention,
+          Penguin, 2026).
+        palavras: [educação, educacional, escola*, ensino, alfabetiza*, professor*, professora*, aluno*,
+          aluna*, estudante*, universidade*, creche*, aprendizado, aprendizagem, telas, celular*,
+          smartphone*, redes sociais, economia da atenção, leitura, livro*, biblioteca*]
+        siglas: [Ideb, Enem, Enade, Inep, MEC, UFMG, Fundeb]
+        exemplos: []
+      - id: vida_longa
+        nome: Vida longa
+        descricao: >-
+          Saúde e longevidade: atenção primária, filas, saúde ligada ao território, envelhecimento,
+          cuidado, cidade amiga da pessoa idosa. A saúde veio de Direito à cidade (ADR 0013).
+        palavras: [idoso*, idosa*, envelhecimento, terceira idade, aposentad*, cuidador*, cuidadora*,
+          longevidade, pessoa idosa, pessoas idosas, demência, alzheimer, cuidados paliativos,
+          sistema de cuidado*, política de cuidado*, saúde pública, saúde mental, posto de saúde,
+          centro de saúde, hospital*, atenção primária, fila* de cirurgia*, vacina*, vacinação,
+          dengue, covid*, sarampo, epidemia*, médico*, médica*, medicamento*, leito*,
+          plano* de saúde, sistema de saúde, hiv, aids, operadora* de saúde]
+        siglas: [ILPI, INSS, SUS, UPA, UPAs, Opas, Anvisa, SAMU, PrEP, Unimed]
+        exemplos:
+          - Disparada da COVID-19 mantém Minas e BH em alerta de risco
+          - A saúde mental de quem ensina
+          - Por que o envelhecimento da população pode ser oportunidade para o Brasil crescer
+      - id: convivencia
+        nome: Convivência
+        descricao: Redes de vizinhança, associações de bairro, solidão, confiança.
+        palavras: [vizinhança, vizinho*, associação de bairro, associações de bairro,
+          associação comunitária, associação de moradores, solidão, voluntári*, voluntariado,
+          solidariedade, solidári*, doação de sangue, doação de alimentos, campanha de doação,
+          convivência, isolamento social]
+        siglas: []
+        exemplos: []

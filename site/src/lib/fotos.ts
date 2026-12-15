@@ -89,7 +89,8 @@ function escolherGeral({ eixo, lugar, tema, texto, url }: Pedido): Imagem | null
 function propria({ foto, credito }: Propria, padrao: string): Imagem | null {
   if (!foto || !/^[0-9a-f]{16}$/.test(foto)) return null;
   const endereco = `/fotos/itens/${foto}.webp`;
-  return { mini: endereco, grande: endereco, credito: credito ? `Foto: ${credito}` : padrao, corte: 0.5 };
+  const deQuem = credito && (credito.startsWith('Cartaz') ? credito : `Foto: ${credito}`);
+  return { mini: endereco, grande: endereco, credito: deQuem || padrao, corte: 0.5 };
 }
 
 export const imagemDaNoticia = (n: Noticia) =>

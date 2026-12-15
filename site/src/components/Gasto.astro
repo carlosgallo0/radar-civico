@@ -1,0 +1,45 @@
+---
+// O que a Prefeitura pagou, dia a dia, e a quem. Mesmas peças de Contas.astro.
+import Barras from './Barras.astro';
+import { dinheiro, radar } from '../lib/dados';
+
+const { ano, dias, empresas } = radar.gasto!;
+const data = (dia: string) =>
+  new Date(`${dia}T12:00:00Z`).toLocaleDateString('pt-BR', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'numeric',
+  });
+const porDia = dias.map((d) => ({ ...d, nome: data(d.dia) }));
+const escala = (lista: { valor: number }[]) => `--max:${Math.max(...lista.map((b) => b.valor))}`;
+---
+
+<details class="capitulo contas">
+  <summary>
+    <h4>O que a Prefeitura pagou</h4>
+    <span class="pista-curta">
+      {dinheiro(dias[0].valor)} no último dia com dados ({porDia[0].nome}); quem mais recebeu em {ano}:{' '}
+      {empresas[0].nome}, com {dinheiro(empresas[0].valor)}.
+    </span>
+  </summary>
+
+  <div class="duas iguais">
+    <div class="areas" style={escala(porDia)}>
+      <h5>Dia a dia</h5>
+      <Barras itens={porDia} topo={7} />
+    </div>
+    <div class="areas" style={escala(empresas)}>
+      <h5>Quem mais recebeu em {ano}</h5>
+      <Barras itens={empresas} topo={7} />
+      <p class="nota">Empresas e entidades, por serviços, obras, compras e subsídios.</p>
+    </div>
+  </div>
+
+  <p class="nota">
+    Fonte: <a href="https://dados.pbh.gov.br/dataset/despesas-orcamentarias" target="_blank" rel="noopener"
+      >dados abertos da Prefeitura</a
+    >, que não incluem a maior parte dos salários e das aposentadorias. Pagamentos a pessoas entram só no total do
+    dia.
+  </p>
+</details>

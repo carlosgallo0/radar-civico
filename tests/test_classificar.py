@@ -16,6 +16,8 @@ def noticia(
     ("dados", "esperado"),
     [
         (noticia("Câmara de BH aprova projeto"), "bh"),
+        (noticia("Belga renuncia", instancias=(), fonte="dw"), "mundo"),
+        (noticia("Alemanha e Brasil assinam acordo", instancias=(), fonte="dw"), "br"),
         (noticia("Chuva forte", url="https://jornal.example/chuva-em-bh"), "bh"),
         (noticia("Chuva forte", linha_fina="Temporal atinge Belo Horizonte"), "bh"),
         (noticia("Sessão aprova projeto", instancias=["bh"]), "bh"),
@@ -58,6 +60,44 @@ CULTURA = "https://www.em.com.br/cultura/2026/12/1-x.html"
         (noticia("Fiemg prevê alta", fonte="diario_do_comercio"), ("economia", "economia")),
         (noticia("Avante pede liminar", fonte="o_fator"), ("politica", "noticias")),
         (noticia("Dólar cai", fonte="brazil_journal"), ("economia", "economia")),
+        (noticia("Teatro abre inscrições", fonte="pbh_cultura"), ("cultura", "noticias")),
+        (
+            noticia("Bloco cancela desfile", url="https://x.example/carnaval/1"),
+            ("cultura", "noticias"),
+        ),
+        # No Nexo, o assunto está na linha fina.
+        (
+            noticia(
+                "Quais brigas o governo compra",
+                fonte="nexo",
+                linha_fina="Congresso avança em votações",
+            ),
+            ("politica", "noticias"),
+        ),
+        (
+            noticia(
+                "Uma história para além dos nomes",
+                fonte="nexo",
+                linha_fina="Em livro, pesquisadores revisitam a arte",
+            ),
+            ("cultura", "noticias"),
+        ),
+        (noticia("O que explica as mortes por calor", fonte="nexo"), ("economia", "outros")),
+        (noticia("Eleições e quilombismo", fonte="nexo_pp"), ("politica", "noticias")),
+        (noticia("Como garantir vagas nas escolas", fonte="nexo_pp"), ("economia", "educacao")),
+        (noticia("Audiência em Arinos", fonte="almg_noticias"), ("politica", "noticias")),
+        (noticia("Comissão debate ponte", fonte="camara_noticias"), ("politica", "noticias")),
+        (noticia("IPCA fica em 0,36%", fonte="ibge_noticias"), ("economia", "economia")),
+        (noticia("Sobremesa", fonte="rascunho"), ("cultura", "noticias")),
+        (noticia("Primeiro-ministro belga renuncia", fonte="dw"), ("politica", "noticias")),
+        (noticia("PIB de Minas cresce", fonte="fjp"), ("economia", "economia")),
+        (noticia("Governo revê benefícios", fonte="obs_mineracao"), ("economia", "ambiente")),
+        (noticia("O viaduto que mata quarteirões", fonte="caos_planejado"), ("economia", "obras")),
+        (noticia("Mortes no campo", fonte="reporter_brasil"), ("economia", "outros")),
+        (
+            noticia("Emicida é confirmado", url="https://bhaz.com.br/guia-bhaz/x"),
+            ("cultura", "noticias"),
+        ),
         # Só fala de mercado imobiliário, mesmo quando o título não diz.
         (noticia("A Accor vai testar", fonte="metro_quadrado"), ("economia", "obras")),
     ],
@@ -125,3 +165,12 @@ def test_temas_da_lei(ementa, esperado):
 )
 def test_etapa_da_obra(titulo, esperado):
     assert classificar.etapa_da_obra(titulo) == esperado
+
+
+def test_fonte_mundial_ignora_as_palavras_do_titulo():
+    n = noticia("Minas e Belo Horizonte no relatório", instancias=[], fonte="onu_news")
+    assert classificar.lugar(n) == "mundo"
+    assert classificar.eixo_e_tema(n) == ("politica", "onu")
+    assert classificar.idioma(n) == "pt"
+    assert classificar.idioma(noticia("Museum", fonte="art_newspaper")) == "en"
+    assert classificar.idioma(noticia("Outra")) == "pt"

@@ -2,41 +2,65 @@
 import MaisMenos from './MaisMenos.astro';
 import Faixa from './Faixa.astro';
 import Foto from './Foto.astro';
+import IconeEpico from './IconeEpico.astro';
 import { imagemDaNoticia } from '../lib/fotos';
-import { nomeDaFonte, quando, recolhidos, temas, type Eixo, type Noticia } from '../lib/dados';
+import {
+  epicos, grupoDa, gruposRecolhidos, idsDosEpicos, idsDosSubtemas, nomeDaFonte, nomeDoEpico,
+  posicaoDa, quando, recolhidos, temas, type Eixo, type Noticia,
+} from '../lib/dados';
 
 interface Props {
   noticias: Noticia[];
   eixo: Eixo;
   mostrar?: number;
+  /** Dentro de uma gaveta que já diz o que é, a lista dispensa o título. */
+  titulo?: boolean;
 }
-const { noticias, eixo, mostrar = 13 } = Astro.props;
+const { noticias, eixo, mostrar = 13, titulo = true } = Astro.props;
+// Na faixa de Economia, o épico (escolhido no chapéu) toma o lugar dos temas (docs/epicos/filtros.md).
+const comEpicos = eixo === 'economia' && epicos.length > 0;
 const id = `lista-${eixo}`;
 const doEixo = Object.entries(temas).filter(([t]) => noticias.some((n) => n.tema === t));
-const iniciais = new Set(
-  noticias.filter((n) => n.lugar === 'bh' && !recolhidos.includes(n.tema)).slice(0, mostrar),
-);
+const recolhidosDoEixo = gruposRecolhidos.filter((g) => noticias.some((n) => grupoDa(n) === g));
+const aparece = (n: Noticia) => (comEpicos ? grupoDa(n) === 'epico' : !recolhidos.includes(n.tema));
+const iniciais = new Set(noticias.filter((n) => n.lugar === 'bh' && aparece(n)).slice(0, mostrar));
 const primeira = [...iniciais][0];
 const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
 ---
 
 <div class="lista noticias" data-lista data-mostrar={mostrar} id={id}>
-  <h3>Notícias <span class="conta" data-conta={id}></span></h3>
-  <div class="botoes" role="group" aria-label="Tema das notícias" data-temas-de={eixo}>
-    <button type="button" data-tema-botao="" aria-pressed="true">Tudo</button>
-    {
-      doEixo.map(([t, nome]) => (
-        <button
-          type="button"
-          data-tema-botao={t}
-          data-recolhido={recolhidos.includes(t as never) ? '1' : undefined}
-          aria-pressed="false"
-        >
-          {nome} <b />
+  {titulo && <h3>Notícias <span class="conta" data-conta={id}></span></h3>}
+  {
+    comEpicos && (
+      <div class="botoes" role="group" aria-label="O que entra na lista" data-grupos-de={eixo}>
+        <button type="button" data-grupo-botao="" aria-pressed="true" title="As notícias que caem em algum épico">
+          Tudo <b />
         </button>
-      ))
-    }
-  </div>
+        {recolhidosDoEixo.map((g) => (
+          <button type="button" data-grupo-botao={`_${g}`} data-recolhido="1" aria-pressed="false">
+            {temas[g]} <b />
+          </button>
+        ))}
+      </div>
+    )
+  }
+  {
+    !comEpicos && (
+      <div class="botoes" role="group" aria-label="Tema das notícias" data-temas-de={eixo}>
+        <button type="button" data-tema-botao="" aria-pressed="true">Tudo</button>
+        {doEixo.map(([t, nome]) => (
+          <button
+            type="button"
+            data-tema-botao={t}
+            data-recolhido={recolhidos.includes(t as never) ? '1' : undefined}
+            aria-pressed="false"
+          >
+            {nome} <b />
+          </button>
+        ))}
+      </div>
+    )
+  }
   <ul>
     {
       noticias.map((n) => (
@@ -45,19 +69,29 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
           data-eixo={eixo}
           data-lugar={n.lugar}
           data-tema={n.tema}
+          data-epicos={idsDosEpicos(n)}
+          data-subtemas={idsDosSubtemas(n)}
+          data-grupo={comEpicos ? grupoDa(n) : undefined}
           data-fonte={n.fonte}
+          data-idioma={n.idioma}
           data-ms={Date.parse(n.data)}
+          data-n={posicaoDa(n)}
           class:list={[{ primeira: n === primeira }]}
           hidden={!iniciais.has(n)}
         >
           <Faixa imagem={imagens.get(n) ?? null} />
           {n === primeira && <Foto imagem={imagens.get(n) ?? null} />}
-          <a href={n.url} target="_blank" rel="noopener">
+          <a href={n.url} target="_blank" rel="noopener" lang={n.idioma === 'pt' ? undefined : n.idioma}>
             {n.titulo}
           </a>
           {n.linha_fina && <p>{n.linha_fina}</p>}
           <small>
             <b>{nomeDaFonte(n.fonte)}</b> <time datetime={n.data}>{quando(n.data)}</time>
+            <span class="marcas-epico">
+              {(n.epicos ?? [])
+                .filter((e) => e.peso === 1)
+                .map((e) => <IconeEpico epico={e.epico} titulo={nomeDoEpico(e.epico)} />)}
+            </span>
           </small>
         </li>
       ))

@@ -11,8 +11,18 @@ def test_catalogo_valido():
         "agenda_bh", "cineart", "palacio_artes", "belas_artes", "cinema_minas",
         "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma",
         "cmbh", "camara_deputados", "senado",
-        "brazil_journal", "metro_quadrado", "pbh_obras", "pbh_noticias", "nobel", "inmet",
-        "siconfi",
+        "brazil_journal", "metro_quadrado", "pbh_obras", "pbh_noticias", "pbh_temas", "nobel",
+        "inmet", "trata_brasil", "abes",
+        "siconfi", "o_tempo", "nexo", "nexo_pp", "pbh_cultura",
+        "bhaz", "almg_noticias", "fjp", "obs_mineracao", "reporter_brasil", "agencia_publica",
+        "caos_planejado", "labcidade",
+        "camara_noticias", "senado_noticias", "the_conversation", "ibge_noticias",
+        "outras_palavras", "millenium", "rascunho", "arte_brasileiros", "scream_yell", "dw",
+        "bcb_sgs", "ibge_sidra",
+        "onu_news", "comissao_europeia", "casa_branca", "cgtn", "mercopress",
+        "art_newspaper", "unesco_patrimonio",
+        "emendas_pix",
+        "gasto_bh",
     }  # fmt: skip
 
 

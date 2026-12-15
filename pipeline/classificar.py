@@ -7,6 +7,24 @@ import re
 from typing import Any
 from urllib.parse import urlsplit
 
+# --- Mundo -------------------------------------------------------------------------------
+
+# Estas fontes só falam do mundo: eixo, tema e idioma já vêm decididos.
+MUNDIAIS = {
+    "onu_news": ("politica", "onu", "pt"),
+    "comissao_europeia": ("politica", "ue", "en"),
+    "casa_branca": ("politica", "eua", "en"),
+    "cgtn": ("politica", "china", "en"),
+    "mercopress": ("politica", "mercosul", "en"),
+    "art_newspaper": ("cultura", "artes", "en"),
+    "unesco_patrimonio": ("cultura", "patrimonio", "en"),
+}
+
+
+def idioma(noticia: dict[str, Any]) -> str:
+    return MUNDIAIS.get(noticia["source_id"], ("", "", "pt"))[2]
+
+
 # --- Instância ---------------------------------------------------------------------------
 
 # BH e o entorno contam como uma coisa só.
@@ -46,7 +64,11 @@ def _fala_de_bh(texto: str) -> bool:
 
 def lugar(noticia: dict[str, Any]) -> str:
     """`bh`, `mg`, `br` ou `mundo`, pelo que a própria notícia diz; a fonte só desempata."""
+    if noticia["source_id"] in MUNDIAIS:
+        return "mundo"
     texto = f"{noticia['titulo']} {noticia['linha_fina'] or ''}"
+    if noticia["source_id"] == "dw" and not _BRASIL.search(texto):
+        return "mundo"
     url = noticia["url"].lower()
     if noticia["instancias"] == ["bh"] or _fala_de_bh(texto) or _BH_NA_URL.search(url):
         return "bh"
@@ -158,17 +180,60 @@ def _tema(titulo: str, padrao: str = "outros") -> str:
     return next((t for t, p in TEMAS.items() if p.search(titulo)), padrao)
 
 
+# Explicam ou investigam, em vez de dar a notícia do dia.
+ANALITICAS = {
+    "nexo", "reporter_brasil", "agencia_publica",
+    "the_conversation", "outras_palavras", "millenium",
+}  # fmt: skip
+CULTURAIS = {"rascunho", "arte_brasileiros", "scream_yell"}
+# O mundo em português, que às vezes fala do Brasil.
+_BRASIL = re.compile(r"\bBrasil|\bbrasileir|\bLula\b|\bBolsonaro\b", re.IGNORECASE)
+
+
 def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
     """Um dos três eixos e, dentro dele, um tema. `ocorrencias` e `famosos` ficam recolhidos."""
     titulo, fonte, onde = noticia["titulo"], noticia["source_id"], secao(noticia["url"])
+    if fonte in MUNDIAIS:
+        eixo, tema, _ = MUNDIAIS[fonte]
+        return eixo, tema
     if fonte == "cmbh_noticias":
         return "politica", "camara"
     if fonte == "metro_quadrado":
         return "economia", "obras"
+    if fonte == "pbh_cultura":
+        return "cultura", "noticias"
+    if fonte in ("almg_noticias", "camara_noticias", "senado_noticias"):
+        return "politica", "noticias"
+    if fonte in CULTURAIS:
+        return "cultura", "noticias"
+    if fonte == "dw":
+        if _OCORRENCIA.search(titulo):
+            return "economia", "ocorrencias"
+        return ("cultura", "noticias") if _CULTURA.search(titulo) else ("politica", "noticias")
+    if fonte in ("fjp", "ibge_noticias"):
+        return "economia", _tema(titulo, "economia")
+    if fonte == "obs_mineracao":
+        return "economia", "ambiente"
+    if fonte in ("caos_planejado", "labcidade"):
+        return "economia", _tema(titulo, "obras")
+    if onde == "guia-bhaz":
+        return "cultura", "noticias"
+    if fonte in ANALITICAS:
+        # O título costuma ser uma pergunta: quem diz o assunto é a linha fina. E, como elas
+        # explicam em vez de noticiar, uma morte no título não é ocorrência.
+        assunto = f"{titulo} {noticia['linha_fina'] or ''}"
+        if _POLITICA.search(assunto):
+            return "politica", "noticias"
+        return ("cultura", "noticias") if _CULTURA.search(assunto) else ("economia", _tema(assunto))
+    if fonte == "nexo_pp":
+        tema = _tema(titulo)
+        return ("politica", "noticias") if tema == "outros" else ("economia", tema)
     if fonte == "brazil_journal":
         return "economia", _tema(titulo, "economia")
     if onde in _SECAO_POLITICA and fonte != "diario_do_comercio":
         return "politica", "noticias"
+    if onde == "carnaval":
+        return "cultura", "noticias"
     if onde == "cultura":
         da_cidade = lugar(noticia) == "bh"
         return "cultura", "noticias" if da_cidade or _OBRA.search(titulo) else "famosos"

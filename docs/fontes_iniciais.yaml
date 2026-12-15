@@ -9,7 +9,8 @@
 # ativo: true = a nuvem coleta esta fonte. Para pausar uma fonte, troque para false.
 # pago: true | false (preencher à mão)
 # intervalo_horas: pula a rodada se a última coleta boa for mais nova que isso (padrão: 5).
-# feeds, formato (rss | sitemap), secoes, max_dias_sem_novidade: usados pelo conector de notícias.
+# feeds, formato (rss | sitemap), secoes, max_dias_sem_novidade, pular_categorias e
+# pode_vir_vazio: usados pelo conector de notícias.
 
 fontes:
 
@@ -74,6 +75,34 @@ fontes:
     instancia: bh
     coleta: "RSS do tema Governo (10 últimas). Sem linha fina, pelo mesmo motivo. Cada tema tem o seu feed."
     feeds: [https://prefeitura.pbh.gov.br/taxonomy/term/27/feed]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 30
+    intervalo_horas: 5
+    cron: "a cada 6 horas"
+    onda: MVP
+    ativo: true
+
+  - id: pbh_temas
+    nome: Prefeitura de BH (serviços)
+    url: https://prefeitura.pbh.gov.br/noticias
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: bh
+    coleta: >-
+      RSS de nove temas da Prefeitura (10 últimas de cada), para os épicos com pouca notícia:
+      saúde, educação, meio ambiente, Defesa Civil, habitação, limpeza urbana, políticas sociais,
+      transporte e trânsito, emprego e renda. Entram como notícias, não no bloco do Executivo.
+      Sem linha fina, pelo mesmo motivo de pbh_obras. Ver docs/fontes_ideias.md (12/12/2026).
+    feeds:
+      - https://prefeitura.pbh.gov.br/taxonomy/term/14/feed    # saúde
+      - https://prefeitura.pbh.gov.br/taxonomy/term/15/feed    # educação
+      - https://prefeitura.pbh.gov.br/taxonomy/term/21/feed    # meio ambiente
+      - https://prefeitura.pbh.gov.br/taxonomy/term/191/feed   # Defesa Civil
+      - https://prefeitura.pbh.gov.br/taxonomy/term/194/feed   # habitação
+      - https://prefeitura.pbh.gov.br/taxonomy/term/193/feed   # limpeza urbana
+      - https://prefeitura.pbh.gov.br/taxonomy/term/22/feed    # políticas sociais
+      - https://prefeitura.pbh.gov.br/taxonomy/term/196/feed   # transporte e trânsito
+      - https://prefeitura.pbh.gov.br/taxonomy/term/192/feed   # emprego e renda
     sem_linha_fina: true
     max_dias_sem_novidade: 30
     intervalo_horas: 5
@@ -270,10 +299,358 @@ fontes:
     tipo: rss
     pilares: [politica, economia, cultura]
     instancia: [bh, mg]
-    coleta: "Descobrir o feed ou o sitemap de notícias."
+    coleta: "Sitemap de notícias (48 h). Sem linha fina. Só as seções abaixo: o resto é novela, futebol, loteria e alerta de tempo."
+    feeds: [https://www.otempo.com.br/sitemap-news.xml]
+    formato: sitemap
+    secoes: [cidades, politica, economia, educacao, carnaval, minas-sa]
     espectro: ""
+    cron: "17 */3 * * *"
     onda: MVP
-    verificar: true
+    ativo: true
+
+  # Os termos de uso não foram encontrados. O robots.txt diz que libera quem cita e linka a
+  # reportagem, e barra quem coleta o acervo para treinar IA: o Radar só faz a primeira coisa.
+  - id: nexo
+    nome: Nexo Jornal
+    url: https://www.nexojornal.com.br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: br
+    coleta: "RSS (20 últimas, uns 4 dias). Só título, linha fina, link e data."
+    feeds: [https://www.nexojornal.com.br/rss.xml]
+    max_dias_sem_novidade: 20   # recesso de fim de ano
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: nexo_pp
+    nome: Nexo Políticas Públicas
+    url: https://pp.nexojornal.com.br
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: br
+    coleta: "RSS (20 últimas, umas 3 semanas): pesquisa acadêmica sobre políticas públicas. Sem linha fina: o feed põe nela um pedaço do texto."
+    feeds: [https://pp.nexojornal.com.br/rss.xml]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 45   # recesso de fim de ano
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: bhaz
+    nome: BHAZ
+    url: https://bhaz.com.br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: [bh, mg]
+    coleta: "Sitemap de notícias (48 h). Sem linha fina: no RSS, ela é um pedaço do texto. Fora das seções abaixo há vida de famosos e apelos de família, com dados de gente comum."
+    feeds: [https://bhaz.com.br/sitemap-news.xml]
+    formato: sitemap
+    secoes: [noticias, guia-bhaz, colunas, seguranca-e-justica]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: almg_noticias
+    nome: Assembleia de MG (notícias)
+    url: https://www.almg.gov.br/comunicacao/noticias/
+    tipo: rss
+    pilares: [politica]
+    instancia: mg
+    coleta: "RSS: só as notícias de ontem e de hoje. No fim de semana e no recesso, pode vir vazio."
+    feeds: [https://www.almg.gov.br/rss]
+    pode_vir_vazio: true
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: fjp
+    nome: Fundação João Pinheiro
+    url: https://fjp.mg.gov.br
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: mg
+    coleta: "RSS (48 últimas): PIB, comércio exterior e estudos de Minas. Publica pouco, e quase nada em ano de eleição."
+    feeds: [https://fjp.mg.gov.br/feed/]
+    sem_linha_fina: true   # começa por "Belo Horizonte, 4 de dezembro" e jogaria tudo em BH
+    max_dias_sem_novidade: 150
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: obs_mineracao
+    nome: Observatório da Mineração
+    url: https://observatoriodamineracao.com.br
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: br
+    coleta: "RSS (10 últimas). Permite republicar, com crédito. Sem linha fina: o feed põe nela um pedaço do texto."
+    feeds: [https://observatoriodamineracao.com.br/feed/]
+    sem_linha_fina: true
+    pular_categorias: [English]
+    max_dias_sem_novidade: 45
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: trata_brasil
+    nome: Instituto Trata Brasil
+    url: https://tratabrasil.org.br
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: >-
+      RSS (10 últimas) de estudos e notícias sobre saneamento. Mantido por empresas do setor,
+      defende o investimento privado: entra junto da ABES, pelo equilíbrio. robots.txt libera; a
+      política do site não restringe links. Ligada em 13/12/2026 (docs/fontes_ideias.md).
+    feeds: [https://tratabrasil.org.br/feed/]
+    max_dias_sem_novidade: 45
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: abes
+    nome: ABES (Associação Brasileira de Engenharia Sanitária e Ambiental)
+    url: https://abes-dn.org.br
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: >-
+      RSS (10 últimas). Associação técnica do saneamento; contraponto à Trata Brasil. robots.txt
+      libera; o site não publica termos de uso. Sem linha fina: o feed põe nela um pedaço do texto.
+      Ligada em 13/12/2026 (docs/fontes_ideias.md).
+    feeds: [https://abes-dn.org.br/feed/]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 45
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: reporter_brasil
+    nome: Repórter Brasil
+    url: https://reporterbrasil.org.br
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: br
+    coleta: "RSS (10 últimas). Licença aberta. Trabalho, cadeias produtivas e direitos. Ficam de fora as versões em inglês e os anexos."
+    feeds: [https://reporterbrasil.org.br/feed/]
+    pular_categorias: [English, Anexos & Posicionamentos]
+    max_dias_sem_novidade: 30
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: agencia_publica
+    nome: Agência Pública
+    url: https://apublica.org
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: br
+    coleta: "RSS (10 últimas). Investigação. Permite republicar, com crédito."
+    feeds: [https://apublica.org/feed/]
+    max_dias_sem_novidade: 30
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  # Os dois olham a cidade de lados diferentes: o primeiro é liberal, o segundo, crítico ao mercado.
+  - id: caos_planejado
+    nome: Caos Planejado
+    url: https://caosplanejado.com
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: "RSS (10 últimas): urbanismo. Termos de uso não encontrados; o robots.txt permite."
+    feeds: [https://caosplanejado.com/feed/]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: labcidade
+    nome: LabCidade (USP)
+    url: https://www.labcidade.fau.usp.br
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: "RSS (10 últimas): moradia e direito à cidade. Sem linha fina: vem cortada. Ficam de fora as vagas de bolsista e as entrevistas a outros veículos."
+    feeds: [https://www.labcidade.fau.usp.br/feed/]
+    sem_linha_fina: true
+    pular_categorias: [Trabalhe Conosco, Na mídia]
+    max_dias_sem_novidade: 60
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  # Brasília explicada: as agências das duas casas do Congresso.
+  - id: camara_noticias
+    nome: Agência Câmara
+    url: https://www.camara.leg.br/noticias/
+    tipo: rss
+    pilares: [politica]
+    instancia: br
+    coleta: "RSS das últimas notícias. Pública."
+    feeds: [https://www.camara.leg.br/noticias/rss/ultimas-noticias]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: senado_noticias
+    nome: Agência Senado
+    url: https://www12.senado.leg.br/noticias/
+    tipo: rss
+    pilares: [politica]
+    instancia: br
+    coleta: "RSS de todas as notícias. Pública. Só as matérias: áudios e vídeos repetem o assunto delas."
+    feeds: [https://www12.senado.leg.br/noticias/feed/todasnoticias/RSS]
+    secoes: [noticias/materias]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  # Para entender: explicam em vez de noticiar.
+  - id: the_conversation
+    nome: The Conversation Brasil
+    url: https://theconversation.com/br
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: br
+    coleta: "Atom (50 últimas): pesquisadores escrevem. Os termos permitem republicar com crédito e link."
+    feeds: [https://theconversation.com/br/articles.atom]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: ibge_noticias
+    nome: Agência IBGE
+    url: https://agenciadenoticias.ibge.gov.br
+    tipo: rss
+    pilares: [economia]
+    instancia: br
+    coleta: "RSS (10 últimas): cada pesquisa nova. Pública. Sem linha fina: muitas vezes é o começo de uma tabela."
+    feeds: [https://agenciadenoticias.ibge.gov.br/agencia-rss]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  # Opinião, em pares, de lados diferentes (o espectro, quem preenche é o dono). Termos de uso
+  # não encontrados; o robots.txt permite.
+  - id: outras_palavras
+    nome: Outras Palavras
+    url: https://outraspalavras.net
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: br
+    coleta: "RSS (10 últimas): ensaios e análises."
+    feeds: [https://outraspalavras.net/feed/]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: cartacapital
+    nome: CartaCapital
+    url: https://www.cartacapital.com.br
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: br
+    coleta: "RSS (20 últimas). Pronta, mas desligada: entraria em par com a Gazeta do Povo, cujos termos proíbem robôs. Ligar quando o dono escolher outro par."
+    feeds: [https://www.cartacapital.com.br/feed/]
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: false
+
+  - id: millenium
+    nome: Instituto Millenium
+    url: https://www.institutomillenium.org.br
+    tipo: rss
+    pilares: [politica, economia]
+    instancia: br
+    coleta: "RSS (100 últimas): artigos de opinião liberal."
+    feeds: [https://www.institutomillenium.org.br/feed/]
+    max_dias_sem_novidade: 45
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  # Cultura do Brasil. Termos de uso não encontrados; o robots.txt permite.
+  - id: rascunho
+    nome: Rascunho
+    url: https://rascunho.com.br
+    tipo: rss
+    pilares: [cultura]
+    instancia: br
+    coleta: "RSS (10 últimas): livros, crônicas e prêmios literários."
+    feeds: [https://rascunho.com.br/feed/]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: arte_brasileiros
+    nome: Arte!Brasileiros
+    url: https://artebrasileiros.com.br
+    tipo: rss
+    pilares: [cultura]
+    instancia: br
+    coleta: "RSS (10 últimas): artes visuais."
+    feeds: [https://artebrasileiros.com.br/feed/]
+    max_dias_sem_novidade: 60
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
+
+  - id: scream_yell
+    nome: Scream & Yell
+    url: https://screamyell.com.br/site/
+    tipo: rss
+    pilares: [cultura]
+    instancia: br
+    coleta: "RSS (10 últimas): música, discos e shows."
+    feeds: [https://screamyell.com.br/site/feed/]
+    max_dias_sem_novidade: 30
+    intervalo_horas: 20
+    espectro: ""
+    cron: "uma vez por dia"
+    onda: MVP
+    ativo: true
 
   - id: itatiaia
     nome: Itatiaia
@@ -281,10 +658,9 @@ fontes:
     tipo: rss
     pilares: [politica, economia, cultura]
     instancia: [bh, mg]
-    coleta: "Descobrir o feed ou o sitemap de notícias."
+    coleta: "Sem caminho por ora: não há RSS, e o sitemap de notícias leva a um endereço (admin.itatiaia.com.br) que o robots.txt fecha."
     espectro: ""
     onda: MVP
-    verificar: true
 
   - id: hoje_em_dia
     nome: Hoje em Dia
@@ -292,10 +668,9 @@ fontes:
     tipo: rss
     pilares: [politica, economia, cultura]
     instancia: [bh, mg]
-    coleta: "Testar https://www.hojeemdia.com.br/feedrss/hojeemdia_index.xml (índice citado no robots.txt)."
+    coleta: "Sem caminho por ora: o índice citado no robots.txt (/feedrss/hojeemdia_index.xml) não existe mais."
     espectro: ""
     onda: MVP
-    verificar: true
 
   - id: metropoles_mg
     nome: Metrópoles MG
@@ -303,10 +678,9 @@ fontes:
     tipo: rss
     pilares: [politica, economia, cultura]
     instancia: [bh, mg]
-    coleta: "Descobrir o feed ou o sitemap de notícias."
+    coleta: "Tem RSS (/minas-gerais/feed), mas os termos de uso proíbem robôs sem autorização: não usar."
     espectro: ""
     onda: MVP
-    verificar: true
 
   - id: agencia_brasil
     nome: Agência Brasil
@@ -319,6 +693,11 @@ fontes:
       - https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml
       - https://agenciabrasil.ebc.com.br/rss/politica/feed.xml
       - https://agenciabrasil.ebc.com.br/rss/economia/feed.xml
+      - https://agenciabrasil.ebc.com.br/rss/internacional/feed.xml
+      # Para os épicos com pouca notícia (Vida longa, Aprendizado e atenção, Clima): 12/12/2026.
+      - https://agenciabrasil.ebc.com.br/rss/saude/feed.xml
+      - https://agenciabrasil.ebc.com.br/rss/educacao/feed.xml
+      - https://agenciabrasil.ebc.com.br/rss/meio-ambiente/feed.xml
     cron: "17 */3 * * *"
     onda: MVP
     ativo: true
@@ -362,8 +741,11 @@ fontes:
     tipo: api
     pilares: [economia]
     instancia: [bh, rmbh]
-    coleta: "PIB dos municípios (anual), IPCA da RM de Belo Horizonte (mensal), população. BH = código 3106200."
+    coleta: "Inflação em 12 meses (Grande BH e Brasil; mensal) e desemprego (BH, Minas e Brasil; trimestral). Sem chave. Dá para somar: PIB dos municípios, população, aluguel. BH = código 3106200."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
     onda: MVP
+    ativo: true
 
   - id: cnpj_receita
     nome: CNPJ — dados abertos da Receita Federal
@@ -379,9 +761,12 @@ fontes:
     url: https://api.bcb.gov.br
     tipo: api
     pilares: [economia]
-    instancia: [mg, br]
-    coleta: "Séries de juros, crédito e inflação."
+    instancia: br
+    coleta: "Taxa Selic e dólar. Sem chave. Dá para somar: crédito, endividamento das famílias, prévia do PIB de Minas."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
     onda: V2
+    ativo: true
 
   - id: base_dos_dados
     nome: Base dos Dados
@@ -412,6 +797,30 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: emendas_pix
+    nome: Transferegov (emendas Pix)
+    url: https://www.gov.br/transferegov/pt-br
+    tipo: api
+    pilares: [politica]
+    instancia: [bh, mg, br]
+    coleta: "Emendas Pix do ano: quem mandou, quem recebeu, para quê e quanto já foi pago. Sem chave. Os dados bancários que a API traz não são pedidos."
+    cron: "uma vez por semana"
+    intervalo_horas: 160
+    onda: MVP
+    ativo: true
+
+  - id: gasto_bh
+    nome: Prefeitura de BH (despesas, dados abertos)
+    url: https://dados.pbh.gov.br/dataset/despesas-orcamentarias
+    tipo: api
+    pilares: [politica]
+    instancia: bh
+    coleta: "Pagamentos do ano, por dia e por empresa. Nomes de cidadãos são descartados na leitura. São uns 45 MB por leitura. Licença Creative Commons, com atribuição."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: inmet
     nome: INMET (previsão do tempo)
     url: https://portal.inmet.gov.br
@@ -420,6 +829,117 @@ fontes:
     instancia: bh
     coleta: "Previsão oficial para Belo Horizonte, hoje e os 4 dias seguintes: mínima, máxima e resumo. Sem chave."
     cron: "4 vezes por dia"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  # ---------------- MUNDO ----------------
+  # A tabela `source` não tem a instância mundo: o assunto e o idioma ficam em
+  # pipeline/classificar.py (MUNDIAIS). Nenhuma passa por IA: custo zero de tokens.
+  - id: dw
+    nome: DW Brasil
+    url: https://www.dw.com/pt-br/
+    tipo: rss
+    pilares: [politica, economia, cultura]
+    instancia: []
+    coleta: "RSS em português da emissora pública alemã. Os termos vetam reproduzir o texto inteiro; título e link podem. RFI (termos proíbem coleta automática) e BBC (termos proíbem tirar dados do feed) ficaram de fora."
+    feeds: [https://rss.dw.com/xml/rss-br-all]
+    espectro: ""
+    cron: "a cada 6 horas"
+    onda: MVP
+    ativo: true
+
+  - id: onu_news
+    nome: ONU News
+    url: https://news.un.org/pt/
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS em português da agência de notícias da ONU."
+    feeds: [https://news.un.org/feed/subscribe/pt/news/all/rss.xml]
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: comissao_europeia
+    nome: Comissão Europeia
+    url: https://ec.europa.eu/commission/presscorner/
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS da sala de imprensa, em inglês. Sem linha fina: o feed põe nela o texto inteiro. O RSS do Parlamento Europeu parou em 2023."
+    feeds: [https://ec.europa.eu/commission/presscorner/api/rss]
+    sem_linha_fina: true
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: casa_branca
+    nome: Casa Branca
+    url: https://www.whitehouse.gov/news/
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS oficial, em inglês: decretos, notas e leis sancionadas. É a voz do governo."
+    feeds: [https://www.whitehouse.gov/news/feed/]
+    sem_linha_fina: true
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: cgtn
+    nome: CGTN (China)
+    url: https://www.cgtn.com
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS de política, em inglês. É a TV estatal chinesa: a voz do governo."
+    feeds: [https://www.cgtn.com/subscribe/rss/section/politics.xml]
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: mercopress
+    nome: MercoPress
+    url: https://en.mercopress.com
+    tipo: rss
+    pilares: [politica]
+    instancia: []
+    coleta: "RSS da editoria Mercosul, em inglês. O site do Mercosul recusa leitura automática."
+    feeds: [https://en.mercopress.com/rss/mercosur]
+    max_dias_sem_novidade: 30
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: art_newspaper
+    nome: The Art Newspaper
+    url: https://www.theartnewspaper.com
+    tipo: rss
+    pilares: [cultura]
+    instancia: []
+    coleta: "RSS em inglês: artes visuais, museus e prêmios."
+    feeds: [https://www.theartnewspaper.com/rss.xml]
+    cron: "a cada 6 horas"
+    intervalo_horas: 5
+    onda: MVP
+    ativo: true
+
+  - id: unesco_patrimonio
+    nome: Unesco (Patrimônio Mundial)
+    url: https://whc.unesco.org
+    tipo: rss
+    pilares: [cultura]
+    instancia: []
+    coleta: "RSS em inglês do Centro do Patrimônio Mundial."
+    feeds: [https://whc.unesco.org/en/news/rss/]
+    max_dias_sem_novidade: 60
+    cron: "a cada 6 horas"
     intervalo_horas: 5
     onda: MVP
     ativo: true
@@ -560,14 +1080,18 @@ fontes:
     ativo: false   # o Substack recusa o servidor da nuvem, embora o robots.txt permita
 
   - id: pbh_cultura
-    nome: Secretaria Municipal de Cultura — notícias e agenda
-    url: https://prefeitura.pbh.gov.br/estrutura-de-governo/cultura/noticias
-    tipo: html
+    nome: Cultura na Prefeitura de BH
+    url: https://prefeitura.pbh.gov.br/noticias/cultura
+    tipo: rss
     pilares: [cultura, politica]
     instancia: bh
-    coleta: "Raspagem; inclui editais (LMIC, BH nas Telas, Descentra) e a programação dos teatros municipais."
-    cron: "0 11 * * *"
+    coleta: "RSS do tema Cultura (10 últimas): editais (LMIC, BH nas Telas, Descentra), Carnaval e teatros municipais. Sem linha fina, pelo mesmo motivo de pbh_obras."
+    feeds: [https://prefeitura.pbh.gov.br/taxonomy/term/31/feed]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 30
+    cron: "a cada 6 horas"
     onda: MVP
+    ativo: true
 
   - id: teatros
     nome: Programação de teatros e centros culturais

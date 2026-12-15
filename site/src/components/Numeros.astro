@@ -1,0 +1,37 @@
+---
+// Números da economia, cada um no seu lugar. O mundo ainda não tem.
+import { dia, radar, type Numero } from '../lib/dados';
+import { nome, tipos } from '../lib/numeros';
+
+const lugares = ['bh', 'mg', 'br'] as const;
+const numeros = radar.numeros ?? [];
+
+const quandoFoi = (n: Numero) => (/^\d{4}-\d\d-\d\d$/.test(n.referencia) ? dia(n.referencia) : n.referencia);
+---
+
+{
+  lugares.map((onde) => {
+    const daqui = numeros.filter((n) => n.lugar === onde);
+    return (
+      daqui.length > 0 && (
+        <dl class="numeros" data-onde={onde} hidden={onde !== 'bh'}>
+          {daqui.map((n) => (
+            <div>
+              <dt>{nome(n)}</dt>
+              <dd class="numero">{tipos[n.indicador].escrever(n.valor)}</dd>
+              <dd>
+                <small>
+                  {n.brasil !== null && `No Brasil: ${tipos[n.indicador].escrever(n.brasil)}. `}
+                  <a href={n.url} target="_blank" rel="noopener">
+                    {tipos[n.indicador].fonte}
+                  </a>
+                  , {quandoFoi(n)}
+                </small>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
+    );
+  })
+}

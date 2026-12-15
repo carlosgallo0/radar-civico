@@ -67,12 +67,17 @@ def ler_belas_artes(html: HTMLParser) -> Iterator[tuple[str, dict[str, Any]]]:
             classificacao = achado[1]
         elif re.search(r"\blivre\b", texto, re.I) and "Dur:" not in texto:
             classificacao = "L"
-        if titulo and (ficha := re.search(r"\(\d{4}\)\s*\|\s*(.+?)\s*-\s*Dur:", texto)):
+        if titulo and (ficha := re.search(r"\((\d{4})\)\s*\|\s*(.+?)\s*-\s*Dur:", texto)):
             # Os filmes não têm página própria: o endereço só precisa ser único.
             endereco = f"{BELAS_ARTES}?{urlencode({'filme': _slug(titulo)})}"
             yield (
                 endereco,
-                {"titulo": titulo, "genero": ficha[1], "classificacao": classificacao},
+                {
+                    "titulo": titulo,
+                    "genero": ficha[2],
+                    "classificacao": classificacao,
+                    "ano": int(ficha[1]),
+                },
             )
             titulo = None
 

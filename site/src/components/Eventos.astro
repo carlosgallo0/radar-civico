@@ -2,53 +2,88 @@
 import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
 import { imagemDoEvento } from '../lib/fotos';
-import { cartela, dia, horaCurta, nomeDaCategoria, type Evento } from '../lib/dados';
+import {
+  cartela, dia, diasPorExtenso, hoje, horaCurta, nomeDaCategoria, periodoDe, type Evento,
+} from '../lib/dados';
 
 interface Props {
   eventos: Evento[];
   id: string;
   mostrar: number;
+  /** A lista rola dentro da própria coluna. */
+  rolagem?: boolean;
+  /** Dizer o tipo de programa; dispensável onde só há um. */
+  tipo?: boolean;
+  /** Abrir cada manhã, tarde e noite com um rótulo; só onde a lista vai de dia em dia. */
+  agrupar?: boolean;
 }
-const { eventos, id, mostrar } = Astro.props;
+const { eventos, id, mostrar, rolagem = false, tipo = true, agrupar = false } = Astro.props;
 // Fim muito distante é o jeito da agenda dizer que é permanente.
+// Nas temporadas e nos ensaios, nem todo dia tem; nas exposições, quase sempre.
+const pedeConferir = (e: Evento) =>
+  e.secao === 'carnaval' || (e.secao === 'cartaz' && ['teatro', 'musica'].includes(e.categoria));
 const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
+/** Sai de cartaz nos próximos 7 dias: um selo no lugar do antigo bloco de últimos dias. */
+const emUmaSemana = new Date(Date.parse(`${hoje}T12:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
 ---
 
-<div class="lista agenda" data-lista data-rolagem data-mostrar={mostrar} id={id}>
+<!-- O Astro escreve data-rolagem="false": o atributo só pode existir quando vale. -->
+<div
+  class="lista agenda"
+  data-lista
+  data-rolagem={rolagem ? '' : undefined}
+  data-agrupar={agrupar ? '' : undefined}
+  data-mostrar={mostrar}
+  id={id}
+>
   <ul>
     {
       eventos.map((e, i) => {
-        const data = e.inicio ? cartela(e.inicio) : null;
-        // Em cartaz, a folhinha diz até quando vai.
-        const limite = !e.inicio && e.fim && e.fim < umAno ? cartela(e.fim) : null;
+        const comecou = !e.inicio || e.inicio < hoje || e.secao === 'cartaz';
+        const data = !comecou && e.inicio ? cartela(e.inicio) : null;
+        // Depois que começa, a folhinha diz até quando vai.
+        const limite = comecou && e.fim && e.fim < umAno ? cartela(e.fim) : null;
+        const dias = e.dias.length > 0 ? diasPorExtenso(e.dias) : comecou && pedeConferir(e) ? 'confira os dias' : '';
+        // Sem saber os dias, pintar todos no calendário enganaria.
+        const naoPinta = e.secao === 'cartaz' && e.dias.length === 0;
+        const temHora = (!comecou || e.dias.length > 0) && !!e.hora && !!periodoDe(e.hora);
         return (
           <li
             data-item="evento"
             data-categoria={e.categoria}
-            data-inicio={e.inicio ?? ''}
+            data-inicio={naoPinta ? '' : (e.inicio ?? '')}
             data-fim={e.fim ?? ''}
+            data-dias={e.dias.join('') || undefined}
             data-casa={e.casa ?? ''}
+            data-grupo={e.grupo}
             data-gratis={e.gratis ? '1' : undefined}
+            data-periodo={periodoDe(e.hora) ?? undefined}
+            data-hora={temHora ? e.hora : undefined}
             hidden={i >= mostrar}
           >
             <Faixa imagem={imagemDoEvento(e)} />
-            {data && (
-              <time class="cartela" datetime={e.inicio}>
-                <span>{data.semana}</span>
-                <b>{data.numero}</b>
-                <span>{data.mes}</span>
-              </time>
-            )}
-            {limite && (
-              <time class="cartela" datetime={e.fim}>
-                <span>até</span>
-                <b>{limite.numero}</b>
-                <span>{limite.mes}</span>
-              </time>
-            )}
-            {!data && !limite && (
-              <span class="cartela sem-data">{e.fim ? 'sem prazo' : 'data no site'}</span>
-            )}
+            <div class="bilhete">
+              {data && (
+                <time class="cartela" datetime={e.inicio}>
+                  <span>{data.semana}</span>
+                  <b>{data.numero}</b>
+                  <span>{data.mes}</span>
+                </time>
+              )}
+              {limite && (
+                <time class="cartela" datetime={e.fim}>
+                  <span>até</span>
+                  <b>{limite.numero}</b>
+                  <span>{limite.mes}</span>
+                </time>
+              )}
+              {!data && !limite && (
+                <span class="cartela sem-data">{e.fim ? 'sem prazo' : 'data no site'}</span>
+              )}
+              {temHora && <time class="hora">{horaCurta(e.hora!)}</time>}
+              {temHora && <span class="agora" data-agora hidden />}
+              {e.gratis && <span class="gratis">Grátis</span>}
+            </div>
             <div>
               <a href={e.url} target="_blank" rel="noopener">
                 {e.titulo}
@@ -59,14 +94,17 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
                 </p>
               )}
               <small>
-                {e.casa && <b>{e.casa}</b>}
-                {e.inicio && e.hora && <span>{horaCurta(e.hora)}</span>}
-                {e.inicio && e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
-                <span class="tipo">
-                  <i class="pinta" /> {nomeDaCategoria[e.categoria]}
-                </span>
-                {e.gratis && <span class="gratis">Grátis</span>}
+                {e.secao === 'cartaz' && e.fim && e.fim >= hoje && e.fim <= emUmaSemana && (
+                  <span class="ultimos-dias">últimos dias</span>
+                )}
+                {e.casa && e.casa !== e.titulo && <b>{e.casa}</b>}
+                {dias && <span>{dias}</span>}
+                {data && e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
+                {tipo && (
+                  <span class="tipo">{nomeDaCategoria[e.categoria]}</span>
+                )}
               </small>
+              {e.descricao && <p class="descricao">{e.descricao}</p>}
             </div>
           </li>
         );

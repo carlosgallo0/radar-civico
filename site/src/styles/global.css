@@ -42,6 +42,13 @@
   /* O que fica preso no alto da tela. */
   --fixo: calc(var(--topo) + var(--barra));
   --tira: 76px;
+  /* As cores dos épicos: tons longe dos das faixas (magenta, azul royal, amarelo) para não parecer
+     que um épico é de uma faixa só; ele atravessa as três. */
+  --epico-direito_a_cidade: light-dark(#2e8540, #5fbf73);
+  --epico-saneamento_clima: light-dark(#0b84a5, #4fc0e0);
+  --epico-ia_trabalho: light-dark(#cf3b26, #f0735e);
+  --epico-orcamento_gestao: light-dark(#7b3fb8, #b28be6);
+  --epico-redes_humanas: light-dark(#e47a12, #f4a24e);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -201,19 +208,30 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.aparencia {
+/* Os botões de ícone do topo: o avião de papel e o claro e escuro. */
+.icone {
   flex: none;
   width: 44px;
-  margin-left: 6px;
-  margin-right: -12px;
   padding: 0;
   border: 0;
   opacity: 0.75;
 }
-.aparencia:hover {
+.icone:hover {
   opacity: 1;
 }
-.aparencia svg {
+.sugerir {
+  margin-left: 6px;
+}
+.sugerir:hover svg {
+  translate: 2px -2px;
+}
+.sugerir svg {
+  transition: translate 0.2s;
+}
+.aparencia {
+  margin-right: -12px;
+}
+.icone svg {
   display: block;
   width: 20px;
   height: 20px;
@@ -261,7 +279,6 @@ a {
   height: 100%;
   transform: translateY(101%);
   visibility: hidden;
-  will-change: transform;
   transition:
     transform 0.28s cubic-bezier(0.5, 0, 0.85, 0.5),
     visibility 0s 0.28s;
@@ -269,6 +286,7 @@ a {
 .serra.de-pe svg {
   transform: none;
   visibility: visible;
+  will-change: transform; /* só no que está à vista: são muitos relevos */
   transition:
     transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(0.22s + var(--espera)),
     visibility 0s 0.22s;
@@ -315,9 +333,104 @@ a {
   visibility: visible;
   transition: opacity 0.3s;
 }
+/* Segredo: de noite, a lua do dia sobre a serra. Pequena, para quem repara. */
+.astro {
+  --tamanho: 32px;
+  position: absolute;
+  width: var(--tamanho);
+  height: var(--tamanho);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  translate: -50% 50%;
+  cursor: default;
+  animation: nascer-do-astro 2.4s ease-out both;
+}
+.astro[hidden] {
+  display: none;
+}
+/* O mesmo traço do sol e da lua do botão de claro e escuro. */
+.astro svg {
+  display: none;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.astro[data-astro='lua'] .de-noite,
+.astro[data-astro='sol'] .de-dia {
+  display: block;
+}
+/* Lua: fica parada logo acima da crista. Nova, é só um contorno apagado. */
+.astro[data-astro='lua'] {
+  z-index: 1;
+  left: 71%;
+  bottom: calc(56% + 16px);
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.4));
+}
+.astro.apagada {
+  opacity: 0.45;
+}
+.astro.apagada svg {
+  stroke-dasharray: 2 3;
+}
+/* Sol: anda da esquerda (leste) para a direita e sobe com a altura de verdade. Baixo, fica dourado e some atrás da serra. */
+.astro[data-astro='sol'] {
+  left: calc(6% + var(--x) * 88%);
+  bottom: calc(31% + var(--y) * 32%);
+  filter: drop-shadow(0 0 8px rgb(255 240 200 / 0.55));
+  transition:
+    left 1s,
+    bottom 1s;
+}
+.astro.baixo {
+  color: #ffd79a;
+  filter: drop-shadow(0 0 10px rgb(255 170 90 / 0.8));
+}
+@keyframes nascer-do-astro {
+  from {
+    opacity: 0;
+  }
+}
+/* O balão do céu: o que está acima da serra agora. */
+.balao-do-ceu {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 3px;
+  max-width: min(270px, calc(100% - 16px));
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgb(8 22 56 / 0.82);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 13.5px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.balao-do-ceu[hidden] {
+  display: none;
+}
+.balao-do-ceu strong {
+  font-weight: 600;
+}
+.balao-do-ceu span {
+  opacity: 0.85;
+}
 .capa-texto {
   position: relative;
   padding: clamp(8px, 2vh, 28px) max(3vw, 16px) 0;
+  /* O texto não tapa o sol para o mouse; só os links, a frase e a previsão recebem cliques. */
+  pointer-events: none;
+}
+.capa-texto a,
+.capa-texto .citacao,
+.previsao {
+  pointer-events: auto;
 }
 h1 {
   font-size: clamp(52px, 9vw, 128px);
@@ -333,6 +446,33 @@ h1 {
   margin-top: 10px;
   font: 500 clamp(22px, 2.6vw, 34px) / 1.15 var(--titulos);
   text-wrap: balance;
+}
+/* A frase da vez: muda a cada 12 horas. Discreta, embaixo do subtítulo. */
+.capa-texto .citacao {
+  max-width: 32em;
+  margin-top: 8px;
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-style: italic;
+  line-height: 1.35;
+  opacity: 0.85;
+  text-wrap: balance;
+}
+.citacao q {
+  quotes: '“' '”';
+}
+.citacao cite {
+  font-style: normal;
+  white-space: nowrap;
+}
+.citacao cite::before {
+  content: ' — ';
+}
+.citacao a {
+  color: inherit;
+  text-decoration: none;
+}
+.citacao a[href]:hover {
+  text-decoration: underline;
 }
 
 .previsao ul {
@@ -365,6 +505,14 @@ h1 {
   font-style: normal;
   opacity: 0.8;
 }
+/* De onde é a previsão, discreto, embaixo. */
+.previsao small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
 /* Com espaço, fica à direita do título. */
 @media (max-width: 1000px) {
   .capa {
@@ -389,6 +537,22 @@ h1 {
   }
   .previsao ul {
     align-items: end;
+  }
+}
+
+/* Tablet: o texto da capa ocupa a altura toda; a serra fica com altura fixa, no pé. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .capa {
+    min-height: 470px;
+  }
+  .serra {
+    height: 190px;
+  }
+  .astro[data-astro='lua'] {
+    bottom: 166px;
+  }
+  .astro[data-astro='sol'] {
+    bottom: calc(125px + var(--y) * 45px);
   }
 }
 
@@ -463,6 +627,21 @@ button:hover,
 summary:hover {
   border-color: currentColor;
 }
+.busca .so-portugues {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.busca .so-portugues input {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  width: auto;
+}
 .mais-filtros {
   position: relative;
 }
@@ -486,6 +665,226 @@ summary::-webkit-details-marker {
 .mais-filtros label {
   display: grid;
   gap: 6px;
+}
+
+/* Em alta: uma linha de assuntos, do mais citado ao menos -------------- */
+.em-alta {
+  /* As cores das lombadas: a linha sob cada assunto diz em que faixa ele está. */
+  --eixo-politica: light-dark(#c01562, #e0669b);
+  --eixo-economia: light-dark(#1d5bbf, #6f9de8);
+  --eixo-cultura: light-dark(#f5b820, #d79a12);
+  padding: clamp(22px, 3vw, 36px) max(3vw, 16px) 18px;
+  border-bottom: 1px solid var(--linha);
+}
+.em-alta-topo {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 32px;
+}
+.em-alta h2 {
+  font-size: 26px;
+}
+.abas {
+  display: flex;
+  gap: 18px;
+}
+.abas button {
+  min-height: 36px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 4px 0;
+  color: var(--fraca);
+  font-weight: 500;
+}
+.abas button:hover {
+  color: var(--tinta);
+}
+.abas [aria-pressed='true'] {
+  color: var(--tinta);
+  border-bottom-color: currentColor;
+}
+.em-alta .janela {
+  display: none;
+}
+.em-alta[data-janela='24h'] .janela[data-janela='24h'],
+.em-alta[data-janela='7d'] .janela[data-janela='7d'],
+.em-alta[data-janela='60d'] .janela[data-janela='60d'] {
+  display: block;
+}
+.em-alta ol {
+  display: flex;
+  align-items: flex-end;
+  gap: 0 clamp(14px, 2vw, 30px);
+  margin: 14px -8px 0;
+  /* Sobra no fim para o último assunto sair de baixo do esmaecido. */
+  padding: 4px 96px 10px 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  /* A barra de rolagem só aparece com o mouse em cima; transparente, não muda a altura ao surgir. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent);
+}
+.em-alta ol:hover {
+  scrollbar-color: color-mix(in oklab, var(--tinta) 35%, transparent) transparent;
+}
+/* Cada assunto traz o tamanho (--s) e o tom (--g) pela sua contagem. */
+.em-alta li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.em-alta li button {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-height: 0;
+  border: 0;
+  padding: 6px 8px 8px;
+  border-radius: 8px;
+  text-align: left;
+  font-weight: 400;
+  /* O degradê: a linha vai clareando do primeiro ao último. */
+  color: color-mix(in oklab, var(--tinta) calc(38% + var(--g) * 62%), var(--papel));
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.em-alta li button:hover {
+  background: color-mix(in oklab, var(--tinta) 6%, transparent);
+  color: var(--tinta);
+}
+.em-alta li [aria-pressed='true'],
+.em-alta li [aria-pressed='true']:hover {
+  background: var(--tinta);
+  color: var(--papel);
+}
+.em-alta .termo {
+  font: 500 calc(14px + 22px * var(--s)) / 1.05 var(--titulos);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.em-alta .vezes {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.em-alta .vezes b {
+  font-weight: 600;
+}
+.em-alta .vezes small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+/* Em que faixa estão as notícias do assunto, na proporção de cada uma. */
+.em-alta .faixa-do-assunto {
+  justify-self: stretch;
+  height: 3px;
+  margin-top: -2px;
+  border-radius: 2px;
+  opacity: calc(0.45 + var(--g) * 0.55);
+}
+.em-alta [aria-pressed='true'] .faixa-do-assunto {
+  opacity: 1;
+}
+.em-alta .na-faixa {
+  font-weight: 600;
+  text-decoration: underline 3px;
+  text-underline-offset: 4px;
+}
+.em-alta .politica-cor {
+  text-decoration-color: var(--eixo-politica);
+}
+.em-alta .economia-cor {
+  text-decoration-color: var(--eixo-economia);
+}
+.em-alta .cultura-cor {
+  text-decoration-color: var(--eixo-cultura);
+}
+/* O mapa de calor de cada assunto: um quadradinho por pedaço da janela. */
+.em-alta .calor {
+  display: flex;
+  gap: 2px;
+}
+.em-alta .calor i {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: color-mix(in oklab, currentColor calc(10% + var(--c) * 85%), transparent);
+}
+/* Como ler: um "?" que abre a explicação ao passar o mouse ou tocar. */
+.em-alta .ajuda {
+  align-self: center;
+}
+.em-alta .ajuda button {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  padding: 0;
+  color: var(--fraca);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+.em-alta .ajuda button:hover,
+.em-alta .ajuda button:focus-visible {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+.em-alta .ajuda-texto {
+  position: absolute;
+  /* Presa ao cabeçalho do Em alta, e não ao "?": assim não sai da tela no celular. */
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: min(420px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--papel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+  color: var(--fraca);
+  font-size: 13.5px;
+  line-height: 1.45;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+}
+.em-alta .ajuda:hover .ajuda-texto,
+.em-alta .ajuda:focus-within .ajuda-texto {
+  opacity: 1;
+  visibility: visible;
+}
+/* Com um assunto escolhido: quantas notícias ele tem no radar, e onde. */
+.em-alta .escolhido {
+  max-width: 88ch;
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.em-alta .escolhido button {
+  min-height: 0;
+  margin-left: 4px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Faixas ---------------------------------------------------------------- */
@@ -671,6 +1070,10 @@ input[type='checkbox'] {
   line-clamp: 2;
   overflow: hidden;
 }
+/* As notícias antigas vêm sem linha fina à vista, mas a busca a lê. */
+.lista li p.so-na-busca {
+  display: none;
+}
 .lista small {
   display: flex;
   flex-wrap: wrap;
@@ -825,6 +1228,10 @@ input[type='checkbox'] {
   object-position: calc(var(--corte, 0.5) * 100%) 30%;
   mix-blend-mode: multiply;
 }
+/* Os cartazes do TMDB chegam em cores. */
+:is(.filmes, .agenda) .faixa img {
+  filter: grayscale(1);
+}
 .faixa:not(:empty)::after {
   content: '';
   position: absolute;
@@ -846,16 +1253,24 @@ input[type='checkbox'] {
   min-height: 0;
   padding-left: 0;
 }
-/* Na agenda, a folhinha fica por cima da foto. */
 .agenda li[data-item] {
   min-height: 136px;
 }
-.agenda .cartela {
-  position: absolute;
-  z-index: 1;
-  top: 13px;
-  left: 0;
-  width: 48px;
+/* O texto do evento só cabe onde a coluna é larga. */
+.agenda {
+  container-type: inline-size;
+}
+@container (max-width: 480px) {
+  .agenda .descricao {
+    display: none;
+  }
+}
+@container (max-width: 360px) {
+  .agenda li[data-item] {
+    --foto: 84px;
+    --respiro: 10px;
+    gap: 10px;
+  }
 }
 .filmes li[data-item] {
   min-height: 136px;
@@ -885,13 +1300,17 @@ input[type='checkbox'] {
   }
 }
 .painel-temas {
-  margin: 28px 0 36px;
+  margin: 24px 0;
+  border-block: 1px solid var(--linha);
+}
+.painel-temas[open] {
+  padding-bottom: 16px;
 }
 .legenda {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: 14px;
+  margin: 4px 0 0;
   font:
     400 14px/1 'Instrument Sans',
     sans-serif;
@@ -1013,6 +1432,434 @@ i.lei {
 .resto > ul {
   margin-top: 0;
 }
+/* Um capítulo com pista: a frase fica embaixo do título, alinhada a ele. */
+.capitulo > summary:has(.pista-curta) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  padding-block: 14px;
+}
+.pista-curta {
+  flex: 1 0 100%;
+  padding-left: 18px;
+  color: var(--fraca);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.capitulo[open] > summary .pista-curta {
+  display: none;
+}
+.capitulos > .capitulo {
+  border-top: 1px solid var(--linha);
+}
+.capitulos > .capitulo[open] {
+  padding-bottom: 20px;
+}
+h5 {
+  font: 600 18px/1.15 var(--titulos);
+  margin: 0;
+}
+
+/* Gavetas da Política: do macro ao micro ---------------------------------
+   Fechada, a gaveta é uma linha com o nome e uma pista do que guarda (uma frase, um
+   medidor). Aberta, mostra os capítulos, que também abrem; dentro deles, gráficos e listas. */
+.gavetas {
+  display: grid;
+  gap: 12px;
+}
+/* A cor em degraus: quanto mais fundo na hierarquia, mais perto do papel. O fundo da faixa
+   é a cor do eixo; a gaveta fechada, um tom mais claro; aberta, mais claro ainda; os cartões
+   e os capítulos abertos, papel. */
+.gaveta {
+  --degrau-1: color-mix(in oklab, var(--campo) 78%, var(--papel));
+  /* Quem rola até uma gaveta a vê inteira, abaixo da barra fixa. */
+  scroll-margin-top: calc(var(--fixo) + 12px);
+  --degrau-2: color-mix(in oklab, var(--campo) 42%, var(--papel));
+  border-radius: 16px;
+  background: var(--degrau-1);
+  box-shadow: 0 1px 0 var(--linha);
+  transition: background-color 0.2s;
+}
+.gaveta[open] {
+  background: var(--degrau-2);
+}
+.gaveta > summary:hover {
+  background: color-mix(in oklab, var(--campo) 60%, var(--papel));
+}
+.gaveta[open] > summary:hover {
+  background: none;
+}
+.gaveta-miolo .capitulo[open]:not(.todas),
+.gaveta-miolo > .capitulos > .capitulo[open] {
+  margin-inline: -12px;
+  padding: 0 12px 20px;
+  border-radius: 12px;
+  background: var(--papel);
+}
+.gaveta > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 20px;
+  padding: 20px clamp(16px, 2.4vw, 28px);
+  border: 0;
+  border-radius: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .gaveta > summary {
+    grid-template-columns: minmax(180px, 15rem) minmax(0, 1fr) auto;
+    gap: 10px clamp(20px, 3vw, 40px);
+  }
+}
+.gaveta-cabeca {
+  display: block;
+}
+.gaveta-tipo {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--fraca);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gaveta h3 {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+.gaveta > summary:hover h3 {
+  color: var(--tom);
+}
+.gaveta-seta {
+  grid-column: -2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--tom);
+  border-radius: 50%;
+  color: var(--tom);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.gaveta-seta::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate 0.2s, margin 0.2s;
+}
+.gaveta[open] > summary .gaveta-seta::before {
+  rotate: 225deg;
+  margin-top: 4px;
+}
+.gaveta > summary:hover .gaveta-seta {
+  background: var(--tom);
+  color: var(--sobre-tom);
+}
+/* Em tela estreita, a pista desce para baixo do nome e ocupa a largura toda. */
+.pista {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .pista {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+.pista-lugar {
+  display: grid;
+  gap: 10px;
+}
+.pista-frase {
+  display: block;
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.pista-frase b {
+  color: var(--tom);
+  font-weight: 650;
+}
+.teaser {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-width: 70ch;
+  color: var(--fraca);
+  font-size: 15px;
+}
+.teaser .selo {
+  margin: 0 4px 0 0;
+  font-size: 12.5px;
+}
+.gaveta[open] .so-fechada,
+.gaveta:not([open]) .so-aberta,
+[data-filtrando] .so-aberta {
+  display: none;
+}
+/* Quanto do que a casa produziu muda regra, é homenagem ou rotina. */
+.proporcao {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  max-width: 520px;
+}
+.proporcao i,
+.legenda-pista i {
+  border-radius: 3px;
+}
+.legenda-pista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.legenda-pista i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 2px;
+}
+i.regra {
+  background: var(--tom);
+}
+i.homenagem {
+  background: var(--tom-claro);
+}
+i.rotina {
+  background: color-mix(in srgb, var(--tom) 22%, transparent);
+}
+/* Três medidores pequenos: quanto do previsto já foi, e a linha de quanto do ano passou. */
+.mini-medidores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 8px clamp(16px, 2.4vw, 32px);
+  max-width: 640px;
+}
+.mini {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.mini b {
+  font-variant-numeric: tabular-nums;
+}
+.mini .trilho {
+  height: 8px;
+}
+.mini .trilho u {
+  inset-block: -3px;
+}
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.fichas b {
+  color: var(--tinta);
+  font-weight: 600;
+}
+.fichas u {
+  display: inline-block;
+  height: 12px;
+  margin-right: 4px;
+  border-left: 2px dashed var(--tinta);
+  vertical-align: -1px;
+}
+.gaveta-miolo {
+  display: grid;
+  gap: 20px;
+  padding: 0 clamp(16px, 2.4vw, 28px) 24px;
+}
+.gaveta[open] > summary {
+  padding-bottom: 16px;
+}
+.gaveta-miolo > .leis > .botoes:first-child {
+  margin-top: 0;
+}
+/* Os assuntos da semana: três ou quatro cartões, abertos, com as manchetes de cada um. */
+.assuntos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 14px;
+}
+[data-filtrando] .assuntos {
+  display: none;
+}
+.assunto {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 12px;
+  border: 1px solid var(--linha);
+  border-top: 4px solid var(--tom);
+  border-radius: 12px;
+  background: var(--papel);
+}
+.assunto h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 22px;
+}
+.assunto h4 .icone-epico,
+.assunto h4 svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: -2px;
+}
+.por-epico .assunto h4 {
+  font-size: 20px;
+}
+
+/* Economia: os números da pista, lado a lado. */
+.numerinhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(20px, 3vw, 40px);
+}
+.numerinhos > span {
+  display: grid;
+}
+.numerinhos small {
+  color: var(--fraca);
+  font-size: 13px;
+}
+.numerinhos b {
+  font: 600 28px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Os programas para sair: até cinco, numa linha só quando cabe. */
+.assuntos.destaques {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+.programa {
+  border-top-color: var(--cor, var(--tom));
+}
+.programa-tipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.programa-tipo .selo {
+  margin: 0;
+  font-size: 12.5px;
+}
+.pilula {
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--cor) 14%, var(--papel));
+  color: color-mix(in srgb, var(--cor) 70%, var(--tinta));
+  font-size: 13px;
+  font-weight: 600;
+}
+.programa h4 {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.programa h4 a {
+  text-decoration: none;
+}
+.programa h4 a:hover {
+  color: var(--tom);
+  text-decoration: underline;
+}
+.programa small {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.programa small b {
+  color: var(--tinta);
+}
+.assunto h4 .conta {
+  font: 500 14px/1 'Instrument Sans', sans-serif;
+}
+.assunto ul {
+  flex: 1;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.assunto li {
+  padding: 9px 0;
+  border-top: 1px solid var(--linha);
+}
+.assunto li a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.32;
+  text-decoration: none;
+}
+.assunto li a:hover {
+  color: var(--tom);
+  text-decoration: underline;
+}
+.assunto small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 3px;
+  color: var(--fraca);
+  font-size: 13px;
+}
+.ver-assunto {
+  align-self: flex-start;
+  min-height: 36px;
+  margin-top: 6px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--tom);
+  font-weight: 600;
+}
+.ver-assunto::after {
+  content: ' →';
+}
+.ver-assunto:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.todas {
+  border-top: 1px solid var(--linha);
+}
+.todas .noticias {
+  margin-top: 4px;
+}
+.mais-votadas {
+  margin: 0;
+  color: var(--fraca);
+  font-size: 13.5px;
+}
+[data-filtrando] .mais-votadas {
+  display: none;
+}
+
 .premio .selo {
   margin: 14px 0 6px;
 }
@@ -1027,13 +1874,43 @@ i.lei {
   text-decoration: underline;
 }
 
+/* Painel de números ---------------------------------------------------- */
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 24px clamp(20px, 3vw, 40px);
+  margin: 0;
+}
+.numeros dt {
+  font-weight: 600;
+}
+.numeros dd {
+  margin: 4px 0 0;
+}
+.numeros .numero {
+  font: 600 40px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+.numeros small {
+  display: block;
+  font-size: 14px;
+  color: var(--fraca);
+}
+
 /* Contas públicas ------------------------------------------------------- */
+.contas > .ano + .duas,
 .contas > .duas + .duas {
   margin: clamp(28px, 3vw, 44px) 0 28px;
   row-gap: 36px;
 }
+.contas .ano p,
 .contas .duas p {
   margin: 4px 0 12px;
+}
+.medidores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  column-gap: clamp(20px, 3vw, 40px);
 }
 .contas .linha {
   display: grid;
@@ -1047,7 +1924,9 @@ i.lei {
   font-variant-numeric: tabular-nums;
 }
 .contas small,
-.contas .duas .nota {
+.contas .ano .nota,
+.contas .duas .nota,
+.contas > .nota {
   font-size: 14px;
   font-weight: 400;
   color: var(--fraca);
@@ -1088,8 +1967,15 @@ i.lei {
   border-left: 2px dashed var(--tinta);
   vertical-align: -2px;
 }
+.trilho u.limite,
+.nota u.limite {
+  border-left-style: solid;
+}
 .areas {
   --max: var(--com);
+}
+.origens {
+  margin-top: 28px;
 }
 .areas:has(.sem-divida:checked) {
   --max: var(--sem);
@@ -1183,16 +2069,25 @@ i.lei {
 .tipos button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  padding-inline: 14px;
+  border-radius: 999px;
   background: var(--cartao);
+}
+/* Pílulas: cor forte e ícone, nunca só a cor. */
+.tipos [data-categoria] {
+  border: 2px solid var(--cor);
+  background: color-mix(in srgb, var(--cor) 13%, var(--cartao));
+  color: color-mix(in srgb, var(--cor) 62%, var(--tinta));
+}
+.tipos [data-categoria]:hover {
+  border-color: var(--cor);
+  background: color-mix(in srgb, var(--cor) 24%, var(--cartao));
 }
 .tipos [data-categoria][aria-pressed='true'] {
   background: var(--cor);
   border-color: var(--cor);
   color: light-dark(#fff, #1b1505);
-}
-.tipos [aria-pressed='true'] .pinta {
-  background: currentColor;
 }
 .agenda-grade {
   display: grid;
@@ -1217,8 +2112,9 @@ i.lei {
   .feeds {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* Cada coluna rola sozinha. */
-  .feeds .lista ul {
+  /* Cada coluna rola sozinha, na agenda e no cinema. */
+  .feeds .lista ul,
+  .cinemas .lista ul {
     max-height: clamp(380px, calc(100vh - var(--fixo) - 140px), 760px);
     overflow-y: auto;
     padding-right: 12px;
@@ -1226,6 +2122,10 @@ i.lei {
     scrollbar-color: var(--tom) transparent;
     border-bottom: 1px solid var(--linha);
   }
+}
+/* O calendário fica preso só enquanto há agenda ao lado dele. */
+.agenda-margem {
+  align-self: stretch;
 }
 @media (min-width: 1240px) {
   .agenda-grade {
@@ -1299,7 +2199,12 @@ i.lei {
 }
 .calendario .pinta {
   width: 8px;
-  height: 8px;
+  height: 5px;
+  border-radius: 3px;
+}
+/* O tipo que mais aparece no dia ganha a marquinha mais larga. */
+.calendario .pinta.domina {
+  width: 18px;
 }
 .calendario-dias button:disabled {
   opacity: 0.35;
@@ -1326,17 +2231,30 @@ i.lei {
   display: flex;
   gap: 14px;
 }
-.cartela {
+/* Como um ingresso: a data em cima, a hora e o preço no canhoto. */
+.bilhete {
   flex: none;
-  width: 54px;
   align-self: flex-start;
-  padding: 5px 0 6px;
+  width: 54px;
+  overflow: hidden;
   border-radius: 8px;
   border-top: 6px solid var(--cor);
   background: var(--cartao);
   text-align: center;
   font-size: 13px;
   line-height: 1.15;
+}
+.cartela {
+  display: block;
+  padding: 5px 2px 6px;
+}
+.bilhete .hora {
+  display: block;
+  padding: 4px 0 5px;
+  border-top: 2px dashed var(--linha);
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
 }
 .sem-data {
   color: var(--fraca);
@@ -1350,10 +2268,59 @@ i.lei {
   font: 600 24px/1.05 var(--titulos);
   font-variant-numeric: tabular-nums;
 }
+/* Sai de cartaz nos próximos 7 dias. */
+.ultimos-dias {
+  color: light-dark(#b3261e, #ff8a80);
+  font-weight: 700;
+}
 .tipo {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor) 15%, transparent);
+  color: color-mix(in srgb, var(--cor) 62%, var(--tinta));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+}
+/* Manhã, tarde e noite: o primeiro evento de cada parte do dia leva o rótulo. */
+.agenda li[data-rotulo] {
+  --rotulo: 30px;
+  min-height: calc(136px + var(--rotulo));
+  padding-top: calc(13px + var(--rotulo));
+}
+.agenda li[data-rotulo] .faixa {
+  top: calc(13px + var(--rotulo));
+}
+.agenda li[data-rotulo]::before {
+  content: attr(data-rotulo);
+  position: absolute;
+  left: 0;
+  top: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fraca);
+}
+/* O que já começou hoje recua para o cinza; o que começa logo diz quanto falta. */
+.agenda li.comecou > .bilhete,
+.agenda li.comecou > .bilhete + div {
+  opacity: 0.5;
+}
+.bilhete .agora {
+  display: block;
+  padding: 2px 0 4px;
+  color: var(--fraca);
+  font-size: 11px;
+  font-weight: 600;
+}
+.bilhete .agora.perto {
+  background: color-mix(in srgb, var(--cor) 18%, transparent);
+  color: var(--tinta);
 }
 .atencao {
   margin: 4px 0 2px;
@@ -1365,60 +2332,443 @@ i.lei {
 .atencao b {
   color: light-dark(#b3261e, #ff8a80);
 }
-.lista small .gratis {
-  padding: 0 8px;
-  border-radius: 99px;
+.bilhete .gratis {
+  display: block;
+  padding: 3px 0 4px;
   background: var(--tom);
   color: var(--sobre-tom);
   font-weight: 600;
 }
-/* Duas colunas; se um dos lados some com o filtro, o outro ocupa tudo. */
+/* O filtro que mais importa é o primeiro da linha, em amarelo. */
+.botoes .so-gratis {
+  flex: none;
+  position: relative;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--lombo);
+  color: var(--sobre-lombo);
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.so-gratis input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.so-gratis span {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.so-gratis:hover {
+  background: light-dark(#ffc83a, #eab02a);
+}
+.so-gratis:has(:checked) {
+  box-shadow: inset 0 0 0 2px light-dark(var(--sobre-lombo), #fff);
+}
+.so-gratis:has(:checked)::before {
+  content: '✓' / '';
+}
+.so-gratis:has(:focus-visible) {
+  outline: 3px solid var(--tom);
+  outline-offset: 3px;
+}
+.casas {
+  margin-top: 10px;
+  padding-left: 14px;
+  border-left: 4px solid var(--tom);
+}
+.casas button {
+  min-height: 38px;
+  padding-block: 4px;
+  background: var(--cartao);
+  font-weight: 500;
+}
+/* No celular, cada linha de botões corre para o lado em vez de empilhar. */
+@media (max-width: 760px) {
+  .corrida {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -16px;
+    padding: 4px 16px;
+  }
+  .corrida button {
+    flex: none;
+  }
+  .casas {
+    border-left: 0;
+  }
+}
+.grupos {
+  grid-column: 1 / -1;
+}
+.grupos .resto:last-child {
+  border-bottom: 1px solid var(--linha);
+}
+.grupos summary {
+  min-height: 56px;
+}
+.feeds .grupos .lista {
+  margin-bottom: 16px;
+}
+.feeds .grupos .lista ul {
+  max-height: none;
+  border: 0;
+}
 @media (min-width: 900px) {
-  .cinemas {
+  .grupos .lista ul {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+}
+.cinemas {
+  padding-top: clamp(20px, 2.5vw, 32px);
+  border-top: 3px solid var(--tom);
+}
+.cinemas h3 {
+  font-size: 32px;
+  margin-bottom: 20px;
+}
+.salas {
+  display: grid;
+  gap: 28px;
+}
+/* Ao lado do calendário, sem as listas da agenda. */
+.agenda-grade:has(.feeds[hidden]) .cinemas {
+  padding-top: 0;
+  border-top: 0;
+}
+@media (min-width: 1240px) {
+  .cinemas {
+    grid-column: 1 / -1;
+  }
+  .agenda-grade:has(.feeds[hidden]) .cinemas {
+    grid-column: 2;
+  }
+}
+/* Colunas iguais; se uma some com o filtro, as outras ocupam tudo. */
+@media (min-width: 900px) {
+  .salas {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     gap: clamp(28px, 4vw, 56px);
     align-items: start;
   }
 }
+/* Espremido ao lado do calendário, o cinema põe as sessões em cima e os filmes embaixo. */
 @media (min-width: 1240px) {
-  .filmes ul {
-    display: grid;
+  .agenda-grade:has(.feeds[hidden]) .salas {
+    grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
+    > :has(#lista-sessoes) {
+      grid-column: 1 / -1;
+    }
+    #lista-sessoes ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 40px;
+    }
   }
 }
 
-/* Rodapé ---------------------------------------------------------------- */
+/* Sugestões: a caixa que o avião de papel abre ----------------------------- */
+.sugestao {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+.sugestao::backdrop {
+  background: rgb(11 22 48 / 0.55);
+}
+.sugestao form {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+.sugestao-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sugestao h2 {
+  font-size: 28px;
+}
+.sugestao .sub {
+  margin: -8px 0 0;
+}
+.sugestao label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sugestao label span {
+  color: var(--fraca);
+  font-size: 13px;
+  font-weight: 400;
+}
+.sugestao textarea,
+.sugestao input {
+  flex-basis: 100%;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+.sugestao textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+.sugestao textarea::placeholder {
+  color: var(--fraca);
+  opacity: 0.7;
+}
+.sugestao .marcar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sugestao .marcar legend {
+  float: left;
+  width: 82px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sugestao .marcar label {
+  align-items: center;
+  font-weight: 400;
+}
+.sugestao .marcar input {
+  flex-basis: auto;
+  width: auto;
+  margin: 0;
+}
+.sugestao .lgpd {
+  margin: -4px 0 0;
+  color: var(--fraca);
+  font-size: 13px;
+}
+.sugestao textarea:focus,
+.sugestao input:focus {
+  border-color: var(--tom);
+}
+.sugestao .campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.sugestao .mel {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.sugestao-pe {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sugestao .aviso {
+  margin: 0;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.sugestao .aviso[data-tipo='erro'] {
+  color: light-dark(#b3261e, #ff9a8f);
+}
+.sugestao .aviso[data-tipo='ok'] {
+  color: var(--tom);
+  font-weight: 600;
+}
+.sugestao .enviar {
+  flex: none;
+  margin-left: auto;
+  padding-inline: 22px;
+  border-color: var(--tom);
+  background: var(--tom);
+  color: var(--sobre-tom);
+}
+.sugestao .enviar:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.fechar {
+  flex: none;
+  width: 44px;
+  margin: -10px -12px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--fraca);
+}
+.fechar:hover {
+  color: var(--tinta);
+}
+.fechar svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Quem fez, com o cafezinho ------------------------------------------------ */
+.autoria {
+  padding: 32px 16px 28px;
+  text-align: center;
+}
+.autoria summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  border: 0;
+  border-radius: 999px;
+  color: var(--fraca);
+  font-weight: 500;
+}
+.autoria summary:hover {
+  color: var(--tinta);
+}
+.coracao {
+  color: light-dark(#c01562, #ff86b8);
+}
+.galinho {
+  display: inline-block;
+  font-size: 1.15em;
+  transition: rotate 0.2s;
+}
+.autoria summary:hover .galinho,
+.autoria [open] .galinho {
+  rotate: -14deg;
+}
+.cafezinho {
+  max-width: 440px;
+  margin: 8px auto 0;
+  padding: 16px 20px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+.cafezinho p {
+  margin: 0;
+}
+.cafezinho .chave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+
+/* Rodapé: duas linhas e o resto atrás de um "+" ---------------------------- */
 .rodape {
-  padding: clamp(32px, 4vw, 56px) max(3vw, 16px);
+  padding: 24px max(3vw, 16px);
   background: var(--azul);
   color: #fff;
+  font-size: 15px;
 }
 .rodape p {
   margin: 0 0 12px;
 }
-/* Os textos dividem a largura toda; abertos, créditos e fontes também. */
-.rodape .notas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
-  gap: 0 clamp(28px, 4vw, 64px);
+.rodape-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
 }
-.rodape details {
-  margin-top: 12px;
+.rodape .frescor {
+  margin: 0;
+  color: rgb(255 255 255 / 0.8);
 }
-.rodape summary {
+.rodape .frescor b {
+  color: #fff;
+  font-weight: 600;
+}
+.rodape .mais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: -10px;
+}
+.rodape .mais button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.rodape .mais button::after {
+  content: '+';
   display: inline-block;
-  border-color: rgb(255 255 255 / 0.4);
+  font-size: 1.15em;
+  font-weight: 400;
+  line-height: 1;
+  transition: rotate 0.2s;
 }
-.rodape details p {
-  margin-top: 12px;
+.rodape .mais button:hover,
+.rodape .mais [aria-expanded='true'] {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.12);
+}
+.rodape .mais [aria-expanded='true']::after {
+  rotate: 45deg;
+}
+.rodape .painel {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+  font-size: 14px;
+}
+.rodape .painel p {
+  max-width: 80ch;
+}
+.rodape .tmdb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.rodape .tmdb span {
+  flex: 1 1 300px;
 }
 .rodape ul {
-  columns: 320px;
-  margin: 12px 0 0;
+  columns: 300px;
+  margin: 0;
   padding-left: 20px;
+}
+@media (max-width: 760px) {
+  .rodape .mais {
+    margin-inline: -10px;
+  }
 }
 
 @media (max-width: 1080px) {
@@ -1447,8 +2797,14 @@ i.lei {
   .topo nav {
     flex: 0 1 auto;
   }
-  .aparencia {
+  .icone {
+    width: 36px;
     margin-inline: 0;
+  }
+  /* Quem encolhe é "Economia, espaço e vida", que quebra a linha; os outros não cortam o nome. */
+  .topo .menu,
+  .topo .menu > a {
+    min-width: min-content;
   }
   .marca {
     display: none;
@@ -1463,8 +2819,12 @@ i.lei {
   .caixa {
     display: none;
   }
+  /* A capa cresce com a frase; a serra mantém a altura e fica no pé. */
   .capa {
-    height: 400px;
+    height: 490px;
+  }
+  .capa-texto .citacao {
+    font-size: 14px;
   }
   .previsao ul {
     justify-content: space-between;
@@ -1473,11 +2833,23 @@ i.lei {
   .serra {
     width: 200%;
     left: -55%;
-    height: 50%;
+    height: 200px;
   }
-  /* O Brasil e as Américas aparecem de ponta a ponta. */
-  [data-relevo='br'],
-  [data-relevo='mundo'] {
+  /* No celular, o céu livre é só a faixa entre a previsão e a crista. */
+  .astro {
+    --tamanho: 28px;
+  }
+  .astro[data-astro='lua'] {
+    left: calc(92% - 14px);
+    bottom: 168px;
+  }
+  /* No celular o céu livre é estreito e o pico da serra fica no meio: o sol passa na frente dela. */
+  .astro[data-astro='sol'] {
+    z-index: 1;
+    bottom: calc(150px + var(--y) * 24px);
+  }
+  /* Os cortes de ponta a ponta aparecem inteiros. */
+  .serra.inteiro {
     width: 100%;
     left: 0;
   }
@@ -1510,6 +2882,24 @@ i.lei {
   }
   .busca input {
     flex-basis: 100%;
+  }
+  /* No celular o chapéu não fica preso, e os épicos rolam de lado numa linha só: tomariam a tela. */
+  .chapeu {
+    padding: 0 16px 12px;
+    border-bottom: 1px solid var(--linha);
+  }
+  .chapeu-linha {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chapeu .botoes.epicos {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  .chapeu .botoes.epicos > * {
+    flex: none;
   }
   .faixas {
     flex-direction: column;
@@ -1566,5 +2956,875 @@ i.lei {
   }
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Épicos: ícone, filtro e subtemas ------------------------------------------------------- */
+.icone-epico {
+  flex: none;
+  vertical-align: -3px;
+}
+.botoes.epicos button,
+.botoes.subtemas button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.botoes.subtemas {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 2px solid var(--tom);
+}
+.marcas-epico {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 6px;
+  color: var(--fraca);
+}
+.marcas-epico:empty {
+  display: none;
+}
+
+/* Cidades que resolvem: o repertório abaixo das notícias da Economia. */
+.casos {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 2px solid var(--linha);
+}
+.casos ul {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.casos li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+.casos li p {
+  margin: 0;
+}
+.casos .onde {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: var(--tom);
+  font-size: 14px;
+}
+.casos .onde span {
+  color: var(--fraca);
+}
+.casos .onde b {
+  color: var(--tom);
+}
+.casos .problema {
+  color: var(--fraca);
+  font-size: 15px;
+}
+.casos .problema span {
+  font-weight: 600;
+}
+.casos li a {
+  margin-top: auto;
+  font-size: 14px;
+  color: var(--tom);
+}
+
+/* A agenda da Cultura em três gavetas: Quando, Programas e Onde ---------------------------- */
+.parte-agenda .agenda-grade {
+  margin-top: 20px;
+}
+
+/* A casa escolhida em Onde aparece junto dos filtros. */
+.tipos .casa-escolhida {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: var(--tom);
+  border-color: var(--tom);
+  color: var(--sobre-tom);
+  font-weight: 500;
+}
+.tipos .casa-escolhida span:first-child {
+  opacity: 0.8;
+}
+
+/* Quando e a hora do dia moram no próprio calendário. */
+.segmentos {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--campo);
+}
+.segmentos button,
+.turnos button {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.miolo .segmentos [aria-pressed='true'] {
+  background: var(--cartao);
+  color: var(--tinta);
+  box-shadow: 0 1px 3px #0000002e;
+}
+.turnos {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linha);
+}
+.turnos button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1.5px solid transparent;
+}
+.turnos button:hover,
+.segmentos button:hover {
+  background: var(--campo);
+}
+.miolo .turnos [aria-pressed='true'] {
+  background: transparent;
+  border-color: var(--tom);
+  color: var(--tinta);
+  font-weight: 700;
+}
+.agenda-lado .calendario {
+  grid-row: auto;
+}
+@media (min-width: 700px) and (max-width: 1239px) {
+  .agenda-lado {
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* Os próximos 7 dias em números: o calendário diz quando, isto diz quanto. */
+.semana {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--cartao);
+}
+.semana h4 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fraca);
+}
+.semana dl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.semana dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.semana dt {
+  font-size: 13px;
+  color: var(--fraca);
+}
+.semana dd {
+  margin: 0;
+  font: 600 26px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+.semana-barras {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.semana-barras .coluna {
+  position: relative;
+  display: block;
+  height: 64px;
+  border-radius: 4px;
+  background: var(--campo);
+  overflow: hidden;
+}
+.semana-barras .coluna::before,
+.semana-barras .coluna i {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 4px 4px 0 0;
+}
+.semana-barras .coluna::before {
+  height: calc(var(--n) * 100%);
+  background: color-mix(in srgb, var(--tom) 45%, var(--campo));
+}
+.semana-barras .coluna i {
+  height: calc(var(--g) * 100%);
+  background: var(--tom);
+}
+.semana-barras b {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.semana-barras small {
+  font-size: 12px;
+  color: var(--fraca);
+}
+.semana-barras .cheio small {
+  color: var(--tinta);
+  font-weight: 700;
+}
+.semana .legenda {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fraca);
+}
+.semana .legenda i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 2px;
+  background: var(--tom);
+  vertical-align: -1px;
+}
+
+/* Programas: o cinema e as temporadas, gavetas dentro da gaveta. */
+.parte-agenda .gavetas {
+  margin-top: 4px;
+}
+.parte-agenda .gaveta {
+  background: var(--cartao);
+}
+.gaveta .cinemas {
+  padding-top: 0;
+  border-top: 0;
+}
+.gaveta .pista b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Onde: o mapa e as casas. O lugar deixa de ser filtro e vira destino. */
+.onde {
+  display: grid;
+  gap: 24px;
+  margin-top: 20px;
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .onde {
+    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.4fr);
+  }
+}
+.mapa-vaga {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 320px;
+  padding: 24px;
+  border: 2px dashed var(--linha);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--tom) 10%, transparent) 0 18%, transparent 19%),
+    radial-gradient(circle at 65% 60%, color-mix(in srgb, var(--tom) 8%, transparent) 0 14%, transparent 15%),
+    var(--cartao);
+  text-align: center;
+  color: var(--fraca);
+}
+.mapa-vaga > span {
+  font-size: 34px;
+}
+.mapa-vaga b {
+  color: var(--tinta);
+  font: 600 20px/1.2 var(--titulos);
+}
+.mapa-vaga p {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 14px;
+}
+@media (min-width: 1000px) {
+  .mapa-vaga {
+    position: sticky;
+    top: calc(var(--fixo) + 20px);
+    min-height: 460px;
+  }
+}
+.casas-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.casas-grade li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--cartao);
+}
+.casas-grade button {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.casas-grade button b {
+  font: 600 17px/1.2 var(--titulos);
+}
+.casas-grade button span {
+  font-size: 14px;
+  color: var(--fraca);
+}
+.casas-grade button:hover b {
+  color: var(--tom);
+  text-decoration: underline;
+}
+.miolo .casas-grade [aria-pressed='true'] {
+  background: none;
+  color: var(--tom);
+}
+.casas-grade li:has([aria-pressed='true']) {
+  box-shadow: inset 0 0 0 2px var(--tom);
+}
+.casas-grade small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 13px;
+  color: var(--fraca);
+}
+.casas-grade small a {
+  color: var(--tom);
+  font-weight: 600;
+}
+.casas-mais {
+  margin-top: 12px;
+}
+.casas-mais .botoes {
+  margin: 0 0 16px;
+}
+.casas-mais .botoes button {
+  min-height: 36px;
+  background: var(--cartao);
+  font-weight: 500;
+}
+.links-casas {
+  columns: 2 220px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.links-casas li {
+  padding: 4px 0;
+  break-inside: avoid;
+}
+
+/* Visões: por eixo ou por épico (docs/epicos/visual.md) ---------------------------------- */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* No fim da linha dos épicos, a troca de visão, como no Planner: o mesmo radar, arrumado de outro jeito.
+   Tem o desenho das instâncias, uma linha acima. */
+.visoes {
+  flex: none;
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+}
+.visoes button {
+  min-height: 32px;
+  padding: 2px 12px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 15px;
+  touch-action: manipulation;
+}
+.visoes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Colunas são os eixos; linhas, os épicos, que atravessam os eixos (a matriz). */
+.icone-visao {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.visoes [aria-pressed='true'] {
+  background: var(--tinta);
+  color: var(--papel);
+}
+/* O nome curto do eixo é só do topo do celular. */
+.nome-curto {
+  display: none;
+}
+.nav-epicos .menu > a {
+  gap: 8px;
+  padding-inline: 12px;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.nav-epicos .caixa {
+  width: 280px;
+  background: var(--papel);
+}
+.caixa-pergunta {
+  margin: 4px 12px 8px;
+  color: var(--fraca);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* O chapéu: os épicos, na barra fixa, embaixo das instâncias e da busca. */
+.chapeu {
+  flex-basis: 100%;
+}
+.chapeu .botoes {
+  margin-top: 0;
+}
+.chapeu .botoes.subtemas {
+  margin-top: 8px;
+}
+/* Os épicos e, logo depois, a troca de visão. */
+.chapeu-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+}
+/* Um pouco menores que os outros botões: estão na barra fixa. A borda de cima é a cor do épico. */
+.chapeu .botoes button {
+  min-height: 38px;
+  padding: 5px 12px;
+  border-top: 4px solid var(--cor-epico, var(--linha));
+  font-size: 15px;
+}
+.chapeu .botoes.subtemas button {
+  border-top-color: color-mix(in oklab, var(--cor-epico) 50%, var(--papel));
+}
+.chapeu [aria-pressed='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+}
+.chapeu .subtemas {
+  border-left-color: color-mix(in oklab, var(--cor-epico) 50%, var(--papel));
+}
+.chapeu .pergunta {
+  /* Depois dos subtemas, na mesma linha: a barra fixa não pode crescer demais. */
+  margin-left: 4px;
+  color: var(--fraca);
+  font-style: italic;
+}
+
+/* O assunto do Em alta, no fim da linha dos épicos: entra empurrado para o lado deles. */
+.chapeu .assunto-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 2px 8px 2px 12px;
+  border: 1px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.chapeu .assunto-etiqueta[hidden] {
+  display: none;
+}
+.assunto-etiqueta-x {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.assunto-etiqueta:hover .assunto-etiqueta-x {
+  opacity: 1;
+}
+.assunto-etiqueta.entrando {
+  animation: empurrada 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+@keyframes empurrada {
+  from {
+    opacity: 0;
+    translate: -40px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assunto-etiqueta.entrando {
+    animation: none;
+  }
+}
+
+/* No computador, a barra fixa espremida: duas linhas baixas, para sobrar tela para o radar. */
+@media (min-width: 761px) {
+  .barra {
+    gap: 6px 16px;
+    padding-block: 6px;
+  }
+  .instancias {
+    padding: 2px;
+  }
+  .instancias button {
+    min-height: 30px;
+    padding: 2px 14px;
+  }
+  .barra input[type='search'],
+  .barra select,
+  .barra summary,
+  .busca > button {
+    min-height: 34px;
+    padding: 4px 12px;
+  }
+  .chapeu-linha {
+    gap: 6px 12px;
+  }
+  .chapeu .botoes button {
+    min-height: 30px;
+    padding: 2px 10px;
+    border-top-width: 3px;
+    font-size: 14px;
+  }
+  .chapeu .botoes.subtemas {
+    margin-top: 6px;
+  }
+  .visoes {
+    padding: 2px;
+  }
+  .visoes button {
+    min-height: 26px;
+    font-size: 14px;
+  }
+}
+
+/* A visão por épicos: o mapa e o rio. */
+.visao-epicos {
+  min-height: calc(100dvh - var(--fixo));
+  padding: clamp(28px, 4vw, 56px) max(3vw, 16px) 72px;
+  scroll-margin-top: var(--fixo);
+}
+.visao-epicos h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.visao-epicos h2 .icone-epico {
+  width: 30px;
+  height: 30px;
+}
+.visao-epicos .sub {
+  max-width: 62ch;
+  color: var(--fraca);
+}
+.matriz-epicos {
+  width: 100%;
+  max-width: 980px;
+  margin-top: 24px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.matriz-epicos thead th {
+  padding: 8px;
+  color: var(--tom);
+  font: 600 16px/1.2 var(--titulos);
+  text-align: center;
+}
+.matriz-epicos thead th:first-child {
+  width: 34%;
+}
+.matriz-epicos tbody tr {
+  border-top: 1px solid var(--linha);
+}
+.matriz-epicos th[scope='row'] button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 88px;
+  border: 0;
+  text-align: left;
+  font-size: 17px;
+}
+.matriz-epicos th[scope='row'] button:hover span {
+  text-decoration: underline;
+}
+.matriz-epicos th[scope='row'] b {
+  margin-left: auto;
+  color: var(--fraca);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.matriz-epicos td button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 88px;
+  border: 0;
+  border-radius: 12px;
+}
+.matriz-epicos td button:hover:not(:disabled) {
+  background: var(--campo);
+}
+.matriz-epicos td button:disabled {
+  cursor: default;
+  color: var(--fraca);
+}
+.bolha {
+  --diametro: calc(var(--tamanho, 0) * 76px);
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--diametro);
+  height: var(--diametro);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lombo) 78%, transparent);
+  transition:
+    width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.matriz-epicos td b {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  color: var(--sobre-lombo);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--lombo) 70%, transparent);
+}
+.matriz-epicos td button:disabled b {
+  color: var(--fraca);
+  text-shadow: none;
+}
+
+/* O rio dos três fluxos: problemas, soluções e política se encontram na janela (Kingdon). */
+.rio {
+  --problemas: light-dark(#d9581a, #f08a4b);
+  --solucoes: light-dark(#00896e, #2fc4a2);
+  --politica: light-dark(#b30f59, #ff86b8);
+}
+.rio .pergunta {
+  margin: 8px 0 0;
+  font: italic 500 clamp(18px, 2.2vw, 24px) / 1.3 var(--titulos);
+}
+.rio-desenho {
+  display: block;
+  width: 100%;
+  max-width: 1000px;
+  margin-top: 20px;
+  overflow: visible;
+}
+.corrente.problemas {
+  --cor: var(--problemas);
+}
+.corrente.solucoes {
+  --cor: var(--solucoes);
+}
+.corrente.politica {
+  --cor: var(--politica);
+}
+.corrente path {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-width 0.4s;
+}
+.corrente .leito {
+  stroke: color-mix(in srgb, var(--cor) 22%, transparent);
+  stroke-width: calc(var(--largura, 4px) + 12px);
+}
+.corrente .agua {
+  stroke: var(--cor);
+  stroke-width: var(--largura, 4px);
+  stroke-dasharray: 18 12;
+  animation: correnteza 1.6s linear infinite;
+}
+@keyframes correnteza {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+.corrente text {
+  fill: var(--cor);
+  font: 600 18px var(--titulos);
+}
+.corrente a:hover text {
+  text-decoration: underline;
+}
+.janela {
+  fill: color-mix(in srgb, var(--tinta) 6%, var(--papel));
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.janela-rotulo {
+  fill: var(--fraca);
+  font: 600 13px var(--titulos);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.janela-nome {
+  fill: var(--tinta);
+  font: 600 22px var(--titulos);
+}
+.fluxos {
+  display: grid;
+  gap: 28px;
+  margin-top: 28px;
+}
+@media (min-width: 900px) {
+  .fluxos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.fluxo {
+  padding-top: 14px;
+  border-top: 6px solid var(--cor);
+  scroll-margin-top: calc(var(--fixo) + 12px);
+}
+.fluxo.problemas {
+  --cor: var(--problemas);
+}
+.fluxo.solucoes {
+  --cor: var(--solucoes);
+}
+.fluxo.politica {
+  --cor: var(--politica);
+}
+.fluxo h3 {
+  margin: 0;
+  color: var(--cor);
+}
+.fluxo h3 .conta {
+  color: var(--fraca);
+  font-weight: 400;
+}
+.fluxo .sub {
+  margin: 4px 0 8px;
+}
+.fluxo ol,
+.fluxo ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fluxo li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linha);
+}
+.fluxo li a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.fluxo li a:hover {
+  text-decoration: underline;
+}
+.fluxo li small {
+  color: var(--fraca);
+}
+.fluxo .mais-menos button {
+  margin-top: 12px;
+}
+.rio-voltar {
+  margin-top: 36px;
+}
+
+@media (max-width: 760px) {
+  .visoes {
+    margin-right: 4px;
+  }
+  .visoes button {
+    padding-inline: 7px;
+  }
+  .visoes span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* No topo do celular, "Economia, espaço e vida" vira "Espaço". */
+  .nome-longo {
+    display: none;
+  }
+  .nome-curto {
+    display: inline;
+  }
+  .rio-desenho .janela {
+    display: none;
+  }
+  .nav-epicos .menu > a {
+    padding-inline: 7px;
+  }
+  .nav-epicos .menu > a span {
+    display: none;
+  }
+  /* No celular o desenho fica pequeno: os nomes estão nas colunas, com as mesmas cores. */
+  .rio-desenho text {
+    display: none;
+  }
+  .matriz-epicos thead th {
+    font-size: 13px;
+  }
+  .matriz-epicos thead th:first-child {
+    width: 40%;
+  }
+  .matriz-epicos th[scope='row'] button {
+    gap: 6px;
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .matriz-epicos th[scope='row'] b {
+    display: none;
+  }
+  .bolha {
+    --diametro: calc(var(--tamanho, 0) * 56px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .corrente .agua {
+    animation: none;
   }
 }

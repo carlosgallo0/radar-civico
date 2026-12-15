@@ -2,7 +2,7 @@
 import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
 import { imagemDaLei } from '../lib/fotos';
-import { diaEAno, plural, radar, type Lei } from '../lib/dados';
+import { diaEAno, idsDosEpicos, idsDosSubtemas, plural, radar, type Lei } from '../lib/dados';
 
 const { leis } = radar;
 const naturezas = [
@@ -12,9 +12,9 @@ const naturezas = [
   { id: '', nome: 'Tudo', explica: 'Tudo o que a coleta trouxe.' },
 ];
 const lugares = [
-  { id: 'bh', titulo: 'O que a Câmara de BH aprova', pessoas: 'Vereadores' },
-  { id: 'mg', titulo: 'O que a Assembleia de Minas propõe e aprova', pessoas: 'Deputados' },
-  { id: 'br', titulo: 'O que o Congresso propõe e aprova', pessoas: 'Deputados e senadores' },
+  { id: 'bh', pessoas: 'Vereadores' },
+  { id: 'mg', pessoas: 'Deputados' },
+  { id: 'br', pessoas: 'Deputados e senadores' },
 ].map((l) => ({ ...l, autores: agruparAutores(l.id, l.pessoas) }));
 
 const temProjeto = (lugar: string) => leis.some((l) => l.lugar === lugar && l.especie === 'projeto');
@@ -73,15 +73,6 @@ const situacao = ({ casa, situacao }: Lei) =>
 ---
 
 <div class="leis" id="leis">
-  <h3>
-    {
-      lugares.map((l) => (
-        <span data-onde={l.id} hidden={l.id !== 'bh'}>
-          {l.titulo}
-        </span>
-      ))
-    }
-  </h3>
   {
     !temProjeto('bh') && (
       <p class="sub" data-onde="bh">
@@ -136,15 +127,16 @@ const situacao = ({ casa, situacao }: Lei) =>
   </div>
   <p class="sub" id="explica">{naturezas[0].explica}</p>
 
-  <div class="painel-temas">
-    <h4>
-      Sobre o que são
-      <span class="legenda">
-        <i class="projeto"></i> projeto <i class="lei"></i> lei ou decreto
-      </span>
-    </h4>
+  <details class="capitulo painel-temas">
+    <summary>
+      <h4>Sobre o que são</h4>
+      <span class="pista-curta" id="temas-pista"></span>
+    </summary>
+    <p class="legenda">
+      <i class="projeto"></i> projeto <i class="lei"></i> lei ou decreto
+    </p>
     <div id="temas"></div>
-  </div>
+  </details>
 
   <div class="duas iguais">
     {
@@ -167,6 +159,8 @@ const situacao = ({ casa, situacao }: Lei) =>
                 data-especie={l.especie === 'projeto' ? 'projeto' : 'lei'}
                 data-temas={l.temas.join('|')}
                 data-natureza={l.natureza}
+                data-epicos={idsDosEpicos(l)}
+                data-subtemas={idsDosSubtemas(l)}
                 data-lugar={l.lugar}
                 data-casa-legislativa={l.casa}
                 data-autores={l.autores.map((a) => a.nome).join('|')}

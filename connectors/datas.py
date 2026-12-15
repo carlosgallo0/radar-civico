@@ -41,6 +41,25 @@ def proximas_datas(
     return primeira, max(data for data, _ in achadas), horas[0] if horas else None
 
 
+_SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"]
+_DIA_DA_SEMANA = rf"({'|'.join(_SEMANA)})s?(?:[-\s]feiras?)?"
+_DE_A = re.compile(rf"{_DIA_DA_SEMANA}\s+(?:a|à|até)\s+{_DIA_DA_SEMANA}", re.IGNORECASE)
+# Com exceção ou com data, o texto quer dizer mais do que os dias da semana.
+_COMPLICADO = re.compile(r"\b(?:exceto|menos|fechad\w+|não)\b|\d/\d", re.IGNORECASE)
+
+
+def dias_da_semana(texto: str) -> list[int]:
+    """Os dias em "de quinta a segunda, às 20h", em ordem; domingo é 0. Na dúvida, nenhum."""
+    if _COMPLICADO.search(texto) or _DATA.search(texto):
+        return []
+    dias: set[int] = set()
+    for achado in _DE_A.finditer(texto):
+        primeiro, ultimo = (_SEMANA.index(nome.lower()) for nome in achado.groups())
+        dias |= {(primeiro + n) % 7 for n in range((ultimo - primeiro) % 7 + 1)}
+    soltos = re.findall(_DIA_DA_SEMANA, _DE_A.sub(" ", texto), re.IGNORECASE)
+    return sorted(dias | {_SEMANA.index(nome.lower()) for nome in soltos})
+
+
 def completar_data(dia: int, mes: int, ano: int | None, hoje: date) -> date | None:
     """Descobre o ano quando a fonte só diz o dia e o mês."""
     try:

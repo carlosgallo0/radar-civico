@@ -1,0 +1,75 @@
+---
+// Emendas Pix do ano. Mesmas peças de Contas.astro: barras que abrem, sem script.
+import Barras from './Barras.astro';
+import { dinheiro, porcento, radar, type Barra, type Emendas } from '../lib/dados';
+
+interface Props {
+  onde: keyof Emendas;
+}
+const { onde } = Astro.props;
+const { ano, total, pago, impedido, quem, destino, areas } = radar.emendas[onde]!;
+
+const lugar = { bh: 'para a Prefeitura', mg: 'para Minas', br: 'no Brasil' }[onde];
+const destinatario = { bh: 'a Prefeitura', mg: 'o governo e as cidades de Minas', br: 'estados e cidades' }[onde];
+const escala = (lista: Barra[]) => `--max:${Math.max(...lista.map((b) => b.valor))}`;
+const fatia = (pago / total) * 100;
+---
+
+<details class="capitulo contas">
+  <summary>
+    <h4>Emendas Pix {lugar}</h4>
+    <span class="pista-curta">
+      {dinheiro(total)} em {ano}{quem[0] && `; quem mais mandou: ${quem[0].nome}, com ${dinheiro(quem[0].valor)}`}.
+    </span>
+  </summary>
+
+  <div class="duas iguais">
+    <div>
+      <p class="numero">{dinheiro(total)}</p>
+      <p>
+        em {ano}. É dinheiro federal que deputados e senadores mandam direto para {destinatario}, sem convênio.
+      </p>
+      <div class="trilho" aria-hidden="true">
+        <i style={`width:${Math.min(100, fatia).toFixed(1)}%`}></i>
+      </div>
+      <p class="nota">
+        Já pagos: {dinheiro(pago)} ({porcento(fatia)}).
+        {impedido > 0 && ` Outros ${dinheiro(impedido)} foram impedidos e não entram na conta.`}
+      </p>
+      {
+        destino.length > 0 ? (
+          <div class="areas origens" style={escala(destino)}>
+            <h5>Quem recebeu</h5>
+            <Barras itens={destino} topo={5} />
+            {onde === 'mg' && <p class="nota">Só os 30 que mais receberam.</p>}
+          </div>
+        ) : (
+          <div class="areas origens" style={escala(areas)}>
+            <h5>Para quê</h5>
+            <Barras itens={areas} topo={5} />
+          </div>
+        )
+      }
+    </div>
+
+    <div>
+      <div class="areas" style={escala(quem)}>
+        <h5>Quem mandou</h5>
+        <Barras itens={quem} topo={5} />
+        {onde !== 'bh' && <p class="nota">Só os 30 maiores. Um senador tem cota maior que um deputado.</p>}
+      </div>
+      {
+        destino.length > 0 && (
+          <div class="areas origens" style={escala(areas)}>
+            <h5>Para quê</h5>
+            <Barras itens={areas} topo={5} />
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  <p class="nota">
+    Fonte: <a href="https://www.gov.br/transferegov/pt-br" target="_blank" rel="noopener">Transferegov</a>, do governo federal.
+  </p>
+</details>

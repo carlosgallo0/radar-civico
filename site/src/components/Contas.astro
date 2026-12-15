@@ -1,20 +1,19 @@
 ---
 // As contas de um governo. Tudo abre e fecha sem script: <details> e :has() no CSS.
+import Barras from './Barras.astro';
 import { dinheiro, porcento, radar, type Contas } from '../lib/dados';
 
 interface Props {
   onde: keyof Contas;
 }
 const { onde } = Astro.props;
-const { orcamento, areas, folha, divida } = radar.contas[onde]!;
+const { orcamento, origens, areas, folha, divida } = radar.contas[onde]!;
 
-const TOPO = 6;
 const governo = { bh: 'da Prefeitura', mg: 'do governo de Minas', br: 'do governo federal' }[onde];
 const uniao = onde === 'br';
 
 const maior = (lista: { valor: number }[]) => Math.max(...lista.map((a) => a.valor));
 const escala = `--com:${maior(areas)};--sem:${maior(areas.filter((a) => !a.divida))}`;
-const blocos = [areas.slice(0, TOPO), areas.slice(TOPO)].filter((b) => b.length > 0);
 
 const variacao = (agora: number, antes: number) => {
   const p = Math.round((agora / antes - 1) * 100);
@@ -43,12 +42,18 @@ const topoDosAnos = Math.max(folha.maximo, ...anos.map((a) => a.percentual)) * 1
 const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max(0, (parte / todo) * 100)).toFixed(1)}%`;
 ---
 
-<details class="capitulo contas" open>
-  <summary><h3>As contas {governo}</h3></summary>
+<details class="capitulo contas">
+  <summary>
+    <h4>As contas {governo}</h4>
+    <span class="pista-curta">
+      Arrecadou {dinheiro(receita)} até {orcamento.mes}; a folha está em {porcento(folha.percentual, 1)} da receita, e a
+      dívida soma {dinheiro(divida.bruta)}.
+    </span>
+  </summary>
 
-  <div class="duas iguais">
-    <div>
-      <h4>O ano de {orcamento.ano}, até {orcamento.mes}</h4>
+  <div class="ano">
+    <h5>O ano de {orcamento.ano}, até {orcamento.mes}</h5>
+    <div class="medidores">
       {
         orcamento.linhas.map((l) => (
           <div class="linha">
@@ -65,67 +70,48 @@ const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max
           </div>
         ))
       }
-      <p class="nota">
-        <u aria-hidden="true"></u> Quanto do ano passou: {porcento(orcamento.corrido * 100)}
-      </p>
-      {
-        vendeuMuito && (
-          <p class="nota">
-            A arrecadação inclui {dinheiro(orcamento.venda_de_bens)} de venda de bens, que não se repete todo ano.
-          </p>
-        )
-      }
-      {uniao && <p class="nota">Sem empréstimos, juros nem o pagamento da dívida.</p>}
     </div>
+    <p class="nota">
+      <u aria-hidden="true"></u> A linha tracejada mostra quanto do ano já passou: {porcento(orcamento.corrido * 100)}.
+    </p>
+    {
+      vendeuMuito && (
+        <p class="nota">
+          A arrecadação inclui {dinheiro(orcamento.venda_de_bens)} de venda de bens, que não se repete todo ano.
+        </p>
+      )
+    }
+    {uniao && <p class="nota">Sem empréstimos, juros nem o pagamento da dívida.</p>}
+  </div>
+
+  <div class="duas iguais">
+    {
+      origens && (
+        <div class="areas" style={`--max:${maior(origens.fontes)}`}>
+          <h5>De onde veio o dinheiro</h5>
+          <Barras itens={origens.fontes} />
+          {origens.icms && (
+            <p class="nota">
+              De cada R$ 100 em impostos e taxas, R$ {Math.round(origens.icms * 100)} vêm do ICMS, antes da parte
+              das cidades e da educação.
+            </p>
+          )}
+        </div>
+      )
+    }
 
     <div class="areas" style={escala}>
-      <h4>Para onde foi o dinheiro</h4>
+      <h5>Para onde foi o dinheiro</h5>
+      <Barras itens={areas} />
       <label>
         <input type="checkbox" class="sem-divida" /> Sem a dívida
       </label>
-      {
-        blocos.map((bloco, i) => {
-          const linhas = bloco.map((a) => {
-            const miolo = (
-              <Fragment>
-                <span>{a.nome}</span>
-                <b>{dinheiro(a.valor)}</b>
-                <i style={`--v:${a.valor}`} aria-hidden="true" />
-              </Fragment>
-            );
-            return a.partes.length > 0 ? (
-              <details class="resto" data-divida={a.divida ? '' : undefined}>
-                <summary class="linha">{miolo}</summary>
-                {a.partes.map((p) => (
-                  <div class="linha parte">
-                    <span>{p.nome}</span>
-                    <b>{dinheiro(p.valor)}</b>
-                    <i style={`--v:${p.valor}`} aria-hidden="true" />
-                  </div>
-                ))}
-              </details>
-            ) : (
-              <div class="linha sozinha" data-divida={a.divida ? '' : undefined}>
-                {miolo}
-              </div>
-            );
-          });
-          return i === 0 ? (
-            linhas
-          ) : (
-            <details class="resto mais-areas">
-              <summary>Ver mais ({bloco.length})</summary>
-              {linhas}
-            </details>
-          );
-        })
-      }
     </div>
   </div>
 
   <div class="duas iguais">
     <div>
-      <h4>Folha de pagamento</h4>
+      <h5>Folha de pagamento</h5>
       <p class="numero">{porcento(folha.percentual, 1)}</p>
       <p>
         da receita de um ano. São {dinheiro(folha.valor)} em 12 meses, até {folha.mes}; o limite é {
@@ -146,14 +132,14 @@ const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max
                   <span>{a.nome}</span>
                   <div class="trilho" aria-hidden="true">
                     <i style={largura(a.percentual, topoDosAnos)} />
-                    <u style={`left:${((folha.maximo / topoDosAnos) * 100).toFixed(1)}%`} />
+                    <u class="limite" style={`left:${((folha.maximo / topoDosAnos) * 100).toFixed(1)}%`} />
                   </div>
                   <b>{porcento(a.percentual, 1)}</b>
                 </Fragment>
               ))}
             </div>
             <p class="nota">
-              <u aria-hidden="true" /> Limite de hoje: {porcento(folha.maximo, 1)}
+              <u class="limite" aria-hidden="true" /> Limite de hoje: {porcento(folha.maximo, 1)}
             </p>
           </details>
         )
@@ -161,7 +147,7 @@ const largura = (parte: number, todo: number) => `width:${Math.min(100, Math.max
     </div>
 
     <div>
-      <h4>Dívida</h4>
+      <h5>Dívida</h5>
       <p class="numero">{dinheiro(divida.bruta)}</p>
       <p>
         {dinheiro(divida.por_habitante)} por habitante. Descontado o que há em caixa e a receber, são{' '}

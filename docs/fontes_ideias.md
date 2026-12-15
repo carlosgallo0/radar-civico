@@ -1,0 +1,77 @@
+# Ideias de fontes
+
+Testadas em 11/12/2026, com o leitor do projeto e respeitando o robots.txt. **O dono escolhe; o que for escolhido vai para `fontes_iniciais.yaml`.** "Pronta" quer dizer que o RSS respondeu: conectar é só cadastrar. O teste foi feito no computador; a nuvem pode ser recusada, como aconteceu com o Substack.
+
+## Para os épicos (12/12/2026)
+
+Levantamento para os subtemas com pouca notícia na [cobertura](epicos/cobertura.md): Saneamento, Moradia, Convivência, Vida longa e o épico Redes humanas. Cada feed foi lido uma vez com o leitor do projeto, e os títulos passaram pela marcação de épicos. A coluna "Cai em épico" diz quantos dos últimos itens ganharam épico pelo título.
+
+**Já ligadas** (são feeds novos de fontes que o dono já escolheu):
+
+| Fonte | Feeds | Cai em épico | Para quê |
+|---|---|---|---|
+| Agência Brasil | Saúde, Educação, Meio ambiente | 6, 7 e 6 de 10 | Vida longa, Aprendizado e atenção, Clima |
+| Prefeitura de BH (`pbh_temas`) | Saúde, Educação, Meio ambiente, Defesa Civil, Habitação, Limpeza urbana, Políticas sociais, Transporte e trânsito, Emprego e renda | 6 a 9 de 10 | Todos os épicos, em BH: Moradia (habitação), Saneamento (limpeza urbana), Clima (Defesa Civil) |
+
+**Recomendadas** (o dono escolhe):
+
+| Fonte | Cai em épico | Para quê | Observação |
+|---|---|---|---|
+| Instituto Trata Brasil | 10 de 10 | Saneamento | **Ligada em 13/12/2026**, junto da ABES. Mantido por empresas do setor: defende o investimento privado |
+| ABES | 9 de 10 | Saneamento | **Ligada em 13/12/2026**. Associação técnica de engenharia sanitária; sem termos de uso publicados |
+| Portal do Envelhecimento | 3 de 5 | Vida longa | Publica pouco; termos por ler |
+| Todos pela Educação | 10 de 10 | Aprendizado e atenção | Organização da sociedade civil com apoio empresarial. Termos por ler |
+| Porvir | 7 de 15 | Aprendizado e atenção | Inovação em educação. Termos por ler |
+| Habitat para a Humanidade Brasil | 6 de 10 | Moradia | ONG de moradia; publica pouco |
+| Observatório das Metrópoles | 4 de 10 | Moradia, Direito à cidade | Rede de pesquisa (INCT); bom para Referências |
+| Fiocruz (Agência) | 3 de 10 | Vida longa | Muita ciência sem épico |
+
+**Fracas pela marcação** (vocabulário de Amazônia e biodiversidade, não de cidade): ClimaInfo (2 de 12), ((o))eco (1 de 12), Projeto Colabora (1 de 10), GIFE (3 de 10), Lunetas (3 de 10). Servem melhor ao capítulo de Referências que à lista de notícias.
+
+**De fora:** Observatório do Clima (`robots.txt` fecha o feed); Instituto Pólis (recusa o robô, 403); MEC, Inep, ANA e Ministério das Cidades (sem RSS no gov.br); Cemaden (RSS parado em fevereiro de 2025); Mobilize Brasil (feed vazio); Movimento Nossa BH (último texto em agosto de 2026).
+
+**Dados que pedem um conector:**
+
+| Fonte | O que dá para mostrar | Esforço |
+|---|---|---|
+| INMET, avisos meteorológicos | Alerta de chuva, calor e vento valendo para BH, com grau de perigo. O RSS é nacional (77 avisos hoje): filtrar pela área | Baixo |
+| FJP, déficit habitacional | Déficit de BH e de Minas, por componente | Baixo, uma vez por ano |
+| Censo 2022 (IBGE) | Idosos por bairro, favelas e comunidades urbanas | Médio, uma vez |
+| Sinisa | Água, esgoto e perdas de BH e da RMBH | Médio, uma vez por ano |
+
+**Convivência** quase não aparece em notícia, e não há fonte que mude isso. O caminho é outro: estudos no capítulo de Referências (solidão, redes de vizinhança) e, mais adiante, as associações de bairro (V2, com o radar do bairro).
+
+## Prontas
+
+| Fonte | O que traz | Eixo e instância | Observação |
+|---|---|---|---|
+| Banco Central (notas) | Copom, crédito | Economia, Brasil | Público |
+| Defensoria Pública de MG | Direitos, mutirões | Política, Minas | Pública |
+| ArchDaily Brasil | Arquitetura | Cultura, Mundo | Termos por ler |
+| Projeto Colabora | Clima e desigualdade | Economia, Brasil | Termos por ler |
+| ((o))eco | Meio ambiente | Economia, Brasil | Termos por ler |
+| SouBH | Agenda e gastronomia | Cultura, BH | Medir os repetidos antes |
+| Tribuna de Minas | Juiz de Fora e Zona da Mata | Todos, Minas | Termos por ler |
+| Mises Brasil | Opinião liberal | Política e Economia, Brasil | Para equilibrar com os de baixo |
+| Le Monde Diplomatique Brasil | Opinião de esquerda | Política e Economia, Brasil | Para equilibrar com os de cima |
+| CartaCapital | Política nacional | Política, Brasil | Já cadastrada e desligada: o par dela, a Gazeta do Povo, ficou de fora |
+| Meio | Resumo do dia | Política, Brasil | Termos por ler |
+| Global Voices em português | O mundo por quem vive nele | Todos, Mundo | Termos por ler |
+
+## Dados, que pedem um conector
+
+| Fonte | O que dá para mostrar | Esforço |
+|---|---|---|
+| Dados abertos da Prefeitura | Alvarás, áreas de risco, arrecadação, ônibus | Médio: escolher os conjuntos |
+| IBGE (mais tabelas) | PIB e população de BH, aluguel no IPCA | Baixo |
+| Banco Central (mais séries) | Endividamento das famílias, prévia do PIB de Minas | Baixo |
+| Novo Caged | Emprego por cidade e setor | Médio |
+| TSE | Votos por zona de BH, dinheiro de campanha | Alto, uma vez |
+| Querido Diário | Diários do entorno (Contagem consta da lista) | Médio: conferir se está em dia |
+
+## De fora, e por quê
+
+- **Termos proíbem robôs:** Gazeta do Povo, RFI, BBC (proíbe tirar dados do feed), Metrópoles, NeoFeed, Quatro Cinco Um (`robots.txt` aberto não basta). Poder360 pede contrato para usar textos.
+- **`robots.txt` fecha:** STF, UFMG, CNN Brasil, InfoAmazonia, Itatiaia (o sitemap de notícias).
+- **Espera pedida longa demais:** Pesquisa Fapesp e Notícias de Mineração.
+- **Sem feed que funcione:** Hoje em Dia, TJMG, Ministério Público de MG, Tribunal de Contas de MG, Fiemg (parou em 2025).

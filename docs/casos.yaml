@@ -1,0 +1,238 @@
+# Cidades que resolvem: o repertório da faixa Economia, espaço e vida (docs/epicos/casos.md).
+#
+# Curadoria à mão. Cada caso tem um fato checável (quando começou) e um link para uma fonte
+# que conta a história; o resumo é nosso, nunca copiado. O épico e o subtema seguem
+# docs/taxonomia.yaml, e o teste confere.
+#
+# Campos: id, cidade, pais, quando (texto curto), titulo (a solução, em poucas palavras),
+# problema, solucao, epico, subtema (opcional), fonte (nome) e url.
+
+versao: 1
+
+casos:
+  - id: bh_seguranca_alimentar
+    cidade: Belo Horizonte
+    pais: Brasil
+    quando: desde 1993
+    titulo: Comida como direito
+    problema: Fome e comida cara nas periferias.
+    solucao: >-
+      A Prefeitura criou uma política de segurança alimentar baseada no direito à alimentação,
+      com restaurante popular, feiras e compra de pequenos produtores. Em 2009, ganhou o
+      Future Policy Award, do World Future Council.
+    epico: direito_a_cidade
+    fonte: World Future Council
+    url: https://www.futurepolicy.org/food-and-water/belo-horizontes-food-security-policy/
+
+  - id: medellin_metrocable
+    cidade: Medellín
+    pais: Colômbia
+    quando: desde 2004
+    titulo: Teleférico ligado ao metrô
+    problema: Bairros informais nos morros, a horas de distância do trabalho.
+    solucao: >-
+      Linhas de teleférico levam os moradores das encostas até as estações do metrô. A
+      primeira, de 2004, foi pensada para os bairros mais pobres e íngremes da cidade.
+    epico: direito_a_cidade
+    subtema: mobilidade
+    fonte: ReVista (Universidade Harvard)
+    url: https://revista.drclas.harvard.edu/medellins-low-carbon-metrocables
+
+  - id: curitiba_rit
+    cidade: Curitiba
+    pais: Brasil
+    quando: desde os anos 1970
+    titulo: Ônibus com cara de metrô
+    problema: Metrô caro demais para uma cidade que crescia rápido.
+    solucao: >-
+      Corredores exclusivos, estações-tubo e ônibus biarticulados formaram a Rede Integrada
+      de Transporte, uma das primeiras do tipo BRT, copiada depois por muitas cidades.
+    epico: direito_a_cidade
+    subtema: mobilidade
+    fonte: Wikipédia
+    url: https://pt.wikipedia.org/wiki/Rede_Integrada_de_Transporte
+
+  - id: barcelona_superilles
+    cidade: Barcelona
+    pais: Espanha
+    quando: desde 2016
+    titulo: Superquadras
+    problema: Ruas tomadas por carros, barulho e poluição.
+    solucao: >-
+      Quarteirões vizinhos viram uma "superilla": o trânsito de passagem fica de fora e as
+      ruas de dentro viram praça, com bancos, árvores e brinquedos. A primeira foi no
+      Poblenou, em 2016, e enfrentou resistência do comércio no começo.
+    epico: direito_a_cidade
+    subtema: mobilidade
+    fonte: Organização Mundial da Saúde
+    url: https://www.who.int/news-room/feature-stories/detail/barcelona-using-urban-design-to-improve-urban-health
+
+  - id: paris_15_minutos
+    cidade: Paris
+    pais: França
+    quando: desde 2020
+    titulo: Cidade de 15 minutos
+    problema: Longas viagens diárias para trabalhar, estudar e comprar.
+    solucao: >-
+      A ideia, do urbanista Carlos Moreno, é ter o que se usa no dia a dia a 15 minutos a pé
+      ou de bicicleta. A prefeita Anne Hidalgo a adotou como plano de governo em 2020.
+    epico: direito_a_cidade
+    subtema: moradia
+    fonte: Wikipédia
+    url: https://en.wikipedia.org/wiki/15-minute_city
+
+  - id: viena_gemeindebau
+    cidade: Viena
+    pais: Áustria
+    quando: desde os anos 1920
+    titulo: Moradia pública que dura um século
+    problema: Aluguel caro e cortiços.
+    solucao: >-
+      Há um século a cidade constrói e mantém conjuntos de moradia pública, os
+      "Gemeindebauten", alugados a preço controlado para famílias de renda variada.
+    epico: direito_a_cidade
+    subtema: moradia
+    fonte: Wikipédia
+    url: https://en.wikipedia.org/wiki/Gemeindebau
+
+  - id: seul_cheonggyecheon
+    cidade: Seul
+    pais: Coreia do Sul
+    quando: 2003 a 2005
+    titulo: Viaduto vira rio
+    problema: Um viaduto velho e perigoso sobre um rio canalizado no centro.
+    solucao: >-
+      A cidade demoliu o viaduto em 2003 e reabriu o rio Cheonggyecheon como parque linear
+      em 2005, com um espaço público muito visitado no meio do centro.
+    epico: saneamento_clima
+    subtema: clima
+    fonte: Development Asia (Banco Asiático de Desenvolvimento)
+    url: https://www.development.asia/case-study/revitalizing-city-reviving-stream
+
+  - id: singapura_newater
+    cidade: Singapura
+    pais: Singapura
+    quando: desde 2003
+    titulo: Esgoto que vira água
+    problema: Pouca água própria e dependência de vizinhos.
+    solucao: >-
+      O esgoto tratado passa por filtragem por membrana, osmose reversa e luz ultravioleta e
+      vira o NEWater, usado pela indústria e misturado aos reservatórios.
+    epico: saneamento_clima
+    subtema: saneamento
+    fonte: Wikipédia
+    url: https://en.wikipedia.org/wiki/NEWater
+
+  - id: marica_mumbuca
+    cidade: Maricá
+    pais: Brasil
+    quando: desde 2013
+    titulo: Renda básica em moeda local
+    problema: Pobreza e dinheiro que sai da cidade.
+    solucao: >-
+      A Prefeitura paga uma renda básica em mumbuca, uma moeda social digital aceita no
+      comércio local, com dinheiro dos royalties do petróleo.
+    epico: ia_trabalho
+    subtema: emprego_renda
+    fonte: Ipea
+    url: https://repositorio.ipea.gov.br/bitstream/11058/11659/1/BMT74_financas_solidarias.pdf
+
+  - id: porto_alegre_op
+    cidade: Porto Alegre
+    pais: Brasil
+    quando: desde 1989
+    titulo: Orçamento participativo
+    problema: Moradores longe das decisões sobre o dinheiro público.
+    solucao: >-
+      Em assembleias por região e por tema, os moradores escolhem parte dos investimentos da
+      Prefeitura. A ideia correu o mundo e foi copiada por muitas cidades.
+    epico: orcamento_gestao
+    subtema: financas_publicas
+    fonte: Prefeitura de Porto Alegre
+    url: https://www.prefeitura.poa.br/smgov/orcamento-participativo
+
+  - id: estonia_x_road
+    cidade: Estônia
+    pais: Estônia
+    quando: desde 2001
+    titulo: Governo que conversa por dentro
+    problema: Órgãos públicos que não trocam dados entre si.
+    solucao: >-
+      O X-Road é uma camada comum pela qual sistemas públicos e privados trocam dados com
+      segurança. É a base dos serviços digitais do país.
+    epico: orcamento_gestao
+    subtema: maquina_publica
+    fonte: Wikipédia
+    url: https://en.wikipedia.org/wiki/X-Road
+
+  - id: bogota_ciclovia
+    cidade: Bogotá
+    pais: Colômbia
+    quando: desde 1974
+    titulo: Rua sem carro aos domingos
+    problema: Pouco espaço para lazer e esporte de graça.
+    solucao: >-
+      Começou com um passeio de ciclistas em 1974. Hoje a cidade fecha avenidas aos domingos
+      e feriados para quem pedala, corre e caminha.
+    epico: redes_humanas
+    subtema: ocupar_cidade
+    fonte: Prefeitura de Bogotá
+    url: https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/historia-de-la-ciclovia-de-bogota-trivia
+
+  - id: recife_compaz
+    cidade: Recife
+    pais: Brasil
+    quando: desde 2016
+    titulo: Centros comunitários da paz
+    problema: Violência e pouca coisa pública nos bairros mais pobres.
+    solucao: >-
+      Os Compaz juntam biblioteca, esporte, cursos e mediação de conflitos em bairros
+      violentos. O primeiro abriu em 2016, no Alto Santa Terezinha.
+    epico: redes_humanas
+    subtema: convivencia
+    fonte: Unicef
+    url: https://www.unicef.org/brazil/comunicados-de-imprensa/unicef-e-prefeitura-do-recife-apresentam-estudo-sobre-o-compaz
+
+  - id: sobral_alfabetizacao
+    cidade: Sobral
+    pais: Brasil
+    quando: 1º no Ideb em 2017
+    titulo: Toda criança lendo na idade certa
+    problema: Crianças chegando ao fim do ensino fundamental sem saber ler.
+    solucao: >-
+      A rede municipal pôs a alfabetização no centro, com avaliação frequente, material e
+      formação para professores, e manteve a política entre gestões. Saiu da lanterna para o
+      1º lugar do Ideb em 2017, e inspirou o programa de alfabetização do Ceará.
+    epico: redes_humanas
+    subtema: aprendizado_atencao
+    fonte: Banco Mundial
+    url: https://documents1.worldbank.org/curated/en/143291593675433703/pdf/%E2%80%8BAchieving-World-Class-Education-in-Adverse-Socioeconomic-Conditions-The-Case-of-Sobral-in-Brazil.pdf
+
+  - id: fortaleza_transito
+    cidade: Fortaleza
+    pais: Brasil
+    quando: desde 2014
+    titulo: Trânsito como saúde pública
+    problema: Muitas mortes no trânsito.
+    solucao: >-
+      A cidade baixou a velocidade das avenidas, reforçou a fiscalização e passou a tratar
+      acidente como questão de saúde, com apoio da Iniciativa Bloomberg desde 2015. Em 2020,
+      anunciou queda de 50,3% nas mortes, a meta da ONU. Em 2024 elas voltaram a subir.
+    epico: direito_a_cidade
+    subtema: mobilidade
+    fonte: O Povo
+    url: https://www.opovo.com.br/noticias/fortaleza/2020/01/16/fortaleza-reduz-em-50-3--mortes-no-transito-e-alcanca-meta-da-onu.html
+
+  - id: bogota_cuidado
+    cidade: Bogotá
+    pais: Colômbia
+    quando: desde 2020
+    titulo: Quarteirões do cuidado
+    problema: Mulheres que cuidam da casa e da família sem tempo para estudar ou trabalhar.
+    solucao: >-
+      As "Manzanas del Cuidado" reúnem, perto de casa, mais de 30 serviços para quem cuida e
+      para quem é cuidado, e liberam tempo de quem faz o trabalho não pago. A primeira abriu
+      em Ciudad Bolívar, em 2020; em 2025 já eram 26.
+    epico: redes_humanas
+    fonte: Prefeitura de Bogotá
+    url: https://bogota.gov.co/mi-ciudad/mujer/en-ciudad-bolivar-inicia-primera-manzana-del-cuidado-de-america-latina

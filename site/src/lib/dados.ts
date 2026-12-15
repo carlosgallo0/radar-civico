@@ -27,12 +27,20 @@ export const temas = {
   seguranca: 'Segurança',
   camara: 'Na Câmara',
   noticias: 'Na imprensa',
+  onu: 'ONU',
+  ue: 'União Europeia',
+  eua: 'Estados Unidos',
+  china: 'China',
+  mercosul: 'Mercosul',
+  artes: 'Artes',
+  patrimonio: 'Patrimônio',
   outros: 'Outros',
   ocorrencias: 'Crimes, acidentes e tempo',
   famosos: 'Famosos',
 } as const;
 export type Tema = keyof typeof temas;
-export const recolhidos: Tema[] = ['ocorrencias', 'famosos'];
+// "Outros" também fica recolhido: esporte, loteria e curiosidades (ADR 0013).
+export const recolhidos: Tema[] = ['ocorrencias', 'famosos', 'outros'];
 
 export interface Noticia {
   titulo: string;
@@ -43,9 +51,26 @@ export interface Noticia {
   lugar: Instancia;
   eixo: Eixo;
   tema: Tema;
+  idioma: string;
   /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
   foto: string | null;
   credito: string | null;
+  /** Os épicos, por palavras-chave (ADR 0012). Peso 1 pelo título; 0,5 só pela linha fina. */
+  epicos?: MarcaDeEpico[];
+}
+
+export interface MarcaDeEpico {
+  epico: string;
+  peso: number;
+  subtemas: Record<string, number>;
+}
+
+/** Os cinco épicos, na ordem de exibição, vindos de docs/taxonomia.yaml. */
+export interface Epico {
+  id: string;
+  nome: string;
+  pergunta: string;
+  subtemas: { id: string; nome: string }[];
 }
 
 export interface Lei {
@@ -63,6 +88,7 @@ export interface Lei {
   url: string;
   /** Muda uma regra, só homenageia ou vale para um caso (doar um terreno, por exemplo). */
   natureza: 'regra' | 'homenagem' | 'rotina';
+  epicos?: MarcaDeEpico[];
 }
 
 export const nomeDaCategoria = {
@@ -75,6 +101,31 @@ export const nomeDaCategoria = {
 } as const;
 export type Categoria = keyof typeof nomeDaCategoria;
 
+export const nomeDoPeriodo = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' } as const;
+export type Periodo = keyof typeof nomeDoPeriodo;
+export const iconeDoPeriodo: Record<Periodo, string> = { manha: '☀️', tarde: '🌤️', noite: '🌙' };
+/**
+ * Manhã das 5h às 11h59, tarde das 12h às 17h59, noite das 18h às 4h59: a madrugada é a noite
+ * do dia em que começou. "00:01" é o jeito de algumas agendas dizerem que não há hora.
+ */
+export function periodoDe(hora: string | null): Periodo | null {
+  if (!hora || hora === '00:01') return null;
+  const h = Number(hora.slice(0, 2));
+  return h >= 5 && h < 12 ? 'manha' : h >= 12 && h < 18 ? 'tarde' : 'noite';
+}
+
+/** Na ordem em que aparecem; pipeline/cultura.py diz o grupo de cada lugar. */
+export const nomeDoGrupo = {
+  teatros: 'Teatros e concertos',
+  centros: 'Centros culturais',
+  museus: 'Museus e galerias',
+  shows: 'Bares e casas de show',
+  cinemas: 'Cinemas',
+  rua: 'Parques e ruas',
+  outros: 'Outros lugares',
+} as const;
+export type Grupo = keyof typeof nomeDoGrupo;
+
 export interface Evento {
   titulo: string;
   descricao: string | null;
@@ -84,7 +135,12 @@ export interface Evento {
   /** Vazio quando o site da casa não diz até quando vai. */
   fim: string | null;
   hora: string | null;
+  /** Dias da semana das temporadas, quando a agenda diz; domingo é 0. */
+  dias: number[];
   casa: string | null;
+  grupo: Grupo;
+  /** Em que parte da agenda aparece. */
+  secao: 'dia' | 'cartaz' | 'cinema' | 'programacao' | 'carnaval';
   gratis: boolean;
   /** Saiu da agenda oficial ou foi anunciado como cancelado. */
   atencao: boolean;
@@ -106,6 +162,11 @@ export interface Filme {
   /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
   foto: string | null;
   credito: string | null;
+  /** Do TMDB, quando achou o filme. */
+  generos?: string[];
+  paises?: string[];
+  nota?: number | null;
+  nota_imdb?: number | null;
 }
 
 /** O que a Prefeitura anuncia: obras e atos de governo. */
@@ -129,6 +190,7 @@ interface Parte {
   nome: string;
   valor: number;
 }
+export type Barra = Parte & { divida?: boolean; partes: Parte[] };
 interface ContasDeUmGoverno {
   orcamento: {
     ano: number;
@@ -138,7 +200,9 @@ interface ContasDeUmGoverno {
     linhas: { nome: string; previsto: number; realizado: number; antes: number | null }[];
     venda_de_bens: number;
   };
-  areas: (Parte & { divida: boolean; partes: Parte[] })[];
+  /** `icms`: fatia dos impostos e taxas, de 0 a 1, antes da parte das cidades. Só em Minas. */
+  origens: { fontes: Barra[]; icms: number | null } | null;
+  areas: Barra[];
   /** Em % da receita de um ano, menos `valor`. */
   folha: {
     ano: number;
@@ -165,6 +229,23 @@ interface ContasDeUmGoverno {
 /** Falta a instância que ainda não foi coletada. */
 export type Contas = Partial<Record<'bh' | 'mg' | 'br', ContasDeUmGoverno>>;
 
+interface EmendasDeUmLugar {
+  ano: number;
+  total: number;
+  pago: number;
+  impedido: number;
+  quem: Barra[];
+  destino: Barra[];
+  areas: Barra[];
+}
+interface Gasto {
+  ano: number;
+  ate: string;
+  dias: { dia: string; valor: number; partes: Parte[] }[];
+  empresas: Barra[];
+}
+export type Emendas = Partial<Record<'bh' | 'mg' | 'br', EmendasDeUmLugar>>;
+
 export interface DiaDePrevisao {
   dia: string;
   maxima: number;
@@ -173,20 +254,98 @@ export interface DiaDePrevisao {
   tempo: 'sol' | 'parcial' | 'nublado' | 'chuva' | 'trovoada';
 }
 
+export interface Numero {
+  indicador: 'selic' | 'dolar' | 'inflacao' | 'desemprego';
+  lugar: 'bh' | 'mg' | 'br';
+  valor: number;
+  /** O mesmo número no Brasil, para comparar. */
+  brasil: number | null;
+  /** Um dia, como "2026-12-04", ou o período, como "3º trimestre 2026". */
+  referencia: string;
+  url: string;
+}
+
+/** Um assunto em alta, contado por pipeline/em_alta.py. */
+export interface Assunto {
+  termo: string;
+  /** Em quantas notícias aparece, no título ou na linha fina. */
+  n: number;
+  /** Em quantas delas aparece no título. */
+  titulo: number;
+  /** O mesmo na janela anterior; vazio quando ainda não há notícias guardadas dela. */
+  antes: number | null;
+  /** Quantas em cada eixo, na ordem de `eixos`. */
+  eixos: number[];
+  /** Quantas em cada pedaço da janela, do mais antigo ao mais recente. */
+  calor: number[];
+  /** Em que notícias foi contado, de qualquer data: a posição delas em `radar.noticias`. */
+  noticias: number[];
+}
+type Janela = '24h' | '7d' | '60d';
+/** Na janela de 7 dias, os assuntos contados só nas notícias de cada faixa. */
+export type AssuntoDaFaixa = Pick<Assunto, 'termo' | 'noticias'>;
+export type EmAlta = Record<
+  Janela,
+  Record<Instancia, { total: number; termos: Assunto[]; eixos?: Record<Eixo, AssuntoDaFaixa[]> }>
+>;
+
+/** Um caso do repertório "Cidades que resolvem" (docs/casos.yaml). */
+export interface Caso {
+  id: string;
+  cidade: string;
+  pais: string;
+  quando: string;
+  titulo: string;
+  problema: string;
+  solucao: string;
+  epico: string;
+  subtema?: string;
+  fonte: string;
+  url: string;
+}
+
 interface Radar {
+  em_alta?: EmAlta;
+  numeros?: Numero[];
   previsao?: DiaDePrevisao[];
   atualizado_em: string;
   fontes: { id: string; nome: string; url: string | null; espectro: string | null }[];
   noticias: Noticia[];
+  epicos?: Epico[];
+  casos?: Caso[];
   leis: Lei[];
   eventos: Evento[];
   filmes: Filme[];
   executivo: Anuncio[];
   nobel: Nobel[];
   contas: Contas;
+  emendas: Emendas;
+  /** Só de BH. */
+  gasto: Gasto | null;
 }
 
 export const radar = bruto as unknown as Radar;
+export const epicos: Epico[] = radar.epicos ?? [];
+export const casos: Caso[] = radar.casos ?? [];
+const nomesDosEpicos = new Map(epicos.map((e) => [e.id, e.nome]));
+export const nomeDoEpico = (id: string) => nomesDosEpicos.get(id) ?? id;
+/** "uma|outra", para o filtro ler no HTML. */
+type ComEpicos = { epicos?: MarcaDeEpico[] };
+export const idsDosEpicos = (n: ComEpicos) => (n.epicos ?? []).map((e) => e.epico).join('|');
+/**
+ * Na faixa filtrada por épico, onde a notícia cai quando não se escolhe nada: "epico" aparece em
+ * "Tudo"; "outros", "ocorrencias" e "famosos" ficam recolhidos (docs/epicos/filtros.md).
+ */
+export const grupoDa = (n: Noticia) =>
+  n.tema === 'ocorrencias' || n.tema === 'famosos' ? n.tema : n.epicos?.length ? 'epico' : 'outros';
+/** Os grupos recolhidos, na ordem dos botões. */
+export const gruposRecolhidos = ['outros', 'ocorrencias', 'famosos'] as const;
+export const idsDosSubtemas = (n: ComEpicos) =>
+  (n.epicos ?? []).flatMap((e) => Object.keys(e.subtemas)).join('|');
+
+/** A posição de cada notícia em `radar.noticias`: é por ela que um assunto em alta as acha. */
+const posicoes = new Map(radar.noticias.map((n, i) => [n, i]));
+export const posicaoDa = (n: Noticia) => posicoes.get(n)!;
 
 /** A página já nasce com a última semana; o resto vem de noticias.json, se alguém pedir. */
 const semanaPassada = Date.parse(radar.atualizado_em) - 7 * 86_400_000;
@@ -194,7 +353,7 @@ export const daSemana = radar.noticias.filter((n) => Date.parse(n.data) >= seman
 export const antigas = radar.noticias.filter((n) => Date.parse(n.data) < semanaPassada);
 
 /** Órgãos públicos que publicam notícias; o resto é jornal. */
-const publicas = new Set(['cmbh_noticias', 'agencia_minas', 'agencia_brasil']);
+const publicas = new Set(['cmbh_noticias', 'almg_noticias', 'camara_noticias', 'senado_noticias', 'fjp', 'ibge_noticias', 'pbh_cultura', 'pbh_temas', 'agencia_minas', 'agencia_brasil', 'onu_news', 'comissao_europeia', 'casa_branca', 'unesco_patrimonio']);
 const comNoticia = new Set(radar.noticias.map((n) => n.fonte));
 const queNoticiam = radar.fontes.filter((f) => comNoticia.has(f.id));
 export const gruposDeFontes = [
@@ -217,6 +376,8 @@ const soDia = new Intl.DateTimeFormat('pt-BR', { ...FUSO, day: '2-digit', month:
 
 /** "10/12, 11:58" */
 export const quando = (iso: string) => comHora.format(new Date(iso));
+/** O dia em que os dados foram lidos, como "2026-12-11". */
+export const hoje = new Date(radar.atualizado_em).toLocaleDateString('sv-SE', FUSO);
 /** Data sem hora, como "2026-12-04": meio-dia evita cair na véspera. */
 export const dia = (iso: string) => soDia.format(new Date(`${iso}T12:00:00-03:00`));
 /** Com o ano, quando não é o atual: "25/11" ou "25/11/2023". */
@@ -233,6 +394,17 @@ export const cartela = (iso: string) => ({
   numero: pedaco(iso, { day: 'numeric' }),
   mes: pedaco(iso, { month: 'short' }),
 });
+const diasCurtos = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/** [0, 1, 4, 5, 6] → "qui a seg"; [5, 6] → "sex e sáb" */
+export function diasPorExtenso(dias: number[]): string {
+  if (dias.length === 7) return 'todo dia';
+  const comeco = dias.filter((d) => !dias.includes((d + 6) % 7));
+  if (comeco.length === 1 && dias.length > 2) {
+    return `${diasCurtos[comeco[0]]} a ${diasCurtos[(comeco[0] + dias.length - 1) % 7]}`;
+  }
+  const nomes = dias.map((d) => diasCurtos[d]);
+  return [nomes.slice(0, -1).join(', '), ...nomes.slice(-1)].filter(Boolean).join(' e ');
+}
 /** "20:00" → "20h"; "20:30" → "20h30" */
 export const horaCurta = (hora: string) => hora.replace(/^0/, '').replace(':', 'h').replace(/h00$/, 'h');
 

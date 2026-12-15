@@ -7,6 +7,15 @@ export const daquiA = (dias: number) => diaDe(new Date(Date.now() + dias * 86_40
 /** 0 é domingo. */
 export const semanaDe = (dia: string) => new Date(`${dia}T12:00:00Z`).getUTCDay();
 
+/** De "2026-12-11" a "2026-12-13", os três dias. */
+export function diasEntre(de: string, ate: string): string[] {
+  const dias: string[] = [];
+  for (let t = Date.parse(`${de}T12:00:00Z`); t <= Date.parse(`${ate}T12:00:00Z`); t += 86_400_000) {
+    dias.push(new Date(t).toISOString().slice(0, 10));
+  }
+  return dias;
+}
+
 /** Quantos meses dá para avançar: até onde a agenda é coletada. */
 const MESES_A_FRENTE = 3;
 const caixa = pegar('#calendario');
@@ -74,12 +83,15 @@ export function pintarCalendario(porDia: Map<string, Map<string, number>>, de: s
   for (const [dia, celula] of celulas) {
     const tipos = porDia.get(dia) ?? new Map<string, number>();
     const total = [...tipos.values()].reduce((a, b) => a + b, 0);
-    const pintas = [...tipos].map(([tipo]) => {
-      const pinta = document.createElement('i');
-      pinta.className = 'pinta';
-      pinta.dataset.categoria = tipo;
-      return pinta;
-    });
+    // Uma marquinha por tipo; a do tipo que mais aparece vem primeiro e é mais larga.
+    const pintas = [...tipos]
+      .sort((a, b) => b[1] - a[1])
+      .map(([tipo], i) => {
+        const pinta = document.createElement('i');
+        pinta.className = i === 0 ? 'pinta domina' : 'pinta';
+        pinta.dataset.categoria = tipo;
+        return pinta;
+      });
     pegar('span', celula).replaceChildren(...pintas);
     const rotulo = `${extenso.format(new Date(dia))}: ${total} ${total === 1 ? 'evento' : 'eventos'}`;
     celula.title = rotulo;

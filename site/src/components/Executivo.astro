@@ -1,5 +1,5 @@
 ---
-// Compacto de propósito: três de cada, e o resto recolhido.
+// Compacto de propósito: três de cada, e o resto recolhido. O título vem da gaveta da Prefeitura.
 import { quando, radar } from '../lib/dados';
 
 const TOPO = 3;
@@ -29,9 +29,7 @@ const agendas = [
 ];
 ---
 
-<details class="capitulo" open>
-  <summary><h3>O que a Prefeitura faz</h3></summary>
-  <div class="duas iguais">
+<div class="duas iguais">
     {
       colunas.map((c) => {
         const partes = [c.itens.slice(0, TOPO), c.itens.slice(TOPO)].map((itens) => (
@@ -78,4 +76,3 @@ const agendas = [
       ))
     }
   </div>
-</details>

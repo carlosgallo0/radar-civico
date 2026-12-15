@@ -1,6 +1,6 @@
 // Filtros da página: quase tudo já vem pronto no HTML; aqui se esconde ou se mostra.
 import {
-  acender, daquiA, diaDe, diasDoCalendario, montarCalendario, pintarCalendario, semanaDe,
+  acender, daquiA, diaDe, diasDoCalendario, diasEntre, montarCalendario, pintarCalendario, semanaDe,
 } from './calendario';
 import type { Imagem } from '../lib/fotos';
 import { comTransicao, marcar, pegar, todos } from './dom';
@@ -16,12 +16,17 @@ const fonte = pegar<HTMLSelectElement>('#fonte');
 const periodo = pegar<HTMLSelectElement>('#periodo');
 const casaLegislativa = pegar<HTMLSelectElement>('#casa-legislativa');
 const autores = todos<HTMLSelectElement>('[data-autor]');
-const casa = pegar<HTMLSelectElement>('#casa');
 const gratis = pegar<HTMLInputElement>('#gratis');
+const contaGratis = pegar('#conta-gratis');
+const soPortugues = pegar<HTMLInputElement>('#so-portugues');
 const limpar = pegar<HTMLButtonElement>('#limpar');
 const caixaDosTemas = pegar('#temas');
 const deNatureza = todos<HTMLElement>('button[data-natureza]');
 const SEMANA = 168;
+/** Quanto há em cada faixa e lugar, sem filtro nenhum. */
+const matriz: Record<string, Record<string, number>> = JSON.parse(pegar('.faixas').dataset.matriz!);
+/** "Últimas 24 horas" contam da hora em que as notícias foram lidas, como no Em alta. */
+const lidasEm = Number(pegar('.faixas').dataset.atualizado);
 
 /** O que está escolhido, fora o que já mora nos campos da página. */
 const escolha = {
@@ -29,9 +34,21 @@ const escolha = {
   natureza: 'regra',
   temaDaLei: '',
   categoria: '',
+  grupo: '',
+  casa: '',
   /** '', 'hoje', 'fds', '7' ou um dia, como "2026-12-11". */
   quando: '',
+  /** '', 'manha', 'tarde' ou 'noite'. */
+  periodo: '',
   temaDaNoticia: {} as Record<string, string>,
+  /** O épico do chapéu, que vale para a página toda, e o subtema dentro dele. */
+  epico: '',
+  subtema: '',
+  /** Na faixa filtrada por épico: '' (o que tem épico) ou um grupo recolhido, como "_outros". */
+  recolhido: {} as Record<string, string>,
+  /** Assuntos do Em alta (com Ctrl, mais de um): as notícias em que algum deles foi contado,
+   * pela posição (data-n). O filtro soma: passa o que tem um ou outro. */
+  assunto: null as { termos: string[]; onde: string; noticias: Set<string> } | null,
 };
 
 const criarEntrada = (el: HTMLElement) => ({
@@ -51,7 +68,7 @@ const listas = todos('[data-lista]').map((el) => ({
 }));
 /** Com espaço, a agenda rola dentro da própria coluna e dispensa os botões. */
 const cabeRolagem = matchMedia('(min-width: 700px)');
-const recolhidos = new Set(todos('[data-recolhido]').map((b) => b.dataset.temaBotao));
+const recolhidos = new Set(todos('[data-tema-botao][data-recolhido]').map((b) => b.dataset.temaBotao));
 
 /** Primeiro e último dia escolhidos na agenda. */
 function intervalo(): [string, string] {
@@ -69,12 +86,13 @@ function intervalo(): [string, string] {
 
 const tipos: Record<string, (el: HTMLElement) => boolean> = {
   lei: ({ dataset: d }) =>
-    passaLei(d) && (!escolha.natureza || d.natureza === escolha.natureza),
+    passaLei(d) && passaEpico(d) && (!escolha.natureza || d.natureza === escolha.natureza),
 
   filme: ({ dataset: d }) =>
     (!escolha.categoria || escolha.categoria === 'cinema') &&
     !gratis.checked &&
-    (!casa.value || d.casas!.split('|').includes(casa.value)) &&
+    (!escolha.grupo || escolha.grupo === 'cinemas') &&
+    (!escolha.casa || d.casas!.split('|').includes(escolha.casa)) &&
     d.estreia! <= intervalo()[1],
 
   evento: (el) => {
@@ -83,13 +101,21 @@ const tipos: Record<string, (el: HTMLElement) => boolean> = {
     // Sem data conhecida, só aparece quando não se escolhe um dia.
     if (!d.fim) return !escolha.quando;
     const [de, ate] = intervalo();
-    return d.fim >= de && d.inicio! <= ate;
+    if (d.fim < de || d.inicio! > ate) return false;
+    return !escolha.quando || !d.dias || diasEntre(de, ate).some((dia) => aconteceEm(d, dia));
   },
 
   noticia: (el) => {
     const { dataset: d } = el;
+    if (!passaNoticia(el) || !passaEpico(d)) return false;
+    // Com um épico escolhido, o recolhido que o cita também entra: o alerta de chuva é Clima.
+    if (d.grupo) {
+      const recolhido = escolha.recolhido[d.eixo!] ?? '';
+      if (recolhido) return d.grupo === recolhido.slice(1);
+      return !!escolha.epico || d.grupo === 'epico';
+    }
     const tema = escolha.temaDaNoticia[d.eixo!] ?? '';
-    return passaNoticia(el) && (tema ? d.tema === tema : !recolhidos.has(d.tema));
+    return tema ? d.tema === tema : !!escolha.epico || !recolhidos.has(d.tema);
   },
 };
 
@@ -101,31 +127,67 @@ const passaLei = (d: DOMStringMap) =>
   (!casaLegislativa.value || !d.casaLegislativa || d.casaLegislativa === casaLegislativa.value) &&
   (!deAutor() || d.autores!.split('|').includes(deAutor()));
 
+/** Uma temporada de quinta a segunda não acontece na terça. */
+const aconteceEm = ({ inicio, fim, dias }: DOMStringMap, dia: string) =>
+  inicio! <= dia && fim! >= dia && (!dias || dias.includes(String(semanaDe(dia))));
+
 const passaEvento = ({ dataset: d }: HTMLElement) =>
   (!escolha.categoria || d.categoria === escolha.categoria) &&
-  (!casa.value || d.casa === casa.value) &&
+  (!escolha.grupo || d.grupo === escolha.grupo) &&
+  (!escolha.casa || d.casa === escolha.casa) &&
+  (!escolha.periodo || d.periodo === escolha.periodo) &&
   (!gratis.checked || !!d.gratis);
 
 const passaNoticia = ({ dataset: d }: HTMLElement) =>
   d.lugar === escolha.onde &&
+  (!soPortugues.checked || d.idioma === 'pt') &&
   // Um grupo de fontes vem como "uma|outra".
   (!fonte.value || fonte.value.split('|').includes(d.fonte!)) &&
-  Number(d.ms) >= Date.now() - Number(periodo.value) * 3_600_000;
+  Number(d.ms) > lidasEm - Number(periodo.value) * 3_600_000;
+
+/** Quantos itens cada lista achou na última vez, pelo id: "lista-politica". */
+export const achadosPorLista: Record<string, number> = {};
+/** Quem quer saber quando o filtro muda; o Em alta, por exemplo. */
+export const aoFiltrar: (() => void)[] = [];
+
+/** Assuntos escolhidos no Em alta: nas notícias, as que eles contaram; no resto, algum termo no texto. */
+function passaAssunto({ el, texto }: Entrada) {
+  const { assunto } = escolha;
+  if (!assunto) return true;
+  if (el.dataset.item === 'noticia') return assunto.noticias.has(el.dataset.n!);
+  return assunto.termos.some((t) => texto.includes(normalizar(t)));
+}
+
+/** Escolhe assuntos do Em alta, ou nenhum, e redesenha. */
+export function escolherAssunto(assunto: typeof escolha.assunto) {
+  escolha.assunto = assunto;
+  recomecar({ animar: false });
+}
+export const assuntoEscolhido = () => escolha.assunto;
+
+const tem = (lista: string | undefined, id: string) => (lista ?? '').split('|').includes(id);
+
+/** O épico do chapéu, e o subtema dentro dele, valem para notícias e leis de todas as faixas. */
+const passaEpico = (d: DOMStringMap) =>
+  !escolha.epico ||
+  (tem(d.epicos, escolha.epico) && (!escolha.subtema || tem(d.subtemas, escolha.subtema)));
 
 const doTipo = (tipo: string) =>
   listas.flatMap((l) => l.itens).filter((i) => i.el.dataset.item === tipo);
 
 export function aplicar() {
   const termos = normalizar(busca.value).split(/\s+/).filter(Boolean);
-  const temPalavras = (i: Entrada) => termos.every((t) => i.texto.includes(t));
+  const temPalavras = (i: Entrada) => termos.every((t) => i.texto.includes(t)) && passaAssunto(i);
 
   for (const lista of listas) {
-    const visiveis = lista.itens.filter(
+    const achados = lista.itens.filter(
       (i) =>
         temPalavras(i) &&
         tipos[i.el.dataset.item!](i.el) &&
         (!escolha.temaDaLei || i.el.dataset.item !== 'lei' || i.temas.includes(escolha.temaDaLei)),
     );
+    // O que já começou hoje sai da lista.
+    const visiveis = achados.filter((i) => !i.el.classList.contains('comecou'));
     const rola = cabeRolagem.matches && lista.el.dataset.rolagem !== undefined;
     const limite = rola ? Infinity : lista.limite;
     const mostrados = new Set(visiveis.slice(0, limite));
@@ -134,16 +196,21 @@ export function aplicar() {
       i.el.classList.toggle('primeira', i === visiveis[0]);
     }
     if (lista.foto) porFoto(lista.foto, visiveis[0]?.el);
+    if (lista.el.dataset.agrupar !== undefined) rotular(visiveis.filter((i) => mostrados.has(i)));
     pegar('[data-vazio]', lista.el).hidden = visiveis.length > 0;
     pegar('[data-mais]', lista.el).hidden = visiveis.length <= limite;
     pegar('[data-menos]', lista.el).hidden =
       rola || lista.limite <= lista.passo || visiveis.length <= lista.passo;
-    for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(visiveis.length);
+    for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(achados.length);
+    achadosPorLista[lista.el.id] = achados.length;
   }
   // Sem nada para mostrar, o bloco inteiro sai de cena, com o título.
   for (const bloco of todos('[data-some-vazio]')) {
     bloco.hidden = !bloco.querySelector('[data-item]:not([hidden])');
   }
+  contaGratis.textContent = String(
+    doTipo('evento').filter((i) => i.el.dataset.gratis && temPalavras(i) && tipos.evento(i.el)).length,
+  );
   for (const el of todos('[data-onde]')) {
     el.hidden = !el.dataset.onde!.split(' ').includes(escolha.onde);
   }
@@ -151,13 +218,32 @@ export function aplicar() {
   desenharTemas(doTipo('lei').filter((i) => temPalavras(i) && tipos.lei(i.el)));
   contarNaturezas(doTipo('lei').filter((i) => temPalavras(i) && passaLei(i.el.dataset)));
   contarTemasDasNoticias(doTipo('noticia').filter((i) => temPalavras(i) && passaNoticia(i.el)));
+  contarEpicos(
+    doTipo('noticia').filter((i) => temPalavras(i) && passaNoticia(i.el)),
+    doTipo('lei').filter(
+      (i) => temPalavras(i) && passaLei(i.el.dataset) && i.el.dataset.natureza === 'regra',
+    ),
+  );
   desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
 
   limpar.hidden = !(
-    busca.value || fonte.value || deAutor() || casaLegislativa.value || casa.value || gratis.checked ||
+    busca.value || fonte.value || deAutor() || casaLegislativa.value || escolha.grupo || escolha.casa ||
+    gratis.checked ||
+    soPortugues.checked || escolha.periodo || escolha.assunto ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
-    escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean)
+    escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean) ||
+    !!escolha.epico || Object.values(escolha.recolhido).some(Boolean)
   );
+  // Com algum filtro, a lombada de cada faixa diz quanto ela mostra; sem filtro, o total dela.
+  for (const secao of todos('.eixo')) {
+    const filtrado = listas
+      .filter((l) => secao.contains(l.el) && !l.el.closest('[data-onde][hidden]'))
+      .reduce((soma, l) => soma + achadosPorLista[l.el.id], 0);
+    pegar('[data-total]', secao).textContent = String(
+      limpar.hidden ? matriz[secao.dataset.eixo!][escolha.onde] : filtrado,
+    );
+  }
+  for (const avisar of aoFiltrar) avisar();
 }
 
 // Notícias: a foto da principal --------------------------------------------------------------
@@ -228,6 +314,13 @@ function desenharTemas(leis: Entrada[]) {
     return barra;
   });
   caixaDosTemas.replaceChildren(...barras);
+  // Com o painel fechado, os três maiores dizem o que ele guarda.
+  pegar('#temas-pista').textContent = mais.length
+    ? `Mais frequentes: ${mais
+        .slice(0, 3)
+        .map((t) => `${t} (${soma(t)})`)
+        .join(', ')}.`
+    : 'Nenhum tema com esses filtros.';
 }
 
 function novaBarra(nome: string): HTMLButtonElement {
@@ -268,6 +361,83 @@ function contarTemasDasNoticias(noticias: Entrada[]) {
   }
 }
 
+// Épicos: o chapéu, os subtemas e os grupos da Economia ---------------------------------------
+
+const chapeu = todos('[data-chapeu] button');
+const linhasDeSubtemas = todos('[data-chapeu-subtemas]');
+const deGrupos = todos('[data-grupos-de]');
+
+/** O que cada épico tem agora, pelos outros filtros: a visão por épicos desenha com isto. */
+export const porEpico: Record<
+  string,
+  { noticias: HTMLElement[]; leis: HTMLElement[]; porEixo: Record<string, number> }
+> = {};
+
+/** Notícias e leis que passam nos outros filtros, sem olhar o épico. */
+function contarEpicos(noticias: Entrada[], leis: Entrada[]) {
+  for (const botao of chapeu) {
+    const id = botao.dataset.epicoBotao!;
+    if (!id) continue;
+    const ns = noticias.filter((i) => tem(i.el.dataset.epicos, id)).map((i) => i.el);
+    const ls = leis.filter((i) => tem(i.el.dataset.epicos, id)).map((i) => i.el);
+    const porEixo: Record<string, number> = { politica: ls.length, economia: 0, cultura: 0 };
+    for (const n of ns) porEixo[n.dataset.eixo!] += 1;
+    porEpico[id] = { noticias: ns, leis: ls, porEixo };
+    pegar('b', botao).textContent = String(ns.length + ls.length);
+  }
+  const doEpico = [...noticias, ...leis].filter((i) => tem(i.el.dataset.epicos, escolha.epico));
+  for (const linha of linhasDeSubtemas) {
+    linha.hidden = linha.dataset.doEpico !== escolha.epico;
+    if (linha.hidden) continue;
+    for (const botao of todos('button', linha)) {
+      const id = botao.dataset.subtemaBotao!;
+      const n = doEpico.filter((i) => tem(i.el.dataset.subtemas, id)).length;
+      pegar('b', botao).textContent = String(n);
+      botao.hidden = n === 0 && escolha.subtema !== id;
+    }
+  }
+  for (const grupo of deGrupos) {
+    const eixo = grupo.dataset.gruposDe!;
+    const aqui = noticias.filter(({ el: { dataset: d } }) => d.eixo === eixo && passaEpico(d));
+    for (const botao of todos('button', grupo)) {
+      const id = botao.dataset.grupoBotao!;
+      const n = aqui.filter(({ el: { dataset: d } }) =>
+        id ? d.grupo === id.slice(1) : !!escolha.epico || d.grupo === 'epico',
+      ).length;
+      pegar('b', botao).textContent = String(n);
+      botao.hidden = n === 0 && id !== '' && (escolha.recolhido[eixo] ?? '') !== id;
+    }
+    // Sem grupo recolhido para escolher, um "Tudo" sozinho não diz nada.
+    grupo.hidden = todos('[data-grupo-botao]:not([data-grupo-botao=""])', grupo).every((b) => b.hidden);
+  }
+}
+
+/** Escolhe o épico do chapéu (ou nenhum, com ''), e quem precisa saber fica sabendo. */
+export function escolherEpico(epico: string, subtema = '') {
+  const mudou = epico !== escolha.epico;
+  escolha.epico = epico;
+  escolha.subtema = subtema;
+  marcar(chapeu, (b) => b.dataset.epicoBotao === epico);
+  for (const linha of linhasDeSubtemas) {
+    marcar(todos('button', linha), (b) => subtema !== '' && b.dataset.subtemaBotao === subtema);
+  }
+  if (mudou) document.dispatchEvent(new CustomEvent('epico', { detail: epico }));
+}
+export const epicoEscolhido = () => escolha.epico;
+export const subtemaEscolhido = () => escolha.subtema;
+
+function escolherRecolhido(eixo: string, grupo: string) {
+  escolha.recolhido[eixo] = grupo;
+  for (const linha of deGrupos.filter((g) => g.dataset.gruposDe === eixo)) {
+    marcar(todos('button', linha), (b) => b.dataset.grupoBotao === grupo);
+  }
+}
+
+function esquecerEpicos() {
+  escolherEpico('');
+  for (const linha of deGrupos) escolherRecolhido(linha.dataset.gruposDe!, '');
+}
+
 // Cultura: calendário -----------------------------------------------------------------------
 
 function desenharCalendario(eventos: Entrada[]) {
@@ -275,8 +445,8 @@ function desenharCalendario(eventos: Entrada[]) {
   for (const dia of diasDoCalendario()) {
     const tiposDoDia = new Map<string, number>();
     for (const { el } of eventos) {
-      const { inicio, fim, categoria } = el.dataset;
-      if (inicio && inicio <= dia && fim! >= dia) {
+      const { inicio, categoria } = el.dataset;
+      if (inicio && aconteceEm(el.dataset, dia)) {
         tiposDoDia.set(categoria!, (tiposDoDia.get(categoria!) ?? 0) + 1);
       }
     }
@@ -287,6 +457,94 @@ function desenharCalendario(eventos: Entrada[]) {
   marcar(botoes, (b) => b.dataset.quando === escolha.quando);
 }
 
+// Cultura: manhã, tarde e noite --------------------------------------------------------------
+
+const dePeriodo = todos('[data-periodo-botao]');
+const nomeDoPeriodo = new Map(dePeriodo.map((b) => [b.dataset.periodoBotao!, b.textContent!.trim()]));
+const diaCurto = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
+});
+function nomeDoDia(dia: string) {
+  const hoje = diaDe(new Date());
+  if (dia === hoje) return 'Hoje';
+  if (dia === daquiA(1)) return 'Amanhã';
+  return diaCurto.format(new Date(`${dia}T12:00:00Z`)).replaceAll('.', '').replace(' de ', ' ');
+}
+
+/** Cada dia se divide em manhã, tarde e noite; o primeiro evento de cada parte leva o rótulo. */
+function rotular(eventos: Entrada[]) {
+  const hoje = diaDe(new Date());
+  let antes = '';
+  for (const { el } of eventos) {
+    const { inicio, periodo: parte = '' } = el.dataset;
+    // O que começou antes de hoje e segue em cartaz vale por hoje.
+    const dia = !inicio || inicio < hoje ? hoje : inicio;
+    const chave = `${dia} ${parte}`;
+    if (chave === antes) {
+      delete el.dataset.rotulo;
+      continue;
+    }
+    const nome = (parte && nomeDoPeriodo.get(parte)) || 'Sem hora marcada';
+    el.dataset.rotulo = dia === antes.split(' ')[0] ? nome : `${nomeDoDia(dia)} · ${nome}`;
+    antes = chave;
+  }
+}
+
+function escolherPeriodo(qual: string) {
+  escolha.periodo = qual;
+  marcar(dePeriodo, (b) => b.dataset.periodoBotao === qual);
+}
+for (const botao of dePeriodo) {
+  botao.addEventListener('click', () => {
+    const { periodoBotao } = botao.dataset;
+    escolherPeriodo(escolha.periodo === periodoBotao ? '' : periodoBotao!);
+    recomecar();
+  });
+}
+
+/** Minutos desde a meia-noite em Brasília: a agenda é de BH, seja onde for que se leia. */
+const minutos = (hora: string) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
+const relogio = new Intl.DateTimeFormat('sv-SE', {
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Sao_Paulo',
+});
+const JANELA = 5 * 60;
+
+function falta(min: number) {
+  if (min < 55) return `em ${Math.max(5, Math.ceil(min / 5) * 5)} min`;
+  const horas = Math.floor(min / 60);
+  const resto = min - horas * 60;
+  // Meia hora a mais vale dizer; o resto arredonda.
+  if (resto >= 15 && resto < 45) return `em ${horas}h30`;
+  return `em ${resto >= 45 ? horas + 1 : horas} h`;
+}
+
+/** Evento de hoje que já começou fica em cinza; o que começa em até 5 horas diz quanto falta. */
+function marcarAgora() {
+  let mudou = false;
+  const hoje = diaDe(new Date());
+  const agora = minutos(relogio.format(new Date()));
+  for (const el of todos('[data-item="evento"][data-hora]')) {
+    const d = el.dataset;
+    const deHoje = !!d.inicio && aconteceEm({ ...d, fim: d.fim || d.inicio }, hoje);
+    const diferenca = minutos(d.hora!) - agora;
+    const comecou = deHoje && diferenca <= 0;
+    const perto = deHoje && diferenca > 0 && diferenca <= JANELA;
+    if (el.classList.contains('comecou') !== comecou) mudou = true;
+    el.classList.toggle('comecou', comecou);
+    const selo = el.querySelector<HTMLElement>('[data-agora]');
+    if (!selo) continue;
+    selo.hidden = !comecou && !perto;
+    selo.textContent = comecou ? 'começou' : perto ? falta(diferenca) : '';
+    selo.classList.toggle('perto', perto);
+  }
+  return mudou;
+}
+marcarAgora();
+// Quando um evento passa a ter começado, ele vai para o grupo recolhido.
+setInterval(() => {
+  if (marcarAgora()) aplicar();
+}, 60_000);
+
 function escolherQuando(quando: string) {
   escolha.quando = escolha.quando === quando ? '' : quando;
   recomecar();
@@ -294,8 +552,12 @@ function escolherQuando(quando: string) {
 
 // Notícias com mais de uma semana -----------------------------------------------------------
 
-interface Antiga extends Record<'titulo' | 'url' | 'fonte' | 'data' | 'lugar' | 'eixo' | 'tema' | 'nome' | 'quando', string> {
+interface Antiga extends Record<'titulo' | 'linha_fina' | 'url' | 'fonte' | 'data' | 'lugar' | 'eixo' | 'tema' | 'idioma' | 'nome' | 'quando', string> {
   imagem: Imagem | null;
+  epicos?: string;
+  subtemas?: string;
+  grupo?: string;
+  n: number;
 }
 
 let buscouAntigas = false;
@@ -312,14 +574,26 @@ async function buscarAntigas() {
       if (!lista || !modelo) continue;
       const li = modelo.cloneNode(true) as HTMLElement;
       Object.assign(li.dataset, {
-        lugar: n.lugar, tema: n.tema, fonte: n.fonte, ms: String(Date.parse(n.data)),
+        lugar: n.lugar, tema: n.tema, fonte: n.fonte, idioma: n.idioma, ms: String(Date.parse(n.data)),
+        n: String(n.n), epicos: n.epicos ?? '', subtemas: n.subtemas ?? '',
       });
+      // Só a faixa filtrada por épico usa o grupo; nas outras, o tema decide.
+      if (modelo.dataset.grupo !== undefined) li.dataset.grupo = n.grupo ?? 'outros';
+      li.querySelector('.marcas-epico')?.replaceChildren();
       const link = pegar<HTMLAnchorElement>('a', li);
       link.href = n.url;
       link.textContent = n.titulo;
+      link.lang = n.idioma;
       li.querySelector('.foto')?.remove();
       porFaixa(pegar('.faixa', li), n.imagem);
+      // A linha fina não aparece, mas entra na busca, como nas notícias da semana.
       li.querySelector('p')?.remove();
+      if (n.linha_fina) {
+        const fina = document.createElement('p');
+        fina.className = 'so-na-busca';
+        fina.textContent = n.linha_fina;
+        link.after(fina);
+      }
       pegar('small b', li).textContent = n.nome;
       const hora = pegar<HTMLTimeElement>('time', li);
       hora.dateTime = n.data;
@@ -349,6 +623,8 @@ export function mudarInstancia(onde: string) {
   if (escolha.onde !== onde) {
     escolha.temaDaNoticia = {};
     escolha.temaDaLei = casaLegislativa.value = '';
+    // O épico é uma lente acima do lugar: fica. Os grupos da Economia, não.
+    for (const linha of deGrupos) escolherRecolhido(linha.dataset.gruposDe!, '');
   }
   escolha.onde = onde;
   for (const grupo of todos('[data-temas-de]')) {
@@ -373,7 +649,7 @@ for (const lista of listas) {
 }
 cabeRolagem.addEventListener('change', aplicar);
 busca.addEventListener('input', () => recomecar({ animar: false }));
-for (const campo of [fonte, casaLegislativa, ...autores, casa, gratis]) {
+for (const campo of [fonte, casaLegislativa, ...autores, gratis, soPortugues]) {
   campo.addEventListener('change', () => recomecar());
 }
 periodo.addEventListener('change', async () => {
@@ -406,6 +682,53 @@ for (const botao of deCategoria) {
   });
 }
 
+const deGrupo = todos('[data-grupo-botao]');
+const deCasa = todos('[data-casa-botao]');
+const casaEscolhida = document.querySelector<HTMLButtonElement>('#casa-escolhida');
+function escolherCasa(nome: string) {
+  escolha.casa = nome;
+  marcar(deCasa, (b) => nome !== '' && b.dataset.casaBotao === nome);
+  // Escolhida lá embaixo, em Onde, a casa aparece junto dos filtros, com um x para tirar.
+  if (casaEscolhida) {
+    casaEscolhida.hidden = !nome;
+    pegar('b', casaEscolhida).textContent = nome;
+  }
+}
+casaEscolhida?.addEventListener('click', () => {
+  escolherCasa('');
+  recomecar();
+});
+/** Escolher um grupo abre os lugares dele. */
+function escolherGrupo(grupo: string) {
+  escolha.grupo = grupo;
+  escolherCasa('');
+  marcar(deGrupo, (b) => b.dataset.grupoBotao === grupo);
+  for (const casas of todos('[data-casas-de]')) {
+    casas.hidden = casas.dataset.casasDe !== grupo || !casas.querySelector('button');
+  }
+}
+for (const botao of deGrupo) {
+  botao.addEventListener('click', () => {
+    const { grupoBotao } = botao.dataset;
+    escolherGrupo(escolha.grupo === grupoBotao ? '' : grupoBotao!);
+    recomecar();
+  });
+}
+for (const botao of deCasa) {
+  botao.addEventListener('click', () => {
+    const { casaBotao } = botao.dataset;
+    escolherCasa(escolha.casa === casaBotao ? '' : casaBotao!);
+    recomecar();
+    // Quem escolhe a casa em Onde quer ver a agenda dela: abre a gaveta Quando e vai até ela.
+    if (escolha.casa && botao.closest('.onde')) {
+      const quando = pegar('#agenda');
+      const gaveta = quando.closest('details');
+      if (gaveta) gaveta.open = true;
+      (gaveta ?? quando).scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+}
+
 for (const grupo of todos('[data-temas-de]')) {
   const botoes = todos('button', grupo);
   for (const botao of botoes) {
@@ -419,31 +742,63 @@ for (const grupo of todos('[data-temas-de]')) {
   }
 }
 
+for (const botao of chapeu) {
+  botao.addEventListener('click', () => {
+    const id = botao.dataset.epicoBotao!;
+    escolherEpico(escolha.epico === id ? '' : id);
+    recomecar();
+  });
+}
+for (const linha of linhasDeSubtemas) {
+  for (const botao of todos('button', linha)) {
+    botao.addEventListener('click', () => {
+      const id = botao.dataset.subtemaBotao!;
+      escolherEpico(escolha.epico, escolha.subtema === id ? '' : id);
+      recomecar();
+    });
+  }
+}
+for (const linha of deGrupos) {
+  const eixo = linha.dataset.gruposDe!;
+  for (const botao of todos('button', linha)) {
+    botao.addEventListener('click', () => {
+      const id = botao.dataset.grupoBotao!;
+      escolherRecolhido(eixo, escolha.recolhido[eixo] === id ? '' : id);
+      recomecar();
+    });
+  }
+}
+
 montarCalendario(escolherQuando, () => aplicar());
 for (const botao of todos('[data-quando]')) {
   botao.addEventListener('click', () => {
     if (escolha.quando !== botao.dataset.quando) escolherQuando(botao.dataset.quando!);
   });
 }
-// Passar o mouse num evento acende o dia dele.
-const agenda = pegar('#agenda');
-agenda.addEventListener('mouseover', (e) => {
-  acender((e.target as HTMLElement).closest<HTMLElement>('[data-item="evento"]')?.dataset.inicio);
-});
-agenda.addEventListener('mouseleave', () => acender(undefined));
+// Passar o mouse num evento acende o dia dele, nas três gavetas da agenda.
+for (const parte of todos('[data-agenda]')) {
+  parte.addEventListener('mouseover', (e) => {
+    acender((e.target as HTMLElement).closest<HTMLElement>('[data-item="evento"]')?.dataset.inicio);
+  });
+  parte.addEventListener('mouseleave', () => acender(undefined));
+}
 
 limpar.addEventListener('click', () => {
-  busca.value = fonte.value = casaLegislativa.value = casa.value = '';
+  busca.value = fonte.value = casaLegislativa.value = '';
+  escolherGrupo('');
   for (const s of autores) s.value = '';
   periodo.value = String(SEMANA);
-  gratis.checked = false;
+  gratis.checked = soPortugues.checked = false;
   escolha.temaDaLei = escolha.quando = '';
+  escolha.assunto = null;
+  escolherPeriodo('');
   escolherCategoria('');
   escolherNatureza('regra');
   escolha.temaDaNoticia = {};
   for (const grupo of todos('[data-temas-de]')) {
     marcar(todos('button', grupo), (b) => b.dataset.temaBotao === '');
   }
+  esquecerEpicos();
   recomecar();
   busca.focus();
 });
