@@ -34,8 +34,13 @@ const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
   data-mostrar={mostrar}
   id={id}
 >
-  <button type="button" class="ja-foi" data-ja-foi aria-expanded="false" hidden></button>
   <ul>
+    {/* A linha do agora: o que já começou fica acima dela, recolhido; o que vem, abaixo. */}
+    <li class="linha-agora" data-linha-agora hidden>
+      <span class="agora-ponto" aria-hidden="true"></span>
+      <b>Agora</b> <time data-relogio></time>
+      <button type="button" class="ja-foi" data-ja-foi aria-expanded="false" hidden></button>
+    </li>
     {
       eventos.map((e, i) => {
         const comecou = !e.inicio || e.inicio < hoje || e.secao === 'cartaz';

@@ -46,8 +46,9 @@ const escolha = {
   subtema: '',
   /** Na faixa filtrada por épico: '' (o que tem épico) ou um grupo recolhido, como "_outros". */
   recolhido: {} as Record<string, string>,
-  /** Um assunto do Em alta: as notícias em que ele foi contado, pela posição (data-n). */
-  assunto: null as { termo: string; onde: string; noticias: Set<string> } | null,
+  /** Assuntos do Em alta (com Ctrl, mais de um): as notícias em que algum deles foi contado,
+   * pela posição (data-n). O filtro soma: passa o que tem um ou outro. */
+  assunto: null as { termos: string[]; onde: string; noticias: Set<string> } | null,
 };
 
 const criarEntrada = (el: HTMLElement) => ({
@@ -152,15 +153,15 @@ export const achadosPorLista: Record<string, number> = {};
 /** Quem quer saber quando o filtro muda; o Em alta, por exemplo. */
 export const aoFiltrar: (() => void)[] = [];
 
-/** Um assunto escolhido no Em alta: nas notícias, as que ele contou; no resto, o termo no texto. */
+/** Assuntos escolhidos no Em alta: nas notícias, as que eles contaram; no resto, algum termo no texto. */
 function passaAssunto({ el, texto }: Entrada) {
   const { assunto } = escolha;
   if (!assunto) return true;
   if (el.dataset.item === 'noticia') return assunto.noticias.has(el.dataset.n!);
-  return texto.includes(normalizar(assunto.termo));
+  return assunto.termos.some((t) => texto.includes(normalizar(t)));
 }
 
-/** Escolhe um assunto do Em alta, ou nenhum, e redesenha. */
+/** Escolhe assuntos do Em alta, ou nenhum, e redesenha. */
 export function escolherAssunto(assunto: typeof escolha.assunto) {
   escolha.assunto = assunto;
   recomecar({ animar: false });
@@ -191,17 +192,10 @@ export function aplicar() {
     // O que já começou hoje fica recolhido até alguém abrir.
     const comecaram = achados.filter((i) => i.el.classList.contains('comecou'));
     const visiveis = lista.abertos ? achados : achados.filter((i) => !comecaram.includes(i));
-    if (lista.jaFoi) {
-      const n = comecaram.length;
-      lista.jaFoi.hidden = n === 0;
-      lista.jaFoi.setAttribute('aria-expanded', String(lista.abertos));
-      lista.jaFoi.textContent = lista.abertos
-        ? `Esconder ${n === 1 ? 'o que já começou' : `os ${n} que já começaram`}`
-        : `${n === 1 ? '1 já começou' : `${n} já começaram`} hoje`;
-    }
     const rola = cabeRolagem.matches && lista.el.dataset.rolagem !== undefined;
     const limite = rola ? Infinity : lista.limite;
     const mostrados = new Set(visiveis.slice(0, limite));
+    if (lista.jaFoi) desenharAgora(lista, comecaram.length, visiveis.filter((i) => mostrados.has(i)), comecaram);
     for (const i of lista.itens) {
       i.el.hidden = !mostrados.has(i);
       i.el.classList.toggle('primeira', i === visiveis[0]);
@@ -219,8 +213,6 @@ export function aplicar() {
   for (const bloco of todos('[data-some-vazio]')) {
     bloco.hidden = !bloco.querySelector('[data-item]:not([hidden]), [data-ja-foi]:not([hidden])');
   }
-  // Quem quer cinema não precisa das duas listas vazias da agenda.
-  pegar('.feeds').hidden = escolha.categoria === 'cinema' && !pegar('.cinemas').hidden;
   contaGratis.textContent = String(
     doTipo('evento').filter((i) => i.el.dataset.gratis && temPalavras(i) && tipos.evento(i.el)).length,
   );
@@ -240,7 +232,8 @@ export function aplicar() {
   desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
 
   limpar.hidden = !(
-    busca.value || fonte.value || deAutor() || casaLegislativa.value || escolha.grupo || gratis.checked ||
+    busca.value || fonte.value || deAutor() || casaLegislativa.value || escolha.grupo || escolha.casa ||
+    gratis.checked ||
     soPortugues.checked || escolha.periodo || escolha.assunto ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
     escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean) ||
@@ -256,6 +249,32 @@ export function aplicar() {
     );
   }
   for (const avisar of aoFiltrar) avisar();
+}
+
+// Cultura: a linha do agora -----------------------------------------------------------------
+
+const agoraEmBH = () => relogio.format(new Date()).replace(':', 'h').replace(/^0/, '');
+
+/**
+ * Nas listas que vão de dia em dia, uma linha marca a hora de agora: acima dela, recolhido, o
+ * que já começou; abaixo, o que vem. Só aparece quando a lista começa por hoje.
+ */
+function desenharAgora(lista: (typeof listas)[number], n: number, mostrados: Entrada[], comecaram: Entrada[]) {
+  const linha = lista.jaFoi!.closest<HTMLElement>('[data-linha-agora]')!;
+  const hoje = diaDe(new Date());
+  const porDia = lista.el.dataset.agrupar !== undefined;
+  const comecaHoje = mostrados.some((i) => (i.el.dataset.inicio || hoje) <= hoje);
+  linha.hidden = !porDia || (n === 0 && !comecaHoje);
+  if (linha.hidden) return;
+  pegar('[data-relogio]', linha).textContent = agoraEmBH();
+  lista.jaFoi!.hidden = n === 0;
+  lista.jaFoi!.setAttribute('aria-expanded', String(lista.abertos));
+  lista.jaFoi!.textContent = lista.abertos
+    ? `esconder ${n === 1 ? 'o que já começou' : `os ${n} que já começaram`}`
+    : `${n === 1 ? '1 já começou' : `${n} já começaram`} hoje`;
+  // A linha fica entre o último que já começou e o primeiro que ainda vem.
+  const proximo = mostrados.find((i) => !comecaram.includes(i));
+  pegar('ul', lista.el).insertBefore(linha, proximo?.el ?? null);
 }
 
 // Notícias: a foto da principal --------------------------------------------------------------
@@ -553,7 +572,10 @@ function marcarAgora() {
 }
 marcarAgora();
 // Quando um evento passa a ter começado, ele vai para o grupo recolhido.
-setInterval(() => marcarAgora() && aplicar(), 60_000);
+setInterval(() => {
+  if (marcarAgora()) aplicar();
+  for (const r of todos('[data-relogio]')) r.textContent = agoraEmBH();
+}, 60_000);
 
 function escolherQuando(quando: string) {
   escolha.quando = escolha.quando === quando ? '' : quando;
@@ -698,10 +720,20 @@ for (const botao of deCategoria) {
 
 const deGrupo = todos('[data-grupo-botao]');
 const deCasa = todos('[data-casa-botao]');
+const casaEscolhida = document.querySelector<HTMLButtonElement>('#casa-escolhida');
 function escolherCasa(nome: string) {
   escolha.casa = nome;
   marcar(deCasa, (b) => nome !== '' && b.dataset.casaBotao === nome);
+  // Escolhida lá embaixo, em Onde, a casa aparece junto dos filtros, com um x para tirar.
+  if (casaEscolhida) {
+    casaEscolhida.hidden = !nome;
+    pegar('b', casaEscolhida).textContent = nome;
+  }
 }
+casaEscolhida?.addEventListener('click', () => {
+  escolherCasa('');
+  recomecar();
+});
 /** Escolher um grupo abre os lugares dele. */
 function escolherGrupo(grupo: string) {
   escolha.grupo = grupo;
@@ -723,6 +755,13 @@ for (const botao of deCasa) {
     const { casaBotao } = botao.dataset;
     escolherCasa(escolha.casa === casaBotao ? '' : casaBotao!);
     recomecar();
+    // Quem escolhe a casa em Onde quer ver a agenda dela: abre a gaveta Quando e vai até ela.
+    if (escolha.casa && botao.closest('.onde')) {
+      const quando = pegar('#agenda');
+      const gaveta = quando.closest('details');
+      if (gaveta) gaveta.open = true;
+      (gaveta ?? quando).scrollIntoView({ behavior: 'smooth' });
+    }
   });
 }
 
@@ -772,12 +811,13 @@ for (const botao of todos('[data-quando]')) {
     if (escolha.quando !== botao.dataset.quando) escolherQuando(botao.dataset.quando!);
   });
 }
-// Passar o mouse num evento acende o dia dele.
-const agenda = pegar('#agenda');
-agenda.addEventListener('mouseover', (e) => {
-  acender((e.target as HTMLElement).closest<HTMLElement>('[data-item="evento"]')?.dataset.inicio);
-});
-agenda.addEventListener('mouseleave', () => acender(undefined));
+// Passar o mouse num evento acende o dia dele, nas três gavetas da agenda.
+for (const parte of todos('[data-agenda]')) {
+  parte.addEventListener('mouseover', (e) => {
+    acender((e.target as HTMLElement).closest<HTMLElement>('[data-item="evento"]')?.dataset.inicio);
+  });
+  parte.addEventListener('mouseleave', () => acender(undefined));
+}
 
 limpar.addEventListener('click', () => {
   busca.value = fonte.value = casaLegislativa.value = '';

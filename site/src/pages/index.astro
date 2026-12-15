@@ -1,18 +1,14 @@
 ---
 import '../styles/global.css';
-import Agenda from '../components/Agenda.astro';
-import Casos from '../components/Casos.astro';
 import Chapeu from '../components/Chapeu.astro';
 import IconeEpico from '../components/IconeEpico.astro';
 import EmAlta from '../components/EmAlta.astro';
-import Noticias from '../components/Noticias.astro';
-import Numeros from '../components/Numeros.astro';
+import Cultura from '../components/Cultura.astro';
+import Economia from '../components/Economia.astro';
 import Politica from '../components/Politica.astro';
-import Premios from '../components/Premios.astro';
 import Previsao from '../components/Previsao.astro';
 import Serra from '../components/Serra.astro';
 import VisaoEpicos from '../components/VisaoEpicos.astro';
-import Visoes from '../components/Visoes.astro';
 import { autor, enderecoDasSugestoes } from '../lib/autor';
 import { fotos } from '../lib/fotos';
 import { citacaoDaVez } from '../lib/citacao';
@@ -83,7 +79,6 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
   <body>
     <header class="topo">
       <a class="marca" href="#economia-bh">Radar Cívico</a>
-      {epicos.length > 0 && <Visoes class="no-topo" />}
       <nav aria-label="Eixos" data-nav="eixos">
         {
           eixos.map((e) => (
@@ -299,12 +294,10 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
         </details>
         <button type="button" id="limpar" hidden>Limpar</button>
       </div>
+      <Chapeu />
     </div>
 
-    {epicos.length > 0 && <Visoes class="no-conteudo" />}
     <EmAlta />
-
-    <Chapeu />
 
     <main class="faixas" data-matriz={JSON.stringify(matriz)} data-atualizado={Date.parse(radar.atualizado_em)}>
       {
@@ -323,19 +316,8 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                 {e.nome} <span data-em>em BH+</span>
               </h2>
               {e.id === 'politica' && <Politica />}
-              {e.id === 'economia' && <Numeros />}
-              {e.id === 'cultura' && (
-                <Fragment>
-                  <div data-onde="bh">
-                    <Agenda />
-                  </div>
-                  <div data-onde="mundo" hidden>
-                    <Premios />
-                  </div>
-                </Fragment>
-              )}
-              {e.id !== 'politica' && <Noticias eixo={e.id} noticias={doEixo(e.id)} />}
-              {e.id === 'economia' && <Casos />}
+              {e.id === 'economia' && <Economia />}
+              {e.id === 'cultura' && <Cultura />}
             </div>
           </section>
         ))

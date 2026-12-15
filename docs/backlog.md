@@ -25,7 +25,7 @@ Ideias de 12/12/2026 que mudam a estrutura do site. Proposta de desenho no [mapa
 - [x] **Épicos**, terceira dimensão da matriz: fechados em 12/12/2026 com os cinco do [briefing dos épicos](EPICOS_E_REFERENCIAS.md) ([ADR 0010](decisoes/0010-cinco-epicos.md)). O trabalho segue na seção "Épicos e Referências", abaixo
 - [x] Antes de fechar a lista de épicos: medir quantos itens cairiam em cada um ([cobertura](epicos/cobertura.md))
 - [ ] **Átomos e moléculas**: cada notícia, lei, evento ou número é um átomo com o mesmo esqueleto (tipo, título, data, fonte, foto, eixo, instância, tema, épico); listas e gráficos são moléculas; capítulos se recolhem e lembram se estavam abertos
-- [ ] **Separar o que é notícia, dado público, painel e evento** dentro de cada faixa. Começou pela Política (14/12/2026; versão anterior em `site-v1.8`, no ar em <https://b1462b22.radar-civico-bkk.pages.dev>): quatro gavetas, do macro ao micro (Legislativo, Executivo, Dados, Notícias → capítulos → gráficos e listas). Fechada, cada gaveta mostra uma pista do que guarda; só as notícias vêm abertas, com os 3 ou 4 assuntos da semana. Depois, Economia e Cultura
+- [ ] **Separar o que é notícia, dado público, painel e evento** dentro de cada faixa. Começou pela Política (14/12/2026): quatro gavetas, do macro ao micro (Legislativo, Executivo, Dados, Notícias → capítulos → gráficos e listas). Fechada, cada gaveta mostra uma pista do que guarda; as notícias vêm abertas, com os 3 ou 4 assuntos da semana. Economia e Cultura ganharam o mesmo desenho, com a cor do eixo em degraus (quanto mais aberta, mais clara): na Economia, Números, Cidades que resolvem e as notícias por épico; na Cultura, o que fazer hoje e a agenda, as duas abertas, os Prêmios no Mundo e as notícias por assunto. Uma variação visual pode ser vista antes num branch `previa/…`, rodando o workflow do site à mão
 - [ ] **Trilho de navegação**: pontinhos na lateral, um por capítulo, com o nome ao passar o mouse e os vizinhos crescendo como uma onda, como nas conversas do Claude
 - [ ] **Menu do átomo**: botão direito ou toque longo abre estrela, reclassificar, ligar a outro item, favoritar e apelidar (ver seção 5)
 - [ ] Mais adiante: visão em quadro, como o Microsoft Planner, com colunas escolhidas por quem lê (período, tipo, tema, épico)
@@ -48,7 +48,7 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 - [ ] **B4, depois.** Constelação (V3) no lugar dos botões do chapéu
 - [ ] **B5.** Ficha de épico no site: pergunta-guia, subtemas, indicadores-âncora, notícias, referências, casos
 - [ ] **B6.** Trilho lateral com dots (o "trilho de navegação" da reestruturação, acima): um por capítulo, prévia ao passar o mouse, o dot ativo acompanha a rolagem
-- [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo). As gavetas da Política já lembram se estavam abertas
+- [ ] **B7.** Maximizar e minimizar capítulos, com o estado salvo no navegador (os "capítulos que se recolhem" do átomo). As gavetas das três faixas já lembram se estavam abertas
 - [x] **B8, primeira fase.** Filtro de épico e subtemas na faixa de Economia, somado à linha de temas ([plano](epicos/filtros.md))
 - [x] **B8, segunda fase.** A linha de épicos substitui a de temas na Economia (13/12/2026; versão anterior em `site-v1.7`)
 - [ ] **B8, terceira fase.** ~~Menus com os épicos~~ (feito: o cabeçalho tem a visão de épicos; o chapéu filtra também a Política). Falta o "ver também" entre épico, eixo e bairro
@@ -176,7 +176,8 @@ Na faixa de Política, depois das leis e sem roubar espaço: três itens de cada
 - [x] **Cinema em duas colunas**, embaixo da agenda: independentes e outros cinemas
 - [x] **Calendário com setas** para os próximos meses. A coleta passa de 30 para 90 dias, o que custa uma página a mais de leitura. Para trás, só até hoje
 - [x] **Dia marcado ou em cartaz**: em cartaz é o que dura mais de uma semana ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)). Cinema com título e bloco próprios; Carnaval e programação das casas em grupos que abrem
-- [x] **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…)
+- [x] **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…); os grupos saíram em 14/12, ver abaixo
+- [x] **Agenda em três perguntas** (14/12/2026), dentro da gaveta Agenda: **Quando** (o dia em segmentos e os turnos no próprio calendário; resumo dos próximos 7 dias, com a parte grátis; os últimos dias de cartaz; a linha "Agora" na lista de hoje, com os que já começaram recolhidos acima dela), **O quê** (Cinema e Carnaval como gavetas do mesmo nível) e **Onde** (as casas com mais programas filtram a agenda, no lugar da fileira de tipos de lugar; espaço reservado para o mapa; programação no site da casa). Com a gaveta fechada, a pista mostra o calor de 14 dias; aberta, o resumo de 7 dias
 - [ ] **Cores do calendário mais evidentes**: as bolinhas confundem. Testar ícone com bolinha; pede uma identidade visual, de preferência a mesma do mapa
 - [x] **Tipos em pílulas**: filtro de tipo em pílulas com cor forte e ícone, no lugar das bolinhas; o número do calendário sozinho diz pouco (12/12/2026)
 - [ ] **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar. O cinema ainda está misturado com o resto
@@ -293,6 +294,11 @@ Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
 - [ ] **Brainstorm** de outras ideias para cultura no mundo
 
 ## Ideias guardadas
+
+- **Sol e lua no cabeçalho**: um ícone discreto com um arco que vai do nascer ao pôr do sol em BH; o sol anda pelo arco conforme a hora em que a página é aberta. Na última hora antes do pôr do sol, o arco fica todo num amarelo de entardecer. À noite, a lua faz o mesmo caminho. Sutil, nada gritante
+- **Agenda fechada já clicável**: com a gaveta de agenda fechada, o calendário e o mapa continuam à vista; clicar num dia do calendário abre a gaveta naquele dia
+- **Eixo aberto mais claro, sobretudo no celular**: no celular as faixas dos eixos ficam na horizontal e confundem (na aba de economia aparece uma faixa escrita "Política" com informação embaixo). Ajuste: o eixo aberto, no azul claro, ganha uma faixa fina (não uma linha) no tom escuro da aba; no celular ela fica mais marcada. As abas minimizadas ficam um pouco mais finas, mas com o nome. O nome do eixo aberto aparece também, com a mesma hierarquia de texto das outras (hoje ele é omitido). Objetivo: quem não conhece a ferramenta saber em qual eixo está
+- **Associação Aliança Verde**: monitorar (ver se há site, feed ou redes, e em qual eixo entra)
 
 - **Agenda com um cabeçalho por dia**: o dia grande ("11, sexta-feira, dezembro") aparece uma vez, e os eventos dele vêm embaixo, só com foto e texto. O dono gostou muito da formatação e da ordem, mas preferiu manter o bilhete na agenda; pode servir em outra lista. O desenho está em [docs/ideias/cabecalho-por-dia.html](ideias/cabecalho-por-dia.html)
 

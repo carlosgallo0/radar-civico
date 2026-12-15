@@ -66,11 +66,39 @@ function faixas(a: Assunto) {
             </button>
           ))}
         </div>
+        <span class="ajuda">
+          <button type="button" aria-label="Como ler o Em alta" aria-describedby="em-alta-ajuda">?</button>
+          <span class="ajuda-texto" id="em-alta-ajuda" role="tooltip">
+            {instancias.map((i) => (
+              <span data-onde={i.id} hidden={i.id !== 'bh'}>
+                {janelas.map((j) => {
+                  const { total } = emAlta[j.id][i.id];
+                  return (
+                    <span class="janela" data-janela={j.id}>
+                      A linha colorida sob cada assunto diz em que faixa estão as notícias dele:{' '}
+                      {eixos.map((e, n) => (
+                        <>
+                          <span class={`na-faixa ${e.id}-cor`}>{e.nome}</span>
+                          {n === 0 ? '; ' : n === 1 ? ' ou ' : '. '}
+                        </>
+                      ))}
+                      Palavras e expressões que mais aparecem no título e na linha fina de{' '}
+                      {plural(total, 'notícia', 'notícias')} {i.em} {j.nas}, sem crimes nem famosos. Os
+                      quadradinhos são a linha do tempo da janela: cada um vale {j.casa}, do mais antigo, à
+                      esquerda, ao mais recente; quanto mais escuro, mais notícias do assunto naquele pedaço.
+                      Clique num assunto para filtrar o radar; com Ctrl (⌘ no Mac), some outros assuntos.
+                    </span>
+                  );
+                })}
+              </span>
+            ))}
+          </span>
+        </span>
       </div>
       {instancias.map((i) => (
         <div data-onde={i.id} hidden={i.id !== 'bh'}>
           {janelas.map((j) => {
-            const { total, termos } = emAlta[j.id][i.id];
+            const { termos } = emAlta[j.id][i.id];
             return (
               <div class="janela" data-janela={j.id}>
                 {termos.length > 0 ? (
@@ -106,19 +134,6 @@ function faixas(a: Assunto) {
                 ) : (
                   <p class="sub">Nenhum assunto se repetiu nas notícias {i.em} {j.nas}.</p>
                 )}
-                <p class="nota">
-                  A linha colorida sob cada assunto diz em que faixa estão as notícias dele:{' '}
-                  {eixos.map((e, i) => (
-                    <>
-                      <span class={`na-faixa ${e.id}-cor`}>{e.nome}</span>
-                      {i === 0 ? '; ' : i === 1 ? ' ou ' : '. '}
-                    </>
-                  ))}
-                  Palavras e expressões que mais aparecem no título e na linha fina de{' '}
-                  {plural(total, 'notícia', 'notícias')} {i.em} {j.nas}, sem crimes nem famosos. Os
-                  quadradinhos são a linha do tempo da janela: cada um vale {j.casa}, do mais antigo, à
-                  esquerda, ao mais recente; quanto mais escuro, mais notícias do assunto naquele pedaço.
-                </p>
               </div>
             );
           })}

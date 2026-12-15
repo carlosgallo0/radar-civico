@@ -40,8 +40,15 @@
   --topo: 56px;
   --barra: 69px;
   /* O que fica preso no alto da tela. */
-  --fixo: calc(var(--topo) + var(--barra));
+  --fixo: calc(var(--topo) + var(--barra) + var(--em-alta, 0px));
   --tira: 76px;
+  /* As cores dos épicos: tons longe dos das faixas (magenta, azul royal, amarelo) para não parecer
+     que um épico é de uma faixa só; ele atravessa as três. */
+  --epico-direito_a_cidade: light-dark(#2e8540, #5fbf73);
+  --epico-saneamento_clima: light-dark(#0b84a5, #4fc0e0);
+  --epico-ia_trabalho: light-dark(#cf3b26, #f0735e);
+  --epico-orcamento_gestao: light-dark(#7b3fb8, #b28be6);
+  --epico-redes_humanas: light-dark(#e47a12, #f4a24e);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -669,7 +676,28 @@ summary::-webkit-details-marker {
   padding: clamp(22px, 3vw, 36px) max(3vw, 16px) 18px;
   border-bottom: 1px solid var(--linha);
 }
+/* Filtrando, o Em alta fica preso embaixo da barra. */
+@media (min-width: 761px) {
+  .em-alta.filtrando {
+    position: sticky;
+    top: calc(var(--topo) + var(--barra));
+    z-index: 3;
+    padding-block: 10px 12px;
+    background: var(--papel);
+  }
+  .em-alta.filtrando ol {
+    margin-top: 6px;
+  }
+  .em-alta.filtrando .escolhido {
+    margin-top: 4px;
+  }
+}
+.em-alta .escolhido small {
+  color: var(--fraca);
+  font-size: 13px;
+}
 .em-alta-topo {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -717,8 +745,13 @@ summary::-webkit-details-marker {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
+  /* A barra de rolagem só aparece com o mouse em cima; transparente, não muda a altura ao surgir. */
   scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
   mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent);
+}
+.em-alta ol:hover {
+  scrollbar-color: color-mix(in oklab, var(--tinta) 35%, transparent) transparent;
 }
 /* Cada assunto traz o tamanho (--s) e o tom (--g) pela sua contagem. */
 .em-alta li {
@@ -807,12 +840,52 @@ summary::-webkit-details-marker {
   border-radius: 1.5px;
   background: color-mix(in oklab, currentColor calc(10% + var(--c) * 85%), transparent);
 }
-.em-alta .nota {
-  max-width: 88ch;
-  margin: 8px 0 0;
+/* Como ler: um "?" que abre a explicação ao passar o mouse ou tocar. */
+.em-alta .ajuda {
+  align-self: center;
+}
+.em-alta .ajuda button {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  padding: 0;
+  color: var(--fraca);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+.em-alta .ajuda button:hover,
+.em-alta .ajuda button:focus-visible {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+.em-alta .ajuda-texto {
+  position: absolute;
+  /* Presa ao cabeçalho do Em alta, e não ao "?": assim não sai da tela no celular. */
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: min(420px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--papel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
   color: var(--fraca);
   font-size: 13.5px;
   line-height: 1.45;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+}
+.em-alta .ajuda:hover .ajuda-texto,
+.em-alta .ajuda:focus-within .ajuda-texto {
+  opacity: 1;
+  visibility: visible;
 }
 /* Com um assunto escolhido: quantas notícias ele tem no radar, e onde. */
 .em-alta .escolhido {
@@ -1414,14 +1487,34 @@ h5 {
   display: grid;
   gap: 12px;
 }
+/* A cor em degraus: quanto mais fundo na hierarquia, mais perto do papel. O fundo da faixa
+   é a cor do eixo; a gaveta fechada, um tom mais claro; aberta, mais claro ainda; os cartões
+   e os capítulos abertos, papel. */
 .gaveta {
+  --degrau-1: color-mix(in oklab, var(--campo) 78%, var(--papel));
+  /* Quem rola até uma gaveta a vê inteira, abaixo da barra fixa. */
+  scroll-margin-top: calc(var(--fixo) + 12px);
+  --degrau-2: color-mix(in oklab, var(--campo) 42%, var(--papel));
   border-radius: 16px;
-  background: light-dark(#ffffffb3, #ffffff0f);
+  background: var(--degrau-1);
   box-shadow: 0 1px 0 var(--linha);
   transition: background-color 0.2s;
 }
 .gaveta[open] {
-  background: light-dark(#ffffffe0, #ffffff14);
+  background: var(--degrau-2);
+}
+.gaveta > summary:hover {
+  background: color-mix(in oklab, var(--campo) 60%, var(--papel));
+}
+.gaveta[open] > summary:hover {
+  background: none;
+}
+.gaveta-miolo .capitulo[open]:not(.todas),
+.gaveta-miolo > .capitulos > .capitulo[open] {
+  margin-inline: -12px;
+  padding: 0 12px 20px;
+  border-radius: 12px;
+  background: var(--papel);
 }
 .gaveta > summary {
   display: grid;
@@ -1643,6 +1736,108 @@ i.rotina {
   justify-content: space-between;
   gap: 10px;
   font-size: 22px;
+}
+.assunto h4 .icone-epico,
+.assunto h4 svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: -2px;
+}
+.por-epico .assunto h4 {
+  font-size: 20px;
+}
+
+/* Economia: os números da pista, lado a lado. */
+.numerinhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(20px, 3vw, 40px);
+}
+.numerinhos > span {
+  display: grid;
+}
+.numerinhos small {
+  color: var(--fraca);
+  font-size: 13px;
+}
+.numerinhos b {
+  font: 600 28px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cultura: o calor dos próximos 14 dias e os programas em destaque. */
+.calor {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 520px;
+}
+.calor > span {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+}
+.calor i {
+  width: 100%;
+  height: 22px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--tom) calc(8% + var(--c) * 92%), var(--papel));
+}
+.calor small {
+  color: var(--fraca);
+  font-size: 11px;
+  line-height: 1;
+}
+.calor .fds small {
+  color: var(--tinta);
+  font-weight: 700;
+}
+/* Os programas para sair: até cinco, numa linha só quando cabe. */
+.assuntos.destaques {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+.programa {
+  border-top-color: var(--cor, var(--tom));
+}
+.programa-tipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.programa-tipo .selo {
+  margin: 0;
+  font-size: 12.5px;
+}
+.pilula {
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--cor) 14%, var(--papel));
+  color: color-mix(in srgb, var(--cor) 70%, var(--tinta));
+  font-size: 13px;
+  font-weight: 600;
+}
+.programa h4 {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.programa h4 a {
+  text-decoration: none;
+}
+.programa h4 a:hover {
+  color: var(--tom);
+  text-decoration: underline;
+}
+.programa small {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.programa small b {
+  color: var(--tinta);
 }
 .assunto h4 .conta {
   font: 500 14px/1 'Instrument Sans', sans-serif;
@@ -2752,6 +2947,24 @@ i.rotina {
   .busca input {
     flex-basis: 100%;
   }
+  /* No celular o chapéu não fica preso, e os épicos rolam de lado numa linha só: tomariam a tela. */
+  .chapeu {
+    padding: 0 16px 12px;
+    border-bottom: 1px solid var(--linha);
+  }
+  .chapeu-linha {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chapeu .botoes.epicos {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  .chapeu .botoes.epicos > * {
+    flex: none;
+  }
   .faixas {
     flex-direction: column;
     min-height: 0;
@@ -2815,7 +3028,8 @@ i.rotina {
   flex: none;
   vertical-align: -3px;
 }
-.botoes.epicos button {
+.botoes.epicos button,
+.botoes.subtemas button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2888,6 +3102,403 @@ i.rotina {
   color: var(--tom);
 }
 
+/* A agenda da Cultura em três gavetas: Quando, Programas e Onde ---------------------------- */
+.parte-agenda .agenda-grade {
+  margin-top: 20px;
+}
+
+/* A casa escolhida em Onde aparece junto dos filtros. */
+.tipos .casa-escolhida {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: var(--tom);
+  border-color: var(--tom);
+  color: var(--sobre-tom);
+  font-weight: 500;
+}
+.tipos .casa-escolhida span:first-child {
+  opacity: 0.8;
+}
+
+/* Quando e a hora do dia moram no próprio calendário. */
+.segmentos {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--campo);
+}
+.segmentos button,
+.turnos button {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.miolo .segmentos [aria-pressed='true'] {
+  background: var(--cartao);
+  color: var(--tinta);
+  box-shadow: 0 1px 3px #0000002e;
+}
+.turnos {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linha);
+}
+.turnos button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1.5px solid transparent;
+}
+.turnos button:hover,
+.segmentos button:hover {
+  background: var(--campo);
+}
+.miolo .turnos [aria-pressed='true'] {
+  background: transparent;
+  border-color: var(--tom);
+  color: var(--tinta);
+  font-weight: 700;
+}
+.agenda-lado .calendario {
+  grid-row: auto;
+}
+@media (min-width: 700px) and (max-width: 1239px) {
+  .agenda-lado {
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* Os próximos 7 dias em números: o calendário diz quando, isto diz quanto. */
+.semana {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--cartao);
+}
+.semana h4 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fraca);
+}
+.semana dl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.semana dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.semana dt {
+  font-size: 13px;
+  color: var(--fraca);
+}
+.semana dd {
+  margin: 0;
+  font: 600 26px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+.semana-barras {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.semana-barras .coluna {
+  position: relative;
+  display: block;
+  height: 64px;
+  border-radius: 4px;
+  background: var(--campo);
+  overflow: hidden;
+}
+.semana-barras .coluna::before,
+.semana-barras .coluna i {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 4px 4px 0 0;
+}
+.semana-barras .coluna::before {
+  height: calc(var(--n) * 100%);
+  background: color-mix(in srgb, var(--tom) 45%, var(--campo));
+}
+.semana-barras .coluna i {
+  height: calc(var(--g) * 100%);
+  background: var(--tom);
+}
+.semana-barras b {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.semana-barras small {
+  font-size: 12px;
+  color: var(--fraca);
+}
+.semana-barras .cheio small {
+  color: var(--tinta);
+  font-weight: 700;
+}
+.semana .legenda {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fraca);
+}
+.semana .legenda i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 2px;
+  background: var(--tom);
+  vertical-align: -1px;
+}
+
+/* Últimos dias: uma fileira larga acima das duas colunas. */
+.ultimos {
+  grid-column: 1 / -1;
+  padding: 14px 16px 6px;
+  border-radius: 14px;
+  background: var(--cartao);
+}
+.ultimos h4 {
+  margin: 0;
+}
+/* Compacta: sem foto, só o bilhete e o nome, lado a lado. */
+.feeds #lista-ultimos ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  column-gap: 24px;
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+  border-bottom: 0;
+}
+#lista-ultimos li[data-item] {
+  min-height: 0;
+  padding-left: 0;
+}
+#lista-ultimos .faixa,
+#lista-ultimos .descricao {
+  display: none;
+}
+
+/* A linha do agora: o presente, no meio da lista de hoje. */
+.agenda li.linha-agora {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-height: 0;
+  padding: 10px 0;
+  border-top: 2px solid light-dark(#b3261e, #ff8a80);
+  color: light-dark(#b3261e, #ff8a80);
+  font-size: 14px;
+}
+.linha-agora b {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 13px;
+}
+.linha-agora time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.agora-ponto {
+  position: absolute;
+  top: -6px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulsar 2s ease-in-out infinite;
+}
+@keyframes pulsar {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 20%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agora-ponto {
+    animation: none;
+  }
+}
+.linha-agora .ja-foi {
+  width: auto;
+  min-height: 30px;
+  margin: 0 0 0 auto;
+  padding: 2px 10px;
+  border: 1px dashed currentColor;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 13px;
+}
+
+/* Programas: o cinema e as temporadas, gavetas dentro da gaveta. */
+.parte-agenda .gavetas {
+  margin-top: 4px;
+}
+.parte-agenda .gaveta {
+  background: var(--cartao);
+}
+.gaveta .cinemas {
+  padding-top: 0;
+  border-top: 0;
+}
+.gaveta .pista b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Onde: o mapa e as casas. O lugar deixa de ser filtro e vira destino. */
+.onde {
+  display: grid;
+  gap: 24px;
+  margin-top: 20px;
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .onde {
+    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.4fr);
+  }
+}
+.mapa-vaga {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 320px;
+  padding: 24px;
+  border: 2px dashed var(--linha);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--tom) 10%, transparent) 0 18%, transparent 19%),
+    radial-gradient(circle at 65% 60%, color-mix(in srgb, var(--tom) 8%, transparent) 0 14%, transparent 15%),
+    var(--cartao);
+  text-align: center;
+  color: var(--fraca);
+}
+.mapa-vaga > span {
+  font-size: 34px;
+}
+.mapa-vaga b {
+  color: var(--tinta);
+  font: 600 20px/1.2 var(--titulos);
+}
+.mapa-vaga p {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 14px;
+}
+@media (min-width: 1000px) {
+  .mapa-vaga {
+    position: sticky;
+    top: calc(var(--fixo) + 20px);
+    min-height: 460px;
+  }
+}
+.casas-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.casas-grade li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--cartao);
+}
+.casas-grade button {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.casas-grade button b {
+  font: 600 17px/1.2 var(--titulos);
+}
+.casas-grade button span {
+  font-size: 14px;
+  color: var(--fraca);
+}
+.casas-grade button:hover b {
+  color: var(--tom);
+  text-decoration: underline;
+}
+.miolo .casas-grade [aria-pressed='true'] {
+  background: none;
+  color: var(--tom);
+}
+.casas-grade li:has([aria-pressed='true']) {
+  box-shadow: inset 0 0 0 2px var(--tom);
+}
+.casas-grade small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 13px;
+  color: var(--fraca);
+}
+.casas-grade small a {
+  color: var(--tom);
+  font-weight: 600;
+}
+.casas-mais {
+  margin-top: 12px;
+}
+.casas-mais .botoes {
+  margin: 0 0 16px;
+}
+.casas-mais .botoes button {
+  min-height: 36px;
+  background: var(--cartao);
+  font-weight: 500;
+}
+.links-casas {
+  columns: 2 220px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.links-casas li {
+  padding: 4px 0;
+  break-inside: avoid;
+}
+
 /* Visões: por eixo ou por épico (docs/epicos/visual.md) ---------------------------------- */
 .so-leitor {
   position: absolute;
@@ -2897,13 +3508,13 @@ i.rotina {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* No cabeçalho, a troca de visão, como no Planner: o mesmo radar, arrumado de outro jeito. */
+/* No fim da linha dos épicos, a troca de visão, como no Planner: o mesmo radar, arrumado de outro jeito.
+   Tem o desenho das instâncias, uma linha acima. */
 .visoes {
   flex: none;
   display: flex;
-  margin-right: 12px;
   padding: 3px;
-  border: 1px solid rgb(255 255 255 / 0.45);
+  border: 1px solid var(--linha);
   border-radius: 10px;
 }
 .visoes button {
@@ -2929,11 +3540,10 @@ i.rotina {
   stroke-linecap: round;
 }
 .visoes [aria-pressed='true'] {
-  background: #fff;
-  color: var(--azul);
+  background: var(--tinta);
+  color: var(--papel);
 }
-/* A cópia de dentro da página é só do celular; no computador, a troca fica no topo. */
-.visoes.no-conteudo,
+/* O nome curto do eixo é só do topo do celular. */
 .nome-curto {
   display: none;
 }
@@ -2954,19 +3564,31 @@ i.rotina {
   font-style: italic;
 }
 
-/* O chapéu: os épicos acima das faixas. */
+/* O chapéu: os épicos, na barra fixa, embaixo das instâncias e da busca. */
 .chapeu {
-  padding: 4px max(3vw, 16px) 14px;
-  border-bottom: 1px solid var(--linha);
-  scroll-margin-top: var(--fixo);
+  flex-basis: 100%;
 }
-.chapeu .rotulo {
-  margin-right: 4px;
-  color: var(--fraca);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.chapeu .botoes {
+  margin-top: 0;
+}
+.chapeu .botoes.subtemas {
+  margin-top: 8px;
+}
+/* Os épicos e, logo depois, a troca de visão. */
+.chapeu-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+}
+/* Um pouco menores que os outros botões: estão na barra fixa. A borda de cima é a cor do épico. */
+.chapeu .botoes button {
+  min-height: 38px;
+  padding: 5px 12px;
+  border-top: 4px solid var(--cor-epico, var(--linha));
+  font-size: 15px;
+}
+.chapeu .botoes.subtemas button {
+  border-top-color: color-mix(in oklab, var(--cor-epico) 50%, var(--papel));
 }
 .chapeu [aria-pressed='true'] {
   background: var(--tinta);
@@ -2974,10 +3596,11 @@ i.rotina {
   color: var(--papel);
 }
 .chapeu .subtemas {
-  border-left-color: var(--tinta);
+  border-left-color: color-mix(in oklab, var(--cor-epico) 50%, var(--papel));
 }
 .chapeu .pergunta {
-  flex-basis: 100%;
+  /* Depois dos subtemas, na mesma linha: a barra fixa não pode crescer demais. */
+  margin-left: 4px;
   color: var(--fraca);
   font-style: italic;
 }
@@ -3215,27 +3838,26 @@ i.rotina {
 }
 
 @media (max-width: 760px) {
-  /* No celular, o topo fica só com os eixos; a troca de visão desce para junto do Em alta. */
-  .visoes.no-topo,
+  .visoes {
+    margin-right: 4px;
+  }
+  .visoes button {
+    padding-inline: 7px;
+  }
+  .visoes span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* No topo do celular, "Economia, espaço e vida" vira "Espaço". */
   .nome-longo {
     display: none;
   }
   .nome-curto {
     display: inline;
-  }
-  .visoes.no-conteudo {
-    display: flex;
-    margin: 16px 16px 0;
-    border-color: var(--linha);
-  }
-  .visoes.no-conteudo button {
-    flex: 1;
-    justify-content: center;
-    min-height: 36px;
-  }
-  .visoes.no-conteudo [aria-pressed='true'] {
-    background: var(--tinta);
-    color: var(--papel);
   }
   .rio-desenho .janela {
     display: none;
