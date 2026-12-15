@@ -27,6 +27,10 @@ EIXOS = ("politica", "economia", "cultura")
 FORA = {"ocorrencias", "famosos"}
 QUANTOS = 24
 MINIMO = 2
+# Na semana, os assuntos de cada faixa contados só nas notícias dela: a gaveta "O que está
+# rolando" mostra cinco, e a lista geral, puxada por Economia e Política, quase não tem os
+# de Cultura.
+POR_EIXO = 8
 # Para entrar na lista, um nome próprio ("Diego Sanches", "Vale") vale por uma vez e meia: senão
 # palavras comuns ("bairro", "obras") tomam as vagas de quem é, de fato, o assunto.
 PESO_DO_NOME = 1.5
@@ -356,4 +360,29 @@ def em_alta(noticias: list[dict[str, Any]], agora: datetime) -> dict[str, Any]:
                     }
                 )
             resultado[janela][lugar] = {"total": len(agora_), "termos": termos}
+            if janela == "7d":
+                resultado[janela][lugar]["eixos"] = {
+                    eixo: por_eixo(eixo, agora_, docs, titulos, formas, nomes) for eixo in EIXOS
+                }
     return resultado
+
+
+def por_eixo(
+    eixo: str,
+    noticias: list[Noticia],
+    docs: dict[tuple, set[int]],
+    titulos: dict[tuple, set[int]],
+    formas: dict[tuple, Counter],
+    nomes: set[str],
+) -> list[dict[str, Any]]:
+    """Os assuntos mais citados só nas notícias de uma faixa, com as notícias em que aparecem."""
+    da_faixa = {i for i, n in enumerate(noticias) if n.eixo == eixo}
+    docs_ = {t: d & da_faixa for t, d in docs.items() if d & da_faixa}
+    titulos_ = {t: d & da_faixa for t, d in titulos.items() if d & da_faixa}
+    return [
+        {
+            "termo": escrever(formas[t]),
+            "noticias": sorted(noticias[i].indice for i in docs_[t]),
+        }
+        for t in escolher(docs_, titulos_, nomes, quantos=POR_EIXO)
+    ]

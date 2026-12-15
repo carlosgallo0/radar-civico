@@ -40,7 +40,7 @@
   --topo: 56px;
   --barra: 69px;
   /* O que fica preso no alto da tela. */
-  --fixo: calc(var(--topo) + var(--barra) + var(--em-alta, 0px));
+  --fixo: calc(var(--topo) + var(--barra));
   --tira: 76px;
   /* As cores dos épicos: tons longe dos das faixas (magenta, azul royal, amarelo) para não parecer
      que um épico é de uma faixa só; ele atravessa as três. */
@@ -675,26 +675,6 @@ summary::-webkit-details-marker {
   --eixo-cultura: light-dark(#f5b820, #d79a12);
   padding: clamp(22px, 3vw, 36px) max(3vw, 16px) 18px;
   border-bottom: 1px solid var(--linha);
-}
-/* Filtrando, o Em alta fica preso embaixo da barra. */
-@media (min-width: 761px) {
-  .em-alta.filtrando {
-    position: sticky;
-    top: calc(var(--topo) + var(--barra));
-    z-index: 3;
-    padding-block: 10px 12px;
-    background: var(--papel);
-  }
-  .em-alta.filtrando ol {
-    margin-top: 6px;
-  }
-  .em-alta.filtrando .escolhido {
-    margin-top: 4px;
-  }
-}
-.em-alta .escolhido small {
-  color: var(--fraca);
-  font-size: 13px;
 }
 .em-alta-topo {
   position: relative;
@@ -1715,7 +1695,7 @@ i.rotina {
 /* Os assuntos da semana: três ou quatro cartões, abertos, com as manchetes de cada um. */
 .assuntos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 14px;
 }
 [data-filtrando] .assuntos {
@@ -1765,33 +1745,6 @@ i.rotina {
   font-variant-numeric: tabular-nums;
 }
 
-/* Cultura: o calor dos próximos 14 dias e os programas em destaque. */
-.calor {
-  display: grid;
-  grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: 3px;
-  max-width: 520px;
-}
-.calor > span {
-  display: grid;
-  gap: 3px;
-  justify-items: center;
-}
-.calor i {
-  width: 100%;
-  height: 22px;
-  border-radius: 4px;
-  background: color-mix(in oklab, var(--tom) calc(8% + var(--c) * 92%), var(--papel));
-}
-.calor small {
-  color: var(--fraca);
-  font-size: 11px;
-  line-height: 1;
-}
-.calor .fds small {
-  color: var(--tinta);
-  font-weight: 700;
-}
 /* Os programas para sair: até cinco, numa linha só quando cabe. */
 .assuntos.destaques {
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
@@ -2315,6 +2268,11 @@ i.rotina {
   font: 600 24px/1.05 var(--titulos);
   font-variant-numeric: tabular-nums;
 }
+/* Sai de cartaz nos próximos 7 dias. */
+.ultimos-dias {
+  color: light-dark(#b3261e, #ff8a80);
+  font-weight: 700;
+}
 .tipo {
   display: inline-flex;
   align-items: center;
@@ -2359,28 +2317,6 @@ i.rotina {
   color: var(--fraca);
   font-size: 11px;
   font-weight: 600;
-}
-/* O que já começou fica recolhido num botão no alto da lista. */
-.ja-foi {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 36px;
-  margin-top: 10px;
-  padding: 4px 10px;
-  border-style: dashed;
-  color: var(--fraca);
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-}
-.ja-foi::before {
-  content: '▸';
-  transition: rotate 0.18s;
-}
-.ja-foi[aria-expanded='true']::before {
-  rotate: 90deg;
 }
 .bilhete .agora.perto {
   background: color-mix(in srgb, var(--cor) 18%, transparent);
@@ -3278,89 +3214,6 @@ i.rotina {
   vertical-align: -1px;
 }
 
-/* Últimos dias: uma fileira larga acima das duas colunas. */
-.ultimos {
-  grid-column: 1 / -1;
-  padding: 14px 16px 6px;
-  border-radius: 14px;
-  background: var(--cartao);
-}
-.ultimos h4 {
-  margin: 0;
-}
-/* Compacta: sem foto, só o bilhete e o nome, lado a lado. */
-.feeds #lista-ultimos ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  column-gap: 24px;
-  max-height: none;
-  overflow: visible;
-  padding-right: 0;
-  border-bottom: 0;
-}
-#lista-ultimos li[data-item] {
-  min-height: 0;
-  padding-left: 0;
-}
-#lista-ultimos .faixa,
-#lista-ultimos .descricao {
-  display: none;
-}
-
-/* A linha do agora: o presente, no meio da lista de hoje. */
-.agenda li.linha-agora {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  min-height: 0;
-  padding: 10px 0;
-  border-top: 2px solid light-dark(#b3261e, #ff8a80);
-  color: light-dark(#b3261e, #ff8a80);
-  font-size: 14px;
-}
-.linha-agora b {
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 13px;
-}
-.linha-agora time {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-.agora-ponto {
-  position: absolute;
-  top: -6px;
-  left: -5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: pulsar 2s ease-in-out infinite;
-}
-@keyframes pulsar {
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 20%, transparent);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .agora-ponto {
-    animation: none;
-  }
-}
-.linha-agora .ja-foi {
-  width: auto;
-  min-height: 30px;
-  margin: 0 0 0 auto;
-  padding: 2px 10px;
-  border: 1px dashed currentColor;
-  border-radius: 999px;
-  color: inherit;
-  font-size: 13px;
-}
-
 /* Programas: o cinema e as temporadas, gavetas dentro da gaveta. */
 .parte-agenda .gavetas {
   margin-top: 4px;
@@ -3603,6 +3456,86 @@ i.rotina {
   margin-left: 4px;
   color: var(--fraca);
   font-style: italic;
+}
+
+/* O assunto do Em alta, no fim da linha dos épicos: entra empurrado para o lado deles. */
+.chapeu .assunto-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 2px 8px 2px 12px;
+  border: 1px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.chapeu .assunto-etiqueta[hidden] {
+  display: none;
+}
+.assunto-etiqueta-x {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.assunto-etiqueta:hover .assunto-etiqueta-x {
+  opacity: 1;
+}
+.assunto-etiqueta.entrando {
+  animation: empurrada 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+@keyframes empurrada {
+  from {
+    opacity: 0;
+    translate: -40px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assunto-etiqueta.entrando {
+    animation: none;
+  }
+}
+
+/* No computador, a barra fixa espremida: duas linhas baixas, para sobrar tela para o radar. */
+@media (min-width: 761px) {
+  .barra {
+    gap: 6px 16px;
+    padding-block: 6px;
+  }
+  .instancias {
+    padding: 2px;
+  }
+  .instancias button {
+    min-height: 30px;
+    padding: 2px 14px;
+  }
+  .barra input[type='search'],
+  .barra select,
+  .barra summary,
+  .busca > button {
+    min-height: 34px;
+    padding: 4px 12px;
+  }
+  .chapeu-linha {
+    gap: 6px 12px;
+  }
+  .chapeu .botoes button {
+    min-height: 30px;
+    padding: 2px 10px;
+    border-top-width: 3px;
+    font-size: 14px;
+  }
+  .chapeu .botoes.subtemas {
+    margin-top: 6px;
+  }
+  .visoes {
+    padding: 2px;
+  }
+  .visoes button {
+    min-height: 26px;
+    font-size: 14px;
+  }
 }
 
 /* A visão por épicos: o mapa e o rio. */

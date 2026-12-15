@@ -1,6 +1,6 @@
 // Em alta: trocar a janela; clicar num assunto filtra o radar pelas notícias em que ele foi contado.
 // Com Ctrl (⌘ no Mac), soma outros assuntos: passa a notícia que tem um ou outro. Enquanto filtra,
-// o Em alta fica preso no alto, embaixo da barra, para se ver o que está escolhido.
+// o assunto aparece numa etiqueta na barra fixa, ao lado dos épicos; clicar nela tira o filtro.
 // A janela do Em alta e o período das notícias são independentes: o assunto filtra as notícias
 // no período escolhido lá em cima, e uma linha diz quantas são e em que faixa estão.
 import { marcar, pegar, todos } from './dom';
@@ -64,15 +64,22 @@ if (secao) {
     );
   };
 
-  /** Preso no alto, o Em alta empurra para baixo o que se prende embaixo dele (as lombadas, as âncoras). */
-  const largo = matchMedia('(min-width: 761px)');
-  const medir = () =>
-    document.documentElement.style.setProperty(
-      '--em-alta',
-      secao.classList.contains('filtrando') && largo.matches ? `${secao.offsetHeight}px` : '0px',
-    );
-  new ResizeObserver(medir).observe(secao);
-  largo.addEventListener('change', medir);
+  /** A etiqueta na barra fixa: só o assunto, e um ✕. */
+  const etiqueta = document.querySelector<HTMLButtonElement>('[data-assunto-etiqueta]');
+  const nomeNaEtiqueta = etiqueta && pegar('[data-assunto-nome]', etiqueta);
+  etiqueta?.addEventListener('click', () => escolher([]));
+  function etiquetar(termos: string[]) {
+    if (!etiqueta || !nomeNaEtiqueta) return;
+    const nome = termos.join(' + ');
+    etiqueta.hidden = termos.length === 0;
+    if (nomeNaEtiqueta.textContent === nome) return;
+    nomeNaEtiqueta.textContent = nome;
+    etiqueta.title = `Tirar o filtro: ${nome}`;
+    // Outro assunto: a etiqueta entra de novo, empurrada para o lado dos épicos.
+    etiqueta.classList.remove('entrando');
+    void etiqueta.offsetWidth;
+    etiqueta.classList.add('entrando');
+  }
 
   /** Notícias achadas em cada faixa, da que tem mais para a que tem menos. */
   const porFaixa = () =>
@@ -94,8 +101,7 @@ if (secao) {
     }
     marcar(assuntos, (b) => !!assunto && assunto.termos.includes(b.dataset.assunto!) && ondeEsta(b) === aqui);
     linha.hidden = !assunto;
-    secao!.classList.toggle('filtrando', !!assunto);
-    medir();
+    etiquetar(assunto?.termos ?? []);
     if (!assunto) return;
 
     const faixas = porFaixa();
@@ -120,15 +126,6 @@ if (secao) {
         ? [` não ${aparece} em nenhuma notícia ${em} ${quando}, com os filtros de agora.`]
         : [` ${aparece} em ${noticias(total)} ${em} ${quando}`, ...onde, '.']),
     );
-    if (termos.length === 1) {
-      linha.append(
-        ' ',
-        Object.assign(document.createElement('small'), {
-          textContent: 'Com Ctrl, soma outro assunto.',
-        }),
-      );
-    }
-
     if (abrir) {
       abrir = false;
       const aberta = document.querySelector<HTMLElement>('.eixo.aberto')?.dataset.eixo;

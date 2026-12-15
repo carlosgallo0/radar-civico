@@ -38,15 +38,11 @@ const dasRedes = filmes.filter((f) => f.casas.length === 0);
 const carnaval = daSecao('carnaval').sort(porDia);
 
 const anunciados = [...marcados, ...emCartaz];
-const quantos = (c: Categoria) => anunciados.filter((e) => e.categoria === c).length;
 
 /** "2026-12-14" mais n dias. */
 const somar = (iso: string, n: number) =>
   new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const semanaDe = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
-
-// Últimos dias: o que sai de cartaz na próxima semana.
-const ultimos = emCartaz.filter((e) => e.fim && e.fim >= hoje && e.fim <= somar(hoje, 7));
 
 // Os próximos 7 dias em números, só com o que tem dia marcado.
 const nomeDaSemana = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -180,21 +176,12 @@ const quandos = [
         </div>
       </div>
       <div class="feeds">
-        <div class="ultimos" data-some-vazio>
-          <h4>
-            <span aria-hidden="true">⏳</span> Últimos dias <span class="conta" data-conta="lista-ultimos"></span>
-          </h4>
-          <p class="sub">Saem de cartaz nos próximos 7 dias.</p>
-          <Eventos id="lista-ultimos" eventos={ultimos} mostrar={6} />
-        </div>
         <div>
           <h4>Com dia marcado <span class="conta" data-conta="lista-marcados"></span></h4>
-          <p class="sub">Um dia de cada vez, a começar por agora.</p>
           <Eventos id="lista-marcados" eventos={marcados} mostrar={8} rolagem agrupar />
         </div>
         <div>
           <h4>Em cartaz <span class="conta" data-conta="lista-cartaz"></span></h4>
-          <p class="sub">Temporadas e exposições. Primeiro, o que acaba antes.</p>
           <Eventos id="lista-cartaz" eventos={emCartaz} mostrar={8} rolagem />
         </div>
       </div>
