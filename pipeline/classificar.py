@@ -33,6 +33,7 @@ _BH = re.compile(
     r"|\bVenda Nova\b|\bPraça da Liberdade\b|\bMineirão\b|\bUFMG\b|\bDamião\b|\bRodoanel\b"
     r"|\bBetim\b|\bNova Lima\b|\bSabará\b|\bSanta Luzia\b|\bRibeirão das Neves\b|\bVespasiano\b"
     r"|\bLagoa Santa\b|\bIbirité\b|\bBrumadinho\b|\bPedro Leopoldo\b|\bCaeté\b"
+    r"|\bArrudas\b|\bRibeirão do Onça\b|\bSerra do Curral\b"
     r"|\b(?:em|de|para|a) (?:Contagem|Confins)\b",
     re.IGNORECASE,
 )

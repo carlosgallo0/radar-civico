@@ -12,7 +12,7 @@ def test_catalogo_valido():
         "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma",
         "cmbh", "camara_deputados", "senado",
         "brazil_journal", "metro_quadrado", "pbh_obras", "pbh_noticias", "pbh_temas", "nobel",
-        "inmet", "trata_brasil", "abes",
+        "inmet", "trata_brasil", "abes", "manuelzao", "cbh_velhas",
         "siconfi", "o_tempo", "nexo", "nexo_pp", "pbh_cultura",
         "bhaz", "almg_noticias", "fjp", "obs_mineracao", "reporter_brasil", "agencia_publica",
         "caos_planejado", "labcidade",

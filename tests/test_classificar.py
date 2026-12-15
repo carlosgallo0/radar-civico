@@ -26,6 +26,7 @@ def noticia(
         (noticia("Começa a contagem dos votos"), "br"),
         (noticia("Deputado mineiro assume cargo"), "mg"),
         (noticia("Governo entrega obra", instancias=["mg"]), "mg"),
+        (noticia("Corredor revitaliza margens do Arrudas", instancias=["mg"]), "bh"),
         (noticia("Dólar fecha em alta"), "br"),
         (noticia("Debate sobre o BHTE"), "br"),
         (noticia("União Europeia aprova lei de IA"), "mundo"),

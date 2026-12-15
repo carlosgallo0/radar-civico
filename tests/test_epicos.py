@@ -167,6 +167,15 @@ def test_alerta_de_chuva_e_clima_mas_crime_nao_tem_epico():
     assert epicos.da_noticia("Cantor lança disco sobre aluguel", None, "famosos") == []
 
 
+def test_rios_urbanos_sao_ocupar_a_cidade_e_saneamento():
+    assert {"ocupar_cidade", "saneamento"} <= subtemas(
+        "Corredor revitaliza margens do Arrudas"
+    ).keys()
+    assert "saneamento" in subtemas("Decisão sobre o Enquadramento da Bacia do Rio das Velhas")
+    # Ribeirão sozinho não basta: Ribeirão das Neves é cidade.
+    assert not subtemas("Ribeirão das Neves abre inscrições")
+
+
 def test_o_site_recebe_nomes_e_subtemas_na_ordem():
     site = epicos.para_o_site()
     assert [e["id"] for e in site] == [e["id"] for e in TAXONOMIA["epicos"]]

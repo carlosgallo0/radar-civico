@@ -420,6 +420,44 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: manuelzao
+    nome: Projeto Manuelzão (UFMG)
+    url: https://manuelzao.ufmg.br
+    tipo: rss
+    pilares: [economia]
+    instancia: mg
+    coleta: >-
+      RSS (10 últimas): Rio das Velhas, rios urbanos de BH (o Arrudas), Comam, Serra do Curral.
+      Projeto de extensão da UFMG. O robots.txt do subdomínio libera (o da UFMG fecha); o site não
+      publica termos de uso. Ligada em 15/12/2026 (docs/ideias/rio-arruda.md).
+    feeds: [https://manuelzao.ufmg.br/feed/]
+    max_dias_sem_novidade: 60
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
+  - id: cbh_velhas
+    nome: Comitê da Bacia Hidrográfica do Rio das Velhas
+    url: https://cbhvelhas.org.br
+    tipo: rss
+    pilares: [economia, politica]
+    instancia: mg
+    coleta: >-
+      RSS (10 últimas): plenárias, enquadramento, subcomitês (há um do Ribeirão Arrudas). O
+      robots.txt só barra o Scrapy; o servidor recusa clientes sem nome (403), mas aceita o nosso.
+      Sem termos de uso publicados. Sem linha fina: o feed põe nela o começo do texto. Ligada em
+      15/12/2026 (docs/ideias/rio-arruda.md).
+    feeds: [https://cbhvelhas.org.br/feed/]
+    sem_linha_fina: true
+    max_dias_sem_novidade: 60
+    intervalo_horas: 20
+    espectro: ""
+    cron: "17 */3 * * *"
+    onda: MVP
+    ativo: true
+
   - id: abes
     nome: ABES (Associação Brasileira de Engenharia Sanitária e Ambiental)
     url: https://abes-dn.org.br
