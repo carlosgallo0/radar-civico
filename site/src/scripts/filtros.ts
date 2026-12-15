@@ -141,8 +141,8 @@ const passaEvento = ({ dataset: d }: HTMLElement) =>
 const passaNoticia = ({ dataset: d }: HTMLElement) =>
   d.lugar === escolha.onde &&
   (!soPortugues.checked || d.idioma === 'pt') &&
-  // Um grupo de fontes vem como "uma|outra".
-  (!fonte.value || fonte.value.split('|').includes(d.fonte!)) &&
+  // Um grupo de fontes vem como "uma|outra"; a notícia repetida traz os veículos como "uma outra".
+  (!fonte.value || fonte.value.split('|').some((f) => d.fonte!.split(' ').includes(f))) &&
   Number(d.ms) > lidasEm - Number(periodo.value) * 3_600_000;
 
 /** Quantos itens cada lista achou na última vez, pelo id: "lista-politica". */
@@ -557,7 +557,23 @@ interface Antiga extends Record<'titulo' | 'linha_fina' | 'url' | 'fonte' | 'dat
   epicos?: string;
   subtemas?: string;
   grupo?: string;
+  /** Os outros veículos que deram a mesma notícia. */
+  tambem?: { nome: string; url: string }[];
   n: number;
+}
+
+/** O "também em" de uma notícia antiga, igual ao que a página desenha (Tambem.astro). */
+function tambemEm(tambem: { nome: string; url: string }[]) {
+  const span = document.createElement('span');
+  span.className = 'tambem';
+  span.append('também em ');
+  tambem.forEach((t, i) => {
+    if (i > 0) span.append(i === tambem.length - 1 ? ' e ' : ', ');
+    const a = Object.assign(document.createElement('a'), { href: t.url, target: '_blank', rel: 'noopener' });
+    a.textContent = t.nome;
+    span.append(a);
+  });
+  return span;
 }
 
 let buscouAntigas = false;
@@ -598,6 +614,8 @@ async function buscarAntigas() {
       const hora = pegar<HTMLTimeElement>('time', li);
       hora.dateTime = n.data;
       hora.textContent = n.quando;
+      li.querySelector('.tambem')?.remove();
+      if (n.tambem?.length) hora.after(tambemEm(n.tambem));
       li.hidden = true;
       pegar('ul', lista.el).append(li);
       lista.itens.push(criarEntrada(li));

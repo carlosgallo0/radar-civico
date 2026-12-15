@@ -1,11 +1,12 @@
 ---
 import MaisMenos from './MaisMenos.astro';
+import Tambem from './Tambem.astro';
 import Faixa from './Faixa.astro';
 import Foto from './Foto.astro';
 import IconeEpico from './IconeEpico.astro';
 import { imagemDaNoticia } from '../lib/fotos';
 import {
-  epicos, grupoDa, gruposRecolhidos, idsDosEpicos, idsDosSubtemas, nomeDaFonte, nomeDoEpico,
+  epicos, fontesDa, grupoDa, gruposRecolhidos, idsDosEpicos, idsDosSubtemas, nomeDaFonte, nomeDoEpico,
   posicaoDa, quando, recolhidos, temas, type Eixo, type Noticia,
 } from '../lib/dados';
 
@@ -72,7 +73,7 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
           data-epicos={idsDosEpicos(n)}
           data-subtemas={idsDosSubtemas(n)}
           data-grupo={comEpicos ? grupoDa(n) : undefined}
-          data-fonte={n.fonte}
+          data-fonte={fontesDa(n)}
           data-idioma={n.idioma}
           data-ms={Date.parse(n.data)}
           data-n={posicaoDa(n)}
@@ -87,6 +88,7 @@ const imagens = new Map(noticias.map((n) => [n, imagemDaNoticia(n)]));
           {n.linha_fina && <p>{n.linha_fina}</p>}
           <small>
             <b>{nomeDaFonte(n.fonte)}</b> <time datetime={n.data}>{quando(n.data)}</time>
+            {n.tambem && <Tambem tambem={n.tambem} />}
             <span class="marcas-epico">
               {(n.epicos ?? [])
                 .filter((e) => e.peso === 1)
