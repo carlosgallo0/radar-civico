@@ -208,19 +208,30 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.aparencia {
+/* Os botões de ícone do topo: o avião de papel e o claro e escuro. */
+.icone {
   flex: none;
   width: 44px;
-  margin-left: 6px;
-  margin-right: -12px;
   padding: 0;
   border: 0;
   opacity: 0.75;
 }
-.aparencia:hover {
+.icone:hover {
   opacity: 1;
 }
-.aparencia svg {
+.sugerir {
+  margin-left: 6px;
+}
+.sugerir:hover svg {
+  translate: 2px -2px;
+}
+.sugerir svg {
+  transition: translate 0.2s;
+}
+.aparencia {
+  margin-right: -12px;
+}
+.icone svg {
   display: block;
   width: 20px;
   height: 20px;
@@ -2526,45 +2537,302 @@ i.rotina {
   }
 }
 
-/* Rodapé ---------------------------------------------------------------- */
+/* Sugestões: a caixa que o avião de papel abre ----------------------------- */
+.sugestao {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+.sugestao::backdrop {
+  background: rgb(11 22 48 / 0.55);
+}
+.sugestao form {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+.sugestao-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sugestao h2 {
+  font-size: 28px;
+}
+.sugestao .sub {
+  margin: -8px 0 0;
+}
+.sugestao label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sugestao label span {
+  color: var(--fraca);
+  font-size: 13px;
+  font-weight: 400;
+}
+.sugestao textarea,
+.sugestao input {
+  flex-basis: 100%;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+.sugestao textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+.sugestao textarea::placeholder {
+  color: var(--fraca);
+  opacity: 0.7;
+}
+.sugestao .marcar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sugestao .marcar legend {
+  float: left;
+  width: 82px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sugestao .marcar label {
+  align-items: center;
+  font-weight: 400;
+}
+.sugestao .marcar input {
+  flex-basis: auto;
+  width: auto;
+  margin: 0;
+}
+.sugestao .lgpd {
+  margin: -4px 0 0;
+  color: var(--fraca);
+  font-size: 13px;
+}
+.sugestao textarea:focus,
+.sugestao input:focus {
+  border-color: var(--tom);
+}
+.sugestao .campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.sugestao .mel {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.sugestao-pe {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sugestao .aviso {
+  margin: 0;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.sugestao .aviso[data-tipo='erro'] {
+  color: light-dark(#b3261e, #ff9a8f);
+}
+.sugestao .aviso[data-tipo='ok'] {
+  color: var(--tom);
+  font-weight: 600;
+}
+.sugestao .enviar {
+  flex: none;
+  margin-left: auto;
+  padding-inline: 22px;
+  border-color: var(--tom);
+  background: var(--tom);
+  color: var(--sobre-tom);
+}
+.sugestao .enviar:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.fechar {
+  flex: none;
+  width: 44px;
+  margin: -10px -12px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--fraca);
+}
+.fechar:hover {
+  color: var(--tinta);
+}
+.fechar svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Quem fez, com o cafezinho ------------------------------------------------ */
+.autoria {
+  padding: 32px 16px 28px;
+  text-align: center;
+}
+.autoria summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  border: 0;
+  border-radius: 999px;
+  color: var(--fraca);
+  font-weight: 500;
+}
+.autoria summary:hover {
+  color: var(--tinta);
+}
+.coracao {
+  color: light-dark(#c01562, #ff86b8);
+}
+.galinho {
+  display: inline-block;
+  font-size: 1.15em;
+  transition: rotate 0.2s;
+}
+.autoria summary:hover .galinho,
+.autoria [open] .galinho {
+  rotate: -14deg;
+}
+.cafezinho {
+  max-width: 440px;
+  margin: 8px auto 0;
+  padding: 16px 20px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+.cafezinho p {
+  margin: 0;
+}
+.cafezinho .chave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+
+/* Rodapé: duas linhas e o resto atrás de um "+" ---------------------------- */
 .rodape {
-  padding: clamp(32px, 4vw, 56px) max(3vw, 16px);
+  padding: 24px max(3vw, 16px);
   background: var(--azul);
   color: #fff;
+  font-size: 15px;
 }
 .rodape p {
   margin: 0 0 12px;
 }
-/* Os textos dividem a largura toda; abertos, créditos e fontes também. */
-.rodape .notas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
-  gap: 0 clamp(28px, 4vw, 64px);
+.rodape-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+.rodape .frescor {
+  margin: 0;
+  color: rgb(255 255 255 / 0.8);
+}
+.rodape .frescor b {
+  color: #fff;
+  font-weight: 600;
+}
+.rodape .mais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: -10px;
+}
+.rodape .mais button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.rodape .mais button::after {
+  content: '+';
+  display: inline-block;
+  font-size: 1.15em;
+  font-weight: 400;
+  line-height: 1;
+  transition: rotate 0.2s;
+}
+.rodape .mais button:hover,
+.rodape .mais [aria-expanded='true'] {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.12);
+}
+.rodape .mais [aria-expanded='true']::after {
+  rotate: 45deg;
+}
+.rodape .painel {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+  font-size: 14px;
+}
+.rodape .painel p {
+  max-width: 80ch;
 }
 .rodape .tmdb {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 14px;
-  font-size: 14px;
 }
 .rodape .tmdb span {
   flex: 1 1 300px;
 }
-.rodape details {
-  margin-top: 12px;
-}
-.rodape summary {
-  display: inline-block;
-  border-color: rgb(255 255 255 / 0.4);
-}
-.rodape details p {
-  margin-top: 12px;
-}
 .rodape ul {
-  columns: 320px;
-  margin: 12px 0 0;
+  columns: 300px;
+  margin: 0;
   padding-left: 20px;
+}
+@media (max-width: 760px) {
+  .rodape .mais {
+    margin-inline: -10px;
+  }
 }
 
 @media (max-width: 1080px) {
@@ -2593,8 +2861,14 @@ i.rotina {
   .topo nav {
     flex: 0 1 auto;
   }
-  .aparencia {
+  .icone {
+    width: 36px;
     margin-inline: 0;
+  }
+  /* Quem encolhe é "Economia, espaço e vida", que quebra a linha; os outros não cortam o nome. */
+  .topo .menu,
+  .topo .menu > a {
+    min-width: min-content;
   }
   .marca {
     display: none;
@@ -3269,6 +3543,10 @@ i.rotina {
   background: var(--tinta);
   color: var(--papel);
 }
+/* O nome curto do eixo é só do topo do celular. */
+.nome-curto {
+  display: none;
+}
 .nav-epicos .menu > a {
   gap: 8px;
   padding-inline: 12px;
@@ -3573,6 +3851,13 @@ i.rotina {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  /* No topo do celular, "Economia, espaço e vida" vira "Espaço". */
+  .nome-longo {
+    display: none;
+  }
+  .nome-curto {
+    display: inline;
   }
   .rio-desenho .janela {
     display: none;
