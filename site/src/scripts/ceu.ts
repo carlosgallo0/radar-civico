@@ -61,6 +61,9 @@ const USO = 0.8;
 let arco: Arco | undefined;
 /** Onde o astro está no caminho: 0 numa ponta, 1 na outra. */
 let fracao = 0.5;
+/** Na abertura: até onde o fio já foi desenhado e onde o astro está agora (1 e `fracao`, parado). */
+let desenhado = 1;
+let andou: number | undefined;
 
 /** O que o arco não pode cruzar: cada linha de texto da capa e a previsão do tempo inteira. */
 function obstaculos(c: DOMRect) {
@@ -115,19 +118,69 @@ function encaixarArco() {
   // O desenho do astro vai até uns 40% da caixa; o vão deixa uns 4px de céu em volta.
   vao.setAttribute('r', String(Math.round(raio + 2)));
   desenharArco();
+  if (arco && !abriu) {
+    abriu = true;
+    abrir();
+  }
 }
 
 function desenharArco() {
   arcoDoCeu.classList.toggle('visivel', !!arco);
   astro.classList.toggle('no-arco', !!arco);
   if (!arco) return;
-  trilho.setAttribute('d', desenhoDoArco(arco));
-  andado.setAttribute('d', desenhoDoArco(arco, fracao));
-  const [x, y] = pontoDoArco(arco, fracao);
+  const onde = andou ?? fracao;
+  trilho.setAttribute('d', desenhado > 0 ? desenhoDoArco(arco, desenhado) : '');
+  andado.setAttribute('d', onde > 0 ? desenhoDoArco(arco, onde) : '');
+  const [x, y] = pontoDoArco(arco, onde);
   vao.setAttribute('cx', x.toFixed(1));
   vao.setAttribute('cy', y.toFixed(1));
   astro.style.setProperty('--ax', `${x.toFixed(1)}px`);
   astro.style.setProperty('--ay', `${y.toFixed(1)}px`);
+}
+
+// A abertura: a serra sobe; perto do fim da subida, o fio se desenha de leste a oeste e o astro
+// sai de trás da serra e corre por ele até a hora de agora, chegando com um balanço leve.
+// Só na primeira vez que o arco aparece, e nunca para quem pede menos movimento.
+
+let abriu = false;
+const ESPERA = 950; // ms depois da primeira pintura: a serra quase toda de pé
+const FIO = 1400; // ms: o fio de ponta a ponta
+
+const suave = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+/** Desacelera e passa um tiquinho do ponto, antes de assentar. */
+const balanco = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
+
+function abrir() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  desenhado = 0;
+  andou = 0;
+  astro.classList.add('chegando');
+  desenharArco();
+  let inicio = 0;
+  const passo = (agora: number) => {
+    inicio ||= agora;
+    const t = agora - inicio;
+    // O astro leva mais tempo quanto mais longe vai, sem ficar lento: de 0,6 s a 1,3 s.
+    const viagem = 600 + 700 * Math.min(Math.max(fracao, 0), 1);
+    andou = fracao * balanco(Math.min(t / viagem, 1));
+    // O fio nunca fica atrás do astro.
+    desenhado = Math.max(suave(Math.min(t / FIO, 1)), andou);
+    if (t >= Math.max(FIO, viagem)) {
+      desenhado = 1;
+      andou = undefined;
+    }
+    desenharArco();
+    if (andou !== undefined) requestAnimationFrame(passo);
+  };
+  // A serra começa a subir na primeira pintura; o script pode chegar depois dela.
+  const pintura = performance.getEntriesByType('paint')[0]?.startTime ?? performance.now();
+  setTimeout(
+    () => {
+      astro.classList.remove('chegando');
+      requestAnimationFrame(passo);
+    },
+    Math.max(250, pintura + ESPERA - performance.now()),
+  );
 }
 
 // O céu ---------------------------------------------------------------------
