@@ -436,16 +436,15 @@ a {
 .arco-do-ceu.poente .andado {
   opacity: 0.75;
 }
-/* Sobre o arco, o astro vai para o ponto da hora; perto das pontas, some atrás da serra. */
+/* Sobre o arco, o astro vai para o ponto da hora; perto das pontas, some atrás da serra.
+   Sem deslizar: o vão do fio em volta dele muda de lugar junto, de uma vez. */
 .capa .astro.no-arco {
   z-index: auto;
   top: var(--ay);
   bottom: auto;
   left: var(--ax);
   translate: -50% -50%;
-  transition:
-    left 1s,
-    top 1s;
+  transition: none;
 }
 /* O balão do céu: o que está acima da serra agora. */
 .balao-do-ceu {

@@ -11,6 +11,8 @@ const balao = document.querySelector<HTMLElement>('#balao-do-ceu')!;
 const arcoDoCeu = document.querySelector<SVGSVGElement>('#arco-do-ceu')!;
 const trilho = arcoDoCeu.querySelector('.trilho')!;
 const andado = arcoDoCeu.querySelector('.andado')!;
+const fundoDoVao = arcoDoCeu.querySelector('.fundo')!;
+const vao = arcoDoCeu.querySelector('.vao')!;
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const HORA = 3600e3;
@@ -108,6 +110,10 @@ function encaixarArco() {
     largura: 0.4,
   });
   arcoDoCeu.setAttribute('viewBox', `0 0 ${c.width} ${c.height}`);
+  fundoDoVao.setAttribute('width', String(c.width));
+  fundoDoVao.setAttribute('height', String(c.height));
+  // O desenho do astro vai até uns 40% da caixa; o vão deixa uns 4px de céu em volta.
+  vao.setAttribute('r', String(Math.round(raio + 2)));
   desenharArco();
 }
 
@@ -118,6 +124,8 @@ function desenharArco() {
   trilho.setAttribute('d', desenhoDoArco(arco));
   andado.setAttribute('d', desenhoDoArco(arco, fracao));
   const [x, y] = pontoDoArco(arco, fracao);
+  vao.setAttribute('cx', x.toFixed(1));
+  vao.setAttribute('cy', y.toFixed(1));
   astro.style.setProperty('--ax', `${x.toFixed(1)}px`);
   astro.style.setProperty('--ay', `${y.toFixed(1)}px`);
 }
