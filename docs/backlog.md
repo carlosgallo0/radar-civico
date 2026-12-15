@@ -16,10 +16,10 @@ Pedido de 15/12/2026. Órgãos públicos seguem a LAI, que manda permitir o aces
 - [x] **Diário Oficial de BH**, pela API que alimenta o site (`api-dom.pbh.gov.br`): decretos, leis, vetos, portarias, licitações, contratos e chamamentos na gaveta da Prefeitura (15/12/2026)
 - [x] **Projetos da Câmara de BH**, pelo resultado de cada reunião do plenário (15/12/2026): número, ementa, autoria e o que aconteceu. A busca de proposições continua recusando ("Pesquisa de fonte não autorizada"), mesmo com o formulário como a página envia: é recusa de fato, e fica registrada para o Placar. Projetos que ainda não foram a plenário só aparecem quando forem
 - [x] **Situação dos projetos no Senado**, pela API de dados abertos (15/12/2026): apresentados e votados na semana, com a situação atual ("Aprovado, foi à Câmara", "Virou lei", "Aguardando despacho")
-- [ ] **Planalto e STF**: os dois recusam qualquer um, robô ou navegador (conexão derrubada e 403). Caminhos: leis pela Câmara dos Deputados (já), atos pela base aberta do Diário Oficial da União, decisões por outra porta do STF
-- [ ] **Mercosul**: não é órgão brasileiro, a LAI não vale; segue o robots.txt e os termos
+- [x] **Planalto e STF**, testados de novo em 15/12/2026, por todas as portas conhecidas. Recusa de fato, que vai para o Placar. Ver a tabela na [ADR 0015](decisoes/0015-fontes-publicas-seguem-a-lai.md). As leis federais continuam vindo pela Câmara dos Deputados. O Diário Oficial da União também ficou sem porta aberta: o site antigo redireciona para a página da Imprensa Nacional, e o INLABS pede conta
+- [x] **Mercosul**, revisto em 15/12/2026. Não é órgão brasileiro e a LAI não vale. O robots.txt libera, mas o site responde com um desafio de JavaScript (Cloudflare) a qualquer página e ao feed. Segue pela MercoPress, como já estava
 - [x] **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`), começando pelas emendas de deputados estaduais (15/12/2026): quem indicou, para qual cidade e entidade, para quê e quanto já foi pago, em BH e em Minas. Outros conjuntos que valem um conector: voos oficiais do governador, viagens e diárias, convênios
-- [ ] **Licitações e contratos pelo PNCP** (abaixo, no Executivo)
+- [ ] **Licitações e contratos pelo PNCP** (abaixo, no Executivo). Desde 15/12/2026, o Diário Oficial de BH já mostra licitações e extratos de contrato. O PNCP somaria fornecedor e valor de forma estruturada, mas os itens se repetiriam: o dono decide se entra no lugar dos extratos do DOM ou só no "Quem recebe". A API respondeu ao robô em 15/12/2026, com 6 licitações e 36 contratos da Prefeitura na semana
 - Fora desta rodada, por pedido do dono: agenda do vice-prefeito e BHAZ (que vai ter conversa própria)
 
 **Prioridade da próxima rodada de funcionalidades:**

@@ -88,6 +88,8 @@ Levantamento para os subtemas com pouca notícia na [cobertura](epicos/cobertura
 ## De fora, e por quê
 
 - **Termos proíbem robôs:** Gazeta do Povo, RFI, BBC (proíbe tirar dados do feed), Metrópoles, NeoFeed, Quatro Cinco Um (`robots.txt` aberto não basta). Poder360 pede contrato para usar textos.
-- **`robots.txt` fecha:** STF, UFMG, CNN Brasil, InfoAmazonia, Itatiaia (o sitemap de notícias).
+- **`robots.txt` fecha:** CNN Brasil, InfoAmazonia, Itatiaia (o sitemap de notícias). Em órgão público, o robots.txt não fecha mais ([ADR 0015](decisoes/0015-fontes-publicas-seguem-a-lai.md)): a UFMG pode ser testada de novo.
+- **Órgão público que recusa de fato** (403 ou conexão derrubada para qualquer visitante): STF, Planalto. Vão para o Placar da transparência.
+- **Desafio de JavaScript:** Mercosul (Cloudflare).
 - **Espera pedida longa demais:** Pesquisa Fapesp e Notícias de Mineração.
 - **Sem feed que funcione:** Hoje em Dia, TJMG, Ministério Público de MG, Tribunal de Contas de MG, Fiemg (parou em 2025).
