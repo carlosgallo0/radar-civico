@@ -28,7 +28,7 @@ def test_especie():
 def test_lugar_e_casa_de_cada_fonte():
     achados = {f: exportar.preparar_lei(linha(f)) for f in exportar.CASAS_LEGISLATIVAS}
     assert {f: (x["lugar"], x["casa"]) for f, x in achados.items()} == {
-        "cmbh": ("bh", None), "almg": ("mg", None),
+        "cmbh": ("bh", None), "cmbh_plenario": ("bh", None), "almg": ("mg", None),
         "camara_deputados": ("br", "Câmara"), "senado": ("br", "Senado"),
     }  # fmt: skip
     # Uma lei já passou pelas duas casas.

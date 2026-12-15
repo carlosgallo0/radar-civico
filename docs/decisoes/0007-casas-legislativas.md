@@ -4,11 +4,13 @@
 
 | Lugar | Projetos | Leis e decretos |
 |---|---|---|
-| BH | nada, por enquanto | busca de legislação do site da Câmara de BH |
+| BH | resultado das reuniões do plenário (desde 15/12/2026) | busca de legislação do site da Câmara de BH |
 | Minas | API da Assembleia | API da Assembleia |
 | Brasil | API da Câmara dos Deputados e páginas do Senado | busca de legislação do site da Câmara dos Deputados |
 
 **Projetos de BH.** A busca de proposições responde "Pesquisa de fonte não autorizada" a quem não manda um código que a página gera, e os termos de uso proíbem violar a proteção do portal. Copiar o código seria contornar a trava: não fazemos. A saída é pedir autorização à Câmara, ou ler os arquivos da pauta do plenário, que são públicos. O site avisa e leva à busca deles.
+
+**Atualização de 15/12/2026.** Com a [ADR 0015](0015-fontes-publicas-seguem-a-lai.md), testamos de novo a busca de proposições enviando o formulário como a página envia, com o campo escondido que ela entrega: a resposta continua "Pesquisa de fonte não autorizada". É recusa de fato, e não insistimos. Os projetos de BH vêm agora do resultado de cada reunião do plenário (`cmbh_plenario`), publicado pela busca de reuniões, que responde.
 
 **Senado.** A API (`legis.senado.leg.br`) responde 403 até no robots.txt, que o nosso cliente lê como proibição. As páginas de `www25.senado.leg.br` permitem robôs, com 10 s entre acessos, e mostram o que chegou ao Senado em 7 dias. Perdemos a situação de cada projeto.
 

@@ -23,6 +23,7 @@ def test_catalogo_valido():
         "art_newspaper", "unesco_patrimonio",
         "emendas_pix",
         "gasto_bh",
+        "cmbh_plenario",
         "dom_bh",
     }  # fmt: skip
 
