@@ -192,7 +192,7 @@ fontes:
     tipo: html
     pilares: [politica]
     instancia: br
-    coleta: "Páginas do portal: projetos (PL, PLP, PEC) da última semana, com autores. O robots.txt pede 10 s entre acessos. A API (legis.senado.leg.br) recusa nossos acessos: não usar (ver docs/decisoes/0007-casas-legislativas.md)."
+    coleta: "API de dados abertos (legis.senado.leg.br/dadosabertos/processo): projetos (PL, PLP, PEC) apresentados ou votados na última semana, com autores e a situação atual. O robots.txt da API responde 403, mas é órgão público e vale a LAI; a API responde ao robô (ver docs/decisoes/0015-fontes-publicas-seguem-a-lai.md)."
     cron: "uma vez por dia"
     intervalo_horas: 20
     onda: V3

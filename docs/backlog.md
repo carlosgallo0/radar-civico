@@ -15,7 +15,7 @@ Pedido de 15/12/2026. Órgãos públicos seguem a LAI, que manda permitir o aces
 - [x] Regra no cliente HTTP, no CLAUDE.md e na ADR 0015
 - [x] **Diário Oficial de BH**, pela API que alimenta o site (`api-dom.pbh.gov.br`): decretos, leis, vetos, portarias, licitações, contratos e chamamentos na gaveta da Prefeitura (15/12/2026)
 - [x] **Projetos da Câmara de BH**, pelo resultado de cada reunião do plenário (15/12/2026): número, ementa, autoria e o que aconteceu. A busca de proposições continua recusando ("Pesquisa de fonte não autorizada"), mesmo com o formulário como a página envia: é recusa de fato, e fica registrada para o Placar. Projetos que ainda não foram a plenário só aparecem quando forem
-- [ ] **Situação dos projetos no Senado**, pela API de dados abertos
+- [x] **Situação dos projetos no Senado**, pela API de dados abertos (15/12/2026): apresentados e votados na semana, com a situação atual ("Aprovado, foi à Câmara", "Virou lei", "Aguardando despacho")
 - [ ] **Planalto e STF**: os dois recusam qualquer um, robô ou navegador (conexão derrubada e 403). Caminhos: leis pela Câmara dos Deputados (já), atos pela base aberta do Diário Oficial da União, decisões por outra porta do STF
 - [ ] **Mercosul**: não é órgão brasileiro, a LAI não vale; segue o robots.txt e os termos
 - [ ] **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`)
@@ -236,7 +236,7 @@ Fontes pendentes:
 - [x] Leis e decretos de BH, pela busca do site da Câmara
 - [x] Projetos e votações da Câmara de BH, pelo resultado das reuniões do plenário (15/12/2026). Falta: projetos que ainda não chegaram ao plenário (a busca de projetos recusa robôs) e o voto de cada vereador, que o resultado não traz
 - [x] Projetos e leis do Brasil, da Câmara e do Senado
-- [ ] Situação atual dos projetos federais: hoje só se sabe quando chegaram. A API do Senado recusa nossos acessos
+- [ ] Situação atual dos projetos federais: o Senado já informa (15/12/2026, pela API); falta a Câmara dos Deputados
 - [ ] **Ficha do político**, nesta ordem: o que propõe, como vota, o que dizem dele e, agora, quanto gasta (verba do gabinete). Abre ao clicar na cabecinha do plenário
 - [ ] **Plenário ilustrado**: uma cabecinha por cadeira (ficha ao passar o mouse), que se reorganiza com animação por partido, por esquerda, centro e direita, ou por homens e mulheres. Começa pelas 41 cadeiras da Câmara de BH; a mesma peça serve à Assembleia, à Câmara, ao Senado e, na ONU, a países e continentes. A posição política de cada um é preenchida pelo dono. Ele vai mandar exemplos
 - [ ] Apelido ou título mais claro para uma lei (seção 5)
