@@ -24,3 +24,22 @@
 **Fora dessa regra.** Veículos, empresas, ONGs e organismos internacionais (o Mercosul, por exemplo) seguem o princípio 3 como antes: robots.txt e termos de uso mandam. Exceções, só por decisão do dono e com ADR, como a [0006](0006-brazil-journal.md).
 
 **Quando o órgão recusa mesmo.** Fica registrado com o motivo, e a recusa vira conteúdo no Placar da transparência (backlog).
+
+## Como ficou cada fonte, em 15/12/2026
+
+Testes feitos com o robô identificado, uma requisição por vez.
+
+| Órgão | Porta | Resposta | Como ficou |
+|---|---|---|---|
+| Prefeitura de BH | API do Diário Oficial (`api-dom.pbh.gov.br`) | 200; o robots.txt tem `Disallow: /` | Ligada (`dom_bh`) |
+| Câmara de BH | Busca de proposições | "Pesquisa de fonte não autorizada", mesmo com o formulário como a página envia | Recusa de fato |
+| Câmara de BH | Busca de reuniões e resultado do plenário (.docx) | 200 | Ligada (`cmbh_plenario`) |
+| Senado | API de dados abertos (`/dadosabertos/processo`) | 200; o robots.txt devolve 403 | Ligada (`senado`) |
+| Presidência | `www.planalto.gov.br` | Conexão derrubada | Recusa de fato |
+| Presidência | `legislacao.presidencia.gov.br` | "Sistema indisponível temporariamente" | Fora do ar; testar de novo |
+| Presidência | RSS de notícias em `gov.br/planalto` | 200, mas a última notícia é de 27/09/2026 | Parado; não ligado |
+| Imprensa Nacional | Diário Oficial da União (`in.gov.br`) | Tudo redireciona para a página da Imprensa Nacional; o INLABS pede conta | Sem porta aberta |
+| STF | `portal.stf.jus.br`, `noticias.stf.jus.br`, `transparencia.stf.jus.br` | 403 em tudo, até no robots.txt | Recusa de fato |
+| Governo de Minas | Portal de dados abertos (`dados.mg.gov.br`, API CKAN) | 200; o robots.txt fecha `/api/` e pede 10 s | Ligada (`emendas_mg`), com a espera |
+| Governo federal | PNCP (`pncp.gov.br/api/consulta`) | 200 | Pronta para ligar; ver o backlog |
+| Mercosul (fora da LAI) | Site e feed | Desafio de JavaScript (Cloudflare) | Fora; segue pela MercoPress |
