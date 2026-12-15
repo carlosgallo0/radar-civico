@@ -8,8 +8,8 @@ Levantamento feito a partir da audiência do Parque Linear Arrudas na Câmara. O
 
 | Fonte | Feed | O que traz | Observação |
 |---|---|---|---|
-| Projeto Manuelzão (UFMG) | `https://manuelzao.ufmg.br/feed/` | Rio das Velhas, rios urbanos, Comam, Serra do Curral. 10 itens de 30/09 a 07/12 | **Pronta.** Robots aberto (ao contrário do da UFMG); sem termos publicados. Projeto de extensão com posição forte na defesa dos rios |
-| CBH Rio das Velhas | `https://cbhvelhas.org.br/feed/` | Comitê de bacia: plenárias, enquadramento, subcomitês (há um do Arrudas). 6 itens de 04 a 14/12 | **Pronta.** O robots só barra o Scrapy. O servidor recusa clientes genéricos (403), mas aceita o nosso |
+| Projeto Manuelzão (UFMG) | `https://manuelzao.ufmg.br/feed/` | Rio das Velhas, rios urbanos, Comam, Serra do Curral. 10 itens de 30/09 a 07/12 | **Ligada em 15/12/2026** (`manuelzao`). Robots aberto (ao contrário do da UFMG); sem termos publicados. Projeto de extensão com posição forte na defesa dos rios |
+| CBH Rio das Velhas | `https://cbhvelhas.org.br/feed/` | Comitê de bacia: plenárias, enquadramento, subcomitês (há um do Arrudas). 6 itens de 04 a 14/12 | **Ligada em 15/12/2026** (`cbh_velhas`). O robots só barra o Scrapy. O servidor recusa clientes genéricos (403), mas aceita o nosso. Sem linha fina: o feed põe nela o começo do texto |
 | Agência Peixe Vivo | `https://agenciapeixevivo.org.br/feed/` | Agência dos comitês: seleções, cobrança pelo uso da água | Fraca para o tema |
 | Instituto Guaicuy | `https://guaicuy.org.br/feed/` | Quase só a reparação de Brumadinho | Fraca para o tema; serve a Minas |
 

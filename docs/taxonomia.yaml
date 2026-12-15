@@ -132,7 +132,9 @@ epicos:
         palavras: [saneamento, esgoto*, água potável, abastecimento de água, falta d água, falta de água,
           perdas de água, resíduo*, lixo*, coleta seletiva, reciclag*, aterro sanitário, drenag*,
           tratamento de água, trata brasil, marco do saneamento, marco legal do saneamento,
-          limpeza urbana, coleta de lixo, contêiner*, catador*, entulho]
+          limpeza urbana, coleta de lixo, contêiner*, catador*, entulho,
+          Arrudas, ribeirão do Onça, rio das Velhas, bacia hidrográfica, bacias hidrográficas,
+          despoluiç*]
         siglas: [Copasa, SLU, Sinisa, ABES]
         exemplos: []
       - id: clima
@@ -264,7 +266,7 @@ epicos:
           forró, dança, fachada* ativa*, ocupação cultural, virada cultural, centro cultural,
           museu*, teatro*, show*, exposição, exposições, rua sapucaí, casa do baile, de graça,
           patrimônio cultural, patrimônio histórico, patrimônio mundial, corrida* de rua, parque*,
-          lazer, tombamento, tombado, tombada]
+          lazer, tombamento, tombado, tombada, Arrudas, ribeirão do Onça]
         siglas: []
         exemplos:
           - Casa do Carnaval promove oficina gratuita de customização de abadás em BH

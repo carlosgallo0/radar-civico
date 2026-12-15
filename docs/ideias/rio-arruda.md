@@ -68,7 +68,7 @@ O Change.org não entra como fonte: os termos proíbem acesso automatizado fora 
 
 ## Como o radar pode acompanhar
 
-**1. O que já chega.** O feed da Câmara trouxe a notícia da audiência no mesmo dia, e os da Prefeitura trazem a limpeza do Arrudas e o corredor agroecológico. Falta o tema achar essas notícias. Pela marcação de épicos de hoje:
+**1. O que já chega.** O feed da Câmara trouxe a notícia da audiência no mesmo dia, e os da Prefeitura trazem a limpeza do Arrudas e o corredor agroecológico. Faltava o tema achar essas notícias. Pela marcação de épicos de 14/12:
 
 | Título | Épico que ganha |
 |---|---|
@@ -77,9 +77,9 @@ O Change.org não entra como fonte: os termos proíbem acesso automatizado fora 
 | Pedido de vistas adia decisão sobre o Enquadramento da Bacia do Rio das Velhas | nenhum |
 | Limpeza no Arrudas retira mais de 42 toneladas de entulho do ribeirão | Saneamento (pela palavra "entulho") |
 
-**Proposta:** pôr no subtema Clima de `docs/taxonomia.yaml` as palavras *Arrudas*, *Ribeirão do Onça*, *Rio das Velhas*, *bacia hidrográfica*, *parque linear* e *parques lineares*. "Ribeirão*" sozinho não serve: pegaria Ribeirão das Neves. Nem "Onça" sozinha.
+**Feito em 15/12/2026, por decisão do dono:** *Arrudas* e *Ribeirão do Onça* entraram em Ocupar a cidade e em Saneamento; *Rio das Velhas*, *bacia hidrográfica* e *despoluição*, só em Saneamento (em Ocupar a cidade, o Rio das Velhas puxava notícia de saneamento rural e outorga). As três do Arrudas caem agora em Saneamento e em Ocupar a cidade; a do Rio das Velhas, em Saneamento. "Ribeirão*" sozinho não serve: pegaria Ribeirão das Neves. Nem "Onça" sozinha. *Arrudas*, *Ribeirão do Onça* e *Serra do Curral* também passaram a contar como BH na hora de decidir o lugar da notícia.
 
-**2. Fontes novas.** Ligar o **Manuelzão** e o **CBH Rio das Velhas** (prontas; ver [ideias de fontes](../fontes_ideias.md#rios-urbanos-e-o-arrudas-14122026)). São as duas que falam do tema toda semana. O espectro fica com o dono.
+**2. Fontes novas.** O **Manuelzão** e o **CBH Rio das Velhas** foram ligados em 15/12/2026 (ver [ideias de fontes](../fontes_ideias.md#rios-urbanos-e-o-arrudas-14122026)). São as duas que falam do tema toda semana. O espectro fica com o dono.
 
 **3. Por que não um caso em `casos.yaml`.** O arquivo é o repertório "Cidades que resolvem": casos que já deram certo, com data checada. O Arrudas é um problema de BH em debate, sem solução ainda. Ele combina com a opção 6 do [plano de casos](../epicos/casos.md), "E em BH?": o cartão de Seul (rio reaberto sob um viaduto) ganharia um link para as notícias do Arrudas. Um caso de BH que caberia no repertório é o **Drenurbs**, programa da Prefeitura que trata córregos em leito natural em vez de canalizar (Córregos 1º de Maio, Engenho Nogueira, Bonsucesso e outros). Falta conferir numa fonte para leigo o ano de início (a literatura diz 2001) e os reveses.
 
