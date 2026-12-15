@@ -2635,8 +2635,11 @@ i.rotina {
 }
 
 /* Quem fez, com o cafezinho ------------------------------------------------ */
+/* Dentro do rodapé, na última linha. */
 .autoria {
-  padding: 32px 16px 28px;
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
   text-align: center;
 }
 .autoria summary {
@@ -2645,14 +2648,14 @@ i.rotina {
   gap: 0.3em;
   border: 0;
   border-radius: 999px;
-  color: var(--fraca);
+  color: rgb(255 255 255 / 0.8);
   font-weight: 500;
 }
 .autoria summary:hover {
-  color: var(--tinta);
+  color: #fff;
 }
 .coracao {
-  color: light-dark(#c01562, #ff86b8);
+  color: #ff86b8;
 }
 .galinho {
   display: inline-block;
@@ -2667,20 +2670,20 @@ i.rotina {
   max-width: 440px;
   margin: 8px auto 0;
   padding: 16px 20px;
-  border: 1px solid var(--linha);
+  border: 1px solid rgb(255 255 255 / 0.3);
   border-radius: 12px;
 }
-.cafezinho p {
+.rodape .cafezinho p {
   margin: 0;
 }
-.cafezinho .chave {
+.rodape .cafezinho .chave {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px 12px;
   margin-top: 8px;
-  color: var(--fraca);
+  color: rgb(255 255 255 / 0.75);
   font-size: 14px;
 }
 
