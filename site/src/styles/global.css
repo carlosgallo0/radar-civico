@@ -400,7 +400,6 @@ a {
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  animation: nascer-do-astro 2.4s ease-out both;
 }
 /* Só aparece depois de encaixado; sem lugar no céu, fica de fora. */
 .arco-do-ceu:not(.visivel) {
@@ -445,6 +444,17 @@ a {
   left: var(--ax);
   translate: -50% -50%;
   transition: none;
+  animation: none;
+}
+/* Na abertura, enquanto a serra sobe, o astro espera escondido. */
+.capa .astro.chegando {
+  visibility: hidden;
+}
+/* Na troca de relevo, o arco e o astro esmaecem enquanto a serra cai; depois, a abertura de novo. */
+.arco-do-ceu.saindo,
+.capa .astro.saindo {
+  opacity: 0;
+  transition: opacity 0.25s ease-in;
 }
 /* O balão do céu: o que está acima da serra agora. */
 .balao-do-ceu {
