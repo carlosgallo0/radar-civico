@@ -26,6 +26,51 @@ Pedido de 15/12/2026. Órgãos públicos seguem a LAI, que manda permitir o aces
 
 - [ ] **Placar da transparência**: uma página do Radar com cada órgão público que lemos ou tentamos ler, se permite a leitura automática, por onde (API, RSS, página) e, quando recusa, o motivo (robots.txt, 403, conexão derrubada, captcha) e o artigo da LAI que vale. A própria coleta gera o dado: cada recusa já vira erro registrado. Mostra os fatos, sem adjetivo, com a data da última tentativa
 
+## Visão por épicos, ícones e comissões
+
+Pedidos de 15/12/2026, separados pelo custo. O dono não quer gastar créditos agora: nada daqui começa sem ele pedir.
+
+**Simples (pouco crédito)**
+
+- [ ] **Em alta segue o épico**: escolher um épico no chapéu filtra também a linha de palavras do Em alta, como já filtra as faixas
+- [ ] **Descrição do subtema atrás de um "+"**: a caixinha de texto some e vira um botão discreto, para quem tiver dúvida. Textos mais curtos, sem repetir "BH" (todo mundo já sabe onde está)
+- [ ] **Ícone do épico Orçamento e gestão**: sai o cofre, entra um gráfico de três barras
+- [ ] **Ícones dos subtemas**, cada um uma variante do ícone do épico, no mesmo traço (`IconeEpico.astro`), para manter a identidade visual:
+
+  | Épico (ícone) | Subtema | Variante |
+  |---|---|---|
+  | Direito à cidade (casa) | Moradia | casa com uma árvore |
+  | | Mobilidade | casa com um ônibus na frente |
+  | | Segurança | casa com um escudo na frente |
+  | Saneamento e clima (gota) | Saneamento | gota com uma torneira |
+  | | Clima | gota com um sol |
+  | IA e trabalho (sol) | IA e disrupções do trabalho | sol com nós de conexão ou uma nuvem em volta |
+  | | Emprego e renda | sol com uma pasta |
+  | | Empresas e investimentos | sol com uma fábrica |
+  | Orçamento e gestão (três barras) | Finanças públicas | três barras crescentes com R$ |
+  | | Finanças privadas | cofrinho |
+  | | Máquina pública | fachada de instituição (templo) |
+  | Redes humanas (duas pessoas) | Ocupar a cidade | duas pessoas com uma árvore |
+  | | Aprendizado e atenção | duas pessoas com um capelo |
+  | | Vida longa | duas pessoas com um coração |
+  | | Convivência | duas pessoas com mãos dadas, um *high five* ou uma faísca |
+
+**Mais crédito (estruturantes)**
+
+- [ ] **Visão de épicos em faixas horizontais**: no lugar do mapa e do rio de hoje, o mesmo desenho das faixas dos eixos, só que deitado: uma faixa por épico, todas fechadas, com a cor e o ícone do épico. Quem lê abre a que quiser, ou nenhuma. Aberta, a faixa mostra gavetas, como as dos eixos. Primeira versão simplificada, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
+- [ ] **Infográficos por épico**, cada um com os seus números:
+  - Saneamento e clima: mapa de BH com a hidrografia e o que já está planejado nas [ideias da água](ideias/hidrografia.md)
+  - Direito à cidade: mapa de BH pelo viés do transporte, com as regiões mais e menos afetadas; tempo médio de deslocamento por região de moradia; distância de casa ao trabalho, com mapa de calor de onde se mora e onde se trabalha. A Pesquisa Origem e Destino da RMBH é a candidata a fonte
+  - Os outros épicos ganham os seus quando houver os indicadores (item abaixo)
+- [ ] **Indicadores-chave por subtema**: uma pesquisa encomendada ao Claude (pesquisa profunda) para dizer quais números importam em cada subtema, com fonte e frequência. Alimenta os infográficos e o F21
+- [ ] **Comissões em destaque**: uma gaveta com as comissões, os membros e os temas que estão discutindo (pautas e reuniões). Prioridade: **Câmara de BH**; depois a ALMG; por último, Câmara dos Deputados e Senado, que têm API aberta. Na Câmara de BH, a busca de proposições recusa o robô: vale testar a página das comissões antes de prometer
+
+**Para o dono decidir**
+
+- O ícone do épico IA e trabalho continua sol? (o desenho atual já parece um sol, embora o B9 o chame de engrenagem)
+- Juntar **Ocupar a cidade** e **Convivência**? Ocupar a cidade é o **lugar**: praça, rua, cultura, eventos gratuitos, fachadas ativas. Convivência é o **laço**: vizinhança, associações de bairro, voluntariado, solidão, confiança. Uma festa de rua cabe nos dois. Se juntar, a outra saída em aberto (Ocupar a cidade ir para Direito à cidade) deixa de existir
+- Juntar **Máquina pública** e **Conjuntura**? Máquina pública é o **Estado por dentro**: servidores, concursos, quem faz o quê entre União, estado e município, consórcios, governo digital. Conjuntura é a **economia do país**: dólar, Bolsa, PIB, exportação, agro. São coisas diferentes; juntas, dólar e PIB ficariam sob o templo. Alternativa: o templo fica para Máquina pública e Conjuntura ganha barras com uma seta de tendência
+
 ## Próximo pacote fácil
 
 Pedidos de 12/12/2026 que não dependem de decisão do dono.
