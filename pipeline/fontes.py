@@ -54,7 +54,7 @@ class Fonte(BaseModel):
     coleta: str | None = None
     # Pula a rodada se a última coleta boa for mais nova que isso. O padrão dá umas 4 por dia,
     # embora o GitHub seja chamado mais vezes (ele costuma perder horários).
-    intervalo_horas: int = 5
+    intervalo_horas: int = 1
 
     # Só para as fontes lidas por ConectorFeeds
     feeds: list[str] = []

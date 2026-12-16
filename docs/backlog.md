@@ -26,6 +26,14 @@ Pedido de 15/12/2026. Órgãos públicos seguem a LAI, que manda permitir o aces
 
 - [ ] **Placar da transparência**: uma página do Radar com cada órgão público que lemos ou tentamos ler, se permite a leitura automática, por onde (API, RSS, página) e, quando recusa, o motivo (robots.txt, 403, conexão derrubada, captcha) e o artigo da LAI que vale. A própria coleta gera o dado: cada recusa já vira erro registrado. Mostra os fatos, sem adjetivo, com a data da última tentativa
 
+## Minutos do GitHub Actions
+
+Pedido de 15/12/2026, para depois. O repositório é privado e o plano gratuito dá 2.000 minutos por mês. Na semana de 8 a 15/12, o ritmo projetado era de 3.600 a 4.600 minutos por mês: Coleta ≈1.700, Site ≈1.100–1.600, CI ≈550–1.000, Diário ≈280. A Coleta já passou de 8 para 4 rodadas em dia útil (6h30, 11h, 12h30, 18h) e 2 no fim de semana (7h, 15h), e o intervalo mínimo por fonte caiu de 5 para 1 hora.
+
+- [ ] **Coleta mais rápida**: hoje leva em média 11 minutos (de 1 a 26). Ver quais fontes tomam o tempo (esperas do robots.txt, páginas lidas uma a uma) e o que pode correr em paralelo
+- [ ] **Site mais rápido**: cerca de 1,4 minuto por montagem, e ele monta depois de cada coleta e de cada PR. Cache de dependências e das fotos, e não montar quando o radar.json não mudou
+- [ ] **CI mais rápido**: cerca de 0,5 minuto, mas cobrado como minuto cheio por job, e roda no PR e de novo no merge. Juntar jobs, usar cache do uv e pular quando só mudou documentação
+
 ## Visão por épicos, ícones e comissões
 
 Pedidos de 15/12/2026, separados pelo custo. O dono não quer gastar créditos agora: nada daqui começa sem ele pedir.
