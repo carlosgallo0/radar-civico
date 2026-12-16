@@ -1,9 +1,12 @@
 name: Coleta
 on:
   schedule:
-    # O GitHub atrasa e perde horários. Por isso tenta a cada 3 horas, mas cada fonte só é lida
-    # de novo depois de 5 (intervalo_horas): as tentativas a mais acabam em um minuto.
-    - cron: "37 2-23/3 * * *"
+    # Horários escolhidos pelo dono em 15/12/2026 pela hora em que as notícias saem (UTC = Brasília + 3).
+    # Dias úteis: 6h30, 11h, 12h30 e 18h. Sábado e domingo: 7h e 15h.
+    # Cada fonte ainda respeita o próprio intervalo_horas (as diárias e semanais seguem pulando).
+    - cron: "30 9,15 * * 1-5"
+    - cron: "0 14,21 * * 1-5"
+    - cron: "0 10,18 * * 0,6"
   workflow_dispatch:
     inputs:
       fontes:

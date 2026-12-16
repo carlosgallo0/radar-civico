@@ -8,7 +8,7 @@
 # Este arquivo manda: a cada coleta, a tabela civico.source é atualizada a partir dele.
 # ativo: true = a nuvem coleta esta fonte. Para pausar uma fonte, troque para false.
 # pago: true | false (preencher à mão)
-# intervalo_horas: pula a rodada se a última coleta boa for mais nova que isso (padrão: 5).
+# intervalo_horas: pula a rodada se a última coleta boa for mais nova que isso (padrão: 1).
 # feeds, formato (rss | sitemap), secoes, max_dias_sem_novidade, pular_categorias e
 # pode_vir_vazio: usados pelo conector de notícias.
 
@@ -76,7 +76,7 @@ fontes:
     feeds: [https://prefeitura.pbh.gov.br/taxonomy/term/23/feed]
     sem_linha_fina: true
     max_dias_sem_novidade: 30
-    intervalo_horas: 5
+    intervalo_horas: 1
     cron: "a cada 6 horas"
     onda: MVP
     ativo: true
@@ -91,7 +91,7 @@ fontes:
     feeds: [https://prefeitura.pbh.gov.br/taxonomy/term/27/feed]
     sem_linha_fina: true
     max_dias_sem_novidade: 30
-    intervalo_horas: 5
+    intervalo_horas: 1
     cron: "a cada 6 horas"
     onda: MVP
     ativo: true
@@ -119,7 +119,7 @@ fontes:
       - https://prefeitura.pbh.gov.br/taxonomy/term/192/feed   # emprego e renda
     sem_linha_fina: true
     max_dias_sem_novidade: 30
-    intervalo_horas: 5
+    intervalo_horas: 1
     cron: "a cada 6 horas"
     onda: MVP
     ativo: true
@@ -893,7 +893,7 @@ fontes:
     instancia: bh
     coleta: "Previsão oficial para Belo Horizonte, hoje e os 4 dias seguintes: mínima, máxima e resumo. Sem chave."
     cron: "4 vezes por dia"
-    intervalo_horas: 5
+    intervalo_horas: 1
     onda: MVP
     ativo: true
 
@@ -922,7 +922,7 @@ fontes:
     coleta: "RSS em português da agência de notícias da ONU."
     feeds: [https://news.un.org/feed/subscribe/pt/news/all/rss.xml]
     cron: "a cada 6 horas"
-    intervalo_horas: 5
+    intervalo_horas: 1
     onda: MVP
     ativo: true
 
@@ -936,7 +936,7 @@ fontes:
     feeds: [https://ec.europa.eu/commission/presscorner/api/rss]
     sem_linha_fina: true
     cron: "a cada 6 horas"
-    intervalo_horas: 5
+    intervalo_horas: 1
     onda: MVP
     ativo: true
 
@@ -950,7 +950,7 @@ fontes:
     feeds: [https://www.whitehouse.gov/news/feed/]
     sem_linha_fina: true
     cron: "a cada 6 horas"
-    intervalo_horas: 5
+    intervalo_horas: 1
     onda: MVP
     ativo: true
 
@@ -963,7 +963,7 @@ fontes:
     coleta: "RSS de política, em inglês. É a TV estatal chinesa: a voz do governo."
     feeds: [https://www.cgtn.com/subscribe/rss/section/politics.xml]
     cron: "a cada 6 horas"
-    intervalo_horas: 5
+    intervalo_horas: 1
     onda: MVP
     ativo: true
 
@@ -977,7 +977,7 @@ fontes:
     feeds: [https://en.mercopress.com/rss/mercosur]
     max_dias_sem_novidade: 30
     cron: "a cada 6 horas"
-    intervalo_horas: 5
+    intervalo_horas: 1
     onda: MVP
     ativo: true
 
@@ -990,7 +990,7 @@ fontes:
     coleta: "RSS em inglês: artes visuais, museus e prêmios."
     feeds: [https://www.theartnewspaper.com/rss.xml]
     cron: "a cada 6 horas"
-    intervalo_horas: 5
+    intervalo_horas: 1
     onda: MVP
     ativo: true
 
@@ -1004,7 +1004,7 @@ fontes:
     feeds: [https://whc.unesco.org/en/news/rss/]
     max_dias_sem_novidade: 60
     cron: "a cada 6 horas"
-    intervalo_horas: 5
+    intervalo_horas: 1
     onda: MVP
     ativo: true
 
