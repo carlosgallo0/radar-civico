@@ -61,6 +61,7 @@ Pedidos de 15/12/2026, separados pelo custo. O dono não quer gastar créditos a
 - [ ] **Infográficos por épico**, cada um com os seus números:
   - Saneamento e clima: mapa de BH com a hidrografia e o que já está planejado nas [ideias da água](ideias/hidrografia.md)
   - Direito à cidade: mapa de BH pelo viés do transporte, com as regiões mais e menos afetadas; tempo médio de deslocamento por região de moradia; distância de casa ao trabalho, com mapa de calor de onde se mora e onde se trabalha. A Pesquisa Origem e Destino da RMBH é a candidata a fonte
+  - Ocupar a cidade: mapa das referências de BH, os prédios históricos com ano e arquiteto, a partir da base de TBI e de catálogos de patrimônio, nas [ideias dos edifícios](ideias/edificios.md)
   - Os outros épicos ganham os seus quando houver os indicadores (item abaixo)
 - [ ] **Indicadores-chave por subtema**: uma pesquisa encomendada ao Claude (pesquisa profunda) para dizer quais números importam em cada subtema, com fonte e frequência. Alimenta os infográficos e o F21
 - [ ] **Comissões em destaque**: uma gaveta com as comissões, os membros e os temas que estão discutindo (pautas e reuniões). Prioridade: **Câmara de BH**; depois a ALMG; por último, Câmara dos Deputados e Senado, que têm API aberta. Na Câmara de BH, a busca de proposições recusa o robô: vale testar a página das comissões antes de prometer
