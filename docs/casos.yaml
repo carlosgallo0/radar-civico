@@ -175,7 +175,7 @@ casos:
       Começou com um passeio de ciclistas em 1974. Hoje a cidade fecha avenidas aos domingos
       e feriados para quem pedala, corre e caminha.
     epico: redes_humanas
-    subtema: ocupar_cidade
+    subtema: conviver_cidade
     fonte: Prefeitura de Bogotá
     url: https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/historia-de-la-ciclovia-de-bogota-trivia
 
@@ -189,7 +189,7 @@ casos:
       Os Compaz juntam biblioteca, esporte, cursos e mediação de conflitos em bairros
       violentos. O primeiro abriu em 2016, no Alto Santa Terezinha.
     epico: redes_humanas
-    subtema: convivencia
+    subtema: conviver_cidade
     fonte: Unicef
     url: https://www.unicef.org/brazil/comunicados-de-imprensa/unicef-e-prefeitura-do-recife-apresentam-estudo-sobre-o-compaz
 

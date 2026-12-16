@@ -115,7 +115,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                 <p class="caixa-pergunta">{e.pergunta}</p>
                 {e.subtemas.map((s) => (
                   <a href={`#epicos-bh-${e.id}`} data-ir-epico={e.id} data-subtema={s.id}>
-                    {s.nome}
+                    <IconeEpico epico={e.id} subtema={s.id} /> {s.nome}
                   </a>
                 ))}
               </div>

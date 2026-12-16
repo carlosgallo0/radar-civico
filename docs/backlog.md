@@ -30,47 +30,47 @@ Pedido de 15/12/2026. Órgãos públicos seguem a LAI, que manda permitir o aces
 
 Pedidos de 15/12/2026, separados pelo custo. O dono não quer gastar créditos agora: nada daqui começa sem ele pedir.
 
-**Simples (pouco crédito)**
+**Simples (pouco crédito)**, feitos em 15/12/2026 ([ADR 0016](decisoes/0016-conviver-na-cidade-e-macroeconomia.md)):
 
-- [ ] **Em alta segue o épico**: escolher um épico no chapéu filtra também a linha de palavras do Em alta, como já filtra as faixas
-- [ ] **Descrição do subtema atrás de um "+"**: a caixinha de texto some e vira um botão discreto, para quem tiver dúvida. Textos mais curtos, sem repetir "BH" (todo mundo já sabe onde está)
-- [ ] **Ícone do épico Orçamento e gestão**: sai o cofre, entra um gráfico de três barras
-- [ ] **Ícones dos subtemas**, cada um uma variante do ícone do épico, no mesmo traço (`IconeEpico.astro`), para manter a identidade visual:
+- [x] **Em alta segue o épico**: escolher um épico no chapéu troca a linha do Em alta pelos assuntos contados só nas notícias dele (até 12 por janela e lugar, para a página não crescer demais)
+- [x] **Pergunta do épico atrás de um "+"**: a caixinha de texto do chapéu virou um botão discreto, que mostra a pergunta ao passar o mouse ou ao tocar. As perguntas não repetem mais "BH"
+- [x] **Ícone do épico Orçamento e gestão**: sai o cofre, entram três barras
+- [x] **Ícones dos subtemas**, cada um uma variante do ícone do épico (`IconeEpico.astro`): o desenho do épico, menor, e um detalhe na frente. Aparecem nos botões de subtema do chapéu:
 
   | Épico (ícone) | Subtema | Variante |
   |---|---|---|
   | Direito à cidade (casa) | Moradia | casa com uma árvore |
-  | | Mobilidade | casa com um ônibus na frente |
-  | | Segurança | casa com um escudo na frente |
+  | | Mobilidade | casa com um ônibus |
+  | | Segurança | casa com um escudo |
   | Saneamento e clima (gota) | Saneamento | gota com uma torneira |
   | | Clima | gota com um sol |
-  | IA e trabalho (sol) | IA e disrupções do trabalho | sol com nós de conexão ou uma nuvem em volta |
+  | IA e trabalho (sol) | IA e disrupções do trabalho | sol com nós de uma rede |
   | | Emprego e renda | sol com uma pasta |
   | | Empresas e investimentos | sol com uma fábrica |
-  | Orçamento e gestão (três barras) | Finanças públicas | três barras crescentes com R$ |
+  | Orçamento e gestão (três barras) | Finanças públicas | três barras crescentes com cifrão (o "R" não cabe no tamanho do botão) |
   | | Finanças privadas | cofrinho |
   | | Máquina pública | fachada de instituição (templo) |
-  | Redes humanas (duas pessoas) | Ocupar a cidade | duas pessoas com uma árvore |
+  | | Macroeconomia | barra de minério de ferro |
+  | Redes humanas (duas pessoas) | Conviver na cidade | duas pessoas com uma faísca |
   | | Aprendizado e atenção | duas pessoas com um capelo |
   | | Vida longa | duas pessoas com um coração |
-  | | Convivência | duas pessoas com mãos dadas, um *high five* ou uma faísca |
+
+- [x] **Visão por épicos escondida**, provisoriamente: o botão "Eixos | Épicos" do chapéu sumiu, e o endereço `#epicos` também não abre mais a visão. Volta com o desenho novo, abaixo (`VISAO_POR_EPICOS` em `navegacao.ts`)
 
 **Mais crédito (estruturantes)**
 
-- [ ] **Visão de épicos em faixas horizontais**: no lugar do mapa e do rio de hoje, o mesmo desenho das faixas dos eixos, só que deitado: uma faixa por épico, todas fechadas, com a cor e o ícone do épico. Quem lê abre a que quiser, ou nenhuma. Aberta, a faixa mostra gavetas, como as dos eixos. Primeira versão simplificada, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
+- [ ] **Visão por épicos, desenho novo**: o mesmo desenho das faixas dos eixos, só que deitado. Duas partes:
+  - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os **indicadores principais de cada épico e de cada subtema**. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
+  - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Quem lê abre a que quiser, ou nenhuma. Aberta, a faixa mostra gavetas, como as dos eixos. Primeira versão simplificada, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
 - [ ] **Infográficos por épico**, cada um com os seus números:
   - Saneamento e clima: mapa de BH com a hidrografia e o que já está planejado nas [ideias da água](ideias/hidrografia.md)
   - Direito à cidade: mapa de BH pelo viés do transporte, com as regiões mais e menos afetadas; tempo médio de deslocamento por região de moradia; distância de casa ao trabalho, com mapa de calor de onde se mora e onde se trabalha. A Pesquisa Origem e Destino da RMBH é a candidata a fonte
   - Ocupar a cidade: mapa das referências de BH, os prédios históricos com ano e arquiteto, a partir da base do ITBI (reaproveitando o código e os aprendizados do Radar Imobiliário, que já trabalha com ela) e de catálogos de patrimônio, nas [ideias dos edifícios](ideias/edificios.md)
   - Os outros épicos ganham os seus quando houver os indicadores (item abaixo)
-- [ ] **Indicadores-chave por subtema**: uma pesquisa encomendada ao Claude (pesquisa profunda) para dizer quais números importam em cada subtema, com fonte e frequência. Alimenta os infográficos e o F21
+- [ ] **Indicadores-chave por subtema**: uma pesquisa encomendada ao Claude (pesquisa profunda) para dizer quais números importam em cada subtema, com fonte e frequência. Alimenta a faixa-mãe, os infográficos e o F21
 - [ ] **Comissões em destaque**: uma gaveta com as comissões, os membros e os temas que estão discutindo (pautas e reuniões). Prioridade: **Câmara de BH**; depois a ALMG; por último, Câmara dos Deputados e Senado, que têm API aberta. Na Câmara de BH, a busca de proposições recusa o robô: vale testar a página das comissões antes de prometer
 
-**Para o dono decidir**
-
-- O ícone do épico IA e trabalho continua sol? (o desenho atual já parece um sol, embora o B9 o chame de engrenagem)
-- Juntar **Ocupar a cidade** e **Convivência**? Ocupar a cidade é o **lugar**: praça, rua, cultura, eventos gratuitos, fachadas ativas. Convivência é o **laço**: vizinhança, associações de bairro, voluntariado, solidão, confiança. Uma festa de rua cabe nos dois. Se juntar, a outra saída em aberto (Ocupar a cidade ir para Direito à cidade) deixa de existir
-- Juntar **Máquina pública** e **Conjuntura**? Máquina pública é o **Estado por dentro**: servidores, concursos, quem faz o quê entre União, estado e município, consórcios, governo digital. Conjuntura é a **economia do país**: dólar, Bolsa, PIB, exportação, agro. São coisas diferentes; juntas, dólar e PIB ficariam sob o templo. Alternativa: o templo fica para Máquina pública e Conjuntura ganha barras com uma seta de tendência
+**Decidido em 15/12/2026:** "Ocupar a cidade" e "Convivência" viraram **Conviver na cidade**; "Conjuntura" virou **Macroeconomia**, separada de Máquina pública. **Em aberto:** o ícone de IA e trabalho fica mesmo sol?
 
 ## Próximo pacote fácil
 
@@ -108,7 +108,7 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 
 **B. Navegação por épicos**
 
-- [x] **B4.** Mapa do todo: a visão por épicos, com o mapa (matriz épico × eixo) e o rio dos três fluxos de cada épico, e o chapéu de épicos sobre as três faixas (14/12/2026; versão anterior em `site-v1.9`, no ar em <https://20d3b640.radar-civico-bkk.pages.dev>). Opções e escolhas em [visual](epicos/visual.md)
+- [x] **B4.** Mapa do todo (escondido desde 15/12/2026, até o desenho novo da visão por épicos): a visão por épicos, com o mapa (matriz épico × eixo) e o rio dos três fluxos de cada épico, e o chapéu de épicos sobre as três faixas (14/12/2026; versão anterior em `site-v1.9`, no ar em <https://20d3b640.radar-civico-bkk.pages.dev>). Opções e escolhas em [visual](epicos/visual.md)
 - [ ] **B4, depois.** Constelação (V3) no lugar dos botões do chapéu
 - [ ] **B5.** Ficha de épico no site: pergunta-guia, subtemas, indicadores-âncora, notícias, referências, casos
 - [ ] **B6.** Trilho lateral com dots (o "trilho de navegação" da reestruturação, acima): um por capítulo, prévia ao passar o mouse, o dot ativo acompanha a rolagem
@@ -116,7 +116,7 @@ O mapa de funcionalidades do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#7-ma
 - [x] **B8, primeira fase.** Filtro de épico e subtemas na faixa de Economia, somado à linha de temas ([plano](epicos/filtros.md))
 - [x] **B8, segunda fase.** A linha de épicos substitui a de temas na Economia (13/12/2026; versão anterior em `site-v1.7`)
 - [ ] **B8, terceira fase.** ~~Menus com os épicos~~ (feito: o cabeçalho tem a visão de épicos; o chapéu filtra também a Política). Falta o "ver também" entre épico, eixo e bairro
-- [x] **B9.** Iconografia dos 5 épicos: casa, gota, engrenagem, cofre e duas pessoas, no filtro e nos cartões
+- [x] **B9.** Iconografia dos 5 épicos: casa, gota, sol, três barras e duas pessoas, no filtro e nos cartões; os subtemas são variantes do ícone do épico (15/12/2026)
 
 **C. Referências**
 

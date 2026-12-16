@@ -31,6 +31,9 @@ MINIMO = 2
 # rolando" mostra cinco, e a lista geral, puxada por Economia e Política, quase não tem os
 # de Cultura.
 POR_EIXO = 8
+# Com um épico escolhido, o Em alta mostra os assuntos dele: uma lista menor, para a página não
+# crescer demais (são cinco listas a mais em cada janela e lugar).
+POR_EPICO = 12
 # Para entrar na lista, um nome próprio ("Diego Sanches", "Vale") vale por uma vez e meia: senão
 # palavras comuns ("bairro", "obras") tomam as vagas de quem é, de fato, o assunto.
 PESO_DO_NOME = 1.5
@@ -178,6 +181,7 @@ class Noticia:
     ms: float
     lugar: str
     eixo: str
+    epicos: frozenset[str] = frozenset()
     no_titulo: set[str] = field(default_factory=set)
     no_texto: set[str] = field(default_factory=set)
 
@@ -224,7 +228,13 @@ def ler(noticias: list[dict[str, Any]]) -> tuple[list[Noticia], dict[tuple, Coun
     formas: dict[tuple, Counter] = defaultdict(Counter)
     lidas = []
     for i, n, titulo, linha_fina in textos:
-        lida = Noticia(i, datetime.fromisoformat(n["data"]).timestamp(), n["lugar"], n["eixo"])
+        lida = Noticia(
+            i,
+            datetime.fromisoformat(n["data"]).timestamp(),
+            n["lugar"],
+            n["eixo"],
+            frozenset(e["epico"] for e in n.get("epicos") or []),
+        )
         for parte, onde in ((titulo, lida.no_titulo), (linha_fina, lida.no_texto)):
             for termo, ps in expressoes(parte, troca):
                 if vale(termo, genericas):
@@ -335,35 +345,85 @@ def em_alta(noticias: list[dict[str, Any]], agora: datetime) -> dict[str, Any]:
                     docs[termo].add(i)
                 for termo in n.no_titulo:
                     titulos[termo].add(i)
-            anteriores = Counter(
-                t for n in daqui if antes < n.ms <= inicio for t in n.no_titulo | n.no_texto
-            )
-            termos = []
-            for t in escolher(docs, titulos, nomes):
-                calor = [0] * casas
-                eixos = dict.fromkeys(EIXOS, 0)
-                for i in docs[t]:
-                    n = agora_[i]
-                    calor[min(casas - 1, int((n.ms - inicio) / largura * casas))] += 1
-                    eixos[n.eixo] = eixos.get(n.eixo, 0) + 1
-                termos.append(
-                    {
-                        "termo": escrever(formas[t]),
-                        "n": len(docs[t]),
-                        "titulo": len(titulos[t]),
-                        "antes": anteriores[t] if compara else None,
-                        "eixos": [eixos[e] for e in EIXOS],
-                        "calor": calor,
-                        "noticias": sorted(
-                            n.indice for n in daqui if t in n.no_titulo or t in n.no_texto
-                        ),
-                    }
-                )
-            resultado[janela][lugar] = {"total": len(agora_), "termos": termos}
+
+            r = Recorte(agora_, daqui, inicio, antes, largura, casas, compara, formas)
+            resultado[janela][lugar] = {
+                "total": len(agora_),
+                "termos": [descrever(r, t, docs, titulos) for t in escolher(docs, titulos, nomes)],
+                "epicos": por_epico(r, docs, titulos, nomes),
+            }
             if janela == "7d":
                 resultado[janela][lugar]["eixos"] = {
                     eixo: por_eixo(eixo, agora_, docs, titulos, formas, nomes) for eixo in EIXOS
                 }
+    return resultado
+
+
+@dataclass
+class Recorte:
+    """Uma janela num lugar: as notícias dela e as de qualquer data, e como medir o tempo."""
+
+    agora: list[Noticia]
+    daqui: list[Noticia]
+    inicio: float
+    antes: float
+    largura: float
+    casas: int
+    compara: bool
+    formas: dict[tuple, Counter]
+
+
+def descrever(
+    r: Recorte,
+    t: tuple,
+    docs: dict[tuple, set[int]],
+    titulos: dict[tuple, set[int]],
+    epico: str = "",
+) -> dict[str, Any]:
+    """Um assunto: contagem, linha das faixas, mapa de calor e as notícias em que foi contado.
+
+    Com `epico`, tudo vale só para as notícias do épico.
+    """
+
+    def tem(n: Noticia) -> bool:
+        return (not epico or epico in n.epicos) and (t in n.no_titulo or t in n.no_texto)
+
+    calor = [0] * r.casas
+    eixos = dict.fromkeys(EIXOS, 0)
+    for i in docs[t]:
+        n = r.agora[i]
+        calor[min(r.casas - 1, int((n.ms - r.inicio) / r.largura * r.casas))] += 1
+        eixos[n.eixo] = eixos.get(n.eixo, 0) + 1
+    return {
+        "termo": escrever(r.formas[t]),
+        "n": len(docs[t]),
+        "titulo": len(titulos[t]),
+        "antes": sum(r.antes < n.ms <= r.inicio and tem(n) for n in r.daqui) if r.compara else None,
+        "eixos": [eixos[e] for e in EIXOS],
+        "calor": calor,
+        "noticias": sorted(n.indice for n in r.daqui if tem(n)),
+    }
+
+
+def por_epico(
+    r: Recorte,
+    docs: dict[tuple, set[int]],
+    titulos: dict[tuple, set[int]],
+    nomes: set[str],
+) -> dict[str, list[dict[str, Any]]]:
+    """Os assuntos mais citados nas notícias de cada épico, para o Em alta seguir o chapéu.
+
+    Contagem, mapa de calor, janela anterior e lista de notícias: só as do épico.
+    """
+    resultado = {}
+    for epico in sorted({e for n in r.daqui for e in n.epicos}):
+        do_epico = {i for i, n in enumerate(r.agora) if epico in n.epicos}
+        docs_ = {t: d & do_epico for t, d in docs.items() if d & do_epico}
+        titulos_ = {t: d & do_epico for t, d in titulos.items() if d & do_epico}
+        resultado[epico] = [
+            descrever(r, t, docs_, titulos_, epico)
+            for t in escolher(docs_, titulos_, nomes, quantos=POR_EPICO)
+        ]
     return resultado
 
 

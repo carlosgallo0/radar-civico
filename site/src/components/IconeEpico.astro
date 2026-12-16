@@ -1,12 +1,16 @@
 ---
-// Um ícone por épico, de traço, na cor do texto. Os desenhos seguem os nomes (B9 do backlog):
-// casa com caminho, gota, engrenagem, cofre e duas pessoas.
+// Um ícone por épico, de traço, na cor do texto: casa com caminho, gota, sol, três barras e duas
+// pessoas. Cada subtema é uma variante do épico (backlog, 15/12/2026): o desenho do épico, menor,
+// no canto de cima, e um detalhe na frente, no canto de baixo (a casa com um ônibus, a gota com
+// uma torneira). Uma máscara apaga o traço do épico atrás do detalhe, em qualquer fundo.
 interface Props {
   epico: string;
+  /** Com subtema, o desenho é a variante dele. */
+  subtema?: string;
   /** Sem título, o ícone é decorativo: o nome já está escrito ao lado. */
   titulo?: string;
 }
-const { epico, titulo } = Astro.props;
+const { epico, subtema, titulo } = Astro.props;
 
 const desenhos: Record<string, string> = {
   // Todos: quatro quadrinhos, os épicos juntos.
@@ -15,18 +19,61 @@ const desenhos: Record<string, string> = {
   saneamento_clima: 'M12 3c3.6 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.4-6.4 6-11zM9 15.5c.6 1.4 1.7 2 3 2',
   ia_trabalho:
     'M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
-  orcamento_gestao:
-    'M4 5h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 9.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 12.5h3M7 20v1.5M17 20v1.5',
+  // Três barras de alturas diferentes sobre uma linha: o macro do orçamento.
+  orcamento_gestao: 'M3.5 20.5h17M5.5 20.5V12h3.5v8.5M10.25 20.5V5h3.5v15.5M15 20.5V14.5h3.5v6',
   redes_humanas:
     'M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM16 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM2.5 20a5.5 5.5 0 0 1 11 0M13.8 15.2A5.5 5.5 0 0 1 21.5 20',
 };
+
+// O detalhe de cada subtema, desenhado no quadrado de 13 a 23, com o centro em (18, 18).
+const detalhes: Record<string, string> = {
+  // Direito à cidade
+  moradia: 'M18 12.6l3.8 5.2h-2l2.3 3.2h-8.2l2.3-3.2h-2zM18 21v1.8',
+  mobilidade: 'M14.5 13.5h7a1 1 0 0 1 1 1v6h-9v-6a1 1 0 0 1 1-1zM13.5 17.5h9M15.8 20.5v1.8M20.2 20.5v1.8',
+  seguranca: 'M18 12.8l4.2 1.6v3.1c0 2.6-1.8 4.3-4.2 5.2c-2.4-.9-4.2-2.6-4.2-5.2v-3.1z',
+  // Saneamento e clima
+  saneamento:
+    'M13 15.6h6a2.4 2.4 0 0 1 2.4 2.4v.4M16 13.2v2.4M14.6 13.2h2.8M21.4 20.4c.5.7.8 1.2.8 1.6a.8.8 0 0 1-1.6 0c0-.4.3-.9.8-1.6z',
+  clima:
+    'M18 15.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8zM18 12.4v1.2M18 22.4v1.2M12.4 18h1.2M22.4 18h1.2M14 14l.9.9M21.1 21.1l.9.9M14 22l.9-.9M21.1 14.9l.9-.9',
+  // IA e trabalho
+  ia_disrupcao:
+    'M18 13a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0-3.2zM14.6 19.4a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0-3.2zM21.4 19.4a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0-3.2zM17.2 15.9l-1.7 3.1M18.8 15.9l1.7 3.1M16.2 21h3.6',
+  emprego_renda: 'M13.3 16.2h9.4v6.3h-9.4zM16.2 16.2v-1.6a1 1 0 0 1 1-1h1.6a1 1 0 0 1 1 1v1.6M13.3 19h9.4',
+  empresas_investimentos: 'M12.8 22.6h10.4M13.4 22.6v-5.2l3 1.9v-1.9l3 1.9v-5.5h3.2v8.8',
+  // Orçamento e gestão
+  financas_publicas:
+    'M21 14.6c-.6-.7-1.5-1.1-2.6-1.1c-1.5 0-2.6.8-2.6 1.9c0 2.6 5.4 1.4 5.4 4.1c0 1.2-1.2 2-2.8 2c-1.1 0-2.1-.4-2.8-1.2M18.4 12.4v1.1M18.4 21.5v1.1',
+  financas_privadas:
+    'M13.6 18c0-2.3 2-3.9 4.6-3.9s4.6 1.6 4.6 3.9s-2 3.9-4.6 3.9s-4.6-1.6-4.6-3.9zM16.6 21.4v1.4M19.8 21.4v1.4M17.2 14.9h2.4M12.8 17.4h.8',
+  maquina_publica: 'M12.8 16.6h10.4L18 13.2zM14.6 17.8v3.6M18 17.8v3.6M21.4 17.8v3.6M12.8 22.6h10.4',
+  // Macroeconomia: uma barra de minério de ferro, como um lingote.
+  macroeconomia: 'M12.8 22.4h10.4l-1.7-4.6h-7zM15.3 17.8l.9-2.8h3.6l.9 2.8',
+  // Redes humanas
+  conviver_cidade:
+    'M18 12.6c.5 2.9 1.6 4 4.6 4.6c-3 .6-4.1 1.7-4.6 4.6c-.5-2.9-1.6-4-4.6-4.6c3-.6 4.1-1.7 4.6-4.6z',
+  aprendizado_atencao:
+    'M12.6 16.6l5.4-2.6l5.4 2.6l-5.4 2.6zM15 17.8v2.6c.9.8 1.9 1.2 3 1.2s2.1-.4 3-1.2v-2.6M22.6 17v3',
+  vida_longa:
+    'M18 22.6c-2.7-1.8-4.6-3.5-4.6-5.5c0-1.4 1-2.4 2.3-2.4c1 0 1.8.6 2.3 1.5c.5-.9 1.3-1.5 2.3-1.5c1.3 0 2.3 1 2.3 2.4c0 2-1.9 3.7-4.6 5.5z',
+};
+
+// Finanças públicas troca o desenho do épico por três barras crescentes (o detalhe é o cifrão).
+const bases: Record<string, string> = {
+  financas_publicas: 'M3.5 20.5h17M5.5 20.5V15h3.5v5.5M10.25 20.5V10.5h3.5v10M15 20.5V5h3.5v15.5',
+};
+
+const detalhe = subtema ? detalhes[subtema] : undefined;
+const base = (subtema && bases[subtema]) || desenhos[epico] || '';
+// Um id por ícone: a mesma página tem muitos, alguns escondidos.
+const mascara = detalhe ? `m-${subtema}-${Math.random().toString(36).slice(2, 8)}` : '';
 ---
 
 <svg
-  class="icone-epico"
+  class:list={['icone-epico', { 'icone-subtema': detalhe }]}
   viewBox="0 0 24 24"
-  width="16"
-  height="16"
+  width={detalhe ? 18 : 16}
+  height={detalhe ? 18 : 16}
   fill="none"
   stroke="currentColor"
   stroke-width="1.8"
@@ -37,5 +84,20 @@ const desenhos: Record<string, string> = {
   aria-hidden={titulo ? undefined : 'true'}
 >
   {titulo && <title>{titulo}</title>}
-  <path d={desenhos[epico] ?? ''} />
+  {
+    detalhe ? (
+      <>
+        <mask id={mascara} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+          <rect width="24" height="24" fill="#fff" />
+          <circle cx="18" cy="18" r="6.6" fill="#000" />
+        </mask>
+        <g mask={`url(#${mascara})`}>
+          <path d={base} transform="scale(0.78)" stroke-width="2.2" />
+        </g>
+        <path d={detalhe} stroke-width="1.5" />
+      </>
+    ) : (
+      <path d={desenhos[epico] ?? ''} />
+    )
+  }
 </svg>

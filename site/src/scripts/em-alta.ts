@@ -3,8 +3,9 @@
 // o assunto aparece numa etiqueta na barra fixa, ao lado dos épicos; clicar nela tira o filtro.
 // A janela do Em alta e o período das notícias são independentes: o assunto filtra as notícias
 // no período escolhido lá em cima, e uma linha diz quantas são e em que faixa estão.
+// Com um épico escolhido no chapéu, aparecem os assuntos contados só nas notícias dele.
 import { marcar, pegar, todos } from './dom';
-import { achadosPorLista, aoFiltrar, assuntoEscolhido, escolherAssunto } from './filtros';
+import { achadosPorLista, aoFiltrar, assuntoEscolhido, epicoEscolhido, escolherAssunto } from './filtros';
 import { abrirEixo } from './navegacao';
 
 const secao = document.querySelector<HTMLElement>('.em-alta');
@@ -55,14 +56,27 @@ if (secao) {
     );
   }
 
-  /** O botão de um assunto num lugar, de preferência na janela que está à vista. */
+  /** O botão de um assunto num lugar, de preferência na lista e na janela que estão à vista. */
   const botaoDe = (termo: string, onde: string) => {
     const doLugar = assuntos.filter((b) => b.dataset.assunto === termo && ondeEsta(b) === onde);
+    const naLista = (b: HTMLElement) => !b.closest<HTMLElement>('[data-do-epico]')!.hidden;
+    const naJanela = (b: HTMLElement) =>
+      b.closest<HTMLElement>('.janela')!.dataset.janela === secao.dataset.janela;
     return (
-      doLugar.find((b) => b.closest<HTMLElement>('.janela')!.dataset.janela === secao.dataset.janela) ??
+      doLugar.find((b) => naLista(b) && naJanela(b)) ??
+      doLugar.find(naJanela) ??
       doLugar[0]
     );
   };
+
+  /** A lista do épico do chapéu; sem épico, a geral. */
+  const listas = todos('[data-do-epico]', secao);
+  function seguirOEpico() {
+    const epico = epicoEscolhido();
+    for (const l of listas) l.hidden = l.dataset.doEpico !== epico;
+  }
+  document.addEventListener('epico', seguirOEpico);
+  seguirOEpico();
 
   /** A etiqueta na barra fixa: só o assunto, e um ✕. */
   const etiqueta = document.querySelector<HTMLButtonElement>('[data-assunto-etiqueta]');

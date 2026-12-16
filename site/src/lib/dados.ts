@@ -293,7 +293,16 @@ type Janela = '24h' | '7d' | '60d';
 export type AssuntoDaFaixa = Pick<Assunto, 'termo' | 'noticias'>;
 export type EmAlta = Record<
   Janela,
-  Record<Instancia, { total: number; termos: Assunto[]; eixos?: Record<Eixo, AssuntoDaFaixa[]> }>
+  Record<
+    Instancia,
+    {
+      total: number;
+      termos: Assunto[];
+      /** Os assuntos de cada épico, contados só nas notícias dele: o Em alta segue o chapéu. */
+      epicos?: Record<string, Assunto[]>;
+      eixos?: Record<Eixo, AssuntoDaFaixa[]>;
+    }
+  >
 >;
 
 /** Um caso do repertório "Cidades que resolvem" (docs/casos.yaml). */
