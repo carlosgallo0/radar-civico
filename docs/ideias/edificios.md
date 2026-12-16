@@ -8,7 +8,7 @@ Um grande catálogo dos edifícios de referência de Belo Horizonte, num mapa: q
 
 ## Como começar
 
-1. **A base de TBI como ponto de partida.** Transformá-la num catálogo de edifícios: endereço, data de criação, arquiteto. (Confirmar com o dono qual é exatamente essa base e o que ela traz.)
+1. **A base do ITBI como ponto de partida.** É a base aberta da Prefeitura com as compras e vendas de imóveis (imposto de transmissão). Traz endereço e, ao que parece, ano de construção e padrão do imóvel, mas não traz arquiteto: serve de lista de endereços e datas, e o arquiteto vem dos catálogos e contatos abaixo. A conferir no portal de dados abertos antes de usar. Só endereços e características do imóvel; nada de quem comprou ou vendeu (LGPD).
 2. **Cruzar com catálogos que já existem**, como a lista de bens tombados e protegidos do patrimônio municipal e o conjunto da Pampulha.
 3. **Contato com quem sabe**, a cargo do dono: Prefeitura (patrimônio) e Escola de Arquitetura da UFMG, para ir mapeando endereços e autores.
 4. **Contribuição de pessoas**: alguém aponta uma obra que conhece; entra depois de conferida.
