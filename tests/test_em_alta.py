@@ -5,8 +5,11 @@ from pipeline import em_alta
 AGORA = datetime(2026, 12, 12, 15, tzinfo=UTC)
 
 
-def noticia(titulo, linha_fina=None, horas=1, lugar="bh", eixo="economia", tema="transporte"):
+def noticia(
+    titulo, linha_fina=None, horas=1, lugar="bh", eixo="economia", tema="transporte", epicos=()
+):
     return {
+        "epicos": [{"epico": e, "subtemas": {}} for e in epicos],
         "titulo": titulo,
         "linha_fina": linha_fina,
         "data": (AGORA - timedelta(hours=horas)).isoformat(),
@@ -103,7 +106,7 @@ def test_compara_com_a_janela_anterior():
 
 def test_sem_noticias():
     resultado = em_alta.em_alta([], AGORA)
-    assert resultado["24h"]["mundo"] == {"total": 0, "termos": []}
+    assert resultado["24h"]["mundo"] == {"total": 0, "termos": [], "epicos": {}}
 
 
 def test_cada_assunto_diz_em_que_noticias_foi_contado():
@@ -147,3 +150,23 @@ def test_na_semana_cada_faixa_tem_os_seus_assuntos():
     assert "ônibus" not in cultura  # uma notícia só, na Cultura
     assert semana["eixos"]["politica"] == []
     assert "eixos" not in em_alta.em_alta(noticias, AGORA)["24h"]["bh"]
+
+
+def test_cada_epico_tem_os_seus_assuntos():
+    cidade = ("direito_a_cidade",)
+    noticias = [
+        noticia("Greve de ônibus em BH", epicos=cidade),
+        noticia("Motoristas mantêm greve de ônibus", epicos=cidade),
+        noticia("Greve de professores na rede estadual", epicos=("redes_humanas",)),
+        noticia("Professores fazem nova greve", epicos=("redes_humanas",)),
+        noticia("Ônibus lotados no centro", horas=200, epicos=cidade),
+    ]
+    semana = em_alta.em_alta(noticias, AGORA)["7d"]["bh"]
+    assert {t["termo"]: t["n"] for t in semana["termos"]}["greve"] == 4
+    [onibus] = semana["epicos"]["direito_a_cidade"]
+    assert (onibus["termo"], onibus["n"]) == ("greve de ônibus", 2)
+    # A lista de notícias do assunto, no épico, vale para qualquer data.
+    assert onibus["noticias"] == [0, 1]
+    # A greve do ônibus não entra na contagem da greve de professores.
+    redes = {t["termo"]: t["n"] for t in semana["epicos"]["redes_humanas"]}
+    assert redes == {"greve": 2, "professores": 2}

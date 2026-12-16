@@ -2,6 +2,7 @@
 // O chapéu: os cinco épicos acima dos eixos (docs/epicos/visual.md). Escolher um filtra as três
 // faixas, e na visão por épicos escolhe qual rio aparece. Os números contam notícias e leis.
 // No fim da linha, a troca de visão: o mesmo radar por eixos ou por épicos.
+// A pergunta do épico fica atrás de um "+", para quem tiver dúvida.
 // Cada épico tem a sua cor (--epico-*, em global.css), na borda de cima do botão; os subtemas
 // usam a mesma cor, mais clara.
 // Com um assunto do Em alta escolhido, ele aparece no fim da linha, numa etiqueta que tira o filtro:
@@ -30,7 +31,9 @@ import { epicos } from '../lib/dados';
             </button>
           ))}
         </div>
-        <div class="visoes" role="group" aria-label="Ver o radar por">
+        {/* Provisório (15/12/2026): a visão por épicos fica escondida até o desenho novo, com uma
+            faixa por épico (backlog). Sem o botão, ninguém chega a ela. */}
+        <div class="visoes" role="group" aria-label="Ver o radar por" hidden>
           <button type="button" data-visao="eixos" aria-pressed="true">
             <svg class="icone-visao" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 4v16M12 4v16M19 4v16" />
@@ -61,10 +64,17 @@ import { epicos } from '../lib/dados';
         >
           {e.subtemas.map((s) => (
             <button type="button" data-subtema-botao={s.id} aria-pressed="false">
-              <IconeEpico epico={e.id} /> {s.nome} <b />
+              <IconeEpico epico={e.id} subtema={s.id} /> {s.nome} <b />
             </button>
           ))}
-          <span class="pergunta">{e.pergunta}</span>
+          <span class="mais-info">
+            <button type="button" aria-label={`Sobre ${e.nome}`} aria-describedby={`pergunta-${e.id}`}>
+              +
+            </button>
+            <span class="pergunta" id={`pergunta-${e.id}`} role="tooltip">
+              {e.pergunta}
+            </span>
+          </span>
         </div>
       ))}
     </div>

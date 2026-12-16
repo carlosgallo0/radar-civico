@@ -13,7 +13,7 @@
 # Ao mudar um nome ou conceito de épico, pergunte antes ao dono (seção 9 do briefing).
 
 versao: 2
-atualizado_em: 2026-12-12
+atualizado_em: 2026-12-15
 
 eixos:
   - id: politica
@@ -79,8 +79,8 @@ epicos:
     ficha: docs/epicos/01-direito-a-cidade.md
     icone_sugerido: casa com caminho
     pergunta: >-
-      Todo mundo consegue viver com dignidade em BH, com casa, transporte, segurança, saúde e
-      acesso aos recursos da cidade?
+      Todo mundo consegue viver com dignidade, com casa, transporte, segurança e acesso aos
+      recursos da cidade?
     # A saúde foi para Vida longa, em Redes humanas (ADR 0013).
     subtemas:
       - id: moradia
@@ -154,7 +154,7 @@ epicos:
     ficha: docs/epicos/03-ia-e-trabalho.md
     icone_sugerido: engrenagem com faísca
     pergunta: >-
-      Quem está crescendo, quem está perdendo e o que a IA muda no trabalho e na vida econômica de BH?
+      Quem está crescendo, quem está perdendo e o que a IA muda no trabalho e na vida econômica?
     subtemas:
       - id: ia_disrupcao
         nome: IA e disrupções do trabalho
@@ -233,11 +233,11 @@ epicos:
         siglas: [PPP, PPPs, RMBH, Granbel]
         exemplos:
           - Uberaba abre chamamento para estudos de concessão do Piscinão
-      - id: conjuntura
-        nome: Conjuntura
+      - id: macroeconomia
+        nome: Macroeconomia
         descricao: >-
-          Dólar, Bolsa, PIB, agro, comércio exterior: o bolso e o cofre do país. Entrou por decisão
-          do dono, para a conjuntura não ficar fora dos épicos (ADR 0013).
+          Dólar, Bolsa, PIB, agro, minério, comércio exterior: a economia do país. Entrou como
+          Conjuntura (ADR 0013) e ganhou o nome novo em 15/12/2026 (ADR 0016).
         palavras: [dólar, câmbio, cambial, produto interno bruto, atividade econômica,
           crescimento da economia, economia brasileira, economia mineira, economia global,
           recessão, mercado financeiro, investidor*, bolsa de valores, commodities,
@@ -259,14 +259,21 @@ epicos:
       Onde e como as pessoas se encontram, aprendem e envelhecem, e como proteger a atenção
       humana na era da IA?
     subtemas:
-      - id: ocupar_cidade
-        nome: Ocupar a cidade
-        descricao: Cultura, rua, praça, fachadas ativas, eventos gratuitos, forró e dança.
+      - id: conviver_cidade
+        nome: Conviver na cidade
+        descricao: >-
+          O lugar e o laço: cultura, rua, praça, parques, fachadas ativas, eventos gratuitos, e as
+          redes de vizinhança, associações de bairro, voluntariado, solidão e confiança. Junta
+          "Ocupar a cidade" e "Convivência" (ADR 0016).
         palavras: [praça*, espaço público, espaços públicos, carnaval, gratuit*, festival*, feira*,
           forró, dança, fachada* ativa*, ocupação cultural, virada cultural, centro cultural,
           museu*, teatro*, show*, exposição, exposições, rua sapucaí, casa do baile, de graça,
           patrimônio cultural, patrimônio histórico, patrimônio mundial, corrida* de rua, parque*,
-          lazer, tombamento, tombado, tombada, Arrudas, ribeirão do Onça]
+          lazer, tombamento, tombado, tombada, Arrudas, ribeirão do Onça,
+          vizinhança, vizinho*, associação de bairro, associações de bairro,
+          associação comunitária, associação de moradores, solidão, voluntári*, voluntariado,
+          solidariedade, solidári*, doação de sangue, doação de alimentos, campanha de doação,
+          convivência, isolamento social]
         siglas: []
         exemplos:
           - Casa do Carnaval promove oficina gratuita de customização de abadás em BH
@@ -298,12 +305,3 @@ epicos:
           - Disparada da COVID-19 mantém Minas e BH em alerta de risco
           - A saúde mental de quem ensina
           - Por que o envelhecimento da população pode ser oportunidade para o Brasil crescer
-      - id: convivencia
-        nome: Convivência
-        descricao: Redes de vizinhança, associações de bairro, solidão, confiança.
-        palavras: [vizinhança, vizinho*, associação de bairro, associações de bairro,
-          associação comunitária, associação de moradores, solidão, voluntári*, voluntariado,
-          solidariedade, solidári*, doação de sangue, doação de alimentos, campanha de doação,
-          convivência, isolamento social]
-        siglas: []
-        exemplos: []

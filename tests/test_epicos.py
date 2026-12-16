@@ -65,8 +65,8 @@ def test_normalizar_tira_acento_e_pontuacao():
 
 
 def test_dia_da_semana_nao_e_feira():
-    assert "ocupar_cidade" not in subtemas("Câmara vota o orçamento na sexta-feira")
-    assert "ocupar_cidade" in subtemas("Feira hippie volta à Afonso Pena")
+    assert "conviver_cidade" not in subtemas("Câmara vota o orçamento na sexta-feira")
+    assert "conviver_cidade" in subtemas("Feira hippie volta à Afonso Pena")
 
 
 def test_asterisco_aceita_qualquer_final_e_ignora_acento():
@@ -154,9 +154,9 @@ def test_saude_esta_em_vida_longa():
     assert not any(s["id"] == "saude" for e in TAXONOMIA["epicos"] for s in e["subtemas"])
 
 
-def test_conjuntura_em_orcamento_e_gestao():
+def test_macroeconomia_em_orcamento_e_gestao():
     [marca] = epicos.marcar("Dólar fecha em alta e Ibovespa cai")
-    assert (marca["epico"], list(marca["subtemas"])) == ("orcamento_gestao", ["conjuntura"])
+    assert (marca["epico"], list(marca["subtemas"])) == ("orcamento_gestao", ["macroeconomia"])
 
 
 def test_alerta_de_chuva_e_clima_mas_crime_nao_tem_epico():
@@ -167,8 +167,8 @@ def test_alerta_de_chuva_e_clima_mas_crime_nao_tem_epico():
     assert epicos.da_noticia("Cantor lança disco sobre aluguel", None, "famosos") == []
 
 
-def test_rios_urbanos_sao_ocupar_a_cidade_e_saneamento():
-    assert {"ocupar_cidade", "saneamento"} <= subtemas(
+def test_rios_urbanos_sao_conviver_na_cidade_e_saneamento():
+    assert {"conviver_cidade", "saneamento"} <= subtemas(
         "Corredor revitaliza margens do Arrudas"
     ).keys()
     assert "saneamento" in subtemas("Decisão sobre o Enquadramento da Bacia do Rio das Velhas")

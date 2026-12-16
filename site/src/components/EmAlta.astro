@@ -1,7 +1,7 @@
 ---
 // Em alta: os assuntos mais citados, numa linha que vai do mais forte ao mais fraco.
 // A contagem vem pronta de pipeline/em_alta.py; aqui só se desenha.
-import { eixos, instancias, plural, radar, type Assunto } from '../lib/dados';
+import { eixos, epicos, instancias, nomeDoEpico, plural, radar, type Assunto } from '../lib/dados';
 
 const janelas = [
   { id: '24h', nome: '24 horas', nas: 'nas últimas 24 horas', horas: 24, casa: 'duas horas' },
@@ -98,42 +98,52 @@ function faixas(a: Assunto) {
       {instancias.map((i) => (
         <div data-onde={i.id} hidden={i.id !== 'bh'}>
           {janelas.map((j) => {
-            const { termos } = emAlta[j.id][i.id];
+            const { termos, epicos: porEpico = {} } = emAlta[j.id][i.id];
+            // A lista geral e uma por épico; o chapéu escolhe qual aparece (em-alta.ts).
+            const listas = [['', termos] as const, ...epicos.map((e) => [e.id, porEpico[e.id] ?? []] as const)];
             return (
               <div class="janela" data-janela={j.id}>
-                {termos.length > 0 ? (
-                  <ol>
-                    {termos.map((a) => {
-                      const pico = Math.max(...a.calor);
-                      const muda = mudanca(a);
-                      return (
-                        <li style={estilo(termos, a)}>
-                          <button
-                            type="button"
-                            data-assunto={a.termo}
-                            data-noticias={a.noticias.join(' ')}
-                            aria-pressed="false"
-                            title={explicar(a)}
-                          >
-                            <span class="termo">{a.termo}</span>
-                            <span class="faixa-do-assunto" aria-hidden="true" style={faixas(a)} />
-                            <span class="vezes">
-                              <b>{a.n}</b>
-                              {muda && <small>{muda}</small>}
-                            </span>
-                            <span class="calor" aria-hidden="true">
-                              {a.calor.map((c) => (
-                                <i style={`--c:${(c / pico).toFixed(2)}`} />
-                              ))}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                ) : (
-                  <p class="sub">Nenhum assunto se repetiu nas notícias {i.em} {j.nas}.</p>
-                )}
+                {listas.map(([epico, termos]) => (
+                  <div data-do-epico={epico} hidden={epico !== ''}>
+                    {termos.length > 0 ? (
+                      <ol>
+                        {termos.map((a) => {
+                          const pico = Math.max(...a.calor);
+                          const muda = mudanca(a);
+                          return (
+                            <li style={estilo(termos, a)}>
+                              <button
+                                type="button"
+                                data-assunto={a.termo}
+                                data-noticias={a.noticias.join(' ')}
+                                aria-pressed="false"
+                                title={explicar(a)}
+                              >
+                                <span class="termo">{a.termo}</span>
+                                <span class="faixa-do-assunto" aria-hidden="true" style={faixas(a)} />
+                                <span class="vezes">
+                                  <b>{a.n}</b>
+                                  {muda && <small>{muda}</small>}
+                                </span>
+                                <span class="calor" aria-hidden="true">
+                                  {a.calor.map((c) => (
+                                    <i style={`--c:${(c / pico).toFixed(2)}`} />
+                                  ))}
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    ) : (
+                      <p class="sub">
+                        {epico
+                          ? `Nenhum assunto se repetiu nas notícias de ${nomeDoEpico(epico)} ${i.em} ${j.nas}.`
+                          : `Nenhum assunto se repetiu nas notícias ${i.em} ${j.nas}.`}
+                      </p>
+                    )}
+                  </div>
+                ))}
               </div>
             );
           })}

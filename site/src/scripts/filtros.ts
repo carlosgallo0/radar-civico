@@ -389,7 +389,7 @@ function contarEpicos(noticias: Entrada[], leis: Entrada[]) {
   for (const linha of linhasDeSubtemas) {
     linha.hidden = linha.dataset.doEpico !== escolha.epico;
     if (linha.hidden) continue;
-    for (const botao of todos('button', linha)) {
+    for (const botao of todos('[data-subtema-botao]', linha)) {
       const id = botao.dataset.subtemaBotao!;
       const n = doEpico.filter((i) => tem(i.el.dataset.subtemas, id)).length;
       pegar('b', botao).textContent = String(n);
@@ -419,7 +419,7 @@ export function escolherEpico(epico: string, subtema = '') {
   escolha.subtema = subtema;
   marcar(chapeu, (b) => b.dataset.epicoBotao === epico);
   for (const linha of linhasDeSubtemas) {
-    marcar(todos('button', linha), (b) => subtema !== '' && b.dataset.subtemaBotao === subtema);
+    marcar(todos('[data-subtema-botao]', linha), (b) => subtema !== '' && b.dataset.subtemaBotao === subtema);
   }
   if (mudou) document.dispatchEvent(new CustomEvent('epico', { detail: epico }));
 }
@@ -768,7 +768,7 @@ for (const botao of chapeu) {
   });
 }
 for (const linha of linhasDeSubtemas) {
-  for (const botao of todos('button', linha)) {
+  for (const botao of todos('[data-subtema-botao]', linha)) {
     botao.addEventListener('click', () => {
       const id = botao.dataset.subtemaBotao!;
       escolherEpico(escolha.epico, escolha.subtema === id ? '' : id);

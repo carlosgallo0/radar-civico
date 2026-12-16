@@ -3529,11 +3529,59 @@ i.rotina {
 .chapeu .subtemas {
   border-left-color: color-mix(in oklab, var(--cor-epico) 50%, var(--papel));
 }
-.chapeu .pergunta {
-  /* Depois dos subtemas, na mesma linha: a barra fixa não pode crescer demais. */
-  margin-left: 4px;
+/* Depois dos subtemas, um "+" discreto: a pergunta do épico aparece ao passar o mouse ou ao tocar.
+   A barra fixa não cresce. */
+/* A pergunta se prende à linha dos subtemas, e não ao "+": assim não sai da tela no celular. */
+.chapeu .botoes.subtemas {
+  position: relative;
+}
+.chapeu .mais-info {
+  display: inline-flex;
+  align-self: center;
+  margin-left: 2px;
+}
+.chapeu .botoes .mais-info button {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  padding: 0;
   color: var(--fraca);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+.chapeu .botoes .mais-info button:hover,
+.chapeu .botoes .mais-info button:focus-visible {
+  border-color: var(--cor-epico);
+  color: var(--tinta);
+}
+.chapeu .pergunta {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--papel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+  color: var(--fraca);
+  font-size: 13.5px;
   font-style: italic;
+  line-height: 1.45;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s;
+}
+.chapeu .mais-info:hover .pergunta,
+.chapeu .mais-info:focus-within .pergunta {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* O assunto do Em alta, no fim da linha dos épicos: entra empurrado para o lado deles. */

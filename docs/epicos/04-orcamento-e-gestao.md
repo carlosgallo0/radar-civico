@@ -11,7 +11,7 @@ Fonte de verdade: [briefing dos épicos](../EPICOS_E_REFERENCIAS.md#épico-4--or
 | Finanças públicas | Orçamento, dívida, receita, gastos obrigatórios, quanto custa cada política |
 | Finanças privadas | Endividamento das famílias, custo de vida, renda disponível. "O bolso e o cofre" |
 | Máquina pública | Quem faz o quê entre União, estado e município; quanto custa a estrutura; metrópole e consórcios; dados e IA no governo |
-| Conjuntura | Dólar, Bolsa, PIB, agro, comércio exterior: o bolso e o cofre do país |
+| Macroeconomia | Dólar, Bolsa, PIB, agro, minério, comércio exterior: a economia do país. Era "Conjuntura" até 15/12/2026 ([ADR 0016](../decisoes/0016-conviver-na-cidade-e-macroeconomia.md)) |
 
 ## Funcionalidade-âncora: "Sua parte da dívida"
 

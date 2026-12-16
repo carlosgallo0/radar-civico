@@ -9,7 +9,10 @@ const eixos = todos('.eixo');
 const instancias = todos('[data-instancia]');
 const relevos = todos('[data-relevo]');
 const barra = pegar('.barra');
-const visaoDeEpicos = document.querySelector<HTMLElement>('#visao-epicos');
+// Provisório (15/12/2026): sem o botão de troca de visão, o endereço #epicos também não abre a
+// visão por épicos; ela volta com o desenho novo, uma faixa por épico (backlog).
+const VISAO_POR_EPICOS = false;
+const visaoDeEpicos = VISAO_POR_EPICOS ? document.querySelector<HTMLElement>('#visao-epicos') : null;
 const botoesDeVisao = todos('[data-visao]');
 const navs = todos('[data-nav]');
 
@@ -102,6 +105,8 @@ export function verEixo(eixo: string) {
 /** Abre o rio de um épico; sem épico, o mapa. */
 export function verEpico(epico: string, subtema = '') {
   escolherEpico(epico, subtema);
+  // Com a visão por épicos escondida, o épico só filtra as faixas.
+  if (!visaoDeEpicos) return;
   ir({ ...atual, visao: 'epicos' });
   pegar<HTMLElement>(epico ? `[data-rio-de="${epico}"] h2` : '#mapa-titulo').focus({ preventScroll: true });
 }
