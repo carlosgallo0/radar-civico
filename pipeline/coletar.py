@@ -122,6 +122,17 @@ def coletar_todas(
     return resultados
 
 
+def apagar_vencidas(catalogo: list[fontes.Fonte]) -> None:
+    """Mesmo desligada ou fora do ar, a fonte que não deixa arquivar perde o que venceu."""
+    try:
+        with banco.conectar() as conn:
+            for fonte in catalogo:
+                if fonte.prazo_horas:
+                    banco.apagar_vencidas(conn, fonte.id, fonte.prazo_horas)
+    except psycopg.Error:
+        traceback.print_exc()  # a próxima coleta tenta de novo; o site já não mostra o vencido
+
+
 def relatorio(resultados: list[dict]) -> str:
     linhas = ["| Fonte | Lidos | Novos | Situação |", "|---|---:|---:|---|"]
     for r in resultados:
@@ -144,6 +155,8 @@ def main(pedidas: list[str]) -> int:
         traceback.print_exc()  # o cadastro é só um espelho: o da última vez serve
     # Pedir a fonte pelo nome ignora o intervalo dela.
     resultados = coletar_todas(escolhidas, cliente, forcar=bool(pedidas))
+
+    apagar_vencidas(catalogo)
 
     texto = relatorio(resultados)
     print(texto)

@@ -217,7 +217,7 @@ Tudo aqui guarda dados de quem usa: rever a [ADR 0004](decisoes/0004-site-em-ast
 
 Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
 
-- [ ] **Imprensa internacional de referência** (**novo**, 20/12/2026), em conversa separada, a começar por Reuters e Associated Press. Publicam muito: trazer só as principais, sem poluir. Depois: New York Times, BBC em inglês, Al Jazeera, The Economist, Harvard Business Review, Financial Times e The Guardian. Conferir os termos de cada uma antes: os da BBC proíbem tirar dados do feed ([ideias de fontes](fontes_ideias.md))
+- [ ] **Imprensa internacional de referência**: o New York Times entrou em 20/12/2026, com até 8 notícias por dia ([ADR 0017](decisoes/0017-new-york-times.md)). O próximo é o The Guardian, pela API: falta o dono criar a chave gratuita. Reuters, Associated Press, Al Jazeera, Financial Times, The Economist e Harvard Business Review não permitem; a BBC permite com ressalvas ([levantamento](fontes_ideias.md#imprensa-internacional-20122026))
 - [ ] **Grandes temas em discussão** na ONU, na União Europeia e nos Estados Unidos, além das notícias: agenda, resoluções, leis e grandes tratados
 - [ ] **Inteligência artificial e tecnologia**: os grandes nomes da IA. Relevante "pra caramba"
 - [ ] **Economia global**: indústrias em crescimento, grandes tratados e tendências em gestão de cidades

@@ -15,6 +15,7 @@ MUNDIAIS = {
     "comissao_europeia": ("politica", "ue", "en"),
     "casa_branca": ("politica", "eua", "en"),
     "cgtn": ("politica", "china", "en"),
+    "nytimes": ("politica", "noticias", "en"),
     "mercopress": ("politica", "mercosul", "en"),
     "art_newspaper": ("cultura", "artes", "en"),
     "unesco_patrimonio": ("cultura", "patrimonio", "en"),

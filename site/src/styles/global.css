@@ -1890,6 +1890,19 @@ i.rotina {
   color: var(--tom);
   text-decoration: underline;
 }
+.assunto.do-times {
+  grid-column: 1 / -1;
+}
+.do-times ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 0 28px;
+}
+.credito-times {
+  margin: 8px 0 0;
+  color: var(--fraca);
+  font-size: 13px;
+}
 .assunto small {
   display: flex;
   flex-wrap: wrap;

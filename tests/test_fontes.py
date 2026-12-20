@@ -19,7 +19,7 @@ def test_catalogo_valido():
         "camara_noticias", "senado_noticias", "the_conversation", "ibge_noticias",
         "outras_palavras", "millenium", "rascunho", "arte_brasileiros", "scream_yell", "dw",
         "bcb_sgs", "ibge_sidra",
-        "onu_news", "comissao_europeia", "casa_branca", "cgtn", "mercopress",
+        "nytimes", "onu_news", "comissao_europeia", "casa_branca", "cgtn", "mercopress",
         "art_newspaper", "unesco_patrimonio",
         "emendas_pix",
         "emendas_mg",
