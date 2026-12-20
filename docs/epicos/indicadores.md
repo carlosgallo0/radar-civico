@@ -1,8 +1,8 @@
 # Indicadores por épico
 
-Quais números o Radar Cívico deve acompanhar em cada épico e subtema. É pesquisa: nada aqui está ligado ao site.
+Quais números o Radar Cívico deve acompanhar em cada épico e subtema. A primeira onda já está no site, na gaveta Números da faixa de Economia, montada em `site/src/lib/painel.ts`.
 
-**Situação em 20/12/2026:** os 5 épicos prontos para a sua avaliação.
+**Situação em 20/12/2026:** pesquisa avaliada pelo dono. Primeira onda no ar. As decisões dele estão na seção 9.
 
 **Como ler**
 
@@ -21,9 +21,9 @@ Quais números o Radar Cívico deve acompanhar em cada épico e subtema. É pesq
 | --- | --- | --- | --- |
 | 1 Direito à cidade | **Quem leva mais de 1 hora para chegar ao trabalho** | BH: 18,2% (Censo 2022) | Junta casa, transporte e renda num número só |
 | 2 Saneamento e clima | **Quanto do esgoto é tratado** | BH: 75,95% (dado de 2024), contestado pela Copasa | É a maior distância entre BH e uma meta da lei: 90% até 2033 |
-| 3 IA e trabalho | **Vagas com carteira criadas ou perdidas** | BH: +17.648 de janeiro a outubro de 2026 | Sai todo mês e, por setor, mostra quem cresce e quem perde |
+| 3 IA e trabalho | **Desemprego** (decisão do dono; antes, vagas com carteira) | BH: 4,2% (3º trimestre de 2026) | Atualiza sozinho e tem recorte de BH. As vagas com carteira ficam no subtema até as tabelas do Drive chegarem |
 | 4 Orçamento e gestão | **Quanto a cidade deve por morador, bruto e líquido** | BH: R$ 1.557 e R$ 107 (agosto de 2026) | É a sua âncora "Sua parte da dívida". Sozinho engana: precisa dos 4 sinais da seção 5.1 |
-| 5 Redes humanas | **Crianças que leem ao fim do 2º ano** | Rede municipal de BH: 68,58% (2025) | Tem meta, sai todo ano e cabe à prefeitura. Cobre só uma parte do épico |
+| 5 Redes humanas | **Tempo de tela dos adultos** (decisão do dono; antes, crianças que leem) | BH: 28,0% passam 3 horas ou mais do tempo livre em telas (2023) | Fala de atenção, o centro do épico. Achei o valor de BH no relatório anual do Vigitel |
 
 ### Os 10 mais fáceis de ligar já
 
@@ -258,7 +258,11 @@ O Radar deve citar organizações e lugares com fonte, nunca pessoas. E não cha
 
 **Pergunta-guia:** quem está crescendo, quem está perdendo e o que a IA muda no trabalho e na vida econômica de BH?
 
-### Indicador principal: vagas com carteira criadas ou perdidas
+### Indicador principal: desemprego
+
+**Decisão do dono, em 20/12/2026:** o principal passa a ser o desemprego (seção 4.2), que se atualiza sozinho. O texto abaixo, das vagas com carteira, fica como registro.
+
+### Antes: vagas com carteira criadas ou perdidas
 
 **BH criou 17.648 vagas com carteira de janeiro a outubro de 2026**, a maior soma de Minas. Só em outubro, perdeu 1.028 ([Metrópoles, com dados do Novo Caged](https://www.metropoles.com/minas-gerais/emprego-formal-recua-em-bh-e-contagem-enquanto-interior-de-mg-abre-vagas)).
 
@@ -428,7 +432,17 @@ Aqui BH não decide nada; sente. O que importa é a frase "e eu com isso?".
 
 **Aviso.** É a sua prioridade e é o épico com menos dado oficial. Para solidão, confiança e atenção **não existe bom número de BH**. Onde uso um substituto, está escrito.
 
-### Indicador principal: crianças que leem ao fim do 2º ano
+### Indicador principal: tempo de tela dos adultos
+
+**28,0% dos adultos de BH** passam 3 horas ou mais por dia do tempo livre usando computador, tablet ou celular ([Vigitel 2023, tabela 33](https://www.prefeitura.sp.gov.br/cidade/secretarias/upload/saude/vigitel-brasil-2023-vigilancia-de-fatores-de-risco-e-protecao-para-doencas-cronicas-por-inquerito-telefonico%20(1).pdf), cópia do relatório do Ministério da Saúde no site da Prefeitura de São Paulo). Homens: 28,5%. Mulheres: 27,6%.
+
+**Decisão do dono, em 20/12/2026.** Ele preferiu um número de atenção a um de escola.
+
+**Comparação.** Entre as capitais, vai de 20,4% em Curitiba a 32,8% em Macapá; BH fica no meio. A margem de BH é de 4,6 pontos para cima ou para baixo (de 23,4% a 32,6%), então quase todas as diferenças entre capitais podem ser acaso. Nas capitais somadas, a fatia subiu de 19,2% em 2016 para 26,3% em 2024 ([Vigitel 2006–2024](https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/svsa/vigitel/vigitel-brasil-2006-2024.pdf)).
+
+**O ponto fraco.** O relatório mais novo com capitais separadas é o de 2023; o de 2024 só traz o total. É o que a pessoa diz ao telefone, e tempo de tela não separa estudo e trabalho de rolagem sem fim.
+
+### Antes: crianças que leem ao fim do 2º ano
 
 **68,58% das crianças da rede municipal de BH** estavam alfabetizadas em 2025. A meta era 61,33% ([PBH, com dados do MEC](https://prefeitura.pbh.gov.br/noticias/belo-horizonte-recebe-premio-do-mec-por-desempenho-em-alfabetizacao)). Ou seja: quase uma em cada três ainda não lia como deveria.
 
@@ -452,7 +466,7 @@ Aqui BH não decide nada; sente. O que importa é a frase "e eu com isso?".
 | --- | --- | --- | --- |
 | **1. Casas com uma pessoa só (substituto da solidão).** Quem vive sem companhia em casa? | BH: **23,0%**, ou 204 mil casas. Em 85 mil delas, a pessoa tem 60 anos ou mais ([Censo 2022, IBGE, tabela 9879](https://sidra.ibge.gov.br/tabela/9879)) | Brasil: 18,9%. Porto Alegre: 29,0%. Curitiba: 22,1% | Cobra centro de convivência, praça e visita domiciliar |
 | **2. Cultura perto de casa.** Dá para ir a pé? | BH: só **13%** foram a algum evento no próprio bairro; 53% vão a atividades longe de onde moram ([Diário do Comércio, com a pesquisa Cultura nas Capitais](https://diariodocomercio.com.br/variedades/confira-atividades-culturais-mais-populares-belo-horizonte/)) | Foram a shows 45%, a museus 30% e a teatro 28%, acima da média do país | Cobra programação fora da Centro-Sul |
-| **3. Quem não votou.** A cidade ainda decide junto? | BH: **23,6%** no 1º turno de 2026 ([DeFato, com dados do TSE](https://apuracoes.defatoonline.com.br/2026/mg/belo-horizonte-41238), percentual meu) | Para prefeito, no 2º turno de 2024: 31,95% ([TSE](https://www.tse.jus.br/comunicacao/noticias/2024/Outubro/em-belo-horizonte-mg-fuad-noman-e-reeleito-prefeito-em-2o-turno)); em 2012, 18,88% ([Estado de Minas](https://www.em.com.br/politica/2024/10/6974600-total-de-abstencoes-no-segundo-turno-em-bh-chega-a-quase-um-terco-do-total.html)) | Sinal de confiança na política |
+| **3. Quem não votou.** A cidade ainda decide junto? | BH: **23,6%** dos eleitores obrigados a votar faltaram no 1º turno para prefeito, em 2024. A conta oficial, 29,54%, inclui quem tem voto facultativo ([TSE, perfil do comparecimento](https://dadosabertos.tse.jus.br/dataset/comparecimento-e-abstencao-2024), meu cálculo) | Por idade, no mesmo turno: 18 anos, 14,5%; 25 a 29, 31,7%; 45 a 49, 21,5%; 60 a 64, 16,0%. No 1º turno de 2026, para presidente, a abstenção geral foi de 23,6% ([DeFato](https://apuracoes.defatoonline.com.br/2026/mg/belo-horizonte-41238)) | Sinal de confiança na política |
 | **4. Quem se sente só.** | Brasil: **36,5%** se sentiram sozinhos ao menos uma vez em duas semanas ([Instituto Cactus, 2026](https://institutocactus.org.br/5a-edicao-do-panorama-da-saude-mental-traz-dados-ineditos-sobre-solidao-e-inteligencia-artificial/)) | Outra pesquisa, com outra pergunta: 41,1% ([Family Talks, 2026](https://familytalks.org/publicacoes/noticias/quatro-a-cada-dez-brasileiros-se-sentem-sozinhos-revela-pesquisa-inedita-do-family-talks-com-market-analysis)) | É a pergunta certa, sem resposta para BH |
 
 | Indicador | Fonte, menor recorte e frequência | Como coletar | Cuidados | Visual |
@@ -462,19 +476,27 @@ Aqui BH não decide nada; sente. O que importa é a frase "e eu com isso?".
 | 3. Abstenção | TSE. Seção eleitoral. A cada 2 anos | A [página de dados](https://dadosabertos.tse.jus.br/dataset/comparecimento-e-abstencao-2026) respondeu; o arquivo não foi aberto. **Média** | Cadastro velho infla a conta. Comparar presidente com presidente e prefeito com prefeito | Série |
 | 4. Solidão | Cactus e Family Talks. Brasil. Irregular | Páginas, responderam. **Difícil** | Pesquisas de organizações com causa própria; perguntas diferentes não se comparam | Número no infográfico |
 
+**Um jeito melhor de calcular a abstenção.** O arquivo do TSE traz cada eleitor apto por idade, escolaridade e zona, sem nome. Somei os de BH no 1º turno de 2024:
+
+- **Tirando quem não é obrigado a votar** (menores de 18, maiores de 70 e analfabetos), a abstenção cai de 29,5% para **23,6%**.
+- **Quem mais falta tem de 25 a 34 anos** (31,7% e 31,1%). Quem vota pela primeira vez, aos 18, falta menos que todos: 14,5%.
+- **O cadastro tem gente que já não está lá.** BH tem **9.031 eleitores com 100 anos ou mais**, e 99,9% deles faltaram. O Censo 2022 achou **652 moradores** dessa idade ([IBGE, tabela 9514](https://sidra.ibge.gov.br/tabela/9514)). Quem morreu ou se mudou continua contando como ausente.
+- **Por escolaridade**, entre os obrigados: 19,5% com superior completo e 24,7% com fundamental incompleto. A idade pesa junto, então não dá para separar as duas coisas só com essa conta.
+- **Entre as zonas eleitorais**, vai de 27,4% (zona 331) a 35,5% (zona 33). Para virar mapa, falta ligar cada zona aos bairros.
+
 ### 6.2 Aprendizado e atenção
 
 | Indicador e pergunta | Último valor | Comparação justa | Por que importa |
 | --- | --- | --- | --- |
 | **1. Crianças que leem.** | Rede municipal de BH: **68,58%** (2025). É o indicador principal | Meta: 61,33%. Minas: 74% | Cobra reforço logo no começo |
 | **2. Nota das escolas.** O aluno aprende e avança? | Rede municipal de BH, 2025: **6,2** até o 5º ano e **5,2** do 6º ao 9º ([Moon BH, com dados do Inep](https://moonbh.com.br/bh-news/2026/08/06/educacao-publica-bh-top-10-capitais-ideb-2025/)) | Escolas públicas do Brasil: 6,1 e 5,0. BH em 2023: 5,8 e 4,7. Entre as capitais: 8ª e 7ª | O buraco está nos anos finais |
-| **3. Tempo de tela dos adultos.** Quanto da vida livre vai para o celular? | Capitais, somadas: **26,3%** passam 3 horas ou mais do tempo livre em celular, computador ou tablet, em 2024 ([Vigitel](https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/svsa/vigitel/vigitel-brasil-2006-2024.pdf)) | Em 2016: 19,2% | É o mais perto de "atenção" que há em dado público |
+| **3. Tempo de tela dos adultos.** Quanto da vida livre vai para o celular? | BH: **28,0%** passam 3 horas ou mais do tempo livre em telas, em 2023 (Vigitel 2023, tabela 33). É o indicador principal | Curitiba: 20,4%. Macapá: 32,8%. Capitais somadas: 26,3% em 2024, contra 19,2% em 2016 | É o mais perto de "atenção" que há em dado público |
 
 | Indicador | Fonte, menor recorte e frequência | Como coletar | Cuidados | Visual |
 | --- | --- | --- | --- | --- |
 | 1. Crianças que leem | Inep e MEC. Município. Anual | Notícia da PBH e PDF do MEC por estado, responderam; não achei a planilha na página do Inep. **Média** | Prova única, aplicada pelos estados | 10 crianças |
 | 2. Nota das escolas | Inep. Escola. A cada 2 anos | A [página do Inep](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados) respondeu, sem arquivo direto à vista. **Média** | Mistura nota e aprovação. Não serve para ranquear escola sem olhar a renda dos alunos | Linha por etapa |
-| 3. Telas | Ministério da Saúde. Capital, para outros temas. Anual | PDF, respondeu. **Difícil** | Não encontrei o valor de BH para telas. Conta o que a pessoa diz. Tempo de tela não é o mesmo que atenção perdida | Relógio do dia |
+| 3. Telas | Ministério da Saúde. Capital. Anual, mas o recorte por capital não saiu para 2024 | PDF, respondeu. **Difícil** | Margem de 4,6 pontos em BH. Conta o que a pessoa diz. Tempo de tela não é o mesmo que atenção perdida | Relógio do dia |
 
 **Ficou de fora: crianças e redes sociais.** A pesquisa [TIC Kids Online](https://cetic.br/pt/pesquisa/kids-online/indicadores/) é boa e anual, mas só nacional. Vale para o infográfico.
 
@@ -510,66 +532,68 @@ Aqui BH não decide nada; sente. O que importa é a frase "e eu com isso?".
 
 ## 7. Tabela final
 
-Prioridade **alta**: entra primeiro no painel. **Média**: bom para a faixa do épico. **Baixa**: serve ao infográfico ou espera dado melhor.
+O asterisco no épico marca o indicador principal que proponho para ele. Prioridade **alta**: entra primeiro no painel. **Média**: bom para a faixa do épico. **Baixa**: serve ao infográfico ou espera dado melhor.
 
-| Épico | Indicador | Fonte | Menor recorte | Frequência | Coleta | Prioridade |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Mais de 1 hora até o trabalho | IBGE, Censo | Município | A cada Censo | Fácil | Alta |
-| 1 | Aluguel em 12 meses | IBGE, IPCA | Grande BH | Mensal | Fácil | Alta |
-| 1 | Assassinatos | Sejusp | Município | Mensal | Média | Alta |
-| 1 | Roubos | Sejusp | Município | Mensal | Média | Alta |
-| 1 | Dinheiro da prefeitura nos ônibus | Sumob | Município | Mensal | Média | Alta |
-| 1 | Mortes no trânsito | BHTrans | Regional | Anual | Média | Alta |
-| 1 | Empregos ao alcance | Ipea | Hexágono | Parado em 2019 | Fácil | Média |
-| 1 | Moradores de favelas | IBGE, Censo | Favela | A cada Censo | Fácil | Média |
-| 1 | Pessoas em situação de rua | CadÚnico, PBH | Município | Mensal (prevista) | Média | Média |
-| 1 | Famílias sem moradia adequada | FJP e Urbel | Regional | Sem data | Difícil | Média |
-| 1 | Mortes sem explicação | Atlas da Violência | Município | Anual | Difícil | Média |
-| 1 | Violência contra a mulher | Sejusp | Município | Irregular | Difícil | Média |
-| 1 | Confrontos entre facções | Estado de Minas | Município | Sem data | Difícil | Baixa |
-| 2 | Esgoto tratado | Sinisa, Trata Brasil | Município | Anual | Média | Alta |
-| 2 | Água perdida no caminho | Sinisa, Trata Brasil | Município | Anual | Média | Alta |
-| 2 | Dias de calor forte | Inmet | Estação | Anual, com parcial | Fácil | Alta |
-| 2 | Água guardada | Copasa | Sistema | Diária | Fácil | Alta |
-| 2 | Gente em área de risco | Urbel | Município | Sem calendário | Difícil | Média |
-| 2 | Esgoto por bacia | PBH, BHMap | Bacia | Sem data | Fácil | Média |
-| 2 | Ruas sem árvore | IBGE, Censo | Município | A cada Censo | Fácil | Média |
-| 2 | Lixo reciclado | SLU | Município | Sem calendário | Difícil | Média |
-| 3 | Vagas com carteira | Novo Caged | Município e setor | Mensal | Difícil | Alta |
-| 3 | Desemprego | IBGE, Pnad | Município | Trimestral | Fácil | Alta |
-| 3 | Renda do trabalho, por sexo | IBGE, Pnad | Município | Trimestral | Fácil | Alta |
-| 3 | Jovens sem trabalho | IBGE, Pnad | Município | Trimestral | Fácil | Alta |
-| 3 | Empresas abertas | Jucemg | Município | Mensal | Média | Média |
-| 3 | Trabalho informal | IBGE, Pnad | Estado | Trimestral | Fácil | Média |
-| 3 | Tamanho da economia | IBGE | Município | Anual | Fácil | Média |
-| 3 | Empresas que usam IA | Cetic.br, IBGE | Brasil | Anual | Média | Média |
-| 3 | Tempo para abrir empresa | Governo federal | Município | A cada 4 meses | Média | Baixa |
-| 3 | Trabalho exposto à IA | FGV Ibre | Brasil | Sem calendário | Difícil | Baixa |
-| 3 | Trabalho por aplicativo | IBGE, Pnad | Grande região | Irregular | Média | Baixa |
-| 4 | Dívida por morador | Siconfi | Município | A cada 4 meses | Fácil | Alta |
-| 4 | Sobrou ou faltou no ano | Siconfi | Município | A cada 2 meses | Fácil | Alta |
-| 4 | Gasto com pessoal | Siconfi | Município | A cada 4 meses | Fácil | Alta |
-| 4 | Quanto vira obra | Siconfi | Município | A cada 2 meses | Fácil | Alta |
-| 4 | Contas em atraso | Fecomércio MG | Município | Mensal | Média | Alta |
-| 4 | Cesta básica | Dieese e Conab | Capital | Mensal | Média | Alta |
-| 4 | Custo de vida | IBGE, IPCA | Grande BH | Mensal | Fácil | Alta |
-| 4 | Nota do Tesouro | Capag | Município | Algumas vezes ao ano | Média | Média |
-| 4 | Aposentadorias dos servidores | Siconfi | Município | A cada 2 meses | Fácil | Média |
-| 4 | Peso das dívidas na renda | Banco Central | Brasil | Mensal | Fácil | Média |
-| 4 | Juros e dólar | Banco Central | Brasil | Diária | Fácil | Média |
-| 4 | Minério e café nas exportações | FJP | Estado | Mensal | Média | Média |
-| 4 | Ranking de gestão | CLP | Município | Anual | Média | Baixa |
-| 5 | Crianças que leem | Inep e MEC | Município | Anual | Média | Alta |
-| 5 | Mortes de bebês | Saúde de BH | Território | Anual | Média | Alta |
-| 5 | Mortes antes da hora | Saúde de BH | Município | Anual | Difícil | Alta |
-| 5 | Espera por especialista | Saúde de BH | Município | A cada 4 meses | Difícil | Alta |
-| 5 | Nota das escolas | Inep | Escola | A cada 2 anos | Média | Média |
-| 5 | Casas com uma pessoa só | IBGE, Censo | Município | A cada Censo | Fácil | Média |
-| 5 | 60 anos ou mais | IBGE, Censo | Município | A cada Censo | Fácil | Média |
-| 5 | Quem não votou | TSE | Seção eleitoral | A cada 2 anos | Média | Média |
-| 5 | Cultura perto de casa | JLeiva | Município | Irregular | Difícil | Baixa |
-| 5 | Tempo de tela dos adultos | Vigitel | Capitais somadas | Anual | Difícil | Baixa |
-| 5 | Quem se sente só | Cactus, Family Talks | Brasil | Irregular | Difícil | Baixa |
+| Épico | Indicador | Fonte | Menor recorte | Frequência | Coleta | Prioridade | Subtema |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Aluguel em 12 meses | IBGE, IPCA | Grande BH | Mensal | Fácil | Alta | Moradia |
+| 1 | Moradores de favelas | IBGE, Censo | Favela | A cada Censo | Fácil | Média | Moradia |
+| 1 | Pessoas em situação de rua | CadÚnico, PBH | Município | Mensal (prevista) | Média | Alta | Moradia |
+| 1 | Famílias sem moradia adequada | FJP e Urbel | Regional | Sem data | Difícil | Média | Moradia |
+| 1* | Mais de 1 hora até o trabalho | IBGE, Censo | Município | A cada Censo | Fácil | Alta | Mobilidade |
+| 1 | Dinheiro da prefeitura nos ônibus | Sumob | Município | Mensal | Média | Alta | Mobilidade |
+| 1 | Mortes no trânsito | BHTrans | Regional | Anual | Média | Baixa | Mobilidade |
+| 1 | Empregos ao alcance | Ipea | Hexágono | Parado em 2019 | Fácil | Alta | Mobilidade |
+| 1 | Assassinatos | Sejusp | Município | Mensal | Média | Alta | Segurança |
+| 1 | Roubos | Sejusp | Município | Mensal | Média | Alta | Segurança |
+| 1 | Mortes sem explicação | Atlas da Violência | Município | Anual | Difícil | Média | Segurança |
+| 1 | Violência contra a mulher | Sejusp | Município | Irregular | Difícil | Média | Segurança |
+| 1 | Confrontos entre facções | Estado de Minas | Município | Sem data | Difícil | Baixa | Segurança |
+| 2* | Esgoto tratado | Sinisa, Trata Brasil | Município | Anual | Média | Alta | Saneamento |
+| 2 | Água perdida no caminho | Sinisa, Trata Brasil | Município | Anual | Média | Alta | Saneamento |
+| 2 | Esgoto por bacia | PBH, BHMap | Bacia | Sem data | Fácil | Alta | Saneamento |
+| 2 | Lixo reciclado | SLU | Município | Sem calendário | Difícil | Média | Saneamento |
+| 2 | Dias de calor forte | Inmet | Estação | Anual, com parcial | Fácil | Alta | Clima |
+| 2 | Água guardada | Copasa | Sistema | Diária | Fácil | Alta | Clima |
+| 2 | Gente em área de risco | Urbel | Município | Sem calendário | Difícil | Média | Clima |
+| 2 | Ruas sem árvore | IBGE, Censo | Município | A cada Censo | Fácil | Média | Clima |
+| 3 | Jovens sem trabalho | IBGE, Pnad | Município | Trimestral | Fácil | Alta | IA e disrupções do trabalho |
+| 3 | Empresas que usam IA | Cetic.br, IBGE | Brasil | Anual | Média | Média | IA e disrupções do trabalho |
+| 3 | Trabalho exposto à IA | FGV Ibre | Brasil | Sem calendário | Difícil | Baixa | IA e disrupções do trabalho |
+| 3 | Trabalho por aplicativo | IBGE, Pnad | Grande região | Irregular | Média | Baixa | IA e disrupções do trabalho |
+| 3 | Vagas com carteira | Novo Caged | Município e setor | Mensal | Difícil | Alta | Emprego e renda |
+| 3* | Desemprego | IBGE, Pnad | Município | Trimestral | Fácil | Alta | Emprego e renda |
+| 3 | Renda do trabalho, por sexo | IBGE, Pnad | Município | Trimestral | Fácil | Alta | Emprego e renda |
+| 3 | Trabalho informal | IBGE, Pnad | Estado | Trimestral | Fácil | Média | Emprego e renda |
+| 3 | Empresas abertas | Jucemg | Município | Mensal | Média | Média | Empresas e investimentos |
+| 3 | Tamanho da economia | IBGE | Município | Anual | Fácil | Média | Empresas e investimentos |
+| 3 | Tempo para abrir empresa | Governo federal | Município | A cada 4 meses | Média | Média | Empresas e investimentos |
+| 4* | Dívida por morador | Siconfi | Município | A cada 4 meses | Fácil | Alta | Finanças públicas |
+| 4 | Sobrou ou faltou no ano | Siconfi | Município | A cada 2 meses | Fácil | Alta | Finanças públicas |
+| 4 | Gasto com pessoal | Siconfi | Município | A cada 4 meses | Fácil | Alta | Finanças públicas |
+| 4 | Dívida em relação à receita | Siconfi | Município | A cada 4 meses | Fácil | Alta | Finanças públicas |
+| 4 | Nota do Tesouro | Capag | Município | Algumas vezes ao ano | Média | Média | Finanças públicas |
+| 4 | Contas em atraso | Fecomércio MG | Município | Mensal | Média | Alta | Finanças privadas |
+| 4 | Cesta básica | Dieese e Conab | Capital | Mensal | Média | Alta | Finanças privadas |
+| 4 | Custo de vida | IBGE, IPCA | Grande BH | Mensal | Fácil | Alta | Finanças privadas |
+| 4 | Peso das dívidas na renda | Banco Central | Brasil | Mensal | Fácil | Média | Finanças privadas |
+| 4 | Quanto vira obra | Siconfi | Município | A cada 2 meses | Fácil | Alta | Máquina pública |
+| 4 | Aposentadorias dos servidores | Siconfi | Município | A cada 2 meses | Fácil | Média | Máquina pública |
+| 4 | Ranking de gestão | CLP | Município | Anual | Média | Baixa | Máquina pública |
+| 4 | Juros básicos | Banco Central | Brasil | A cada 45 dias | Fácil | Média | Macroeconomia |
+| 4 | Dólar | Banco Central | Brasil | Diária | Fácil | Média | Macroeconomia |
+| 4 | Minério e café nas exportações | FJP | Estado | Mensal | Média | Média | Macroeconomia |
+| 5 | Crianças que leem | Inep e MEC | Município | Anual | Média | Alta | Aprendizado e atenção |
+| 5 | Nota das escolas | Inep | Escola | A cada 2 anos | Média | Média | Aprendizado e atenção |
+| 5* | Tempo de tela dos adultos | Vigitel | Capital | Anual | Difícil | Alta | Aprendizado e atenção |
+| 5 | Mortes de bebês | Saúde de BH | Território | Anual | Média | Alta | Vida longa |
+| 5 | Mortes antes da hora | Saúde de BH | Município | Anual | Difícil | Alta | Vida longa |
+| 5 | Espera por especialista | Saúde de BH | Município | A cada 4 meses | Difícil | Alta | Vida longa |
+| 5 | 60 anos ou mais | IBGE, Censo | Município | A cada Censo | Fácil | Média | Vida longa |
+| 5 | Casas com uma pessoa só | IBGE, Censo | Município | A cada Censo | Fácil | Média | Conviver na cidade |
+| 5 | Quem não votou | TSE | Seção eleitoral | A cada 2 anos | Média | Média | Conviver na cidade |
+| 5 | Cultura perto de casa | JLeiva | Município | Irregular | Difícil | Baixa | Conviver na cidade |
+| 5 | Quem se sente só | Cactus, Family Talks | Brasil | Irregular | Difícil | Média | Conviver na cidade |
 
 ---
 
@@ -602,7 +626,17 @@ Prioridade **alta**: entra primeiro no painel. **Média**: bom para a faixa do �
 
 ---
 
-## 9. Decisões que dependem de você
+## 9. Decisões
+
+**Tomadas pelo dono em 20/12/2026**
+
+- **Principais:** épico 1 fica com o tempo até o trabalho; épico 3 passa ao desemprego; épico 5 passa ao tempo de tela. Quem se sente só e quem não votou entram como apoio.
+- **Saem da primeira onda:** mortes no trânsito. Entram: água guardada, esgoto por bacia, empregos ao alcance, pessoas em situação de rua e tempo para abrir empresa.
+- **Facções:** fora por enquanto.
+- **Arquivos do Google Drive:** todo dia 5, o robô abre uma issue atribuída ao dono com os links do mês (`pipeline/arquivos_do_mes.py`); o GitHub manda por e-mail. Ele baixa e arrasta os arquivos para a própria issue.
+- **Pedidos pela Lei de Acesso à Informação:** para depois.
+
+**A primeira avaliação, como estava**
 
 1. **Principal do épico 1.** Mantive o tempo até o trabalho. Se quiser moradia, eu trocaria por quem mora de aluguel (tabela na seção 2).
 2. **Principal do épico 5.** Crianças que leem é o mais sólido, mas não fala de encontro. A alternativa é casas com uma pessoa só, com o aviso de que é um substituto.
