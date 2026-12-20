@@ -44,5 +44,6 @@ Autorização permanente do dono do projeto. Terminou uma alteração: commit, p
 - Migrações: novo arquivo em `supabase/migrations`, sempre dentro de `civico`. O projeto Supabase é compartilhado: **nunca** tocar em `public` nem rodar `supabase db push`. Tabela nova precisa de RLS e da política `pipeline_tudo`.
 - Decisões de arquitetura viram ADR curta em `docs/decisoes/`.
 - Segredos só no GitHub Secrets e no `.env` local.
+- O repositório é público: nada de dado pessoal do dono em arquivos, commits, PRs ou issues. Commits com o e-mail anônimo do GitHub (`…@users.noreply.github.com`); conferir `git config user.email` antes do primeiro.
 - Fonte mudou e quebrou: abrir issue com a fixture nova e propor o ajuste.
 - Crons do GitHub são em UTC (Brasília = UTC−3).

@@ -161,3 +161,4 @@ Constavam abertos no backlog, mas já estavam no ar.
 - **Coleta nos horários certos** (20/12/2026): o Worker do Cloudflare passou aos horários do dono (6h30, 11h, 12h30 e 18h; fim de semana, 7h e 15h), e o cron do GitHub da Coleta foi desligado, porque os dois juntos davam umas 7 coletas por dia ([ADR 0014](decisoes/0014-disparo-pelo-cloudflare.md))
 - **Buraco branco no celular**: o dono confirmou em 20/12/2026 que se resolveu
 - **Teste diário das fontes desligado** (20/12/2026): estourava o limite de 10 minutos todo dia desde 12/12 e não avisava nada. A coleta já abre uma issue quando uma fonte falha duas vezes. Para testar à mão: `uv run python -m pipeline.smoke`
+- **Repositório público** (20/12/2026), para o GitHub Actions ficar sem limite de minutos ([ADR 0003](decisoes/0003-repositorio-privado.md))
