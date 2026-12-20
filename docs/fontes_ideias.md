@@ -2,6 +2,22 @@
 
 Testadas em 11/12/2026, com o leitor do projeto e respeitando o robots.txt. **O dono escolhe; o que for escolhido vai para `fontes_iniciais.yaml`.** "Pronta" quer dizer que o RSS respondeu: conectar é só cadastrar. O teste foi feito no computador; a nuvem pode ser recusada, como aconteceu com o Substack.
 
+## Imprensa internacional (20/12/2026)
+
+Nove veículos, com robots.txt e termos lidos em 20/12/2026. Só o New York Times foi ligado ([ADR 0017](decisoes/0017-new-york-times.md)).
+
+| Fonte | Caminho | O que os termos permitem | Situação |
+|---|---|---|---|
+| The New York Times | RSS oficial | [Permitem](https://static01.nyt.com/services/xml/rss/termsconditions.html) títulos e links em site não comercial, com crédito, sem arquivo e sem IA. De 12 a 21 por dia no Mundo | **Ligada** (`nytimes`) |
+| The Guardian | [API](https://www.theguardian.com/open-platform/terms-and-conditions), com chave gratuita | Publicar, com o logo deles e apagando tudo em 24 horas. O RSS não serve: os termos do site vetam robôs | Próxima candidata; o dono cria a chave |
+| BBC em inglês | RSS oficial | [Permitem](https://www.bbc.co.uk/usingthebbc/terms-of-use/) pôr o feed num site pessoal, com crédito e sem mudá-lo. Vetam tirar dados dele, e o robots.txt proíbe extração sistemática | De fora: escolher notícias pode contar como mudar o feed |
+| Reuters | Nenhum | O robots.txt fecha para quem não está na lista e exige autorização por escrito | De fora |
+| Associated Press | API, só falando com eles | O robots.txt fecha o RSS; o sitemap e os termos respondem 403 | De fora |
+| Al Jazeera | RSS aberto | [Proíbem](https://www.aljazeera.com/terms-and-conditions/) robôs e mineração | De fora |
+| Financial Times | RSS aberto | [Proíbem](https://help.ft.com/article/copyright) robôs e mostrar o conteúdo em outro site, feeds incluídos | De fora |
+| The Economist | RSS aberto | [Proíbem](https://www.economistgroup.com/terms-of-use) coleta automática, salvo buscador público | De fora |
+| Harvard Business Review | Nenhum achado | [Proíbem](https://hbr.org/terms-of-use) robôs para qualquer fim | De fora |
+
 ## Rios urbanos e o Arrudas (14/12/2026)
 
 Levantamento feito a partir da audiência do Parque Linear Arrudas na Câmara. O caso e todos os atores estão em [O Arrudas e os rios urbanos de BH](ideias/rio-arruda.md). Cada feed foi lido uma vez com o `ClienteEducado`.
