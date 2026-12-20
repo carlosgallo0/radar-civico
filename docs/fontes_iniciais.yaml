@@ -1012,13 +1012,13 @@ fontes:
     nome: The New York Times
     url: https://www.nytimes.com/section/world
     tipo: rss
-    pilares: [politica]
+    pilares: [politica, economia, cultura]
     instancia: []
-    coleta: "RSS oficial do Mundo e da capa, em inglês. Os termos do RSS permitem mostrar títulos e links num site não comercial, com crédito e sem mudar o texto; proíbem arquivo, mineração de dados e IA. No máximo 8 por dia (pipeline/principais.py), apagadas depois de 48 horas e fora do backup, do Em alta e dos épicos. Ver docs/decisoes/0017-new-york-times.md."
+    coleta: "RSS oficial do Mundo e da capa, em inglês. Os termos do RSS permitem mostrar títulos e links num site não comercial, com crédito e sem mudar o texto; proíbem oferecer arquivo, minerar dados e treinar IA. Eixo, tema e épicos vêm das etiquetas do próprio jornal (pipeline/etiquetas.py). Ficam 30 dias, fora do backup e da contagem do Em alta. Ver docs/decisoes/0017-new-york-times.md."
     espectro: ""
     cron: "a cada 6 horas"
     intervalo_horas: 1
-    prazo_horas: 48
+    prazo_dias: 30
     onda: MVP
     ativo: true
 

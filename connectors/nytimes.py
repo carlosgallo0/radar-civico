@@ -1,8 +1,8 @@
-"""The New York Times: o RSS oficial do Mundo, com a marca de quem também está na capa.
+"""The New York Times: o RSS oficial do Mundo e o da capa, com as etiquetas do próprio jornal.
 
 Os termos do RSS (docs/decisoes/0017-new-york-times.md) pedem o texto sem mudança: a linha fina
-vai inteira, sem o corte dos outros feeds. Os nomes que o próprio jornal marca em cada notícia
-(pessoas, lugares, organizações) servem só para escolher as principais, em pipeline/principais.py.
+vai inteira, sem o corte dos outros feeds. As etiquetas (assunto, pessoas, lugares, organizações)
+dizem o eixo e os épicos de cada notícia, em pipeline/etiquetas.py.
 """
 
 import re
@@ -17,26 +17,37 @@ from connectors.http import ClienteEducado
 
 MUNDO = "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
 CAPA = "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"
-# Depois disso, a notícia sai do site e do banco.
-PRAZO = timedelta(hours=48)
-
-_MARCAS = ("/nyt_per", "/nyt_geo", "/nyt_org")
+# Os dois feeds mudam o dia inteiro: sem novidade há mais que isso, algo quebrou.
+PARADO = timedelta(hours=48)
 
 
-def sem_acento(texto: str) -> str:
+def _sem_acento(texto: str) -> str:
     decomposto = unicodedata.normalize("NFD", texto)
     return "".join(c for c in decomposto if unicodedata.category(c) != "Mn").lower()
 
 
+def _marcas(entrada: feedparser.FeedParserDict, tipo: str) -> list[str]:
+    return [
+        m.term
+        for m in entrada.get("tags", [])
+        if m.get("term") and (m.get("scheme") or "").endswith(f"/{tipo}")
+    ]
+
+
+def etiquetas(entrada: feedparser.FeedParserDict) -> list[str]:
+    """Os assuntos, na ordem do jornal, sem as marcas internas ("vis-photo")."""
+    return [m for m in _marcas(entrada, "des") if not re.match(r"internal-|vis-|your-feed", m)]
+
+
 def nomes(entrada: feedparser.FeedParserDict) -> list[str]:
-    """ "Eisenkot, Gadi" vira "eisenkot"; "Beirut (Lebanon)", "beirut"."""
+    """ "Trump, Donald J" vira "trump" e "donald trump"; "Beirut (Lebanon)", "beirut"."""
     achados = set()
-    for marca in entrada.get("tags", []):
-        tipo = marca.get("scheme") or ""
-        if marca.get("term") and tipo.endswith(_MARCAS):
-            nome = re.sub(r"\s*\(.*?\)", "", marca.term)
-            achados.add(sem_acento(nome.split(",")[0] if tipo.endswith("/nyt_per") else nome))
-    return sorted(achados - {""})
+    for tipo in ("nyt_geo", "nyt_org"):
+        achados |= {re.sub(r"\s*\(.*?\)", "", m) for m in _marcas(entrada, tipo)}
+    for pessoa in _marcas(entrada, "nyt_per"):
+        sobrenome, _, resto = re.sub(r"\s*\(.*?\)", "", pessoa).partition(", ")
+        achados |= {sobrenome, " ".join([*resto.split()[:1], sobrenome])}
+    return sorted({_sem_acento(a) for a in achados} - {""})
 
 
 class ConectorNytimes:
@@ -45,11 +56,8 @@ class ConectorNytimes:
         self._cliente = cliente
 
     def fetch(self, since: datetime) -> list[RawItem]:
-        since = max(since, datetime.now(UTC) - PRAZO)
-        mundo, capa = (self._ler(feed) for feed in (MUNDO, CAPA))
-        na_capa = {url_canonica(e.link) for e in capa}
         encontrados: dict[str, RawItem] = {}
-        for entrada in mundo:
+        for entrada in [*self._ler(MUNDO), *self._ler(CAPA)]:
             publicado_em = datetime(*entrada.published_parsed[:6], tzinfo=UTC)
             if publicado_em < since:
                 continue
@@ -63,7 +71,7 @@ class ConectorNytimes:
                         "titulo": texto_limpo(entrada.title),
                         "linha_fina": texto_limpo(entrada.get("summary")),
                         "publicado_em": publicado_em.isoformat(),
-                        "na_capa": url in na_capa,
+                        "etiquetas": etiquetas(entrada),
                         "nomes": nomes(entrada),
                     },
                 ),
@@ -79,7 +87,7 @@ class ConectorNytimes:
         if not entradas:
             raise FeedSuspeito(f"Nenhuma notícia em {feed}")
         mais_nova = max(datetime(*e.published_parsed[:6], tzinfo=UTC) for e in entradas)
-        if mais_nova < datetime.now(UTC) - PRAZO:
+        if mais_nova < datetime.now(UTC) - PARADO:
             raise FeedSuspeito(f"Notícia mais recente de {feed} é de {mais_nova:%d/%m/%Y}")
         return entradas
 

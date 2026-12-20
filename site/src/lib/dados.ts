@@ -290,7 +290,10 @@ export interface Assunto {
 }
 type Janela = '24h' | '7d' | '60d';
 /** Na janela de 7 dias, os assuntos contados só nas notícias de cada faixa. */
-export type AssuntoDaFaixa = Pick<Assunto, 'termo' | 'noticias'>;
+export type AssuntoDaFaixa = Pick<Assunto, 'termo' | 'noticias'> & {
+  /** As do New York Times, achadas pelas etiquetas dele e fora da contagem (pipeline/etiquetas.py). */
+  do_times?: number[];
+};
 export type EmAlta = Record<
   Janela,
   Record<

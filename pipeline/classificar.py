@@ -7,6 +7,8 @@ import re
 from typing import Any
 from urllib.parse import urlsplit
 
+from pipeline import etiquetas
+
 # --- Mundo -------------------------------------------------------------------------------
 
 # Estas fontes só falam do mundo: eixo, tema e idioma já vêm decididos.
@@ -15,7 +17,7 @@ MUNDIAIS = {
     "comissao_europeia": ("politica", "ue", "en"),
     "casa_branca": ("politica", "eua", "en"),
     "cgtn": ("politica", "china", "en"),
-    "nytimes": ("politica", "noticias", "en"),
+    "nytimes": ("politica", "noticias", "en"),  # o eixo vem de etiquetas.py
     "mercopress": ("politica", "mercosul", "en"),
     "art_newspaper": ("cultura", "artes", "en"),
     "unesco_patrimonio": ("cultura", "patrimonio", "en"),
@@ -195,6 +197,8 @@ _BRASIL = re.compile(r"\bBrasil|\bbrasileir|\bLula\b|\bBolsonaro\b", re.IGNORECA
 def eixo_e_tema(noticia: dict[str, Any]) -> tuple[str, str]:
     """Um dos três eixos e, dentro dele, um tema. `ocorrencias` e `famosos` ficam recolhidos."""
     titulo, fonte, onde = noticia["titulo"], noticia["source_id"], secao(noticia["url"])
+    if fonte == etiquetas.FONTE:
+        return etiquetas.eixo_e_tema(noticia["url"], noticia.get("etiquetas") or [])
     if fonte in MUNDIAIS:
         eixo, tema, _ = MUNDIAIS[fonte]
         return eixo, tema
