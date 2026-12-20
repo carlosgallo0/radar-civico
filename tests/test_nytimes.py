@@ -48,9 +48,10 @@ def test_le_as_etiquetas_e_nao_muda_o_texto(mundo):
 def test_junta_o_mundo_e_a_capa(mundo):
     outra = mundo.replace(b"beirut-talks", b"other-story")
     conector = ConectorNytimes("nytimes", Cliente(mundo=mundo, capa=outra))
-    assert conector.fetch(AGORA) == []  # publicadas antes de `since`
-    lidas = conector.fetch(AGORA - timedelta(hours=2))
-    assert [r.url.rsplit("/")[-1] for r in lidas] == ["beirut-talks.html", "other-story.html"]
+    lidas = conector.fetch(AGORA)  # o feed inteiro, mesmo o publicado antes de `since`
+    assert [r.url.rsplit("/")[-1] for r in lidas] == [
+        "beirut-talks.html", "older-story.html", "other-story.html",
+    ]  # fmt: skip
 
 
 def test_feed_vazio_ou_parado_e_erro(mundo):

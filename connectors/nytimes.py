@@ -56,11 +56,11 @@ class ConectorNytimes:
         self._cliente = cliente
 
     def fetch(self, since: datetime) -> list[RawItem]:
+        """O feed inteiro, de uns quatro dias, sem olhar `since`: o jornal muda as etiquetas depois
+        de publicar, e o banco não repete o que já tem."""
         encontrados: dict[str, RawItem] = {}
         for entrada in [*self._ler(MUNDO), *self._ler(CAPA)]:
             publicado_em = datetime(*entrada.published_parsed[:6], tzinfo=UTC)
-            if publicado_em < since:
-                continue
             url = url_canonica(entrada.link)
             encontrados.setdefault(
                 url,
