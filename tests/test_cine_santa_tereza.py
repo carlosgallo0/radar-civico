@@ -1,4 +1,5 @@
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -32,6 +33,23 @@ def test_sessoes():
     ]
     assert [s["ano"] for s in sessoes] == [2023, None, None]
     assert sessoes[0]["gratis"] and sessoes[0]["local"] == "Cine Santa Tereza"
+
+
+def test_titulo_original_so_quando_a_ficha_traz():
+    pagina = (Path(__file__).parent / "fixtures/cine_santa_tereza.html").read_text(encoding="utf-8")
+    sessoes = ler_sessoes(pagina, date(2026, 12, 10))
+    assert {s["titulo"]: (s["titulo_original"], s["ano"]) for s in sessoes} == {
+        "O Expresso Polar": ("Polar Express", 2004),
+        "Um Conto de Natal - Os Fantasmas de Scrooge": ("A Christmas Carol", 2009),
+        "Edward, Mãos de Tesoura": (None, 1990),
+        "Primavera para Pasolini": (None, 2026),
+        "Ciclo": (None, 2026),
+        "Para os guardados": (None, 2025),
+        "Marcel, o Papai Noel e o Pequeno Entregador de Pizzas": (
+            "Marcel, le Père Noël et le petit livreur de pizzas",
+            2023,
+        ),
+    }
 
 
 def test_fetch_e_parse():
