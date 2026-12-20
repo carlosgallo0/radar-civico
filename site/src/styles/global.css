@@ -2705,11 +2705,9 @@ i.rotina {
 }
 
 /* Quem fez, com o cafezinho ------------------------------------------------ */
-/* Dentro do rodapé, na última linha. */
+/* No meio da linha do rodapé. */
 .autoria {
-  margin-top: 20px;
-  padding-top: 12px;
-  border-top: 1px solid rgb(255 255 255 / 0.2);
+  position: relative;
   text-align: center;
 }
 .autoria summary {
@@ -2736,12 +2734,20 @@ i.rotina {
 .autoria [open] .galinho {
   rotate: -14deg;
 }
+/* Abre para cima, como balão: a linha do rodapé não sai do lugar. */
 .cafezinho {
-  max-width: 440px;
-  margin: 8px auto 0;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 3;
+  width: min(360px, calc(100vw - 32px));
+  translate: -50% 0;
   padding: 16px 20px;
-  border: 1px solid rgb(255 255 255 / 0.3);
+  border: 1px solid var(--linha);
   border-radius: 12px;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.28);
 }
 .rodape .cafezinho p {
   margin: 0;
@@ -2753,11 +2759,11 @@ i.rotina {
   justify-content: center;
   gap: 8px 12px;
   margin-top: 8px;
-  color: rgb(255 255 255 / 0.75);
+  color: var(--fraca);
   font-size: 14px;
 }
 
-/* Rodapé: duas linhas e o resto atrás de um "+" ---------------------------- */
+/* Rodapé: uma linha só e o resto atrás de um "+" ---------------------------- */
 .rodape {
   padding: 24px max(3vw, 16px);
   background: var(--azul);
@@ -2841,6 +2847,11 @@ i.rotina {
 @media (max-width: 760px) {
   .rodape .mais {
     margin-inline: -10px;
+  }
+  /* No celular a linha quebra: a assinatura vem por último, centralizada. */
+  .autoria {
+    order: 1;
+    flex-basis: 100%;
   }
 }
 
