@@ -155,3 +155,8 @@ Constavam abertos no backlog, mas já estavam no ar.
 - **Notícia, dado público, painel e evento separados** dentro de cada faixa: quatro gavetas na Política, e o mesmo desenho na Economia e na Cultura, com a cor do eixo em degraus (14/12/2026). Uma variação visual pode ser vista antes num branch `previa/…`, rodando o workflow do site à mão
 - **Arco do sol e da lua na capa**: do nascer ao pôr, com o astro andando conforme a hora, todo amarelo na última hora do dia, e a animação que se refaz a cada troca de relevo (15/12/2026)
 - **Cores do calendário**: as bolinhas viraram pílulas com cor forte (12/12/2026)
+
+## Depois de 20/12/2026
+
+- **Coleta nos horários certos** (20/12/2026): o Worker do Cloudflare passou aos horários do dono (6h30, 11h, 12h30 e 18h; fim de semana, 7h e 15h), e o cron do GitHub da Coleta foi desligado, porque os dois juntos davam umas 7 coletas por dia ([ADR 0014](decisoes/0014-disparo-pelo-cloudflare.md))
+- **Buraco branco no celular**: o dono confirmou em 20/12/2026 que se resolveu

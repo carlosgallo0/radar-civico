@@ -10,16 +10,23 @@ A edição semanal **não** é prioridade. O que importa é a ferramenta trazer 
 
 ## Próximos passos
 
-Ordem sugerida em 20/12/2026; o dono pode trocar.
+Ordem do dono em 20/12/2026.
 
-1. 🟢 **Coleta nos horários certos e menos minutos**: hoje ela roda cerca de 7 vezes por dia, e não 4. Ver [Operação](#1-operação)
-2. 🟢 **Destravar o que espera uma resposta do dono**: a tabela abaixo
-3. 🟡 **Placar da transparência**, que o dono marcou como prioridade em 15/12/2026. Ver [Política](#4-política)
-4. 🟡 **Contas que respondem perguntas**, a começar por "A cidade está saudável?". Ver [Contas públicas](#5-contas-públicas)
-5. 🟡 **Comissões da Câmara de BH**, com destaque pedido em 15/12/2026. Ver [Política](#4-política)
-6. 🔴 **Mapa de BH**, uma peça só para quatro pedidos. Ver [Mapa de BH](#3-mapa-de-bh)
-7. 🔴 **Visão por épicos, desenho novo**, a começar pela pesquisa de indicadores. Ver [Épicos](#2-épicos)
-8. 🔴 **Menu do item** (estrela, reclassificar, apelidar), que pede login. Ver [Curadoria](#9-curadoria)
+**Agora**
+
+1. 🟡 **Pesquisa de indicadores por épico**, em conversa separada. Volta como `docs/epicos/indicadores.md`. Ver [Épicos](#2-épicos)
+2. 🟢 **Abrir o repositório**, para o GitHub Actions ficar sem limite de minutos. Falta resolver os backups. Ver [Operação](#1-operação)
+3. 🟡 **Letra e celular**: o dono vai mandar um print. Ver [Estrutura, capa e celular](#8-estrutura-capa-e-celular)
+4. 🟡 **Placar da transparência**. Ver [Política](#4-política)
+5. 🔴 **Ler a lei e trazer um resumo**. Ver [Política](#4-política)
+
+**Prioridade, mas não agora**
+
+6. 🟡 **Contas que respondem perguntas**, a começar por "A cidade está saudável?". Ver [Contas públicas](#5-contas-públicas)
+7. 🟡 **Comissões da Câmara de BH**. Ver [Política](#4-política)
+8. 🔴 **Mapa de BH**, uma peça só para quatro pedidos. Ver [Mapa de BH](#3-mapa-de-bh)
+9. 🔴 **Visão por épicos, desenho novo**, depois da pesquisa. Ver [Épicos](#2-épicos)
+10. 🔴 **Menu do item** (estrela, reclassificar, apelidar), que pede login. Ver [Curadoria](#9-curadoria)
 
 ## Esperando o dono
 
@@ -27,26 +34,22 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 
 | O que falta | O que destrava |
 |---|---|
-| Publicar o disparador com os horários novos (o comando `wrangler deploy` roda na conta dele) | Coleta em 4 + 2 rodadas |
-| **Eixo aberto no celular**: escolher A (tira fina com o nome), B (faixas fechadas mais discretas), C (filete de cor) ou A com B | Prévia em `previa/eixo-aberto` |
-| **Buraco branco no celular**: qual navegador, se a barra de endereço fica embaixo, e se o branco some ao rolar ou recarregar | A correção (`viewport-fit=cover`) só se testa no aparelho |
-| **Chave da API do Google Calendar**, restrita a ela, como `GOOGLE_API_KEY` no GitHub Secrets e no `.env` | Agenda do prefeito: pronta no [PR 68](https://github.com/carlosgallo0/radar-civico/pull/68), hoje com conflitos |
+| **Backups do banco**: num repositório público, qualquer pessoa logada no GitHub baixa os backups. Criptografar os próximos, com uma senha que o dono cria e guarda, e apagar os antigos? | Abrir o repositório |
 | **PNCP**: entra no lugar dos extratos de contrato do Diário Oficial, ou só no "Quem recebe"? | Licitações e contratos |
-| **Chave Pix** em `site/src/lib/autor.ts` | O cafezinho da assinatura |
-| **Confirmar o e-mail do FormSubmit**, que chega depois da primeira sugestão enviada | Sem isso, nenhuma sugestão chega |
 | **Espectro** das fontes: as 90 do catálogo estão em branco | Barra de equilíbrio |
 | **Chave da Anthropic** e ok para o custo (de 2 a 4 dólares por mês) | A2, A3, C11 e a seção [Entender melhor](#10-entender-melhor) |
 | **BHAZ**: pausar até a conversa própria que o dono quer abrir? Nunca funcionou na nuvem | Menos avisos e coletas em vermelho |
 | Ícone de **IA e trabalho**: fica mesmo um sol? | Iconografia dos épicos |
 | Subtema **"Memória da cidade"** em Redes humanas, para os textos sobre a história de BH? (**novo**, 13/12) | Hoje caem em "Outros" |
-| Critério do **"Para sair"** e do **"imperdível da semana"** (**novo**, 14/12: "mais tarde a gente discute junto") | Destaques da Cultura |
+| Critério do **"Para sair"**: quais 5 programas aparecem no alto da Cultura? Hoje: os de hoje primeiro; depois, um de cada tipo, com preferência para os grátis e os com foto. O mesmo vale para o "imperdível da semana" | Destaques da Cultura |
+| Sem pressa: **chave do Google Calendar** (agenda do prefeito, [PR 68](https://github.com/carlosgallo0/radar-civico/pull/68)), **chave Pix** e **confirmar o FormSubmit**, que manda um e-mail depois da primeira sugestão | O que está entre parênteses, o cafezinho e o formulário |
 | Arrudas: o que fazer com os coletivos que só têm Instagram, e se o Radar terá **temas acompanhados** ([detalhe](ideias/rio-arruda.md)) | Acompanhar o PL 932/2026 |
 | Água: onde mora no site, tipo de mapa e cadastro na ANA ([detalhe](ideias/hidrografia.md)) | Placar das bacias |
 
 ## 1. Operação
 
-- [ ] 🟢 **Coleta nos horários certos** (**novo**, visto em 20/12/2026). Os horários escolhidos em 15/12 (6h30, 11h, 12h30 e 18h; fim de semana, 7h e 15h) entraram só no cron do GitHub. O Worker do Cloudflare continua disparando às 0h07, 6h07, 12h07 e 18h07, e o GitHub voltou a disparar sozinho: somados, cerca de 7 coletas por dia. Trocar os horários em `disparador/wrangler.toml` e `worker.js`, publicar, e decidir se o cron do GitHub continua de reserva, porque agora ele duplica
-- [ ] 🟢 **Minutos do GitHub Actions**: o plano gratuito dá 2.000 por mês. Somando a duração das execuções de 10 a 20/12/2026, foram cerca de 1.900 (Coleta 970, Site 500, CI 260, Diário 200). É estimativa: o painel de cobrança do dono é que confirma. Se a cota acabar, a coleta para até virar o mês
+- [ ] 🟢 **Abrir o repositório** (pedido em 20/12/2026): em repositório público, o GitHub Actions comum é gratuito e não gasta a cota. Conferido em 20/12: nenhuma senha no histórico, nas issues, nos PRs nem na última execução de cada rotina com segredo. O que segura são os backups semanais, guardados como artefatos, com o banco inteiro, inclusive o conteúdo bruto das fontes ([ADR 0003](decisoes/0003-repositorio-privado.md)). Fica público também o e-mail pessoal do dono, que assina os commits
+- [ ] 🟢 **Minutos do GitHub Actions**: o plano gratuito dá 2.000 por mês. Somando a duração das execuções de 10 a 20/12/2026, foram cerca de 1.900 (Coleta 970, Site 500, CI 260, Diário 200). É estimativa: o painel de cobrança do dono é que confirma. Se a cota acabar, a coleta para até virar o mês. Deixa de importar quando o repositório for público; até lá, as 4 + 2 coletas (desde 20/12) já aliviam
 - [ ] 🟢 **O teste diário das fontes nunca termina** (**novo**): desde 12/12/2026, todas as execuções do Diário foram canceladas no limite de 10 minutos, no passo `pipeline.smoke`. Gasta uns 20 minutos por dia e não avisa nada. Aumentar o limite, dividir ou reduzir a lista de fontes, e rodar uma vez por dia, não duas
 - [ ] 🟡 **Coleta mais rápida**: entre 5 e 30 minutos por rodada. Ver quais fontes tomam o tempo (esperas do robots.txt, páginas lidas uma a uma, quedas por tempo esgotado) e o que pode correr em paralelo
 - [ ] 🟡 **Site mais rápido**: cache de dependências e das fotos, e não montar quando o radar.json não mudou
@@ -61,7 +64,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 
 **Visão por épicos**
 
-- [ ] 🟡 **Indicadores-chave por subtema** (também F21): uma pesquisa profunda encomendada ao Claude para dizer quais números importam em cada subtema, com fonte e frequência. Vem primeiro, porque alimenta a faixa-mãe e os infográficos
+- [ ] 🟡 **Indicadores-chave por subtema** (também F21), **em andamento** desde 20/12/2026 em conversa separada: uma pesquisa profunda encomendada ao Claude para dizer quais números importam em cada subtema, com fonte e frequência. Vem primeiro, porque alimenta a faixa-mãe e os infográficos
 - [ ] 🔴 **Desenho novo**: o mesmo das faixas dos eixos, só que deitado. Duas partes:
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
@@ -106,6 +109,7 @@ Quatro pedidos separados precisam da mesma base: o contorno de BH, leve e com a 
 ## 4. Política
 
 - [ ] 🟡 **Placar da transparência**: uma página com cada órgão público que lemos ou tentamos ler, se permite a leitura automática, por onde (API, RSS, página) e, quando recusa, o motivo (robots.txt, 403, conexão derrubada, captcha) e o artigo da LAI que vale. A própria coleta gera o dado: cada recusa já vira erro registrado. Mostra os fatos, sem adjetivo, com a data da última tentativa
+- [ ] 🔴 **Ler a lei e trazer um resumo** (**novo**, 20/12/2026, prioridade): hoje o cartão só leva à página onde se baixa o texto, ao menos na Câmara de BH. O Radar passa a baixar o documento, ler e mostrar um resumo em linguagem simples, com o link do original. Começa pela Câmara de BH; conferir o que cada casa entrega (PDF, HTML, digitalizado). Precisa da chave da Anthropic e de uma estimativa de custo antes; só para o que muda regra, não para homenagem e rotina
 - [ ] 🟡 **Comissões em destaque**: uma gaveta com as comissões, os membros e os temas que estão discutindo (pautas e reuniões). Prioridade: **Câmara de BH**; depois a ALMG; por último, Câmara dos Deputados e Senado, que têm API aberta. Na Câmara de BH, a busca de proposições recusa o robô; a agenda é aberta
 - [ ] 🔴 **Plenário ilustrado**: uma cabecinha por cadeira (ficha ao passar o mouse), que se reorganiza com animação por partido, por esquerda, centro e direita, ou por homens e mulheres. Começa pelas 41 cadeiras da Câmara de BH; a mesma peça serve à Assembleia, à Câmara, ao Senado e, na ONU, a países e continentes. A posição política de cada um é preenchida pelo dono. Ele vai mandar exemplos
 - [ ] 🔴 **Ficha do político**, nesta ordem: o que propõe, como vota, o que dizem dele e quanto gasta (verba do gabinete). Abre ao clicar na cabecinha do plenário. O rosto do deputado nas leis entra junto
@@ -172,9 +176,9 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 
 ## 8. Estrutura, capa e celular
 
-- [ ] 🟢 **Eixo aberto mais claro**: no celular, com Economia aberta, aparece uma faixa escrita "Política" em cima do conteúdo, e quem não conhece a ferramenta se perde. Três opções leves foram desenhadas em 15/12 e esperam a escolha. No computador, a faixa horizontal no tom escuro, no alto do eixo aberto, **foi aprovada** em 15/12 e ainda não está no ar (`box-shadow: inset 0 8px 0 var(--lombo)`, no PR 93). Fazer as duas juntas e fechar o PR 93
-- [ ] 🟢 **Letra grande demais no computador** (**novo**, 14/12): o dono usa o navegador a 80% porque a 100% fica grande. O topo foi espremido, mas o tamanho geral da letra não mudou
-- [ ] 🟢 **Buraco branco no celular** (**novo**, 15/12): sobra um espaço em branco embaixo da página no Android. Não parece vir do site; espera as respostas do dono
+- [ ] 🟢 **Faixa do eixo aberto no computador**: a faixa horizontal no tom escuro, no alto do eixo aberto, foi aprovada em 15/12 e ainda não está no ar (`box-shadow: inset 0 8px 0 var(--lombo)`, no PR 93). Trazer e fechar o PR 93. No celular, nenhuma das três opções agradou e o dono desativou o pedido (20/12)
+- [ ] 🟢 **Letra grande demais no computador** (**novo**, 14/12): o dono usa o navegador a 80% porque a 100% fica grande. O topo foi espremido, mas o tamanho geral da letra não mudou. Ele vai mandar um print com a letra que quer
+- [ ] 🟡 **Revisar o site no celular** (**novo**, 20/12): o dono acha que não está bom. Testar a responsividade tela por tela
 - [ ] 🟡 **Trilho de navegação** (B6): pontinhos na lateral, um por capítulo, com o nome ao passar o mouse, o ponto ativo acompanhando a rolagem e os vizinhos crescendo como uma onda, como nas conversas do Claude
 - [ ] 🔴 **Átomos e moléculas**: cada notícia, lei, evento ou número é um átomo com o mesmo esqueleto (tipo, título, data, fonte, foto, eixo, instância, tema, épico); listas e gráficos são moléculas; todo capítulo se recolhe e lembra se estava aberto (B7; as gavetas das três faixas já fazem isso)
 - [ ] Mais adiante: visão em quadro, como o Microsoft Planner, com colunas escolhidas por quem lê (período, tipo, tema, épico)
@@ -207,7 +211,6 @@ Tudo aqui guarda dados de quem usa: rever a [ADR 0004](decisoes/0004-site-em-ast
 
 - [ ] IA dá a cada item eixo, instância, tema e relevância, no lugar das regras de hoje. Falta a chave da Anthropic
 - [ ] **O mesmo assunto, um degrau abaixo** das notícias repetidas: as quatro notícias sobre a eleição de Diego Sanches na Câmara de BH dividem só de 50% a 60% das palavras, e a essa altura já há erros ("alerta de chuva em BH" com "em Contagem"). Pede outro critério, como nome próprio em comum, ou a IA
-- [ ] 🟢 **Em alta, palavras em inglês** (**novo**, 14/12): no Mundo, a contagem não descarta as palavras vazias do inglês, e aparecem "Chinese" e "artists". Ajustar também as listas em português com o uso
 - [ ] **Em alta, variações** (**novo**, 14/12): "esquentando" e "esfriando", e a matriz com o assunto número 1 de cada eixo × instância. Já há uma semana de histórico; conferir se a seta de crescimento apareceu
 - [ ] Em alta: nome do assunto pela IA, uma vez por dia, se a contagem crua não bastar
 - [ ] Barra de equilíbrio: quantos veículos de cada lado cobriram (o dono preenche o `espectro`)
@@ -217,6 +220,7 @@ Tudo aqui guarda dados de quem usa: rever a [ADR 0004](decisoes/0004-site-em-ast
 
 Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
 
+- [ ] **Imprensa internacional de referência** (**novo**, 20/12/2026, sem prioridade): New York Times, BBC em inglês, Al Jazeera, The Economist e Harvard Business Review. Candidatas a somar: Reuters, Associated Press, Financial Times e The Guardian. Conferir os termos de cada uma antes: os da BBC proíbem tirar dados do feed ([ideias de fontes](fontes_ideias.md))
 - [ ] **Grandes temas em discussão** na ONU, na União Europeia e nos Estados Unidos, além das notícias: agenda, resoluções, leis e grandes tratados
 - [ ] **Inteligência artificial e tecnologia**: os grandes nomes da IA. Relevante "pra caramba"
 - [ ] **Economia global**: indústrias em crescimento, grandes tratados e tendências em gestão de cidades
@@ -240,4 +244,5 @@ Para ninguém procurar à toa:
 
 - **Já estava feito, mas constava aberto**: Diário Oficial de BH (pela API, 15/12); Legislativo e Executivo em capítulos separados (gavetas da Política, 14/12); notícia, dado e evento separados nas três faixas (14/12); arco do sol e da lua na capa (15/12); cores do calendário, que viraram pílulas (12/12).
 - **Resolvido de outro jeito**: a "Associação Aliança Verde" é a Aliança BH Verde, do Parque Linear Arrudas ([levantamento](ideias/rio-arruda.md)).
+- **Desativado pelo dono**: marcar o eixo aberto no celular (20/12: nenhuma das três opções agradou); filtrar palavras em inglês no Em alta (20/12: pode ter inglês).
 - **Descartado pelo dono**: pedir dados à Prefeitura por e-mail ou pela LAI (15/12: só pelo desenvolvimento); Oscar (11/12); guardar versões antigas do site (14/12).
