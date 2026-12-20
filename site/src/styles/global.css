@@ -140,6 +140,39 @@ a {
   letter-spacing: -0.01em;
   text-decoration: none;
 }
+/* O subtítulo da marca: miúdo, em itálico, colado ao nome. */
+.lema {
+  align-self: last baseline;
+  margin-left: 2px;
+  font: italic 400 15px/1 'Instrument Sans', system-ui, sans-serif;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+/* Entre o celular e a tela larga, o menu precisa do lugar; no celular, ele cabe menor. */
+@media (max-width: 1000px) {
+  .lema {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .marca {
+    gap: 8px;
+    font-size: 24px;
+  }
+  .marca .oca {
+    width: 44px;
+    height: 23px;
+  }
+  .lema {
+    display: inline;
+    font-size: 12px;
+  }
+}
+@media (max-width: 359px) {
+  .lema {
+    display: none;
+  }
+}
 .oca {
   flex: none;
   width: 50px;
