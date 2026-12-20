@@ -68,6 +68,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Democa, seu radar cívico</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
       // Antes de a página aparecer, para não piscar: o que a pessoa escolheu; sem escolha, claro.
       document.documentElement.dataset.theme = localStorage.getItem('aparencia') ?? 'light';
@@ -79,7 +80,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
   </head>
   <body>
     <header class="topo">
-      <a class="marca" href="#economia-bh"><Oca /> democa</a>
+      <a class="marca" href="#economia-bh"><Oca /> democa <span class="lema">seu radar cívico</span></a>
       <nav aria-label="Eixos" data-nav="eixos">
         {
           eixos.map((e) => (
