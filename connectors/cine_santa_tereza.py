@@ -26,6 +26,8 @@ _SESSAO = re.compile(
 )
 # "(Tim Burton | EUA | 1990 | Fantasia | 105 min | Legendado)"
 _FICHA = re.compile(r"\([^()]*\|[^()]*\bmin\b[^()]*\)")
+# Às vezes a página troca a barra por um "l" solto.
+_BARRA = re.compile(r"\||\sl\s")
 
 
 class ConectorCineSantaTereza:
@@ -87,7 +89,15 @@ def ler_sessoes(pagina: str, hoje: date) -> Iterator[dict]:
             "tipo": "audiovisual",
             "gratis": True,
             "ano": int(ano[0]) if ano else None,
+            "titulo_original": _titulo_original(fichas[0][0]),
         }
+
+
+def _titulo_original(ficha: str) -> str | None:
+    """Só os estrangeiros trazem, antes da direção: "(Home Alone | Chris Columbus | EUA | 1990"."""
+    campos = [campo.strip() for campo in _BARRA.split(ficha.strip("()"))]
+    ano = next((i for i, c in enumerate(campos) if re.fullmatch(r"(?:19|20)\d\d", c)), None)
+    return (campos[0] or None) if ano == 3 else None
 
 
 def _linhas(pagina: str) -> str:

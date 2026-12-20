@@ -135,6 +135,7 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             "atencao": linha["sumiu"] or bool(_CANCELADO.search(e["titulo"])),
             "url": linha["url"],
             "ano": e.get("ano"),
+            "titulo_original": e.get("titulo_original"),
             **foto(e),
         }
         chave = (_palavras(titulo), inicio)
