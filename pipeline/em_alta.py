@@ -25,6 +25,9 @@ JANELAS = {"24h": (24, 12), "7d": (168, 7), "60d": (1440, 10)}
 LUGARES = ("bh", "mg", "br", "mundo")
 EIXOS = ("politica", "economia", "cultura")
 FORA = {"ocorrencias", "famosos"}
+# Os termos destas não permitem mineração de dados: não entram em contagem, em comparação de
+# títulos nem em marcação de épicos (docs/decisoes/0017-new-york-times.md).
+FONTES_FORA = {"nytimes"}
 QUANTOS = 24
 MINIMO = 2
 # Na semana, os assuntos de cada faixa contados só nas notícias dela: a gaveta "O que está
@@ -221,7 +224,7 @@ def ler(noticias: list[dict[str, Any]]) -> tuple[list[Noticia], dict[tuple, Coun
     textos = [
         (i, n, palavras(n["titulo"]), palavras(n.get("linha_fina") or ""))
         for i, n in enumerate(noticias)
-        if n.get("tema") not in FORA
+        if n.get("tema") not in FORA and n.get("fonte") not in FONTES_FORA
     ]
     troca = singular(p.chave for _, _, *partes in textos for f in partes for fr in f for p in fr)
     genericas = GENERICAS | {troca.get(g, g) for g in GENERICAS}

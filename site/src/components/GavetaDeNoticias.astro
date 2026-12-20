@@ -62,7 +62,9 @@ const semana = instancias.map((i) => {
     for (const n of manchetes) mostradas.add(n);
     return { ...c, manchetes };
   });
-  return { onde: i.id, total: daqui.length, cartoes: comManchetes };
+  // Fora do Em alta, pelos termos do jornal (ADR 0017): tem um cartão só dele, com o crédito.
+  const doTimes = recentes(daqui.filter((n) => n.fonte === 'nytimes')).slice(0, 8);
+  return { onde: i.id, total: daqui.length, cartoes: comManchetes, doTimes };
 });
 const doQue = meio === 'epicos' ? 'Os épicos que mais aparecem' : 'Os assuntos que mais aparecem';
 ---
@@ -88,8 +90,8 @@ const doQue = meio === 'epicos' ? 'Os épicos que mais aparecem' : 'Os assuntos 
   </Fragment>
 
   {
-    semana.map(({ onde, cartoes }) => (
-      <div class:list={['assuntos', { 'por-epico': meio === 'epicos' }]} data-onde={onde} data-assuntos={cartoes.length} hidden={onde !== 'bh'}>
+    semana.map(({ onde, cartoes, doTimes }) => (
+      <div class:list={['assuntos', { 'por-epico': meio === 'epicos' }]} data-onde={onde} data-assuntos={cartoes.length + Number(doTimes.length > 0)} hidden={onde !== 'bh'}>
         {cartoes.map((c) => (
           <article class="assunto">
             <h4>
@@ -115,6 +117,34 @@ const doQue = meio === 'epicos' ? 'Os épicos que mais aparecem' : 'Os assuntos 
             </button>
           </article>
         ))}
+        {doTimes.length > 0 && (
+          <article class="assunto do-times">
+            <h4>
+              <span>No New York Times</span>
+              <span class="conta">{doTimes.length}</span>
+            </h4>
+            <ul>
+              {doTimes.map((n) => (
+                <li>
+                  <a href={n.url} target="_blank" rel="noopener" lang={n.idioma}>
+                    {n.titulo}
+                  </a>
+                  <small>
+                    <time datetime={n.data}>{quando(n.data)}</time>
+                  </small>
+                </li>
+              ))}
+            </ul>
+            <p class="credito-times">
+              Títulos fornecidos por{' '}
+              <a href="https://www.nytimes.com" target="_blank" rel="noopener">The New York Times</a>, © The New York
+              Times Company.{' '}
+              <a href="https://static01.nyt.com/services/xml/rss/termsconditions.html" target="_blank" rel="noopener">
+                Termos de uso do RSS
+              </a>
+            </p>
+          </article>
+        )}
       </div>
     ))
   }

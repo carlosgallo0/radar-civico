@@ -29,6 +29,7 @@ from pipeline import (
     emendas_mg,
     epicos,
     gasto,
+    principais,
     repetidas,
 )
 
@@ -78,7 +79,9 @@ def preparar_noticia(
         "eixo": eixo,
         "tema": tema,
         "idioma": classificar.idioma(n),
-        "epicos": epicos.da_noticia(n["titulo"], n["linha_fina"], tema),
+        "epicos": []
+        if n["source_id"] in em_alta.FONTES_FORA
+        else epicos.da_noticia(n["titulo"], n["linha_fina"], tema),
         **cultura.foto({} if tema in SEM_FOTO else (fotos or {}).get(n["url"], {})),
     }
 
@@ -215,6 +218,15 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             order by i.publicado_em desc
             """
         ).fetchall()
+        # Esteve na capa em alguma leitura: vale até ela vencer.
+        detalhes = cur.execute(
+            """
+            select url, bool_or((payload ->> 'na_capa')::boolean) as na_capa,
+                   (array_agg(payload -> 'nomes' order by coletado_em desc, id desc))[1] as nomes
+            from civico.raw_item where source_id = %s group by url
+            """,
+            (principais.FONTE,),
+        ).fetchall()
         # O site só mostra foto nas notícias da semana.
         fotos = cur.execute(
             """
@@ -257,8 +269,9 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
+    agora = datetime.now(UTC)
     return montar(
-        noticias,
+        principais.escolher(noticias, {d["url"]: d for d in detalhes}, agora),
         leis,
         eventos,
         filmes,
@@ -266,7 +279,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         palacio,
         casas,
         fontes,
-        datetime.now(UTC),
+        agora,
         previsao,
         nobel,
         {linha["url"]: linha["payload"] for linha in fotos},

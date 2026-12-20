@@ -18,7 +18,7 @@ from collections import Counter, deque
 from datetime import datetime, timedelta
 from typing import Any
 
-from pipeline.em_alta import PARADAS
+from pipeline.em_alta import FONTES_FORA, PARADAS
 
 JANELA = timedelta(hours=48)
 PARECIDAS = 0.75
@@ -74,7 +74,8 @@ def grupos(noticias: list[dict[str, Any]]) -> list[list[int]]:
     comparar cada notícia do ano com todas as outras.
     """
     quando = [datetime.fromisoformat(n["data"]) for n in noticias]
-    palavras = [chaves(n["titulo"]) for n in noticias]
+    # Sem palavras, não se junta a ninguém.
+    palavras = [frozenset() if n["fonte"] in FONTES_FORA else chaves(n["titulo"]) for n in noticias]
     nums = [numeros(n["titulo"]) for n in noticias]
 
     def iguais(i: int, j: int) -> bool:

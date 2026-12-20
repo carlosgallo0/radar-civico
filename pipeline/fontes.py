@@ -29,6 +29,7 @@ from connectors.ibge import ConectorIbge
 from connectors.imagens import LEITORES
 from connectors.inmet import ConectorInmet
 from connectors.nobel import ConectorNobel
+from connectors.nytimes import ConectorNytimes
 from connectors.palacio_artes import ConectorPalacioArtes
 from connectors.senado import ConectorSenado
 from connectors.siconfi import ConectorSiconfi
@@ -65,6 +66,9 @@ class Fonte(BaseModel):
     pular_categorias: list[str] = []
     pode_vir_vazio: bool = False
 
+    # A fonte não deixa arquivar: depois disso, a notícia sai do banco, e o backup não a leva.
+    prazo_horas: int | None = None
+
 
 def carregar(caminho: Path = CATALOGO) -> list[Fonte]:
     dados = yaml.safe_load(caminho.read_text(encoding="utf-8"))
@@ -88,6 +92,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "palacio_artes": ConectorPalacioArtes,
         "cine_santa_tereza": ConectorCineSantaTereza,
         "nobel": ConectorNobel,
+        "nytimes": ConectorNytimes,
         "inmet": ConectorInmet,
         "siconfi": ConectorSiconfi,
         "emendas_pix": ConectorEmendasPix,

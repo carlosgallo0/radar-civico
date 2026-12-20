@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>Exemplo no formato do RSS do NYT; notícias inventadas</title>
+    <item>
+      <title>Leaders Meet in Beirut as Talks Resume</title>
+      <link>https://www.nytimes.com/2026/12/20/world/middleeast/beirut-talks.html</link>
+      <description>RESUMO_LONGO</description>
+      <dc:creator>Jane Doe</dc:creator>
+      <pubDate>DATA_NOVA</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">International Relations</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Salam, Nawaf</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Beirut (Lebanon)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Hezbollah</category>
+      <media:content medium="image" url="https://static01.nyt.com/images/foto.jpg"/>
+      <media:credit>Photographer</media:credit>
+    </item>
+    <item>
+      <title>An Older Story</title>
+      <link>https://www.nytimes.com/2026/12/15/world/asia/older-story.html</link>
+      <description>Too old.</description>
+      <pubDate>DATA_VELHA</pubDate>
+    </item>
+  </channel>
+</rss>
