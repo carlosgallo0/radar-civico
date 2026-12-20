@@ -17,3 +17,4 @@ As cinco da seção 8 do [briefing dos épicos](EPICOS_E_REFERENCIAS.md#8-pontas
 ## Ideias
 
 - Mostrar no cartão de cada notícia por que ela caiu num épico (a palavra que achou), para o dono corrigir rápido quando o menu do átomo existir.
+- **Épicos como estante de questões** (proposta de 15/12/2026; o dono respondeu "talvez, mas acho que não por enquanto"). Entre o épico e a notícia entraria a **questão**: uma pergunta concreta de BH, umas 12 no total, escolhidas pelo dono num `questoes.yaml` ("Quem paga o ônibus?", "BH aguenta a chuva deste verão?"). Cada uma teria uma página com problema, solução e política de verdade, semana a semana. O motivo: cada épico pega de 13% a 20% das notícias, largo demais para ser um assunto, e por isso o rio dos três fluxos dizia pouco. Rever quando a visão por épicos for redesenhada.

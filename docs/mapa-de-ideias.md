@@ -2,6 +2,8 @@
 
 Resumo das ideias do dono nas conversas de 10 a 12/12/2026 (83 pedidos em 15 sessões), para priorizar e reorganizar o [backlog](backlog.md). O backlog continua sendo a lista de trabalho: este arquivo mostra o desenho geral e os padrões.
 
+> Retrato de 12/12/2026, com poucos ajustes depois. As marcas ✅ 🟡 ⬜ podem estar velhas: o estado atual está no [backlog](backlog.md) e no [que já foi feito](backlog-feito.md).
+
 ## 1. Os padrões
 
 O que se repete nos pedidos, mesmo quando o assunto muda.
