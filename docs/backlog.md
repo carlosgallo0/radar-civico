@@ -188,7 +188,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] Código de cores: hoje é um tom por eixo e uma cor por épico. Conversar sobre o que mais deve ter cor (tipo, relevância, novidade)
 - [ ] Ideia: trazer o menu de instâncias para dentro da própria faixa
 - [ ] Fotos do dono no banco de fotos
-- [ ] **Endereço do site** que passe mais credibilidade. Só anotado
+- [ ] **Nome e endereço do site**: em conversa com o dono. Outro site já usa o nome Radar Cívico ([Portais parecidos](#13-portais-parecidos-o-que-aproveitar))
 
 ## 9. Curadoria
 
@@ -234,6 +234,31 @@ Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
 - [ ] Edição semanal, e o destaque semanal de leituras por épico (**C14**)
 
 **Guardado para reaproveitar:** a agenda com um cabeçalho por dia ("11, sexta-feira, dezembro" aparece uma vez, e os eventos vêm embaixo). O dono gostou muito, mas preferiu manter o bilhete. Desenho em [cabecalho-por-dia.html](ideias/cabecalho-por-dia.html).
+
+## 13. Portais parecidos: o que aproveitar
+
+Pesquisa de 20/12/2026 (tudo **novo**). São ideias, não fontes: os dados que eles mostram vêm de órgãos públicos, e o Radar vai direto neles. Nada daqui tem data.
+
+**[radarcivico.com.br](https://www.radarcivico.com.br)**: site de outra equipe, com o mesmo nome do nosso, que acompanha deputados federais e senadores. Código não encontrado
+
+- [ ] 🟡 **Cota e presença dos parlamentares federais**, a começar pela bancada mineira. Entra na "Ficha do político" ([Política](#4-política)). Segundo a [metodologia deles](https://www.radarcivico.com.br/metodologia): cota da Câmara no arquivo anual (`camara.leg.br/cotas`), presença na API de dados abertos da Câmara, cota do Senado na API administrativa de lá. O Senado não publica presença por senador. Cuidado: quem assumiu no meio do ano não pode ser medido pelas sessões do ano inteiro. Testar as três portas com o nosso robô
+- [ ] 🟢 **Página de metodologia**, em linguagem simples: de onde vem cada número, como é calculado, de quanto em quanto tempo atualiza e o que não dá para saber
+- [ ] 🟢 **"—" quando falta o dado, nunca zero**, e, se a fonte falhar, o último valor com a data dele. Conferir se todo o site já faz assim
+- [ ] Mais adiante: **comparar as posições do leitor com os votos** de cada parlamentar. Lá ainda é demonstração. Só com votos reais, e pede cuidado com o equilíbrio editorial
+
+**[facrf/Radar_Civico](https://github.com/facrf/Radar_Civico)**: auditoria de dados públicos, de código aberto. A licença é a GPL-3.0: usar as ideias, não copiar o código sem decidir antes sobre a nossa licença
+
+- [ ] 🔴 **Doador de campanha que vira fornecedor**: cruzar doações (TSE), sócios (Receita) e contratos (PNCP). Continua o "Quem recebe" ([Contas públicas](#5-contas-públicas)) e depende da decisão sobre o PNCP. Mostrar o fato e as datas, nunca a palavra "suspeito". Doador ou sócio que é cidadão comum não aparece (princípio 7)
+- [ ] 🟡 **Quanto do dinheiro fica com poucos fornecedores**: a parte dos maiores no total pago por órgão
+
+**[jmorenosites-ops/radar-civico](https://github.com/jmorenosites-ops/radar-civico)**: contas públicas e emendas. Sem licença: só inspiração
+
+- [ ] 🟢 **Glossário do gasto público** ao lado dos gráficos: dotação, empenho, liquidação e pagamento são etapas diferentes, e dinheiro previsto não é dinheiro pago
+
+**[CEVIU](https://ceviu.com.br)**: notícias de tecnologia, com uma editoria por tema
+
+- [ ] 🟢 **Página "por que confiar"**: quem faz, como escolhe as fontes e como pedir correção. Pode ser uma só com a metodologia
+- [ ] **Boletim por tema**, em que cada um assina só o épico que interessa. Fica para depois, como a edição semanal
 
 ## O que saiu da lista em 20/12/2026
 
