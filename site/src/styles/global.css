@@ -42,6 +42,7 @@
   /* O que fica preso no alto da tela. */
   --fixo: calc(var(--topo) + var(--barra));
   --tira: 76px;
+  --fio: 8px;
   /* As cores dos épicos: tons longe dos das faixas (magenta, azul royal, amarelo) para não parecer
      que um épico é de uma faixa só; ele atravessa as três. */
   --epico-direito_a_cidade: light-dark(#2e8540, #5fbf73);
@@ -999,6 +1000,8 @@ summary::-webkit-details-marker {
 .eixo.aberto {
   flex-grow: 1;
   background: var(--campo);
+  /* O fio no tom da lombada, no alto: diz em que eixo se está. */
+  box-shadow: inset 0 var(--fio) 0 var(--lombo);
 }
 .lombada {
   position: sticky;
@@ -1156,7 +1159,7 @@ input[type='checkbox'] {
   color: var(--tinta);
 }
 .lista {
-  scroll-margin-top: calc(var(--fixo) + 16px);
+  scroll-margin-top: calc(var(--fixo) + var(--presas, 0px) + 16px);
 }
 .mais-menos {
   display: flex;
@@ -1543,7 +1546,7 @@ h5 {
 .gaveta {
   --degrau-1: color-mix(in oklab, var(--campo) 78%, var(--papel));
   /* Quem rola até uma gaveta a vê inteira, abaixo da barra fixa. */
-  scroll-margin-top: calc(var(--fixo) + 12px);
+  scroll-margin-top: calc(var(--fixo) + var(--presas, 0px) + 12px);
   --degrau-2: color-mix(in oklab, var(--campo) 42%, var(--papel));
   border-radius: 16px;
   background: var(--degrau-1);
@@ -1916,6 +1919,7 @@ i.rotina {
   text-underline-offset: 3px;
 }
 .todas {
+  scroll-margin-top: calc(var(--fixo) + var(--presas, 0px) + 12px);
   border-top: 1px solid var(--linha);
 }
 .todas .noticias {
@@ -2871,7 +2875,7 @@ i.rotina {
 @media (max-width: 760px) {
   :root {
     --fixo: 53px;
-    --tira: 52px;
+    --tira: 28px;
   }
   .topo {
     position: static;
@@ -3001,30 +3005,53 @@ i.rotina {
     height: var(--tira);
     transition: none;
   }
-  /* As fechadas ficam presas: as de antes no alto, as de depois embaixo. */
+  /* As fechadas ficam presas: as de antes no alto, as de depois embaixo. --presas é o que
+     cobre o alto do conteúdo quando a faixa está aberta: as de antes e o fio. */
   .eixo:nth-child(1) {
+    --presas: var(--fio);
     top: var(--fixo);
     bottom: calc(2 * var(--tira));
   }
   .eixo:nth-child(2) {
+    --presas: calc(var(--tira) + var(--fio));
     top: calc(var(--fixo) + var(--tira));
     bottom: var(--tira);
   }
   .eixo:nth-child(3) {
+    --presas: calc(2 * var(--tira) + var(--fio));
     top: calc(var(--fixo) + 2 * var(--tira));
     bottom: 0;
   }
+  /* Abaixo das fechadas (item de flex, o z-index vale mesmo sem position): senão as cobre. */
   .eixo.aberto {
     position: static;
+    z-index: 1;
     height: auto;
+    box-shadow: none;
+  }
+  /* O fio acompanha a leitura, preso logo abaixo das fechadas de cima. */
+  .eixo.aberto::before {
+    content: '';
+    display: block;
+    position: sticky;
+    z-index: 3;
+    top: calc(var(--fixo) + var(--presas) - var(--fio));
+    height: var(--fio);
+    background: var(--lombo);
   }
   .lombada {
     position: static;
     height: var(--tira);
-    padding: 0 20px;
+    min-height: 0;
+    padding: 0 16px;
     justify-content: space-between;
     writing-mode: horizontal-tb;
-    font-size: 24px;
+    font: 600 11px/1 'Instrument Sans', sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lombada:focus-visible {
+    outline-offset: -4px;
   }
   .lombada:hover {
     padding-top: 0;
