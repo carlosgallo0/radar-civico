@@ -7,6 +7,7 @@ import Cultura from '../components/Cultura.astro';
 import Economia from '../components/Economia.astro';
 import Politica from '../components/Politica.astro';
 import Previsao from '../components/Previsao.astro';
+import Oca from '../components/Oca.astro';
 import Serra from '../components/Serra.astro';
 import VisaoEpicos from '../components/VisaoEpicos.astro';
 import { autor, enderecoDasSugestoes } from '../lib/autor';
@@ -66,7 +67,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Radar Cívico</title>
+    <title>Democa, seu radar cívico</title>
     <script is:inline>
       // Antes de a página aparecer, para não piscar: o que a pessoa escolheu; sem escolha, claro.
       document.documentElement.dataset.theme = localStorage.getItem('aparencia') ?? 'light';
@@ -78,7 +79,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
   </head>
   <body>
     <header class="topo">
-      <a class="marca" href="#economia-bh">Radar Cívico</a>
+      <a class="marca" href="#economia-bh"><Oca /> democa</a>
       <nav aria-label="Eixos" data-nav="eixos">
         {
           eixos.map((e) => (
@@ -159,7 +160,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           </button>
         </div>
         <p class="sub">
-          Nada é obrigatório: preencha o que quiser e vai direto para o e-mail de quem faz o Radar.
+          Nada é obrigatório: preencha o que quiser e vai direto para o e-mail de quem faz a Democa.
         </p>
         <fieldset class="marcar">
           <legend>Eixo</legend>
@@ -237,8 +238,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
       <Serra />
       <div class="balao-do-ceu" id="balao-do-ceu" role="tooltip" hidden></div>
       <div class="capa-texto">
-        <h1>Radar Cívico</h1>
-        <p class="subtitulo">Saia do scroll e ocupe o mundo</p>
+        <h1>Saia do scroll e ocupe o mundo</h1>
         <p class="citacao" id="citacao">
           <q>{citacao.texto}</q>
           <cite>

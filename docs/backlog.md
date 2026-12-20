@@ -188,7 +188,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] Código de cores: hoje é um tom por eixo e uma cor por épico. Conversar sobre o que mais deve ter cor (tipo, relevância, novidade)
 - [ ] Ideia: trazer o menu de instâncias para dentro da própria faixa
 - [ ] Fotos do dono no banco de fotos
-- [ ] **Nome e endereço do site**: em conversa com o dono. Outro site já usa o nome Radar Cívico ([Portais parecidos](#13-portais-parecidos-o-que-aproveitar))
+- [ ] **Endereço do site:** o nome é Democa desde 20/12/2026; o endereço novo fica para quando o dono registrar o domínio.
 
 ## 9. Curadoria
 

@@ -185,8 +185,3 @@ if (inicial) irParaAsFaixas();
 new ResizeObserver(() => {
   document.documentElement.style.setProperty('--barra', `${barra.offsetHeight}px`);
 }).observe(barra);
-
-// A marca aparece no cabeçalho quando o título grande sai da tela.
-new IntersectionObserver(([alvo]) => {
-  pegar('.topo').classList.toggle('rolou', !alvo.isIntersecting);
-}, { rootMargin: '-60px 0px 0px' }).observe(pegar('h1'));
