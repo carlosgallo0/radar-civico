@@ -14,4 +14,4 @@
 
 **Situação em 14/12/2026.** Publicado: desde a noite de 11/12, o Worker dispara a Coleta nos quatro horários, sem falhar um. O cron do GitHub dispara de vez em quando, fora de hora.
 
-**Mudança em 20/12/2026.** O Worker passa aos horários que o dono escolheu: dias úteis às 6h30, 11h, 12h30 e 18h; fim de semana às 7h e 15h. O cron do GitHub da Coleta foi desligado. Ele tinha voltado a disparar e, somado ao Worker, dava umas 7 coletas por dia. Diário e Backup continuam com os dois.
+**Mudança em 20/12/2026.** O Worker passa aos horários que o dono escolheu: dias úteis às 6h30, 11h, 12h30 e 18h; fim de semana às 7h e 15h. O cron do GitHub da Coleta foi desligado. Ele tinha voltado a disparar e, somado ao Worker, dava umas 7 coletas por dia. O mesmo vale para o Diário, que no mesmo dia deixou de testar as fontes (o teste sempre estourava os 10 minutos) e só faz o commit de status. O Backup continua com os dois.
