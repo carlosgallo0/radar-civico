@@ -1,12 +1,7 @@
 name: Coleta
 on:
-  schedule:
-    # Horários escolhidos pelo dono em 15/12/2026 pela hora em que as notícias saem (UTC = Brasília + 3).
-    # Dias úteis: 6h30, 11h, 12h30 e 18h. Sábado e domingo: 7h e 15h.
-    # Cada fonte ainda respeita o próprio intervalo_horas (as diárias e semanais seguem pulando).
-    - cron: "30 9,15 * * 1-5"
-    - cron: "0 14,21 * * 1-5"
-    - cron: "0 10,18 * * 0,6"
+  # Sem agendamento aqui: quem dispara é o Worker do Cloudflare (disparador/), nos horários escolhidos
+  # pelo dono em 15/12/2026. Com os dois ligados, eram umas 7 coletas por dia, e não 4 (ADR 0014).
   workflow_dispatch:
     inputs:
       fontes:

@@ -5,7 +5,9 @@ const TENTATIVAS = 3;
 
 // Horário, escrito exatamente como no wrangler.toml → rotina do GitHub.
 export const ROTINAS = {
-  '7 3,9,15,21 * * *': 'coleta.yml',
+  '30 9,15 * * MON-FRI': 'coleta.yml',
+  '0 14,21 * * MON-FRI': 'coleta.yml',
+  '0 10,18 * * SAT,SUN': 'coleta.yml',
   '40 10 * * *': 'diario.yml',
   '30 6 * * SUN': 'backup.yml',
 };

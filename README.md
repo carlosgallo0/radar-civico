@@ -48,7 +48,7 @@ Em **Actions → Coleta → Run workflow**. Funciona também pelo app do GitHub 
 
 ### Disparo automático
 
-O agendador do GitHub falha, então quem chama a Coleta (0h07, 6h07, 12h07 e 18h07), o Diário e o Backup é um Worker do Cloudflare, em [disparador/](disparador/). O porquê está na [ADR 0014](docs/decisoes/0014-disparo-pelo-cloudflare.md).
+O agendador do GitHub falha, então quem chama a Coleta (dias úteis às 6h30, 11h, 12h30 e 18h; fim de semana às 7h e 15h), o Diário e o Backup é um Worker do Cloudflare, em [disparador/](disparador/). O porquê está na [ADR 0014](docs/decisoes/0014-disparo-pelo-cloudflare.md).
 
 Para publicar, com o Node instalado:
 
