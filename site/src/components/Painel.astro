@@ -1,0 +1,64 @@
+---
+// O painel dos épicos, dentro da gaveta de números: uma aba por épico, com o principal em
+// destaque e os outros por subtema. A aba acompanha o épico escolhido no chapéu (painel.ts).
+import IconeEpico from './IconeEpico.astro';
+import Indicador from './Indicador.astro';
+import { comoEscolhemos, painel } from '../lib/painel';
+---
+
+<div class="painel" data-painel data-onde="bh">
+  <div class="painel-abas" role="tablist" aria-label="Épicos">
+    {
+      painel.map((p, n) => (
+        <button
+          type="button"
+          role="tab"
+          id={`aba-${p.epico}`}
+          aria-controls={`painel-${p.epico}`}
+          aria-selected={n === 0 ? 'true' : 'false'}
+          tabindex={n === 0 ? 0 : -1}
+          data-painel-aba={p.epico}
+          style={`--cor: var(--epico-${p.epico})`}
+        >
+          <IconeEpico epico={p.epico} /> {p.nome}
+        </button>
+      ))
+    }
+  </div>
+  {
+    painel.map((p, n) => (
+      <section
+        class="painel-epico"
+        role="tabpanel"
+        id={`painel-${p.epico}`}
+        aria-labelledby={`aba-${p.epico}`}
+        data-painel-epico={p.epico}
+        hidden={n !== 0}
+        style={`--cor: var(--epico-${p.epico})`}
+      >
+        <p class="painel-pergunta">{p.pergunta}</p>
+        <Indicador i={p.principal} grande />
+        <div class="painel-subtemas">
+          {p.subtemas.map((s) => (
+            <div class="painel-subtema">
+              <h4>
+                <IconeEpico epico={p.epico} subtema={s.id} /> {s.nome}
+              </h4>
+              {s.indicadores.map((i) => (
+                <Indicador i={i} />
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+  <p class="painel-rodape">
+    Números de BH, salvo quando dito. Os marcados <span class="vivo">ao vivo</span> se atualizam sozinhos; os
+    outros foram conferidos à mão e mostram a data. <a href={comoEscolhemos} target="_blank" rel="noopener"
+      >Como escolhemos cada um</a
+    >.
+  </p>
+</div>
+
+<script src="../scripts/painel.ts"></script>

@@ -1,0 +1,61 @@
+---
+// Um número do painel dos épicos: o valor, o que ele diz, uma comparação desenhada e a fonte.
+import { escreverBarra, type Indicador } from '../lib/painel';
+
+interface Props {
+  i: Indicador;
+  /** O principal do épico: maior, com espaço para as barras. */
+  grande?: boolean;
+}
+const { i, grande = false } = Astro.props;
+const maior = Math.max(...(i.barras ?? []).map((b) => b.valor));
+const casas = (i.barras ?? []).some((b) => b.valor % 1) && i.unidade !== 'R$' ? 1 : 0;
+const pos = (v: number) => `${Math.min(100, (100 * v) / (i.regua?.ate ?? 100))}%`;
+---
+
+<article class:list={['indicador', { grande }]}>
+  <h5>{i.nome}</h5>
+  <p class="indicador-valor">
+    <b>{i.valor}</b>
+    <span>{i.diz}</span>
+  </p>
+  {
+    i.barras && (
+      <div class="indicador-barras" role="list">
+        {i.barras.map((b) => (
+          <div class:list={['indicador-barra', { bh: b.bh }]} role="listitem">
+            <span>{b.rotulo}</span>
+            <i style={`--v:${(100 * b.valor) / maior}%`} aria-hidden="true" />
+            <b>{escreverBarra(b.valor, i.unidade, casas)}</b>
+          </div>
+        ))}
+      </div>
+    )
+  }
+  {
+    i.regua && (
+      <div class:list={['indicador-regua', i.regua.bom]} aria-hidden="true">
+        <i style={`--v:${pos(i.regua.valor)}`} />
+        {i.regua.marcas.map((m) => (
+          <span style={`--m:${pos(m.valor)}`}>
+            {m.rotulo}, {escreverBarra(m.valor, '%')}
+          </span>
+        ))}
+      </div>
+    )
+  }
+  {i.compara && <p class="indicador-compara">{i.compara}</p>}
+  {i.cuidado && <p class="indicador-cuidado">{i.cuidado}</p>}
+  <p class="indicador-fonte">
+    <span>
+      <a href={i.url} target="_blank" rel="noopener">{i.fonte}</a>, {i.quando}
+    </span>
+    {
+      i.vivo && (
+        <span class="vivo" title="O robô do Democa atualiza este número sozinho">
+          ao vivo
+        </span>
+      )
+    }
+  </p>
+</article>

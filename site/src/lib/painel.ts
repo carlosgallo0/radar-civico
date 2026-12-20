@@ -1,0 +1,864 @@
+// O painel de números dos épicos (docs/epicos/indicadores.md), primeira onda.
+// Fechado, mostra o principal de cada épico; aberto, o épico escolhido inteiro, por subtema.
+// Os números que o robô já coleta (desemprego, inflação, juros, dólar, contas de BH) vêm do
+// radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
+// sempre com data e link, até ganharem conector.
+import { epicos, radar, type Numero } from './dados';
+
+/** Barras de comparação; a marcada é a de BH. */
+export interface Barra {
+  rotulo: string;
+  valor: number;
+  bh?: boolean;
+}
+/** Uma régua de 0 a `ate`, com o valor e marcas como meta ou limite da lei. */
+export interface Regua {
+  valor: number;
+  ate: number;
+  marcas: { rotulo: string; valor: number }[];
+  /** Mais é melhor (esgoto tratado) ou pior (gasto com pessoal)? */
+  bom: 'mais' | 'menos';
+}
+export interface Indicador {
+  id: string;
+  nome: string;
+  /** O número, já escrito: "18,2%", "R$ 1.557". */
+  valor: string;
+  /** O que o número quer dizer, em uma frase curta. */
+  diz: string;
+  /** A comparação justa, numa frase. */
+  compara?: string;
+  quando: string;
+  fonte: string;
+  url: string;
+  barras?: Barra[];
+  /** Como escrever o valor de cada barra. */
+  unidade?: '%' | 'n' | 'R$' | 'x';
+  regua?: Regua;
+  /** Coletado pelo robô: muda sozinho. */
+  vivo?: boolean;
+  /** Uma ressalva que o leitor precisa ver. */
+  cuidado?: string;
+}
+export interface PainelDoEpico {
+  epico: string;
+  nome: string;
+  pergunta: string;
+  principal: Indicador;
+  subtemas: { id: string; nome: string; indicadores: Indicador[] }[];
+}
+
+const br = (v: number, casas = 0) =>
+  v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const reais = (v: number) => `R$ ${br(v)}`;
+const SIDRA = (t: number) => `https://sidra.ibge.gov.br/tabela/${t}`;
+const SICONFI = 'https://siconfi.tesouro.gov.br';
+const SAUDE_BH =
+  'https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/saude/2026/11-3-26_smsa_3-rdqa-2025.pdf';
+const SEJUSP = 'https://www.seguranca.mg.gov.br/index.php/transparencia/dados-abertos';
+const DOC = 'https://github.com/carlosgallo0/radar-civico/blob/main/docs/epicos/indicadores.md';
+export const comoEscolhemos = DOC;
+
+// Os números ao vivo -------------------------------------------------------------------------
+
+const numero = (indicador: Numero['indicador'], lugar: Numero['lugar']) =>
+  (radar.numeros ?? []).find((n) => n.indicador === indicador && n.lugar === lugar);
+const quandoFoi = (n: Numero) =>
+  /^\d{4}-\d\d-\d\d$/.test(n.referencia)
+    ? new Date(`${n.referencia}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
+    : n.referencia;
+const contasBH = radar.contas?.bh as
+  | {
+      divida?: { bruta: number; liquida: number; por_habitante: number; percentual: number; limite: number; ano: number; mes: string };
+      folha?: { percentual: number; alerta: number; prudencial: number; maximo: number; ano: number; mes: string };
+      orcamento?: { ano: number; mes: string; linhas: { nome: string; realizado: number }[] };
+    }
+  | undefined;
+
+function desemprego(): Indicador | null {
+  const bh = numero('desemprego', 'bh');
+  if (!bh) return null;
+  const mg = numero('desemprego', 'mg');
+  return {
+    id: 'desemprego',
+    nome: 'Desemprego',
+    valor: `${br(bh.valor, 1)}%`,
+    diz: 'de quem procura trabalho em BH não acha',
+    compara: bh.brasil !== null ? `No Brasil, ${br(bh.brasil, 1)}%. Abaixo de 5% é raro entre as capitais.` : undefined,
+    quando: quandoFoi(bh),
+    fonte: 'IBGE',
+    url: bh.url,
+    barras: [
+      { rotulo: 'BH', valor: bh.valor, bh: true },
+      ...(mg ? [{ rotulo: 'Minas', valor: mg.valor }] : []),
+      ...(bh.brasil !== null ? [{ rotulo: 'Brasil', valor: bh.brasil }] : []),
+    ],
+    unidade: '%',
+    vivo: true,
+  };
+}
+
+function inflacao(): Indicador | null {
+  const bh = numero('inflacao', 'bh');
+  if (!bh) return null;
+  return {
+    id: 'inflacao',
+    nome: 'Custo de vida',
+    valor: `${br(bh.valor, 1)}%`,
+    diz: 'foi quanto os preços subiram em 12 meses na Grande BH',
+    compara: bh.brasil !== null ? `No Brasil, ${br(bh.brasil, 1)}%.` : undefined,
+    quando: quandoFoi(bh),
+    fonte: 'IBGE',
+    url: bh.url,
+    barras: [
+      { rotulo: 'Grande BH', valor: bh.valor, bh: true },
+      ...(bh.brasil !== null ? [{ rotulo: 'Brasil', valor: bh.brasil }] : []),
+    ],
+    unidade: '%',
+    vivo: true,
+  };
+}
+
+function juros(): Indicador | null {
+  const n = numero('selic', 'br');
+  if (!n) return null;
+  return {
+    id: 'selic',
+    nome: 'Juros básicos',
+    valor: `${br(n.valor, 2)}%`,
+    diz: 'ao ano: é o piso do custo de pegar dinheiro emprestado',
+    compara: 'Mexe com prestação, aluguel, emprego e dívida pública.',
+    quando: quandoFoi(n),
+    fonte: 'Banco Central',
+    url: n.url,
+    vivo: true,
+  };
+}
+
+function dolar(): Indicador | null {
+  const n = numero('dolar', 'br');
+  if (!n) return null;
+  return {
+    id: 'dolar',
+    nome: 'Dólar',
+    valor: `R$ ${br(n.valor, 2)}`,
+    diz: 'pesa no pão, no combustível, no remédio e na viagem',
+    quando: quandoFoi(n),
+    fonte: 'Banco Central',
+    url: n.url,
+    vivo: true,
+  };
+}
+
+function divida(): Indicador | null {
+  const d = contasBH?.divida;
+  if (!d) return null;
+  const moradores = d.bruta / d.por_habitante;
+  const liquida = d.liquida / moradores;
+  return {
+    id: 'divida',
+    nome: 'Dívida por morador',
+    valor: reais(d.por_habitante),
+    diz: `é o que BH deve por morador. Descontado o dinheiro em caixa, ${reais(liquida)}`,
+    compara: 'Minas deve R$ 9.734 por mineiro (outubro de 2026). Dívida baixa não quer dizer cidade saudável: veja os sinais ao lado.',
+    quando: `${d.mes} de ${d.ano}`,
+    fonte: 'Siconfi',
+    url: SICONFI,
+    barras: [
+      { rotulo: 'BH, bruta', valor: d.por_habitante, bh: true },
+      { rotulo: 'BH, líquida', valor: liquida, bh: true },
+      { rotulo: 'Minas, bruta', valor: 9734 },
+    ],
+    unidade: 'R$',
+    vivo: true,
+  };
+}
+
+function folha(): Indicador | null {
+  const f = contasBH?.folha;
+  if (!f) return null;
+  return {
+    id: 'folha',
+    nome: 'Salários cabem na receita?',
+    valor: `${br(f.percentual, 1)}%`,
+    diz: 'da receita vai para o pessoal. Dentro da lei, com folga',
+    compara: '12ª menor entre 26 capitais.',
+    quando: `${f.mes} de ${f.ano}`,
+    fonte: 'Siconfi',
+    url: SICONFI,
+    regua: {
+      valor: f.percentual,
+      ate: 60,
+      bom: 'menos',
+      marcas: [
+        { rotulo: 'alerta', valor: f.alerta },
+        { rotulo: 'limite', valor: f.maximo },
+      ],
+    },
+    vivo: true,
+  };
+}
+
+function dividaNaReceita(): Indicador | null {
+  const d = contasBH?.divida;
+  if (!d) return null;
+  return {
+    id: 'divida-receita',
+    nome: 'A dívida cabe na receita?',
+    valor: `${br(d.percentual, 1)}%`,
+    diz: `da receita do ano pagaria a dívida líquida. A lei aceita até ${br(d.limite)}%`,
+    compara: '10ª menor entre 26 capitais.',
+    quando: `${d.mes} de ${d.ano}`,
+    fonte: 'Siconfi',
+    url: SICONFI,
+    vivo: true,
+  };
+}
+
+function obra(): Indicador | null {
+  const o = contasBH?.orcamento;
+  const gastou = o?.linhas.find((l) => l.nome === 'Gastou')?.realizado;
+  const investiu = o?.linhas.find((l) => l.nome === 'Investiu')?.realizado;
+  if (!o || !gastou || !investiu) return null;
+  return {
+    id: 'obra',
+    nome: 'Quanto vira obra',
+    valor: `R$ ${br((100 * investiu) / gastou, 2)}`,
+    diz: 'de cada R$ 100 gastos pela prefeitura viram investimento',
+    compara: 'Em 2025, R$ 3,08. Sobra pouco para melhorar a cidade.',
+    quando: `até ${o.mes} de ${o.ano}`,
+    fonte: 'Siconfi',
+    url: SICONFI,
+    vivo: true,
+  };
+}
+
+// Os números conferidos à mão -------------------------------------------------------------------
+
+const fixos: Record<string, Indicador> = {
+  // Direito à cidade
+  'uma-hora': {
+    id: 'uma-hora',
+    nome: 'Mais de 1 hora até o trabalho',
+    valor: '18,2%',
+    diz: 'dos trabalhadores de BH levam mais de 1 hora, só na ida',
+    compara: 'Brasil: 12,2%. BH é a 5ª pior capital. Quanto menor a renda, mais longe o trabalho:',
+    quando: 'Censo 2022',
+    fonte: 'IBGE',
+    url: SIDRA(10331),
+    barras: [
+      { rotulo: 'Até ¼ de salário mínimo por pessoa', valor: 22.4, bh: true },
+      { rotulo: 'De ½ a 1', valor: 24.2, bh: true },
+      { rotulo: 'De 1 a 2', valor: 20.7, bh: true },
+      { rotulo: 'De 3 a 5', valor: 10.7, bh: true },
+      { rotulo: 'Mais de 5', valor: 6.5, bh: true },
+    ],
+    unidade: '%',
+  },
+  aluguel: {
+    id: 'aluguel',
+    nome: 'Aluguel em 12 meses',
+    valor: '6,1%',
+    diz: 'foi a alta do aluguel na Grande BH, mais que a inflação',
+    quando: 'novembro de 2026',
+    fonte: 'IBGE',
+    url: SIDRA(7060),
+    barras: [
+      { rotulo: 'Aluguel, Grande BH', valor: 6.06, bh: true },
+      { rotulo: 'Inflação, Grande BH', valor: 5.22 },
+      { rotulo: 'Aluguel, Brasil', valor: 3.98 },
+    ],
+    unidade: '%',
+  },
+  'mora-de-aluguel': {
+    id: 'mora-de-aluguel',
+    nome: 'Quem mora de aluguel',
+    valor: '29,6%',
+    diz: 'das casas de BH são alugadas. Eram 19,5% em 2016',
+    compara: 'Brasil: 23,8%.',
+    quando: '2025',
+    fonte: 'IBGE',
+    url: SIDRA(6821),
+    barras: [
+      { rotulo: 'BH, 2016', valor: 19.5, bh: true },
+      { rotulo: 'BH, 2025', valor: 29.6, bh: true },
+      { rotulo: 'Brasil, 2025', valor: 23.8 },
+    ],
+    unidade: '%',
+  },
+  favelas: {
+    id: 'favelas',
+    nome: 'Moradores de favelas',
+    valor: '13,3%',
+    diz: 'dos moradores de BH vivem em favelas: 307 mil pessoas',
+    quando: 'Censo 2022',
+    fonte: 'IBGE',
+    url: SIDRA(9888),
+    barras: [
+      { rotulo: 'Rio', valor: 21.7 },
+      { rotulo: 'BH', valor: 13.3, bh: true },
+      { rotulo: 'Brasil', valor: 8.1 },
+      { rotulo: 'Curitiba', valor: 6.9 },
+    ],
+    unidade: '%',
+    cuidado: 'Favela não é sinônimo de moradia ruim.',
+  },
+  alcance: {
+    id: 'alcance',
+    nome: 'Empregos ao alcance',
+    valor: '19% e 67%',
+    diz: 'dos empregos de BH estão a até 1 hora de ônibus e metrô dos mais pobres e dos mais ricos',
+    compara: 'Onde você mora decide a que trabalho consegue chegar. Curitiba: 22% e 69%.',
+    quando: '2019',
+    fonte: 'Ipea',
+    url: 'https://www.ipea.gov.br/acessooportunidades/dados/',
+    barras: [
+      { rotulo: '20% mais pobres', valor: 19, bh: true },
+      { rotulo: '20% mais ricos', valor: 67, bh: true },
+    ],
+    unidade: '%',
+    cuidado: 'Dados de antes da pandemia: ainda não há versão mais nova.',
+  },
+  rua: {
+    id: 'rua',
+    nome: 'Pessoas em situação de rua',
+    valor: '16.115',
+    diz: 'pessoas em situação de rua estavam no cadastro social de BH em maio de 2026',
+    compara: 'Eram 9.157 em 2021. O censo da prefeitura com a UFMG, que conta quem foi encontrado na rua, achou 5.344 em 2024.',
+    quando: 'maio de 2026',
+    fonte: 'Hoje em Dia, citando a UFMG',
+    url: 'https://www.hojeemdia.com.br/minas/minas-cola-no-rio-de-janeiro-em-numero-de-pessoas-vivendo-nas-ruas-mostra-pesquisa-da-ufmg-1.1119218',
+    cuidado: 'Número de notícia, ainda não confirmado na fonte original. Cadastro e censo medem coisas diferentes.',
+  },
+  onibus: {
+    id: 'onibus',
+    nome: 'Dinheiro da prefeitura nos ônibus',
+    valor: 'R$ 680 mi',
+    diz: 'foi quanto a prefeitura pôs nos ônibus em 2025, além da passagem',
+    compara: 'Em 2026, ela deve cobrir 39% do custo do sistema.',
+    quando: '2025',
+    fonte: 'Sumob',
+    url: 'https://prefeitura.pbh.gov.br/sumob/maisonibus',
+  },
+  assassinatos: {
+    id: 'assassinatos',
+    nome: 'Assassinatos',
+    valor: '305',
+    diz: 'pessoas foram assassinadas em BH em 2025: 12,6 por 100 mil moradores',
+    compara: 'De janeiro a novembro de 2026, 263, quase igual a 2025.',
+    quando: '2025',
+    fonte: 'Sejusp',
+    url: SEJUSP,
+    barras: [
+      { rotulo: '2013', valor: 736, bh: true },
+      { rotulo: '2025', valor: 305, bh: true },
+    ],
+    unidade: 'n',
+    cuidado: 'Parte das mortes violentas fica sem causa definida e não entra na conta.',
+  },
+  roubos: {
+    id: 'roubos',
+    nome: 'Roubos',
+    valor: '5.112',
+    diz: 'roubos registrados em BH em 2025',
+    compara: 'Em 2026, até novembro, queda de 27% sobre 2025.',
+    quando: '2025',
+    fonte: 'Sejusp',
+    url: SEJUSP,
+    barras: [
+      { rotulo: '2019', valor: 17192, bh: true },
+      { rotulo: '2025', valor: 5112, bh: true },
+    ],
+    unidade: 'n',
+  },
+  mulher: {
+    id: 'mulher',
+    nome: 'Violência contra a mulher',
+    valor: '10.137',
+    diz: 'casos em BH no primeiro semestre de 2026',
+    compara: 'Alta de 7,6% sobre o mesmo período de 2025.',
+    quando: '1º semestre de 2026',
+    fonte: 'Câmara Municipal, com dados da Sejusp',
+    url: 'https://www.cmbh.mg.gov.br/sites/default/files/publicacoes/2026/08/ar_nt_036_2026.pdf',
+  },
+  // Saneamento e clima
+  esgoto: {
+    id: 'esgoto',
+    nome: 'Esgoto tratado',
+    valor: '76%',
+    diz: 'do esgoto de BH é tratado. O resto vai para os córregos',
+    compara: 'Curitiba trata 97,5%. A Copasa diz que trata 95%; não há conta pública que explique a diferença.',
+    quando: 'dados de 2024',
+    fonte: 'Trata Brasil',
+    url: 'https://tratabrasil.org.br/wp-content/uploads/2026/03/Tabela-resumo.pdf',
+    regua: { valor: 75.95, ate: 100, bom: 'mais', marcas: [{ rotulo: 'meta de 2033', valor: 90 }] },
+  },
+  'agua-perdida': {
+    id: 'agua-perdida',
+    nome: 'Água perdida no caminho',
+    valor: '68% ou 38%',
+    diz: 'da água tratada não chega à torneira, conforme a fonte',
+    compara: '68%, pelo sistema nacional; 38%, pela Copasa, que diz ter preenchido errado. Curitiba: 34%.',
+    quando: 'dados de 2024',
+    fonte: 'Trata Brasil e Copasa',
+    url: 'https://www.metropoles.com/minas-gerais/bh-ocupa-um-dos-ultimos-lugares-em-ranking-nacional-de-perda-de-agua',
+  },
+  reciclagem: {
+    id: 'reciclagem',
+    nome: 'Lixo reciclado',
+    valor: 'cerca de 1%',
+    diz: 'do lixo das casas vai para a reciclagem',
+    compara: '93 bairros têm alguma coleta seletiva.',
+    quando: '2025',
+    fonte: 'Prefeitura de BH',
+    url: 'https://prefeitura.pbh.gov.br/noticias/pbh-avalia-incremento-da-coleta-seletiva-com-apoio-da-iniciativa-privada',
+  },
+  'esgoto-bacia': {
+    id: 'esgoto-bacia',
+    nome: 'Esgoto que não chega à estação',
+    valor: '259 mil',
+    diz: 'moradores têm o esgoto coletado, mas despejado no córrego antes da estação',
+    compara: 'São 10% de BH, espalhados por 98 bacias. Outras 128 mil pessoas não têm nem rede.',
+    quando: 'dado sem data, no mapa da prefeitura',
+    fonte: 'BHMap, soma do Democa',
+    url: 'https://bhmap.pbh.gov.br/',
+  },
+  'agua-guardada': {
+    id: 'agua-guardada',
+    nome: 'Água guardada',
+    valor: '81,8%',
+    diz: 'é o nível dos reservatórios do sistema Paraopeba, que abastece a Grande BH',
+    compara: 'Serra Azul, um dos três, está em 42,6%.',
+    quando: '19 de dezembro de 2026',
+    fonte: 'Copasa',
+    url: 'https://www.copasa.com.br/wps/portal/internet/abastecimento-de-agua/nivel-dos-reservatorios',
+    regua: { valor: 81.8, ate: 100, bom: 'mais', marcas: [] },
+    cuidado: 'Muda todo dia; aqui, ainda sem atualização automática.',
+  },
+  calor: {
+    id: 'calor',
+    nome: 'Dias de calor forte',
+    valor: '48',
+    diz: 'dias passaram de 32 °C na Pampulha em 2025',
+    compara: 'Em 2026, até novembro, foram 31.',
+    quando: '2025',
+    fonte: 'Inmet',
+    url: 'https://portal.inmet.gov.br/dadoshistoricos',
+    barras: [
+      { rotulo: '2024', valor: 59, bh: true },
+      { rotulo: '2025', valor: 48, bh: true },
+      { rotulo: '2026, até nov.', valor: 31, bh: true },
+    ],
+    unidade: 'n',
+  },
+  arvores: {
+    id: 'arvores',
+    nome: 'Ruas sem árvore',
+    valor: '20,2%',
+    diz: 'das casas de BH ficam em ruas sem nenhuma árvore',
+    compara: 'BH é a 7ª melhor capital.',
+    quando: 'Censo 2022',
+    fonte: 'IBGE',
+    url: SIDRA(9584),
+    barras: [
+      { rotulo: 'Brasil', valor: 27.3 },
+      { rotulo: 'BH', valor: 20.2, bh: true },
+      { rotulo: 'Curitiba', valor: 12.5 },
+    ],
+    unidade: '%',
+  },
+  risco: {
+    id: 'risco',
+    nome: 'Gente em área de risco',
+    valor: '3,6 mil',
+    diz: 'pessoas, pelo menos, moram em risco geológico alto ou muito alto',
+    quando: 'novembro de 2026',
+    fonte: 'O Tempo, citando a Urbel',
+    url: 'https://www.otempo.com.br/cidades/2026/11/6/com-desabamento-de-cortico-em-bh-sobe-para-99-numero-de-desabrigados-em-mg-no-periodo-chuvoso',
+  },
+  // IA e trabalho
+  vagas: {
+    id: 'vagas',
+    nome: 'Vagas com carteira',
+    valor: '+17.648',
+    diz: 'vagas com carteira criadas em BH em 2026, até outubro: a maior soma de Minas',
+    compara: 'Só em outubro, BH perdeu 1.028.',
+    quando: 'janeiro a outubro de 2026',
+    fonte: 'Novo Caged',
+    url: 'https://www.metropoles.com/minas-gerais/emprego-formal-recua-em-bh-e-contagem-enquanto-interior-de-mg-abre-vagas',
+    barras: [
+      { rotulo: 'BH', valor: 17648, bh: true },
+      { rotulo: 'Betim', valor: 9626 },
+      { rotulo: 'Contagem', valor: 7090 },
+    ],
+    unidade: 'n',
+    cuidado: 'É o saldo entre contratações e demissões com carteira assinada. Ainda não se atualiza sozinho: as tabelas por cidade ficam no Google Drive.',
+  },
+  jovens: {
+    id: 'jovens',
+    nome: 'Jovens sem trabalho',
+    valor: '8,6%',
+    diz: 'dos jovens de 18 a 24 anos que procuram trabalho em BH não acham',
+    compara: 'Um ano antes, 15,7%. É onde os primeiros efeitos da IA devem aparecer.',
+    quando: '3º trimestre de 2026',
+    fonte: 'IBGE',
+    url: SIDRA(4094),
+    barras: [
+      { rotulo: 'BH', valor: 8.6, bh: true },
+      { rotulo: 'Brasil', valor: 11.1 },
+    ],
+    unidade: '%',
+    cuidado: 'Amostra pequena: oscila muito de um trimestre para o outro.',
+  },
+  'empresas-ia': {
+    id: 'empresas-ia',
+    nome: 'Empresas que usam IA',
+    valor: '17%',
+    diz: 'das empresas brasileiras já usam inteligência artificial',
+    compara: 'Entre as grandes, 50%. Não há recorte de BH.',
+    quando: '2025',
+    fonte: 'Cetic.br',
+    url: 'https://cetic.br/pt/noticia/uso-de-inteligencia-artificial-por-empresas-brasileiras-avanca-e-atinge-17-aponta-pesquisa-do-cetic-br/',
+    barras: [
+      { rotulo: 'Todas, 2024', valor: 13 },
+      { rotulo: 'Todas, 2025', valor: 17 },
+      { rotulo: 'Grandes, 2025', valor: 50 },
+    ],
+    unidade: '%',
+  },
+  'exposto-ia': {
+    id: 'exposto-ia',
+    nome: 'Trabalho exposto à IA',
+    valor: '29,6%',
+    diz: 'dos trabalhadores do Brasil têm ocupações que a IA pode mudar',
+    compara: 'Exposto não é ameaçado: a IA pode ajudar ou substituir.',
+    quando: '3º trimestre de 2025',
+    fonte: 'FGV Ibre',
+    url: 'https://blogdoibre.fgv.br/posts/inteligencia-artificial-generativa-e-mercado-de-trabalho-no-brasil-evidencias-iniciais-sobre',
+  },
+  renda: {
+    id: 'renda',
+    nome: 'Renda do trabalho',
+    valor: 'R$ 5.537',
+    diz: 'é a renda média do trabalho em BH. Mulheres recebem 75% do que recebem os homens',
+    quando: '3º trimestre de 2026',
+    fonte: 'IBGE',
+    url: SIDRA(5436),
+    barras: [
+      { rotulo: 'Homens, BH', valor: 6247, bh: true },
+      { rotulo: 'Mulheres, BH', valor: 4704, bh: true },
+      { rotulo: 'Brasil', valor: 3676 },
+    ],
+    unidade: 'R$',
+  },
+  'empresas-abertas': {
+    id: 'empresas-abertas',
+    nome: 'Empresas abertas',
+    valor: '29.173',
+    diz: 'empresas abertas em BH em 2026, até outubro, sem contar MEI',
+    compara: 'Alta de 8,9% sobre 2025. Falta saber quantas fecharam.',
+    quando: 'janeiro a outubro de 2026',
+    fonte: 'Jucemg',
+    url: 'https://bh24horas.com.br/minas-gerais/minas-gerais-abre-105-813-empresas-e-registra-saldo-positivo-de-26-110-negocios-ate-outubro/',
+  },
+  'abrir-empresa': {
+    id: 'abrir-empresa',
+    nome: 'Tempo para abrir empresa',
+    valor: '8 horas',
+    diz: 'é o tempo para abrir uma empresa em BH, da consulta ao registro',
+    compara: 'BH é a 10ª entre as capitais. Aracaju: 1 hora. Curitiba: 3.',
+    quando: '2º quadrimestre de 2026',
+    fonte: 'Mapa de Empresas, do governo federal',
+    url: 'https://www.gov.br/empresas-e-negocios/pt-br/mapa-de-empresas',
+    barras: [
+      { rotulo: 'Aracaju', valor: 1 },
+      { rotulo: 'Curitiba', valor: 3 },
+      { rotulo: 'BH', valor: 8, bh: true },
+    ],
+    unidade: 'n',
+  },
+  pib: {
+    id: 'pib',
+    nome: 'Tamanho da economia',
+    valor: '1,19%',
+    diz: 'de tudo que o Brasil produz sai de BH: R$ 130 bilhões',
+    compara: 'Eram 1,32% em 2018: BH perde espaço.',
+    quando: '2023',
+    fonte: 'IBGE',
+    url: SIDRA(5938),
+  },
+  // Orçamento e gestão
+  resultado: {
+    id: 'resultado',
+    nome: 'Sobrou ou faltou no ano?',
+    valor: '−R$ 108 mi',
+    diz: 'faltaram no orçamento de BH em 2025',
+    compara: 'Sem contar juros e previdência, faltaram R$ 273 milhões, 3,5 vezes o que a meta aceitava.',
+    quando: '2025',
+    fonte: 'Siconfi',
+    url: SICONFI,
+  },
+  capag: {
+    id: 'capag',
+    nome: 'Nota do Tesouro',
+    valor: 'B+',
+    diz: 'é a nota de BH para pegar empréstimo com garantia da União',
+    compara: 'Nota A em dívida; B em poupança e em caixa. Salvador e Porto Alegre têm A+.',
+    quando: 'setembro de 2026',
+    fonte: 'Tesouro Nacional',
+    url: 'https://www.tesourotransparente.gov.br/ckan/dataset/capag-municipios',
+  },
+  atraso: {
+    id: 'atraso',
+    nome: 'Contas em atraso',
+    valor: '61,3%',
+    diz: 'das famílias de BH têm alguma conta atrasada',
+    compara: '27,3% dizem que não vão conseguir pagar. As dívidas levam 34% do orçamento.',
+    quando: 'novembro de 2026',
+    fonte: 'Fecomércio MG',
+    url: 'https://fecomerciomg.org.br/noticias/comprometimento-de-renda-revela-pressao-das-dividas-sobre-o-orcamento-familiar/',
+  },
+  cesta: {
+    id: 'cesta',
+    nome: 'Cesta básica',
+    valor: 'R$ 898',
+    diz: 'custa a cesta básica em BH: 60% do salário mínimo líquido',
+    compara: 'Alta de 26% em 12 meses. São 122 horas de trabalho por mês.',
+    quando: 'novembro de 2026',
+    fonte: 'Dieese',
+    url: 'https://www.coreconpr.gov.br/wp-content/uploads/2026/12/nacional.pdf',
+  },
+  ranking: {
+    id: 'ranking',
+    nome: 'Ranking de gestão',
+    valor: '14ª',
+    diz: 'é a posição de BH entre as cidades do país. Na área social, 151ª',
+    compara: 'Era 33ª em 2025.',
+    quando: '2026',
+    fonte: 'CLP',
+    url: 'https://clp.org.br/wp-content/uploads/2026/08/MUNICIPIOS-Relatorio-Tecnico-do-Ranking-de-Competitividade-dos-Municipios.pdf',
+  },
+  // Redes humanas
+  leitura: {
+    id: 'leitura',
+    nome: 'Crianças que leem',
+    valor: '68,6%',
+    diz: 'das crianças da rede municipal leem bem ao fim do 2º ano. Quase 1 em cada 3, não',
+    compara: 'Passou da meta. Em Minas, 74%.',
+    quando: '2025',
+    fonte: 'MEC, pela Prefeitura de BH',
+    url: 'https://prefeitura.pbh.gov.br/noticias/belo-horizonte-recebe-premio-do-mec-por-desempenho-em-alfabetizacao',
+    regua: { valor: 68.58, ate: 100, bom: 'mais', marcas: [{ rotulo: 'meta', valor: 61.33 }] },
+  },
+  ideb: {
+    id: 'ideb',
+    nome: 'Nota das escolas',
+    valor: '6,2 e 5,2',
+    diz: 'são as notas da rede municipal até o 5º ano e do 6º ao 9º',
+    compara: 'Escolas públicas do Brasil: 6,1 e 5,0. O buraco está nos anos finais.',
+    quando: '2025',
+    fonte: 'Inep',
+    url: 'https://moonbh.com.br/bh-news/2026/08/06/educacao-publica-bh-top-10-capitais-ideb-2025/',
+  },
+  telas: {
+    id: 'telas',
+    nome: 'Tempo de tela',
+    valor: '28,0%',
+    diz: 'dos adultos de BH passam 3 horas ou mais do tempo livre no celular, no computador ou no tablet',
+    compara: 'Nas capitais somadas, a fatia subiu de 19,2% em 2016 para 26,3% em 2024.',
+    quando: '2023',
+    fonte: 'Vigitel, do Ministério da Saúde',
+    url: 'https://www.prefeitura.sp.gov.br/cidade/secretarias/upload/saude/vigitel-brasil-2023-vigilancia-de-fatores-de-risco-e-protecao-para-doencas-cronicas-por-inquerito-telefonico%20(1).pdf',
+    barras: [
+      { rotulo: 'Macapá, a mais alta', valor: 32.8 },
+      { rotulo: 'BH', valor: 28.0, bh: true },
+      { rotulo: 'Curitiba, a mais baixa', valor: 20.4 },
+    ],
+    unidade: '%',
+    cuidado: 'Pesquisa por telefone, com margem de 4,6 pontos para BH. Tempo de tela não é o mesmo que atenção perdida.',
+  },
+  bebes: {
+    id: 'bebes',
+    nome: 'Mortes de bebês',
+    valor: '10,7',
+    diz: 'bebês morrem antes de 1 ano a cada mil que nascem em BH',
+    compara: 'Dentro de BH, vai de 2,0 a 20,6, conforme o território.',
+    quando: '2024',
+    fonte: 'Saúde de BH',
+    url: SAUDE_BH,
+    barras: [
+      { rotulo: 'BH', valor: 10.7, bh: true },
+      { rotulo: 'Curitiba', valor: 7.8 },
+      { rotulo: 'Florianópolis', valor: 6.9 },
+    ],
+    unidade: 'x',
+  },
+  cedo: {
+    id: 'cedo',
+    nome: 'Mortes antes da hora',
+    valor: '209',
+    diz: 'por 100 mil pessoas de 30 a 69 anos morrem de coração, câncer, diabetes ou pulmão',
+    compara: 'Queda de 9,4% desde 2015.',
+    quando: '2024',
+    fonte: 'Saúde de BH',
+    url: SAUDE_BH,
+  },
+  espera: {
+    id: 'espera',
+    nome: 'Espera por especialista',
+    valor: '59,9%',
+    diz: 'das consultas e exames especializados são marcados em até 60 dias',
+    quando: 'fim de 2025',
+    fonte: 'Saúde de BH',
+    url: SAUDE_BH,
+    barras: [
+      { rotulo: '2023', valor: 58.1, bh: true },
+      { rotulo: '2024', valor: 44.1, bh: true },
+      { rotulo: '2025', valor: 59.9, bh: true },
+    ],
+    unidade: '%',
+  },
+  idosos: {
+    id: 'idosos',
+    nome: '60 anos ou mais',
+    valor: '20,0%',
+    diz: 'dos moradores de BH têm 60 anos ou mais: 462 mil pessoas',
+    compara: 'É a 4ª capital mais idosa.',
+    quando: 'Censo 2022',
+    fonte: 'IBGE',
+    url: SIDRA(9514),
+    barras: [
+      { rotulo: 'BH', valor: 20.0, bh: true },
+      { rotulo: 'Brasil', valor: 15.8 },
+    ],
+    unidade: '%',
+  },
+  sozinho: {
+    id: 'sozinho',
+    nome: 'Casas com uma pessoa só',
+    valor: '23,0%',
+    diz: 'das casas de BH têm um morador só. Em 4 de cada 10, ele tem 60 anos ou mais',
+    compara: 'Morar só não é estar só, mas é onde a solidão costuma morar.',
+    quando: 'Censo 2022',
+    fonte: 'IBGE',
+    url: SIDRA(9879),
+    barras: [
+      { rotulo: 'Porto Alegre', valor: 29.0 },
+      { rotulo: 'BH', valor: 23.0, bh: true },
+      { rotulo: 'Brasil', valor: 18.9 },
+    ],
+    unidade: '%',
+  },
+  abstencao: {
+    id: 'abstencao',
+    nome: 'Quem não votou',
+    valor: '23,6%',
+    diz: 'dos eleitores obrigados a votar faltaram no 1º turno para prefeito, em 2024',
+    compara: 'A conta oficial, 29,5%, mistura quem não precisa votar e cadastro velho. Quem mais falta tem de 25 a 34 anos:',
+    quando: '2024',
+    fonte: 'TSE, cálculo do Democa',
+    url: 'https://dadosabertos.tse.jus.br/dataset/comparecimento-e-abstencao-2024',
+    barras: [
+      { rotulo: '18 anos', valor: 14.5, bh: true },
+      { rotulo: '25 a 29', valor: 31.7, bh: true },
+      { rotulo: '45 a 49', valor: 21.5, bh: true },
+      { rotulo: '60 a 64', valor: 16.0, bh: true },
+    ],
+    unidade: '%',
+    cuidado: 'BH tem 9.031 eleitores com 100 anos ou mais; o Censo achou 652 moradores dessa idade. Quem morreu ou se mudou continua contando como ausente.',
+  },
+  solidao: {
+    id: 'solidao',
+    nome: 'Quem se sente só',
+    valor: '36,5%',
+    diz: 'dos brasileiros se sentiram sozinhos ao menos uma vez em duas semanas',
+    compara: 'Outra pesquisa, com outra pergunta, chegou a 41,1%. Não há número de BH.',
+    quando: '2026',
+    fonte: 'Instituto Cactus e AtlasIntel',
+    url: 'https://institutocactus.org.br/5a-edicao-do-panorama-da-saude-mental-traz-dados-ineditos-sobre-solidao-e-inteligencia-artificial/',
+  },
+  cultura: {
+    id: 'cultura',
+    nome: 'Cultura perto de casa',
+    valor: '13%',
+    diz: 'dos moradores foram a algum evento cultural no próprio bairro',
+    compara: '53% vão a atividades longe de onde moram.',
+    quando: '2024',
+    fonte: 'Cultura nas Capitais',
+    url: 'https://diariodocomercio.com.br/variedades/confira-atividades-culturais-mais-populares-belo-horizonte/',
+  },
+};
+
+// A montagem ---------------------------------------------------------------------------------
+
+type Peca = string | (() => Indicador | null);
+const montar = (pecas: Peca[]) =>
+  pecas.map((p) => (typeof p === 'string' ? fixos[p] : p())).filter((i): i is Indicador => !!i);
+
+const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]> }> = {
+  direito_a_cidade: {
+    principal: 'uma-hora',
+    subtemas: {
+      moradia: ['aluguel', 'mora-de-aluguel', 'favelas', 'rua'],
+      mobilidade: ['alcance', 'onibus'],
+      seguranca: ['assassinatos', 'roubos', 'mulher'],
+    },
+  },
+  saneamento_clima: {
+    principal: 'esgoto',
+    subtemas: {
+      saneamento: ['esgoto-bacia', 'agua-perdida', 'reciclagem'],
+      clima: ['agua-guardada', 'risco', 'arvores', 'calor'],
+    },
+  },
+  ia_trabalho: {
+    principal: desemprego,
+    subtemas: {
+      ia_disrupcao: ['jovens', 'empresas-ia', 'exposto-ia'],
+      emprego_renda: ['vagas', 'renda'],
+      empresas_investimentos: ['empresas-abertas', 'abrir-empresa', 'pib'],
+    },
+  },
+  orcamento_gestao: {
+    principal: divida,
+    subtemas: {
+      financas_publicas: ['resultado', folha, dividaNaReceita, 'capag'],
+      financas_privadas: [inflacao, 'cesta', 'atraso'],
+      maquina_publica: [obra, 'ranking'],
+      conjuntura: [juros, dolar],
+    },
+  },
+  redes_humanas: {
+    principal: 'telas',
+    subtemas: {
+      aprendizado_atencao: ['leitura', 'ideb'],
+      vida_longa: ['bebes', 'cedo', 'espera', 'idosos'],
+      convivencia: ['abstencao', 'sozinho', 'solidao'],
+      ocupar_cidade: ['cultura'],
+    },
+  },
+};
+
+export const painel: PainelDoEpico[] = epicos.flatMap((e) => {
+  const d = desenho[e.id];
+  const principal = d && montar([d.principal])[0];
+  if (!principal) return [];
+  return [
+    {
+      epico: e.id,
+      nome: e.nome,
+      pergunta: e.pergunta,
+      principal,
+      subtemas: e.subtemas
+        .map((s) => ({ id: s.id, nome: s.nome, indicadores: montar(d.subtemas[s.id] ?? []) }))
+        .filter((s) => s.indicadores.length > 0),
+    },
+  ];
+});
+
+/** Como escrever o valor de uma barra; as do mesmo gráfico vêm com as mesmas casas. */
+export function escreverBarra(v: number, unidade: Indicador['unidade'], casas = v % 1 ? 1 : 0) {
+  if (unidade === '%') return `${br(v, casas)}%`;
+  if (unidade === 'R$') return reais(v);
+  return br(v, casas);
+}

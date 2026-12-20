@@ -1,16 +1,20 @@
 ---
 // A faixa de Economia, espaço e vida em gavetas, como a de Política (docs/backlog.md):
 //   Números (dados) → Notícias, abertas, por épico → Cidades que resolvem (repertório).
+// Em BH, os números são o painel dos épicos; em Minas e no Brasil, juros, inflação e desemprego.
 import Casos from './Casos.astro';
 import Gaveta from './Gaveta.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
+import IconeEpico from './IconeEpico.astro';
 import Numeros from './Numeros.astro';
+import Painel from './Painel.astro';
 import { casos, nomeDoEpico, radar } from '../lib/dados';
 import { nome, tipos } from '../lib/numeros';
+import { painel } from '../lib/painel';
 
 const lugares = ['bh', 'mg', 'br'] as const;
 const numeros = radar.numeros ?? [];
-const comNumeros = lugares.filter((l) => numeros.some((n) => n.lugar === l));
+const comNumeros = (['mg', 'br'] as const).filter((l) => numeros.some((n) => n.lugar === l));
 const lugar = { bh: 'Na Grande BH', mg: 'Em Minas', br: 'No Brasil' };
 
 /** "Na Grande BH, a inflação está acima da do Brasil e o desemprego, abaixo." */
@@ -29,32 +33,47 @@ const exemplo = casos[0];
 ---
 
 <div class="gavetas" data-gavetas>
-  {
-    comNumeros.length > 0 && (
-      <Gaveta id="economia-numeros" tipo="Dados" onde={comNumeros.join(' ')}>
-        <Fragment slot="titulo">Números</Fragment>
-        <Fragment slot="pista">
-          {comNumeros.map((onde) => (
-            <span class="pista-lugar" data-onde={onde} hidden={onde !== 'bh'}>
-              {frase(onde) && <span class="pista-frase">{frase(onde)}</span>}
-              <span class="numerinhos">
-                {numeros
-                  .filter((n) => n.lugar === onde)
-                  .map((n) => (
-                    <span>
-                      <small>{nome(n)}</small>
-                      <b>{tipos[n.indicador].escrever(n.valor)}</b>
-                      {n.brasil !== null && <small>Brasil: {tipos[n.indicador].escrever(n.brasil)}</small>}
-                    </span>
-                  ))}
+  <Gaveta id="economia-numeros" tipo="Dados" onde={['bh', ...comNumeros].join(' ')}>
+    <Fragment slot="titulo">Números</Fragment>
+    <Fragment slot="pista">
+      <span class="pista-lugar" data-onde="bh">
+        <span class="pista-frase">Um número por épico, para saber como BH vai. Abra para ver cada um por subtema.</span>
+        <span class="cinco-principais so-fechada">
+          {
+            painel.map((p) => (
+              <span class="principal" data-painel-ir={p.epico} style={`--cor: var(--epico-${p.epico})`}>
+                <small>
+                  <IconeEpico epico={p.epico} /> {p.nome}
+                </small>
+                <b>{p.principal.valor}</b>
+                <small class="principal-diz">{p.principal.nome}</small>
               </span>
+            ))
+          }
+        </span>
+      </span>
+      {
+        comNumeros.map((onde) => (
+          <span class="pista-lugar" data-onde={onde} hidden>
+            {frase(onde) && <span class="pista-frase">{frase(onde)}</span>}
+            <span class="numerinhos">
+              {numeros
+                .filter((n) => n.lugar === onde)
+                .map((n) => (
+                  <span>
+                    <small>{nome(n)}</small>
+                    <b>{tipos[n.indicador].escrever(n.valor)}</b>
+                    {n.brasil !== null && <small>Brasil: {tipos[n.indicador].escrever(n.brasil)}</small>}
+                  </span>
+                ))}
             </span>
-          ))}
-        </Fragment>
-        <Numeros />
-      </Gaveta>
-    )
-  }
+          </span>
+        ))
+      }
+    </Fragment>
+    <Painel />
+    <Numeros />
+  </Gaveta>
 
   <GavetaDeNoticias eixo="economia" id="economia-noticias" meio="epicos" />
 

@@ -1970,6 +1970,301 @@ i.rotina {
   color: var(--fraca);
 }
 
+/* Painel dos épicos (docs/epicos/indicadores.md) ------------------------------------------ */
+/* Fechado: o principal de cada épico, lado a lado. */
+/* Os cinco pedem a largura toda: a pista desce para baixo do nome, como em tela estreita. */
+@media (min-width: 900px) {
+  [data-gaveta='economia-numeros'] .pista {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+.cinco-principais {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+  gap: 10px;
+}
+.principal {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  border-top: 3px solid var(--cor);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--cor) 7%, var(--papel));
+  cursor: pointer;
+}
+.principal:hover {
+  background: color-mix(in oklab, var(--cor) 14%, var(--papel));
+}
+.principal small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fraca);
+  font-size: 13px;
+  line-height: 1.25;
+}
+.principal small .icone-epico {
+  width: 16px;
+  height: 16px;
+  color: var(--cor);
+}
+.principal b {
+  font: 600 clamp(24px, 6.5vw, 30px)/1.1 var(--titulos);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+.principal .principal-diz {
+  color: var(--tinta);
+}
+
+/* Aberto: abas por épico. */
+.painel {
+  display: grid;
+  gap: 18px;
+}
+.painel-abas {
+  display: flex;
+  gap: 0 4px;
+  border-bottom: 1px solid var(--linha);
+  /* No celular, uma fita que corre de lado; com espaço, as abas quebram a linha. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+@media (min-width: 700px) {
+  .painel-abas {
+    flex-wrap: wrap;
+  }
+}
+.painel-abas button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--fraca);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.painel-abas button .icone-epico {
+  width: 18px;
+  height: 18px;
+  color: var(--cor);
+}
+.painel-abas button:hover {
+  color: var(--tinta);
+}
+.painel-abas button[aria-selected='true'] {
+  border-bottom-color: var(--cor);
+  color: var(--tinta);
+}
+.painel-epico {
+  display: grid;
+  gap: 18px;
+}
+.painel-pergunta {
+  margin: 0;
+  max-width: 70ch;
+  color: var(--fraca);
+  font-size: 15px;
+  font-style: italic;
+}
+.painel-subtemas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.painel-subtema {
+  display: grid;
+  gap: 10px;
+}
+.painel-subtema h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 600 16px/1.2 var(--titulos);
+}
+.painel-subtema h4 .icone-epico {
+  width: 20px;
+  height: 20px;
+  color: var(--cor);
+}
+.painel-rodape {
+  margin: 0;
+  color: var(--fraca);
+  font-size: 13.5px;
+}
+
+/* Um número. */
+.indicador {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--papel);
+  box-shadow: 0 1px 0 var(--linha);
+}
+.indicador h5 {
+  margin: 0;
+  color: var(--fraca);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.indicador p {
+  margin: 0;
+}
+.indicador-valor b {
+  display: block;
+  font: 600 30px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+.indicador-valor span {
+  display: block;
+  margin-top: 2px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.indicador.grande {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 18px 20px;
+  border-left: 4px solid var(--cor);
+}
+.indicador.grande .indicador-valor b {
+  font-size: clamp(40px, 6vw, 56px);
+  color: var(--cor);
+}
+.indicador.grande .indicador-valor span {
+  font-size: 18px;
+}
+@media (min-width: 760px) {
+  .indicador.grande {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .indicador.grande > :not(.indicador-barras, .indicador-regua) {
+    grid-column: 1;
+  }
+  .indicador.grande > :is(.indicador-barras, .indicador-regua) {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: center;
+  }
+}
+.indicador-compara {
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.indicador-cuidado {
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in oklab, var(--tinta) 35%, transparent);
+  color: var(--fraca);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.indicador-fonte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--fraca);
+  font-size: 13px;
+}
+.indicador-fonte a {
+  color: inherit;
+}
+.vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tinta);
+  font-size: 12px;
+  font-weight: 600;
+}
+.vivo::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: light-dark(#1d8a3a, #5fd07a);
+}
+
+/* Barras de comparação: as de BH na cor do épico, as outras em cinza. */
+.indicador-barras {
+  display: grid;
+  gap: 5px;
+}
+.indicador-barra {
+  display: grid;
+  grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.indicador-barra span {
+  color: var(--fraca);
+  line-height: 1.2;
+}
+.indicador-barra i {
+  height: 10px;
+  width: var(--v);
+  min-width: 2px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--tinta) 28%, transparent);
+}
+.indicador-barra.bh i {
+  background: var(--cor);
+}
+.indicador-barra.bh span {
+  color: var(--tinta);
+}
+.indicador-barra b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Régua: o valor, de 0 até o fim da escala, com meta ou limite marcados. */
+.indicador-regua {
+  position: relative;
+  height: 14px;
+  margin: 4px 0 26px;
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--tinta) 12%, transparent);
+}
+.indicador-regua i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  border-radius: 7px;
+  background: var(--cor);
+}
+.indicador-regua span {
+  position: absolute;
+  top: -4px;
+  left: var(--m);
+  height: 22px;
+  border-left: 2px solid var(--tinta);
+  padding: 22px 0 0 0;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--fraca);
+  translate: -1px 0;
+}
+.indicador-regua span:last-child:not(:first-of-type) {
+  translate: calc(-100% + 1px) 0;
+  border-left: 0;
+  border-right: 2px solid var(--tinta);
+}
+
 /* Contas públicas ------------------------------------------------------- */
 .contas > .ano + .duas,
 .contas > .duas + .duas {
