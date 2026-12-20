@@ -14,7 +14,7 @@ Ordem do dono em 20/12/2026.
 
 **Agora**
 
-1. 🟡 **Pesquisa de indicadores por épico**, em conversa separada. Volta como `docs/epicos/indicadores.md`. Ver [Épicos](#2-épicos)
+1. 🟡 **Avaliar os indicadores por épico** (dono): a [pesquisa](epicos/indicadores.md) está pronta, com 9 decisões no fim. Ver [Épicos](#2-épicos)
 2. 🟡 **Letra e celular**: o dono vai mandar um print. Ver [Estrutura, capa e celular](#8-estrutura-capa-e-celular)
 3. 🟡 **Placar da transparência**. Ver [Política](#4-política)
 4. 🔴 **Ler a lei e trazer um resumo**. Ver [Política](#4-política)
@@ -60,7 +60,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 
 **Visão por épicos**
 
-- [ ] 🟡 **Indicadores-chave por subtema** (também F21), **em andamento** desde 20/12/2026 em conversa separada: uma pesquisa profunda encomendada ao Claude para dizer quais números importam em cada subtema, com fonte e frequência. Vem primeiro, porque alimenta a faixa-mãe e os infográficos
+- [ ] 🟡 **Indicadores-chave por subtema** (também F21): pesquisa dos 5 épicos pronta em 20/12/2026, em [indicadores](epicos/indicadores.md). Falta o dono avaliar e escolher o que fica. Vem primeiro, porque alimenta a faixa-mãe e os infográficos
 - [ ] 🔴 **Desenho novo**: o mesmo das faixas dos eixos, só que deitado. Duas partes:
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
