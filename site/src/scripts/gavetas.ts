@@ -2,7 +2,7 @@
 // Sem filtro, os cartões do meio (assuntos ou épicos); com filtro, a lista inteira, que é a que
 // os filtros mexem.
 import { pegar, todos } from './dom';
-import { aoFiltrar, assuntoEscolhido, escolherAssunto } from './filtros';
+import { aoFiltrar, assuntoEscolhido, escolherAssunto, escolherEpico, recomecar } from './filtros';
 
 const CHAVE = 'gavetas';
 const gavetas = todos<HTMLDetailsElement>('[data-gaveta]');
@@ -63,7 +63,9 @@ for (const todas of todos<HTMLDetailsElement>('[data-todas]')) {
   /** Mostra a lista inteira, já filtrada, logo abaixo. */
   const irParaALista = () => {
     gaveta.open = true;
-    todas.scrollIntoView({ behavior: 'smooth' });
+    // Escolher um épico faz a barra fixa crescer, e a altura nova (--barra) só sai no fim do quadro:
+    // rola no seguinte, para a lista parar abaixo dela.
+    requestAnimationFrame(() => requestAnimationFrame(() => todas.scrollIntoView({ behavior: 'smooth' })));
   };
 
   // "Ver as 11 na lista", num assunto: o mesmo filtro do Em alta.
@@ -77,12 +79,12 @@ for (const todas of todos<HTMLDetailsElement>('[data-todas]')) {
       irParaALista();
     });
   }
-  // Num épico: o botão dele no chapéu, que filtra as três faixas.
+  // Num épico: o mesmo que o botão dele no chapéu, que filtra as três faixas. Mas sem a animação:
+  // ela filtra depois, e a rolagem iria para onde a lista estava antes de os cartões sumirem.
   for (const botao of todos('[data-ver-epico]', gaveta)) {
     botao.addEventListener('click', () => {
-      document
-        .querySelector<HTMLElement>(`[data-chapeu] [data-epico-botao="${botao.dataset.verEpico}"]`)
-        ?.click();
+      escolherEpico(botao.dataset.verEpico!);
+      recomecar({ animar: false });
       irParaALista();
     });
   }
