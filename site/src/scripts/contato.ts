@@ -54,7 +54,7 @@ form.addEventListener('submit', async (e) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        _subject: 'Sugestão para o Radar Cívico',
+        _subject: 'Sugestão para a Democa',
         _template: 'table',
         ...(email && { _replyto: email }),
         Eixo: dados.getAll('eixo').join(', ') || '(nenhum)',

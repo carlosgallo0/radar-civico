@@ -34,6 +34,7 @@
   --fraca: light-dark(#4d5d7c, #a9b8d8);
   --linha: light-dark(#d5deee, #26365c);
   --azul: #164a9f;
+  --noite: #0b1630; /* a faixa do topo, onde as cores da oca aparecem inteiras */
   --tom: light-dark(#174ea6, #9dc0ff);
   --sobre-tom: light-dark(#fff, #0b1d40);
   --titulos: Jost, 'Century Gothic', sans-serif;
@@ -127,24 +128,23 @@ a {
   align-items: center;
   justify-content: flex-end;
   padding-inline: max(3vw, 16px);
-  background: var(--azul);
+  background: var(--noite);
   color: #fff;
 }
 .marca {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-right: auto;
-  font: 600 24px/1 var(--titulos);
+  font: 600 28px/1 var(--titulos);
+  letter-spacing: -0.01em;
   text-decoration: none;
-  opacity: 0;
-  translate: 0 8px;
-  transition:
-    opacity 0.25s,
-    translate 0.25s;
-  pointer-events: none;
 }
-.rolou .marca {
-  opacity: 1;
-  translate: 0 0;
-  pointer-events: auto;
+.oca {
+  flex: none;
+  width: 50px;
+  height: 26px;
 }
 .topo nav {
   display: flex;
@@ -253,8 +253,10 @@ a {
   height: clamp(340px, 56vh, 560px);
   overflow: hidden;
   color: #fff;
+  /* Sai do azul-noite da faixa do topo e clareia depressa. */
   background: linear-gradient(
-    #164a9f,
+    var(--noite),
+    light-dark(#164a9f, #122a58) 16%,
     light-dark(#3f7fd6, #17376f) 42%,
     light-dark(#9cc0ef, #54407e) 70%,
     light-dark(#f8ced4, #c0617f) 92%
@@ -493,21 +495,16 @@ a {
   pointer-events: auto;
 }
 h1 {
-  font-size: clamp(52px, 9vw, 128px);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 .capa-texto p {
   margin: 6px 0 0;
   font-size: 18px;
   line-height: 1.3;
 }
-.capa-texto .subtitulo {
-  margin-top: 10px;
-  font: 500 clamp(22px, 2.6vw, 34px) / 1.15 var(--titulos);
-  text-wrap: balance;
-}
-/* A frase da vez: muda a cada 12 horas. Discreta, embaixo do subtítulo. */
+/* A frase da vez: muda a cada 12 horas. Discreta, embaixo do slogan. */
 .capa-texto .citacao {
   max-width: 32em;
   margin-top: 8px;
@@ -2881,23 +2878,24 @@ i.rotina {
   }
   .topo {
     position: static;
-    justify-content: center;
-    padding-inline: 4px;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 6px 16px 0;
   }
+  /* A marca e os botões em cima; os eixos na linha de baixo. */
   .topo nav {
-    flex: 0 1 auto;
+    order: 1;
+    flex: 0 0 100%;
+    justify-content: space-between;
+    height: 44px;
   }
   .icone {
-    width: 36px;
-    margin-inline: 0;
+    height: 44px;
   }
   /* Quem encolhe é "Economia, espaço e vida", que quebra a linha; os outros não cortam o nome. */
   .topo .menu,
   .topo .menu > a {
     min-width: min-content;
-  }
-  .marca {
-    display: none;
   }
   .menu > a {
     padding-inline: 8px;
