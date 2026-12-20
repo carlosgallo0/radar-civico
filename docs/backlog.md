@@ -15,18 +15,17 @@ Ordem do dono em 20/12/2026.
 **Agora**
 
 1. 🟡 **Pesquisa de indicadores por épico**, em conversa separada. Volta como `docs/epicos/indicadores.md`. Ver [Épicos](#2-épicos)
-2. 🟢 **Abrir o repositório**, para o GitHub Actions ficar sem limite de minutos. Falta resolver o e-mail pessoal no histórico. Ver [Operação](#1-operação)
-3. 🟡 **Letra e celular**: o dono vai mandar um print. Ver [Estrutura, capa e celular](#8-estrutura-capa-e-celular)
-4. 🟡 **Placar da transparência**. Ver [Política](#4-política)
-5. 🔴 **Ler a lei e trazer um resumo**. Ver [Política](#4-política)
+2. 🟡 **Letra e celular**: o dono vai mandar um print. Ver [Estrutura, capa e celular](#8-estrutura-capa-e-celular)
+3. 🟡 **Placar da transparência**. Ver [Política](#4-política)
+4. 🔴 **Ler a lei e trazer um resumo**. Ver [Política](#4-política)
 
 **Prioridade, mas não agora**
 
-6. 🟡 **Contas que respondem perguntas**, a começar por "A cidade está saudável?". Ver [Contas públicas](#5-contas-públicas)
-7. 🟡 **Comissões da Câmara de BH**. Ver [Política](#4-política)
-8. 🔴 **Mapa de BH**, uma peça só para quatro pedidos. Ver [Mapa de BH](#3-mapa-de-bh)
-9. 🔴 **Visão por épicos, desenho novo**, depois da pesquisa. Ver [Épicos](#2-épicos)
-10. 🔴 **Menu do item** (estrela, reclassificar, apelidar), que pede login. Ver [Curadoria](#9-curadoria)
+5. 🟡 **Contas que respondem perguntas**, a começar por "A cidade está saudável?". Ver [Contas públicas](#5-contas-públicas)
+6. 🟡 **Comissões da Câmara de BH**. Ver [Política](#4-política)
+7. 🔴 **Mapa de BH**, uma peça só para quatro pedidos. Ver [Mapa de BH](#3-mapa-de-bh)
+8. 🔴 **Visão por épicos, desenho novo**, depois da pesquisa. Ver [Épicos](#2-épicos)
+9. 🔴 **Menu do item** (estrela, reclassificar, apelidar), que pede login. Ver [Curadoria](#9-curadoria)
 
 ## Esperando o dono
 
@@ -34,7 +33,6 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 
 | O que falta | O que destrava |
 |---|---|
-| **E-mail pessoal nos commits**: o dono não quer expô-lo, e ele está em metade do histórico e nos PRs. Criar um repositório público novo, com o histórico limpo, e guardar este como arquivo privado? | Abrir o repositório |
 | **PNCP**: entra no lugar dos extratos de contrato do Diário Oficial, ou só no "Quem recebe"? | Licitações e contratos |
 | **Espectro** das fontes: as 90 do catálogo estão em branco | Barra de equilíbrio |
 | **Chave da Anthropic** e ok para o custo (de 2 a 4 dólares por mês) | A2, A3, C11 e a seção [Entender melhor](#10-entender-melhor) |
@@ -48,8 +46,7 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 
 ## 1. Operação
 
-- [ ] 🟡 **Abrir o repositório** (pedido em 20/12/2026): em repositório público, o GitHub Actions comum é gratuito e não gasta a cota. Conferido em 20/12: nenhuma senha no histórico, nas issues, nos PRs nem na última execução de cada rotina com segredo. Os backups podem ficar públicos, por decisão do dono: são notícias e dados públicos. O que segura é o e-mail pessoal dele, em 171 commits da `main` e nos 110 PRs. Reescrever o histórico não basta, porque o GitHub guarda os commits dos PRs. O caminho limpo é um repositório novo com o histórico reescrito; os segredos precisam ser cadastrados de novo. Desde 20/12, os commits feitos neste computador usam o e-mail anônimo do GitHub
-- [ ] 🟢 **Minutos do GitHub Actions**: o plano gratuito dá 2.000 por mês. Somando a duração das execuções de 10 a 20/12/2026, foram cerca de 1.900 (Coleta 970, Site 500, CI 260, Diário 200). É estimativa: o painel de cobrança do dono é que confirma. Se a cota acabar, a coleta para até virar o mês. Deixa de importar quando o repositório for público; até lá, as 4 + 2 coletas (desde 20/12) já aliviam
+- [ ] Mais adiante: o dono pretende fechar o repositório de novo. Antes disso, deixar a Coleta, o Site e o CI mais leves (abaixo), porque volta o limite de 2.000 minutos por mês
 - [ ] 🟡 **Coleta mais rápida**: entre 5 e 30 minutos por rodada. Ver quais fontes tomam o tempo (esperas do robots.txt, páginas lidas uma a uma, quedas por tempo esgotado) e o que pode correr em paralelo
 - [ ] 🟡 **Site mais rápido**: cache de dependências e das fotos, e não montar quando o radar.json não mudou
 - [ ] 🟢 **CI mais rápido**: juntar jobs, usar cache do uv e pular quando só mudou documentação
