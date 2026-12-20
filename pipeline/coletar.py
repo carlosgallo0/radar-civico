@@ -127,10 +127,10 @@ def apagar_vencidas(catalogo: list[fontes.Fonte]) -> None:
     try:
         with banco.conectar() as conn:
             for fonte in catalogo:
-                if fonte.prazo_horas:
-                    banco.apagar_vencidas(conn, fonte.id, fonte.prazo_horas)
+                if fonte.prazo_dias:
+                    banco.apagar_vencidas(conn, fonte.id, fonte.prazo_dias)
     except psycopg.Error:
-        traceback.print_exc()  # a próxima coleta tenta de novo; o site já não mostra o vencido
+        traceback.print_exc()  # a próxima coleta tenta de novo
 
 
 def relatorio(resultados: list[dict]) -> str:

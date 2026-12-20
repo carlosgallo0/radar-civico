@@ -25,8 +25,8 @@ JANELAS = {"24h": (24, 12), "7d": (168, 7), "60d": (1440, 10)}
 LUGARES = ("bh", "mg", "br", "mundo")
 EIXOS = ("politica", "economia", "cultura")
 FORA = {"ocorrencias", "famosos"}
-# Os termos destas não permitem mineração de dados: não entram em contagem, em comparação de
-# títulos nem em marcação de épicos (docs/decisoes/0017-new-york-times.md).
+# Os termos destas não permitem mineração de dados: não entram na contagem nem na comparação de
+# títulos. Chegam aos assuntos por pipeline/etiquetas.py (docs/decisoes/0017-new-york-times.md).
 FONTES_FORA = {"nytimes"}
 QUANTOS = 24
 MINIMO = 2

@@ -67,7 +67,7 @@ class Fonte(BaseModel):
     pode_vir_vazio: bool = False
 
     # A fonte não deixa arquivar: depois disso, a notícia sai do banco, e o backup não a leva.
-    prazo_horas: int | None = None
+    prazo_dias: int | None = None
 
 
 def carregar(caminho: Path = CATALOGO) -> list[Fonte]:

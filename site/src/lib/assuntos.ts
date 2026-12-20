@@ -1,6 +1,6 @@
 // Os assuntos da semana de cada eixo: o nível do meio entre a gaveta de notícias e a manchete.
 // Vêm do Em alta de 7 dias (pipeline/em_alta.py); nada aqui usa IA.
-import { daSemana, eixos, radar, recolhidos, type Eixo, type Instancia, type Noticia } from './dados';
+import { daSemana, eixos, radar, recolhidos, type AssuntoDaFaixa, type Eixo, type Instancia, type Noticia } from './dados';
 
 export interface AssuntoDaSemana {
   termo: string;
@@ -22,23 +22,28 @@ export function assuntosDaSemana(eixo: Eixo, onde: Instancia, quantos = 5): Assu
   const semana = radar.em_alta?.['7d']?.[onde];
   const daqui = new Set(daSemanaNo(eixo, onde));
   // Contados só nas notícias da faixa, quando o radar.json já os traz; senão, os da lista geral.
-  const termos = semana?.eixos?.[eixo] ?? (semana?.termos ?? []).filter((t) => (t.eixos[posicao] ?? 0) >= 2);
+  const termos: AssuntoDaFaixa[] = semana?.eixos?.[eixo] ?? (semana?.termos ?? []).filter((t) => (t.eixos[posicao] ?? 0) >= 2);
+  const daquiNas = (posicoes: number[]) =>
+    posicoes
+      .map((i) => radar.noticias[i])
+      .filter((n) => daqui.has(n))
+      .sort((a, b) => b.data.localeCompare(a.data));
   const candidatos = termos
-    .map((t) => ({
-      termo: t.termo,
-      posicoes: t.noticias,
-      noticias: t.noticias
-        .map((i) => radar.noticias[i])
-        .filter((n) => daqui.has(n))
-        .sort((a, b) => b.data.localeCompare(a.data)),
-    }))
+    .map((t) => ({ termo: t.termo, posicoes: t.noticias, noticias: daquiNas(t.noticias) }))
     .filter((c) => c.noticias.length >= 2)
     .sort((a, b) => Number(forte(b.termo)) - Number(forte(a.termo)) || b.noticias.length - a.noticias.length);
 
   // Primeiro, os que têm ao menos três notícias; se não completar a fileira, entram os de duas.
   const comTres = escolher(candidatos.filter((c) => c.noticias.length >= 3), quantos);
-  if (comTres.length >= quantos) return comTres;
-  return escolher([...comTres, ...candidatos.filter((c) => !comTres.includes(c))], quantos);
+  const escolhidos =
+    comTres.length >= quantos
+      ? comTres
+      : escolher([...comTres, ...candidatos.filter((c) => !comTres.includes(c))], quantos);
+  // Os assuntos já estão escolhidos: agora entram neles as notícias do New York Times.
+  return escolhidos.map((c) => {
+    const posicoes = [...c.posicoes, ...(termos.find((t) => t.termo === c.termo)?.do_times ?? [])];
+    return { ...c, posicoes, noticias: daquiNas(posicoes) };
+  });
 }
 
 /** "China" e "Chinese": o mesmo assunto com outra terminação. "Bolsa" e "Bolsonaro", não. */

@@ -28,8 +28,8 @@ from pipeline import (
     emendas,
     emendas_mg,
     epicos,
+    etiquetas,
     gasto,
-    principais,
     repetidas,
 )
 
@@ -79,8 +79,8 @@ def preparar_noticia(
         "eixo": eixo,
         "tema": tema,
         "idioma": classificar.idioma(n),
-        "epicos": []
-        if n["source_id"] in em_alta.FONTES_FORA
+        "epicos": etiquetas.marcar_epicos(n.get("etiquetas") or [], tema)
+        if n["source_id"] == etiquetas.FONTE
         else epicos.da_noticia(n["titulo"], n["linha_fina"], tema),
         **cultura.foto({} if tema in SEM_FOTO else (fotos or {}).get(n["url"], {})),
     }
@@ -218,15 +218,16 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
             order by i.publicado_em desc
             """
         ).fetchall()
-        # Esteve na capa em alguma leitura: vale até ela vencer.
-        detalhes = cur.execute(
-            """
-            select url, bool_or((payload ->> 'na_capa')::boolean) as na_capa,
-                   (array_agg(payload -> 'nomes' order by coletado_em desc, id desc))[1] as nomes
-            from civico.raw_item where source_id = %s group by url
-            """,
-            (principais.FONTE,),
-        ).fetchall()
+        do_times = {
+            linha["url"]: linha["payload"] for linha in _versoes_atuais(cur, etiquetas.FONTE)
+        }
+        noticias = [
+            {**n, **{k: do_times.get(n["url"], {}).get(k) for k in ("etiquetas", "nomes")}}
+            if n["source_id"] == etiquetas.FONTE
+            else n
+            for n in noticias
+            if n["source_id"] != etiquetas.FONTE or etiquetas.secao(n["url"])
+        ]
         # O site só mostra foto nas notícias da semana.
         fotos = cur.execute(
             """
@@ -269,9 +270,8 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         fontes = cur.execute(
             "select id, nome, url, espectro from civico.source where ativo order by nome"
         ).fetchall()
-    agora = datetime.now(UTC)
     return montar(
-        principais.escolher(noticias, {d["url"]: d for d in detalhes}, agora),
+        noticias,
         leis,
         eventos,
         filmes,
@@ -279,7 +279,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         palacio,
         casas,
         fontes,
-        agora,
+        datetime.now(UTC),
         previsao,
         nobel,
         {linha["url"]: linha["payload"] for linha in fotos},
@@ -368,13 +368,17 @@ def montar(
     da_imprensa = repetidas.juntar(
         [preparar_noticia(n, fotos) for n in noticias if n["source_id"] not in EXECUTIVO]
     )
+    assuntos = em_alta.em_alta(da_imprensa, agora)
+    etiquetas.por_nos_assuntos(
+        assuntos, da_imprensa, {n["url"]: n.get("nomes") or [] for n in noticias}
+    )
     return {
         "atualizado_em": agora.isoformat(),
         "fontes": fontes,
         "noticias": da_imprensa,
         "epicos": epicos.para_o_site(),
         "casos": casos.para_o_site(),
-        "em_alta": em_alta.em_alta(da_imprensa, agora),
+        "em_alta": assuntos,
         "executivo": [preparar_executivo(n) for n in noticias if n["source_id"] in EXECUTIVO]
         + [preparar_diario(d) for d in diario],
         "nobel": preparar_nobel(nobel),

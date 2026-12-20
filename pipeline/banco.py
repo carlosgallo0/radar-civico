@@ -95,19 +95,19 @@ def confirmar_evento(conn: psycopg.Connection, source_id: str, url: str) -> None
     )
 
 
-def apagar_vencidas(conn: psycopg.Connection, source_id: str, horas: int) -> int:
-    """Apaga as notícias de uma fonte que não deixa arquivar. Com `horas` = 0, apaga todas."""
+def apagar_vencidas(conn: psycopg.Connection, source_id: str, dias: int) -> int:
+    """Apaga as notícias antigas de uma fonte que não deixa arquivar."""
     with conn.transaction():
         conn.execute(
             """delete from civico.raw_item where source_id = %s
                and (payload ->> 'publicado_em')::timestamptz
-                   <= now() - make_interval(hours => %s)""",
-            (source_id, horas),
+                   <= now() - make_interval(days => %s)""",
+            (source_id, dias),
         )
         return conn.execute(
             """delete from civico.item where source_id = %s
-               and publicado_em <= now() - make_interval(hours => %s)""",
-            (source_id, horas),
+               and publicado_em <= now() - make_interval(days => %s)""",
+            (source_id, dias),
         ).rowcount
 
 

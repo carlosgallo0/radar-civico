@@ -23,7 +23,7 @@ def mundo(fixture):
     trocas = {
         "RESUMO_LONGO": RESUMO,
         "DATA_NOVA": format_datetime(AGORA - timedelta(hours=1)),
-        "DATA_VELHA": format_datetime(AGORA - timedelta(hours=49)),
+        "DATA_VELHA": format_datetime(AGORA - timedelta(days=5)),
     }
     texto = fixture("nytimes_mundo.xml").decode()
     for de, para in trocas.items():
@@ -31,26 +31,26 @@ def mundo(fixture):
     return texto.encode()
 
 
-def test_le_so_o_que_esta_no_prazo_e_nao_muda_o_texto(mundo):
+def test_le_as_etiquetas_e_nao_muda_o_texto(mundo):
     conector = ConectorNytimes("nytimes", Cliente(mundo=mundo, capa=mundo))
-    [raw] = conector.fetch(AGORA - timedelta(days=7))
+    raw, _ = conector.fetch(AGORA - timedelta(days=7))
     assert raw.payload == {
         "titulo": "Leaders Meet in Beirut as Talks Resume",
         "linha_fina": RESUMO.strip(),
         "publicado_em": (AGORA - timedelta(hours=1)).isoformat(),
-        "na_capa": True,
-        "nomes": ["beirut", "hezbollah", "salam"],
+        "etiquetas": ["International Relations"],
+        "nomes": ["beirut", "hezbollah", "nawaf salam", "salam"],
     }  # nem autor, nem foto
     [item] = conector.parse(raw)
     assert (item.tipo, item.linha_fina) == ("noticia", RESUMO.strip())
 
 
-def test_marca_quem_nao_esta_na_capa(mundo):
+def test_junta_o_mundo_e_a_capa(mundo):
     outra = mundo.replace(b"beirut-talks", b"other-story")
     conector = ConectorNytimes("nytimes", Cliente(mundo=mundo, capa=outra))
-    assert conector.fetch(AGORA) == []  # publicada antes de `since`
-    [raw] = conector.fetch(AGORA - timedelta(hours=2))
-    assert raw.payload["na_capa"] is False
+    assert conector.fetch(AGORA) == []  # publicadas antes de `since`
+    lidas = conector.fetch(AGORA - timedelta(hours=2))
+    assert [r.url.rsplit("/")[-1] for r in lidas] == ["beirut-talks.html", "other-story.html"]
 
 
 def test_feed_vazio_ou_parado_e_erro(mundo):
