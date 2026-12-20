@@ -15,7 +15,7 @@ Ordem do dono em 20/12/2026.
 **Agora**
 
 1. 🟡 **Pesquisa de indicadores por épico**, em conversa separada. Volta como `docs/epicos/indicadores.md`. Ver [Épicos](#2-épicos)
-2. 🟢 **Abrir o repositório**, para o GitHub Actions ficar sem limite de minutos. Falta resolver os backups. Ver [Operação](#1-operação)
+2. 🟢 **Abrir o repositório**, para o GitHub Actions ficar sem limite de minutos. Falta resolver o e-mail pessoal no histórico. Ver [Operação](#1-operação)
 3. 🟡 **Letra e celular**: o dono vai mandar um print. Ver [Estrutura, capa e celular](#8-estrutura-capa-e-celular)
 4. 🟡 **Placar da transparência**. Ver [Política](#4-política)
 5. 🔴 **Ler a lei e trazer um resumo**. Ver [Política](#4-política)
@@ -34,23 +34,22 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 
 | O que falta | O que destrava |
 |---|---|
-| **Backups do banco**: num repositório público, qualquer pessoa logada no GitHub baixa os backups. Criptografar os próximos, com uma senha que o dono cria e guarda, e apagar os antigos? | Abrir o repositório |
+| **E-mail pessoal nos commits**: o dono não quer expô-lo, e ele está em metade do histórico e nos PRs. Criar um repositório público novo, com o histórico limpo, e guardar este como arquivo privado? | Abrir o repositório |
 | **PNCP**: entra no lugar dos extratos de contrato do Diário Oficial, ou só no "Quem recebe"? | Licitações e contratos |
 | **Espectro** das fontes: as 90 do catálogo estão em branco | Barra de equilíbrio |
 | **Chave da Anthropic** e ok para o custo (de 2 a 4 dólares por mês) | A2, A3, C11 e a seção [Entender melhor](#10-entender-melhor) |
 | **BHAZ**: pausar até a conversa própria que o dono quer abrir? Nunca funcionou na nuvem | Menos avisos e coletas em vermelho |
 | Ícone de **IA e trabalho**: fica mesmo um sol? | Iconografia dos épicos |
 | Subtema **"Memória da cidade"** em Redes humanas, para os textos sobre a história de BH? (**novo**, 13/12) | Hoje caem em "Outros" |
-| Critério do **"Para sair"**: quais 5 programas aparecem no alto da Cultura? Hoje: os de hoje primeiro; depois, um de cada tipo, com preferência para os grátis e os com foto. O mesmo vale para o "imperdível da semana" | Destaques da Cultura |
+| **Método para priorizar os rolês**, que o dono vai criar com o Claude ([Cultura](#7-cultura)) | "Para sair" e "imperdível da semana" |
 | Sem pressa: **chave do Google Calendar** (agenda do prefeito, [PR 68](https://github.com/carlosgallo0/radar-civico/pull/68)), **chave Pix** e **confirmar o FormSubmit**, que manda um e-mail depois da primeira sugestão | O que está entre parênteses, o cafezinho e o formulário |
 | Arrudas: o que fazer com os coletivos que só têm Instagram, e se o Radar terá **temas acompanhados** ([detalhe](ideias/rio-arruda.md)) | Acompanhar o PL 932/2026 |
 | Água: onde mora no site, tipo de mapa e cadastro na ANA ([detalhe](ideias/hidrografia.md)) | Placar das bacias |
 
 ## 1. Operação
 
-- [ ] 🟢 **Abrir o repositório** (pedido em 20/12/2026): em repositório público, o GitHub Actions comum é gratuito e não gasta a cota. Conferido em 20/12: nenhuma senha no histórico, nas issues, nos PRs nem na última execução de cada rotina com segredo. O que segura são os backups semanais, guardados como artefatos, com o banco inteiro, inclusive o conteúdo bruto das fontes ([ADR 0003](decisoes/0003-repositorio-privado.md)). Fica público também o e-mail pessoal do dono, que assina os commits
+- [ ] 🟡 **Abrir o repositório** (pedido em 20/12/2026): em repositório público, o GitHub Actions comum é gratuito e não gasta a cota. Conferido em 20/12: nenhuma senha no histórico, nas issues, nos PRs nem na última execução de cada rotina com segredo. Os backups podem ficar públicos, por decisão do dono: são notícias e dados públicos. O que segura é o e-mail pessoal dele, em 171 commits da `main` e nos 110 PRs. Reescrever o histórico não basta, porque o GitHub guarda os commits dos PRs. O caminho limpo é um repositório novo com o histórico reescrito; os segredos precisam ser cadastrados de novo. Desde 20/12, os commits feitos neste computador usam o e-mail anônimo do GitHub
 - [ ] 🟢 **Minutos do GitHub Actions**: o plano gratuito dá 2.000 por mês. Somando a duração das execuções de 10 a 20/12/2026, foram cerca de 1.900 (Coleta 970, Site 500, CI 260, Diário 200). É estimativa: o painel de cobrança do dono é que confirma. Se a cota acabar, a coleta para até virar o mês. Deixa de importar quando o repositório for público; até lá, as 4 + 2 coletas (desde 20/12) já aliviam
-- [ ] 🟢 **O teste diário das fontes nunca termina** (**novo**): desde 12/12/2026, todas as execuções do Diário foram canceladas no limite de 10 minutos, no passo `pipeline.smoke`. Gasta uns 20 minutos por dia e não avisa nada. Aumentar o limite, dividir ou reduzir a lista de fontes, e rodar uma vez por dia, não duas
 - [ ] 🟡 **Coleta mais rápida**: entre 5 e 30 minutos por rodada. Ver quais fontes tomam o tempo (esperas do robots.txt, páginas lidas uma a uma, quedas por tempo esgotado) e o que pode correr em paralelo
 - [ ] 🟡 **Site mais rápido**: cache de dependências e das fotos, e não montar quando o radar.json não mudou
 - [ ] 🟢 **CI mais rápido**: juntar jobs, usar cache do uv e pular quando só mudou documentação
@@ -155,6 +154,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 ## 7. Cultura
 
 - [ ] 🟢 **Agenda fechada com calendário**: com a gaveta Quando fechada, o calendário continua à vista, e clicar num dia abre a gaveta naquele dia. A primeira tentativa (PR 93) ficou confusa, com o calendário solto embaixo da gaveta. Desta vez, mostrar 2 ou 3 rascunhos antes, com o calendário **dentro** da gaveta fechada, e publicar em `previa/agenda-fechada`. Não fingir que o mapa existe. Detalhe técnico: ao escolher um dia, `calendario.ts` redesenha os dias e o botão sai da página; ouvir o clique na fase de captura
+- [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide os 5 programas do "Para sair" e o "imperdível da semana". Hoje o "Para sair" mostra primeiro os de hoje e depois um de cada tipo, com preferência para os grátis e os com foto
 - [ ] **Resumo da cultura**: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
 - [ ] 🟡 **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar
 - [ ] 🟢 Filmes: filtro por gênero e selo "filme brasileiro". O dado já chega
@@ -220,7 +220,7 @@ Tudo aqui guarda dados de quem usa: rever a [ADR 0004](decisoes/0004-site-em-ast
 
 Regra: gastar o mínimo de tokens (só feeds, sem IA). Pode ser em inglês.
 
-- [ ] **Imprensa internacional de referência** (**novo**, 20/12/2026, sem prioridade): New York Times, BBC em inglês, Al Jazeera, The Economist e Harvard Business Review. Candidatas a somar: Reuters, Associated Press, Financial Times e The Guardian. Conferir os termos de cada uma antes: os da BBC proíbem tirar dados do feed ([ideias de fontes](fontes_ideias.md))
+- [ ] **Imprensa internacional de referência** (**novo**, 20/12/2026), em conversa separada, a começar por Reuters e Associated Press. Publicam muito: trazer só as principais, sem poluir. Depois: New York Times, BBC em inglês, Al Jazeera, The Economist, Harvard Business Review, Financial Times e The Guardian. Conferir os termos de cada uma antes: os da BBC proíbem tirar dados do feed ([ideias de fontes](fontes_ideias.md))
 - [ ] **Grandes temas em discussão** na ONU, na União Europeia e nos Estados Unidos, além das notícias: agenda, resoluções, leis e grandes tratados
 - [ ] **Inteligência artificial e tecnologia**: os grandes nomes da IA. Relevante "pra caramba"
 - [ ] **Economia global**: indústrias em crescimento, grandes tratados e tendências em gestão de cidades
