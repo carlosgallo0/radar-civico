@@ -849,6 +849,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: copasa
+    nome: Copasa — nível dos reservatórios
+    url: https://www.copasa.com.br/wps/portal/internet/abastecimento-de-agua/nivel-dos-reservatorios
+    tipo: html
+    pilares: [economia]
+    instancia: [bh, rmbh]
+    coleta: "Nível do Sistema Paraopeba, que abastece a Grande BH, e de cada reservatório (Rio Manso, Serra Azul, Vargem das Flores), nos três últimos dias, para o painel dos épicos. Tabela no HTML da página; o dia vem sem o ano. Sem robots.txt."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: siconfi
     nome: Siconfi (contas públicas, Tesouro Nacional)
     url: https://siconfi.tesouro.gov.br

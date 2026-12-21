@@ -27,6 +27,7 @@ def test_catalogo_valido():
         "cmbh_plenario",
         "dom_bh",
         "sejusp",
+        "copasa",
     }  # fmt: skip
 
 

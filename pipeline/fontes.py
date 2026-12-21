@@ -19,6 +19,7 @@ from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.cmbh import ConectorCmbh
 from connectors.cmbh_plenario import ConectorCmbhPlenario
+from connectors.copasa import ConectorCopasa
 from connectors.dom_bh import ConectorDomBH
 from connectors.emendas_mg import ConectorEmendasMG
 from connectors.emendas_pix import ConectorEmendasPix
@@ -102,6 +103,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "bcb_sgs": ConectorBcb,
         "ibge_sidra": ConectorIbge,
         "sejusp": ConectorSejusp,
+        "copasa": ConectorCopasa,
     }
     if fonte.id in proprios:
         return proprios[fonte.id](fonte.id, cliente)
