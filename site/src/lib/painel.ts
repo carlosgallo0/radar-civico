@@ -1,6 +1,6 @@
 // O painel de números dos épicos (docs/epicos/indicadores.md), primeira onda.
 // Fechado, mostra o principal de cada épico; aberto, o épico escolhido inteiro, por subtema.
-// Os números que o robô já coleta (desemprego, inflação, juros, dólar, contas de BH) vêm do
+// Os números que o robô já coleta (desemprego, renda, inflação, aluguel, juros, dólar, contas de BH) vêm do
 // radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
 // sempre com data e link, até ganharem conector.
 import { epicos, radar, type Numero } from './dados';
@@ -115,6 +115,57 @@ function inflacao(): Indicador | null {
       ...(bh.brasil !== null ? [{ rotulo: 'Brasil', valor: bh.brasil }] : []),
     ],
     unidade: '%',
+    vivo: true,
+  };
+}
+
+// Sem o número do robô, fica o conferido à mão na pesquisa.
+function aluguel(): Indicador {
+  const bh = numero('aluguel', 'bh');
+  const custo = numero('inflacao', 'bh');
+  if (!bh) return fixos.aluguel;
+  return {
+    id: 'aluguel',
+    nome: 'Aluguel em 12 meses',
+    valor: `${br(bh.valor, 1)}%`,
+    diz: `foi a alta do aluguel na Grande BH${
+      custo ? (bh.valor > custo.valor ? ', mais que a inflação' : ', menos que a inflação') : ''
+    }`,
+    quando: quandoFoi(bh),
+    fonte: 'IBGE',
+    url: bh.url,
+    barras: [
+      { rotulo: 'Aluguel, Grande BH', valor: bh.valor, bh: true },
+      ...(custo ? [{ rotulo: 'Inflação, Grande BH', valor: custo.valor }] : []),
+      ...(bh.brasil !== null ? [{ rotulo: 'Aluguel, Brasil', valor: bh.brasil }] : []),
+    ],
+    unidade: '%',
+    vivo: true,
+  };
+}
+
+function renda(): Indicador {
+  const bh = numero('renda', 'bh');
+  if (!bh) return fixos.renda;
+  const homens = numero('renda_homens', 'bh');
+  const mulheres = numero('renda_mulheres', 'bh');
+  const parte = homens && mulheres ? Math.round((100 * mulheres.valor) / homens.valor) : null;
+  return {
+    id: 'renda',
+    nome: 'Renda do trabalho',
+    valor: reais(bh.valor),
+    diz: `é a renda média do trabalho em BH${
+      parte !== null ? `. Mulheres recebem ${parte}% do que recebem os homens` : ''
+    }`,
+    quando: quandoFoi(bh),
+    fonte: 'IBGE',
+    url: bh.url,
+    barras: [
+      ...(homens ? [{ rotulo: 'Homens, BH', valor: homens.valor, bh: true }] : []),
+      ...(mulheres ? [{ rotulo: 'Mulheres, BH', valor: mulheres.valor, bh: true }] : []),
+      ...(bh.brasil !== null ? [{ rotulo: 'Brasil', valor: bh.brasil }] : []),
+    ],
+    unidade: 'R$',
     vivo: true,
   };
 }
@@ -799,7 +850,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
   direito_a_cidade: {
     principal: 'uma-hora',
     subtemas: {
-      moradia: ['aluguel', 'mora-de-aluguel', 'favelas', 'rua'],
+      moradia: [aluguel, 'mora-de-aluguel', 'favelas', 'rua'],
       mobilidade: ['alcance', 'onibus'],
       seguranca: ['assassinatos', 'roubos', 'mulher'],
     },
@@ -815,7 +866,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     principal: desemprego,
     subtemas: {
       ia_disrupcao: ['jovens', 'empresas-ia', 'exposto-ia'],
-      emprego_renda: ['vagas', 'renda'],
+      emprego_renda: ['vagas', renda],
       empresas_investimentos: ['empresas-abertas', 'abrir-empresa', 'pib'],
     },
   },

@@ -793,7 +793,7 @@ fontes:
     tipo: api
     pilares: [economia]
     instancia: [bh, rmbh]
-    coleta: "Inflação em 12 meses (Grande BH e Brasil; mensal) e desemprego (BH, Minas e Brasil; trimestral). Sem chave. Dá para somar: PIB dos municípios, população, aluguel. BH = código 3106200."
+    coleta: "Inflação e aluguel em 12 meses (Grande BH e Brasil; mensal), desemprego (BH, Minas e Brasil; trimestral) e renda média do trabalho, também de homens e de mulheres (BH e Brasil; trimestral). Sem chave. Dá para somar: PIB dos municípios, população. BH = código 3106200."
     cron: "uma vez por dia"
     intervalo_horas: 20
     onda: MVP

@@ -262,7 +262,15 @@ export interface DiaDePrevisao {
 }
 
 export interface Numero {
-  indicador: 'selic' | 'dolar' | 'inflacao' | 'desemprego';
+  indicador:
+    | 'selic'
+    | 'dolar'
+    | 'inflacao'
+    | 'aluguel'
+    | 'desemprego'
+    | 'renda'
+    | 'renda_homens'
+    | 'renda_mulheres';
   lugar: 'bh' | 'mg' | 'br';
   valor: number;
   /** O mesmo número no Brasil, para comparar. */

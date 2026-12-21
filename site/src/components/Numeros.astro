@@ -4,7 +4,7 @@ import { dia, radar, type Numero } from '../lib/dados';
 import { nome, tipos } from '../lib/numeros';
 
 const lugares = ['mg', 'br'] as const;
-const numeros = radar.numeros ?? [];
+const numeros = (radar.numeros ?? []).filter((n) => !tipos[n.indicador].detalhe);
 
 const quandoFoi = (n: Numero) => (/^\d{4}-\d\d-\d\d$/.test(n.referencia) ? dia(n.referencia) : n.referencia);
 ---
