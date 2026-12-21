@@ -1,9 +1,9 @@
 // O painel de números dos épicos (docs/epicos/indicadores.md), primeira onda.
 // Fechado, mostra o principal de cada épico; aberto, o épico escolhido inteiro, por subtema.
-// Os números que o robô já coleta (desemprego, renda, inflação, aluguel, juros, dólar, contas de BH) vêm do
-// radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
+// Os números que o robô já coleta (desemprego, renda, inflação, aluguel, juros, dólar, crimes,
+// contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
 // sempre com data e link, até ganharem conector.
-import { epicos, radar, type Numero } from './dados';
+import { epicos, radar, type Numero, type SerieDeCrimes } from './dados';
 
 /** Barras de comparação; a marcada é a de BH. */
 export interface Barra {
@@ -166,6 +166,58 @@ function renda(): Indicador {
       ...(bh.brasil !== null ? [{ rotulo: 'Brasil', valor: bh.brasil }] : []),
     ],
     unidade: 'R$',
+    vivo: true,
+  };
+}
+
+const MESES = [
+  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+];
+
+/** O ano corrente contra o mesmo período do ano anterior, numa frase. */
+function noAnoCorrente(s: SerieDeCrimes): string | undefined {
+  const p = s.parcial;
+  if (!p || p.antes === 0) return undefined;
+  const periodo = p.ate_mes === 1 ? `Em janeiro de ${p.ano}` : `De janeiro a ${MESES[p.ate_mes - 1]} de ${p.ano}`;
+  const mudou = Math.round((100 * (p.total - p.antes)) / p.antes);
+  const como =
+    Math.abs(mudou) < 3 ? 'quase igual' : mudou < 0 ? `queda de ${-mudou}%` : `alta de ${mudou}%`;
+  return `${periodo}, ${br(p.total)}; no mesmo período de ${p.ano - 1}, ${br(p.antes)}: ${como}.`;
+}
+
+/** O pior ano e o último inteiro, sem repetir quando são o mesmo. */
+const desdeOPico = (s: SerieDeCrimes) =>
+  [s.pico, { ano: s.ano, total: s.total }]
+    .filter((b, i, todas) => todas.findIndex((o) => o.ano === b.ano) === i)
+    .map((b) => ({ rotulo: String(b.ano), valor: b.total, bh: true }));
+
+function assassinatos(): Indicador {
+  const s = radar.painel?.assassinatos;
+  if (!s) return fixos.assassinatos;
+  return {
+    ...fixos.assassinatos,
+    valor: br(s.total),
+    diz: `pessoas foram assassinadas em BH em ${s.ano}: ${br(s.por_100_mil, 1)} por 100 mil moradores`,
+    compara: noAnoCorrente(s),
+    quando: String(s.ano),
+    url: s.url,
+    barras: desdeOPico(s),
+    vivo: true,
+  };
+}
+
+function roubos(): Indicador {
+  const s = radar.painel?.roubos;
+  if (!s) return fixos.roubos;
+  return {
+    ...fixos.roubos,
+    valor: br(s.total),
+    diz: `roubos registrados em BH em ${s.ano}`,
+    compara: noAnoCorrente(s),
+    quando: String(s.ano),
+    url: s.url,
+    barras: desdeOPico(s),
     vivo: true,
   };
 }
@@ -852,7 +904,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     subtemas: {
       moradia: [aluguel, 'mora-de-aluguel', 'favelas', 'rua'],
       mobilidade: ['alcance', 'onibus'],
-      seguranca: ['assassinatos', 'roubos', 'mulher'],
+      seguranca: [assassinatos, roubos, 'mulher'],
     },
   },
   saneamento_clima: {

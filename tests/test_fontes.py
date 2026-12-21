@@ -26,6 +26,7 @@ def test_catalogo_valido():
         "gasto_bh",
         "cmbh_plenario",
         "dom_bh",
+        "sejusp",
     }  # fmt: skip
 
 

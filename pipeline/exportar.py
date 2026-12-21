@@ -30,6 +30,7 @@ from pipeline import (
     epicos,
     etiquetas,
     gasto,
+    painel,
     repetidas,
 )
 
@@ -268,6 +269,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         estaduais = _versoes_atuais(cur, "emendas_mg")
         pagamentos = _versoes_atuais(cur, "gasto_bh")
         numeros = [n for f in ("bcb_sgs", "ibge_sidra") for n in _versoes_atuais(cur, f)]
+        do_painel = [n for f in painel.FONTES for n in _versoes_atuais(cur, f)]
         diario = cur.execute(
             """
             select distinct on (url) url, payload from civico.raw_item
@@ -299,6 +301,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         diario,
         estaduais,
         cultura.ler_a_mao(),
+        do_painel,
     )
 
 
@@ -344,6 +347,7 @@ def montar(
     diario: list | None = None,
     estaduais: list | None = None,
     a_mao: list | None = None,
+    do_painel: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -367,6 +371,7 @@ def montar(
     estaduais = legiveis(estaduais or [], lambda x: emendas_mg.preparar([x]))
     pagamentos = legiveis(pagamentos or [], lambda x: gasto.preparar([x]))
     numeros = legiveis(numeros or [], lambda x: preparar_numeros([x]))
+    do_painel = legiveis(do_painel or [], lambda x: painel.preparar([x]))
     diario = sorted(
         legiveis(diario or [], preparar_diario), key=lambda d: d["payload"]["data"], reverse=True
     )[:DIARIO_MAXIMO]
@@ -400,6 +405,7 @@ def montar(
         "emendas_mg": emendas_mg.preparar(estaduais),
         "gasto": gasto.preparar(pagamentos),
         "numeros": preparar_numeros(numeros),
+        "painel": painel.preparar(do_painel),
         "leis": escolher_leis(leis),
         "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),
         "previsao": preparar_previsao(previsao, hoje),

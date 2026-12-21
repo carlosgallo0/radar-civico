@@ -177,3 +177,14 @@ def test_diario_oficial_entra_no_executivo():
         ("diario", "DECRETO Nº 2", "Decreto"),  # sem ementa, fica o número; o mais novo antes
         ("diario", "Altera o decreto.", "Decreto"),
     ]
+
+
+def test_painel_ignora_o_registro_estragado():
+    boa = {
+        "url": "https://x.example/#roubos",
+        "payload": {"indicador": "roubos", "ate": "2026-11", "meses": {"2025": [1] * 12}},
+    }
+    estragada = {"url": "https://x.example/#assassinatos", "payload": {"indicador": "assassinatos"}}
+    dados = exportar.montar([], [], [], [], {}, [], [], [], AGORA, do_painel=[boa, estragada])
+    assert set(dados["painel"]) == {"roubos"}
+    assert dados["painel"]["roubos"]["total"] == 12
