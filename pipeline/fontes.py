@@ -31,6 +31,7 @@ from connectors.inmet import ConectorInmet
 from connectors.nobel import ConectorNobel
 from connectors.nytimes import ConectorNytimes
 from connectors.palacio_artes import ConectorPalacioArtes
+from connectors.sejusp import ConectorSejusp
 from connectors.senado import ConectorSenado
 from connectors.siconfi import ConectorSiconfi
 
@@ -100,6 +101,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "gasto_bh": ConectorGastoBH,
         "bcb_sgs": ConectorBcb,
         "ibge_sidra": ConectorIbge,
+        "sejusp": ConectorSejusp,
     }
     if fonte.id in proprios:
         return proprios[fonte.id](fonte.id, cliente)

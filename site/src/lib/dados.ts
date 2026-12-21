@@ -261,6 +261,26 @@ export interface DiaDePrevisao {
   tempo: 'sol' | 'parcial' | 'nublado' | 'chuva' | 'trovoada';
 }
 
+/** Uma série de crimes em BH, resumida por pipeline/painel.py. */
+export interface SerieDeCrimes {
+  /** O último ano inteiro. */
+  ano: number;
+  total: number;
+  por_100_mil: number;
+  /** O pior ano da série. */
+  pico: { ano: number; total: number };
+  /** O ano corrente até o último mês publicado, e o mesmo período do ano anterior. */
+  parcial: { ano: number; ate_mes: number; total: number; antes: number } | null;
+  /** O mês da atualização, como a fonte escreve: "Novembro 2026". */
+  atualizado: string | null;
+  url: string;
+}
+/** Os números do painel dos épicos que têm conector próprio. */
+export interface NumerosDoPainel {
+  assassinatos?: SerieDeCrimes;
+  roubos?: SerieDeCrimes;
+}
+
 export interface Numero {
   indicador:
     | 'selic'
@@ -334,6 +354,7 @@ export interface Caso {
 interface Radar {
   em_alta?: EmAlta;
   numeros?: Numero[];
+  painel?: NumerosDoPainel;
   previsao?: DiaDePrevisao[];
   atualizado_em: string;
   fontes: { id: string; nome: string; url: string | null; espectro: string | null }[];

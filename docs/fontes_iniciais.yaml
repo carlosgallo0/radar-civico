@@ -837,6 +837,18 @@ fontes:
     coleta: "Leitura direta do banco (outro esquema no mesmo Supabase)."
     onda: V2
 
+  - id: sejusp
+    nome: Sejusp — dados abertos da segurança pública de Minas
+    url: https://www.seguranca.mg.gov.br/index.php/transparencia/dados-abertos
+    tipo: dataset
+    pilares: [economia]
+    instancia: bh
+    coleta: "Assassinatos (vítimas de homicídio consumado, desde 2012) e roubos consumados (desde 2019) em BH, mês a mês, para o painel dos épicos. CSVs agregados por município, mês e natureza, sem dado de pessoa, que trocam de nome todo mês: o conector acha pelo começo do nome. São grandes (de 13 a 55 MB): uma vez por semana. Órgão público: vale a LAI."
+    cron: "uma vez por semana"
+    intervalo_horas: 160
+    onda: MVP
+    ativo: true
+
   - id: siconfi
     nome: Siconfi (contas públicas, Tesouro Nacional)
     url: https://siconfi.tesouro.gov.br
