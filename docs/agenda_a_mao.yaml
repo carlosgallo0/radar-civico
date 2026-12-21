@@ -1,0 +1,25 @@
+# Eventos que o dono conferiu e cadastrou à mão, quando a casa só divulga no Instagram.
+# Cada um entra na agenda do site até passar a data; se a agenda da cidade trouxer o mesmo
+# (mesma casa, mesmo dia e mesma hora), vale o dela. Ver ADR 0018.
+#
+# Campos: titulo, data (AAAA-MM-DD), hora (HH:MM), casa, categoria (musica, teatro, cinema,
+# exposicoes, festas, encontros), gratis, url (a página ou o perfil de onde veio), descricao.
+
+eventos:
+  - titulo: "Forró na Praça: Trio Classe A"
+    data: 2026-12-21
+    hora: "18:00"
+    casa: Forno da Saudade
+    categoria: musica
+    gratis: false
+    url: https://www.instagram.com/fornodasaudade/
+    descricao: Forró ao vivo toda segunda de dezembro, a partir das 18h. Rua Patrocínio, 1, Carlos Prates.
+
+  - titulo: "Forró na Praça: Carlim Alves"
+    data: 2026-12-28
+    hora: "18:00"
+    casa: Forno da Saudade
+    categoria: musica
+    gratis: false
+    url: https://www.instagram.com/fornodasaudade/
+    descricao: Forró ao vivo toda segunda de dezembro, a partir das 18h. Rua Patrocínio, 1, Carlos Prates.

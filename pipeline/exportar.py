@@ -289,6 +289,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         numeros,
         diario,
         estaduais,
+        cultura.ler_a_mao(),
     )
 
 
@@ -333,6 +334,7 @@ def montar(
     numeros: list | None = None,
     diario: list | None = None,
     estaduais: list | None = None,
+    a_mao: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -363,6 +365,8 @@ def montar(
     agenda = cultura.juntar_casas(
         cultura.preparar_eventos(eventos, hoje), cultura.preparar_eventos(casas, hoje)
     )
+    # Os que o dono cadastrou à mão (docs/agenda_a_mao.yaml) entram se a agenda não trouxe.
+    agenda = cultura.juntar_casas(agenda, cultura.eventos_a_mao(a_mao or [], hoje))
     # A mesma notícia em dois veículos vira um cartão só, antes do Em alta: senão um assunto
     # republicado por três jornais conta três vezes.
     da_imprensa = repetidas.juntar(

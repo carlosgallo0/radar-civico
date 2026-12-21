@@ -256,3 +256,66 @@ def test_mesmo_evento_com_as_palavras_em_outra_ordem():
         evento(titulo="Turnê: Corrida das Blogueiras 8"),
     ]
     assert len(cultura.preparar_eventos(linhas, HOJE)) == 1
+
+
+def test_eventos_a_mao_no_formato_da_agenda_e_sem_os_que_passaram(tmp_path):
+    arquivo = tmp_path / "agenda.yaml"
+    arquivo.write_text(
+        """
+eventos:
+  - titulo: "Forró na Praça: Trio Classe A"
+    data: 2026-12-21
+    hora: "18:00"
+    casa: Forno da Saudade
+    categoria: musica
+    url: https://www.instagram.com/fornodasaudade/
+  - titulo: Já passou
+    data: 2026-12-01
+    casa: Forno da Saudade
+    categoria: musica
+    url: https://x.example/velho
+""",
+        encoding="utf-8",
+    )
+    eventos = cultura.eventos_a_mao(cultura.ler_a_mao(arquivo), HOJE)
+    assert [e["titulo"] for e in eventos] == ["Forró na Praça: Trio Classe A"]
+    e = eventos[0]
+    assert (e["inicio"], e["fim"], e["hora"], e["casa"]) == (
+        "2026-12-21",
+        "2026-12-21",
+        "18:00",
+        "Forno da Saudade",
+    )
+    assert e["gratis"] is False and e["dias"] == [] and e["foto"] is None
+    assert cultura.organizar(eventos, HOJE)[0]["secao"] == "dia"
+
+
+def test_evento_a_mao_cede_lugar_ao_da_agenda():
+    a_mao = cultura.eventos_a_mao(
+        [
+            {
+                "titulo": "Forró na Praça",
+                "data": "2026-12-21",
+                "hora": "18:00",
+                "casa": "Forno da Saudade",
+                "categoria": "musica",
+                "url": "https://x.example/insta",
+            }
+        ],
+        HOJE,
+    )
+    da_agenda = [
+        {
+            **a_mao[0],
+            "titulo": "Forró na Praça com Trio Classe A",
+            "url": "https://x.example/agenda",
+        }
+    ]
+    juntos = cultura.juntar_casas(da_agenda, a_mao)
+    assert [e["url"] for e in juntos] == ["https://x.example/agenda"]
+
+
+def test_o_arquivo_de_verdade_se_le():
+    for e in cultura.ler_a_mao():
+        assert {"titulo", "data", "casa", "categoria", "url"} <= e.keys()
+        assert e["categoria"] in {"musica", "teatro", "cinema", "exposicoes", "festas", "encontros"}
