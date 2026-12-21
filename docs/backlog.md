@@ -39,6 +39,7 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 | **BHAZ**: pausar até a conversa própria que o dono quer abrir? Nunca funcionou na nuvem | Menos avisos e coletas em vermelho |
 | Ícone de **IA e trabalho**: fica mesmo um sol? | Iconografia dos épicos |
 | Subtema **"Memória da cidade"** em Redes humanas, para os textos sobre a história de BH? (**novo**, 13/12) | Hoje caem em "Outros" |
+| **Conta no Resend** e a chave `RESEND_API_KEY` no GitHub Secrets | Carrossel semanal por e-mail |
 | **Método para priorizar os rolês**, que o dono vai criar com o Claude ([Cultura](#7-cultura)) | "Para sair" e "imperdível da semana" |
 | Sem pressa: **chave do Google Calendar** (agenda do prefeito, [PR 68](https://github.com/carlosgallo0/radar-civico/pull/68)), **chave Pix** e **confirmar o FormSubmit**, que manda um e-mail depois da primeira sugestão | O que está entre parênteses, o cafezinho e o formulário |
 | Arrudas: o que fazer com os coletivos que só têm Instagram, e se o Radar terá **temas acompanhados** ([detalhe](ideias/rio-arruda.md)) | Acompanhar o PL 932/2026 |
@@ -159,7 +160,13 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] Filtro por regional
 - [ ] Separar jazz, choro, concerto e MPB dentro de música; trilha de forró e danças
 - [ ] Cultura de Minas e do Brasil: festivais, discos, datas comemorativas; editais
-- [ ] Newsletter na quinta à tarde
+- [ ] 🔴 **Carrossel semanal por e-mail** (**novo**, 20/12/2026): toda quinta, depois da Coleta das 11h, o robô escolhe os rolês, monta as imagens do Instagram (1080×1350) e os stories (1080×1920) e manda um e-mail ao dono com tudo e a legenda pronta, com os @ das casas. Começa só por Cultura. Envio pelo Resend (grátis), com `RESEND_API_KEY` no GitHub Secrets; disparo por `workflow_run` da Coleta, porque o Worker já usa os 5 crons
+  - Páginas: capa ("ROLÊS DO FDS", três destaques por dia, faixa azul "Baratin, datezin ou com a tropa?" e "Arreda »", data num retângulo vermelho), quinta e sexta (só a partir das 17h), sábado e domingo (DIA e NOITE; sábado 6+6, domingo 9+3, com pelo menos 3 de manhã e 3 de tarde), "Agenda aí" (5 roteiros prontos: Baratin, Datezin, Com a tropa, Tô sozin, Molecada), Corre que acaba / Acabou de chegar, Dança (forró por dia, com @) e Cinema (8 filmes, cinemas independentes primeiro, nota de que é só uma seleção)
+  - Visual: títulos em caixa-alta vermelha e azul, dois beges com divisa inclinada, fotos em ocre, pílula `hora | TIPO | Grátis` na cor do tipo de evento. Em texto corrido, "fds" em minúsculas
+  - Imagens, nesta ordem: a do cinema ou da casa; a da distribuidora (Pandora e Imovision liberam a leitura); foto livre do Wikimedia Commons; cartaz só com texto. Do TMDB, nunca recortada nem recolorida
+  - Prova feita à mão em 20/12/2026 para segunda a quarta, 21 a 23/12, com capa, 7 páginas, stories e legenda. Faltam: a escolha automática (nota de 0 a 1 por evento), a leitura das páginas para achar sessões e @, o e-mail e os testes
+- [ ] 🟢 **Cobertura na véspera** (**novo**, 20/12/2026): de todos os rolês de sexta, sábado e domingo desde o início da coleta, quantos por cento já estavam no banco (primeiro `coletado_em`) **na quinta**, depois das 11h. Três números, um por dia. Depois, a mesma conta **na sexta** (sexta, sábado e domingo) e **no sábado de manhã** (só sábado e domingo). Serve para decidir o melhor dia de publicar o carrossel
+- [ ] 🟢 **Local e preço por data** (**novo**, achado em 20/12/2026): no Portal BH, eventos com várias datas mostram um local só, mas a descrição muda o lugar a cada data. Exemplos: o Du Diversxs ensaia no Mercado da Lagoinha em 21/12, e não na sede; o Festival de Corais vai ao Teatro da Biblioteca em 21/12 e à Rodoviária em 23/12. O "grátis" também falha: Trio Pacífico, Vinícius Mendes Quarteto, Batuque de Saia e Samba Queixinho dizem "entrada gratuita" ou "entrada franca" e chegam como pagos
 
 **Fontes pendentes**
 
@@ -171,6 +178,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] SouBH: agenda ampla, com data, casa e preço, mas em forma de notícia; medir a cobertura e os repetidos antes de adotar
 - [ ] Casas sem agenda na web (Nicolau Bar, Mina Jazz Bar, Casa Outono, igrejas e corais): Instagram, só pela API oficial
 - [ ] Sympla e Shotgun: a política da Sympla não permite, e o Shotgun recusa a leitura automática
+- [ ] 🟡 **Carnaval num lugar só** (**novo**, 20/12/2026): achar uma fonte central com os blocos e os ensaios (data, hora, local, preço e @ do bloco). Hoje só chega o que o Portal BH publica, e nem todo bloco está lá. Olhar a Belotur, a Casa do Carnaval, a lista oficial de desfiles da Prefeitura e os coletivos de blocos
 
 ## 8. Estrutura, capa e celular
 
