@@ -271,7 +271,7 @@ export interface SerieDeCrimes {
   pico: { ano: number; total: number };
   /** O ano corrente até o último mês publicado, e o mesmo período do ano anterior. */
   parcial: { ano: number; ate_mes: number; total: number; antes: number } | null;
-  /** O mês da atualização, como a fonte escreve: "Novembro 2026". */
+  /** O dia em que a fonte atualizou o conjunto: "2026-12-18". */
   atualizado: string | null;
   url: string;
 }

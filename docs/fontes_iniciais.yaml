@@ -838,12 +838,12 @@ fontes:
     onda: V2
 
   - id: sejusp
-    nome: Sejusp — dados abertos da segurança pública de Minas
-    url: https://www.seguranca.mg.gov.br/index.php/transparencia/dados-abertos
-    tipo: dataset
+    nome: Sejusp — segurança pública de Minas, pelo portal de dados abertos
+    url: https://dados.mg.gov.br/organization/secretaria-de-estado-de-justica-e-seguranca-publica-sejusp
+    tipo: api
     pilares: [economia]
     instancia: bh
-    coleta: "Assassinatos (vítimas de homicídio consumado, desde 2012) e roubos consumados (desde 2019) em BH, mês a mês, para o painel dos épicos. CSVs agregados por município, mês e natureza, sem dado de pessoa, que trocam de nome todo mês: o conector acha pelo começo do nome. São grandes (de 13 a 55 MB): uma vez por semana. Órgão público: vale a LAI."
+    coleta: "Assassinatos (vítimas de homicídio consumado, desde 2012) e roubos consumados (desde 2019) em BH, mês a mês, para o painel dos épicos. Pela API CKAN de dados.mg.gov.br, porque o site da Sejusp não atende fora do Brasil (ConnectTimeout no GitHub em 21/12/2026). CSVs agregados por município, mês e natureza, sem dado de pessoa; o formato muda de ano para ano. As vítimas de homicídio saem com uns meses de atraso. Uns 100 MB: uma vez por semana. O robots.txt pede 10 s entre acessos; vale a LAI."
     cron: "uma vez por semana"
     intervalo_horas: 160
     onda: MVP
@@ -855,11 +855,11 @@ fontes:
     tipo: html
     pilares: [economia]
     instancia: [bh, rmbh]
-    coleta: "Nível do Sistema Paraopeba, que abastece a Grande BH, e de cada reservatório (Rio Manso, Serra Azul, Vargem das Flores), nos três últimos dias, para o painel dos épicos. Tabela no HTML da página; o dia vem sem o ano. Sem robots.txt."
+    coleta: "Nível do Sistema Paraopeba, que abastece a Grande BH, e de cada reservatório (Rio Manso, Serra Azul, Vargem das Flores), nos três últimos dias, para o painel dos épicos. Tabela no HTML da página; o dia vem sem o ano. Sem robots.txt. Desligada em 21/12/2026: o site da Copasa não atende fora do Brasil (ConnectTimeout no GitHub, duas vezes seguidas), e a ANA não publica esses reservatórios. O conector funciona daqui; falta onde rodar."
     cron: "uma vez por dia"
     intervalo_horas: 20
     onda: MVP
-    ativo: true
+    ativo: false
 
   - id: siconfi
     nome: Siconfi (contas públicas, Tesouro Nacional)

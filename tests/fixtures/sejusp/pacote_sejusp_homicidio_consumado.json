@@ -1,0 +1,19 @@
+{
+ "success": true,
+ "result": {
+  "name": "sejusp_homicidio_consumado",
+  "metadata_modified": "2026-09-01T13:41:07.015043",
+  "resources": [
+   {
+    "name": "Vítimas de Homicídio Consumado",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/x/resource/homicidi/download/homicidio_consumado.csv"
+   },
+   {
+    "name": "datapackage.json",
+    "format": "JSON",
+    "url": "https://dados.mg.gov.br/dataset/x/resource/datapack/download/datapackage.json"
+   }
+  ]
+ }
+}
