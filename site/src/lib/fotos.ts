@@ -9,7 +9,10 @@ export interface Foto {
   eixo: string;
   /** Vazio: serve a qualquer instância. */
   lugares: string[];
-  /** Vazio: serve a qualquer tema, se faltar uma mais certeira. */
+  /**
+   * Vazio: serve a qualquer tema, se faltar uma mais certeira. Um tema que o Radar não dá
+   * (como "residuos", das fotos de limpeza urbana) faz a foto aparecer só pelas palavras.
+   */
   temas: string[];
   /** Temas a que serve além de servir a todos. */
   tambem?: string[];
