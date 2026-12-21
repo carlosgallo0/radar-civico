@@ -281,6 +281,12 @@ export interface NumerosDoPainel {
   roubos?: SerieDeCrimes;
   /** Nível do Sistema Paraopeba e de cada reservatório, em %. */
   reservatorios?: { dia: string; sistema: number; reservatorios: Record<string, number>; url: string };
+  /** Dias que chegaram a 32 °C na Pampulha, por ano; `ate` é o último dia medido. */
+  calor?: {
+    anos: { ano: number; total: number; ate: string; dias_medidos: number }[];
+    parcial: { ano: number; ate: string; total: number; antes: number } | null;
+    url: string;
+  };
 }
 
 export interface Numero {

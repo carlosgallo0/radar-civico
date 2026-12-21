@@ -62,7 +62,6 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 **Visão por épicos**
 
 - [x] **Indicadores-chave por subtema** (também F21): pesquisa em [indicadores](epicos/indicadores.md), avaliada pelo dono em 20/12/2026. Primeira onda na gaveta Números: o principal de cada épico com a gaveta fechada e, aberta, uma aba por épico com os subtemas. Os números que o robô já coleta se atualizam sozinhos; os demais vêm de `site/src/lib/painel.ts`, com data e link
-- [ ] 🟡 **Ligar os números fixos do painel** que são fáceis: aluguel e renda (IBGE), nível dos reservatórios (Copasa), dias de calor (Inmet), assassinatos e roubos (Sejusp). Os do Google Drive chegam pela issue mensal (`pipeline/arquivos_do_mes.py`)
 - [ ] 🔴 **Desenho novo**: o mesmo das faixas dos eixos, só que deitado. Duas partes:
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
