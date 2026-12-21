@@ -1,24 +1,39 @@
-// As gavetas das faixas: lembram quais a pessoa deixou abertas, e as notícias se ajeitam aos filtros.
+// As gavetas das faixas: cada uma começa sempre no seu padrão, a meia gaveta abre e fecha só
+// a parte escondida, e as notícias se ajeitam aos filtros.
 // Sem filtro, os cartões do meio (assuntos ou épicos); com filtro, a lista inteira, que é a que
 // os filtros mexem.
 import { pegar, todos } from './dom';
 import { aoFiltrar, assuntoEscolhido, escolherAssunto, escolherEpico, recomecar } from './filtros';
 
-const CHAVE = 'gavetas';
 const gavetas = todos<HTMLDetailsElement>('[data-gaveta]');
 const busca = pegar<HTMLInputElement>('#busca');
 const fonte = pegar<HTMLSelectElement>('#fonte');
 const periodo = pegar<HTMLSelectElement>('#periodo');
 const soPortugues = pegar<HTMLInputElement>('#so-portugues');
 
-// O que a pessoa abriu ou fechou da última vez vale mais que o padrão.
-const lembradas: Record<string, boolean> = JSON.parse(localStorage.getItem(CHAVE) ?? '{}');
-for (const g of gavetas) {
-  const id = g.dataset.gaveta!;
-  if (id in lembradas) g.open = lembradas[id];
-  g.addEventListener('toggle', () => {
-    lembradas[id] = g.open;
-    localStorage.setItem(CHAVE, JSON.stringify(lembradas));
+// Antes, a página lembrava as gavetas abertas; agora vale sempre o padrão de cada uma.
+localStorage.removeItem('gavetas');
+
+/** Abre uma gaveta; na meia gaveta, a parte escondida. */
+function abrirGaveta(g: HTMLDetailsElement, sim = true) {
+  if (!g.hasAttribute('data-meia')) {
+    g.open = sim;
+    return;
+  }
+  g.toggleAttribute('data-fechada', !sim);
+  g.querySelector('summary')!.setAttribute('aria-expanded', String(sim));
+}
+
+for (const g of todos<HTMLDetailsElement>('[data-meia]')) {
+  g.querySelector('summary')!.addEventListener('click', (e) => {
+    // O details fica sempre aberto: o clique só mostra ou esconde as listas.
+    e.preventDefault();
+    abrirGaveta(g, g.hasAttribute('data-fechada'));
+  });
+  // Mexer num filtro com ela fechada abre as listas, para ver o resultado.
+  g.querySelector('.gaveta-miolo')!.addEventListener('click', (e) => {
+    const alvo = (e.target as Element).closest('button, input');
+    if (alvo && !alvo.matches('#mes-antes, #mes-depois') && g.hasAttribute('data-fechada')) abrirGaveta(g);
   });
 }
 
@@ -95,7 +110,7 @@ for (const botao of todos('[data-abrir-gaveta]')) {
   botao.addEventListener('click', () => {
     const alvo = gavetas.find((g) => g.dataset.gaveta === botao.dataset.abrirGaveta);
     if (!alvo) return;
-    alvo.open = true;
+    abrirGaveta(alvo);
     alvo.scrollIntoView({ behavior: 'smooth' });
   });
 }

@@ -1706,6 +1706,28 @@ h5 {
 [data-filtrando] .so-aberta {
   display: none;
 }
+/* Meia gaveta (a agenda): por baixo, sempre aberta; fechada, esconde só o que é .so-aberta. */
+.gaveta[data-fechada] {
+  background: var(--degrau-1);
+}
+.gaveta[data-fechada] > summary .gaveta-seta::before {
+  rotate: 45deg;
+  margin-top: -4px;
+}
+.gaveta[data-fechada] .so-aberta {
+  display: none;
+}
+.gaveta[data-fechada] .so-fechada {
+  display: block;
+}
+/* Só o nome, na altura do tipo: quem abre descobre o resto. */
+.gaveta.so-tipo > summary {
+  align-items: center;
+  padding-block: 14px;
+}
+.gaveta.so-tipo .gaveta-tipo {
+  margin: 0;
+}
 /* Quanto do que a casa produziu muda regra, é homenagem ou rotina. */
 .proporcao {
   display: flex;
@@ -1824,30 +1846,43 @@ i.rotina {
   font-size: 20px;
 }
 
-/* Economia: os números da pista, lado a lado. */
-.numerinhos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px clamp(20px, 3vw, 40px);
-}
-.numerinhos > span {
-  display: grid;
-}
-.numerinhos small {
-  color: var(--fraca);
-  font-size: 13px;
-}
-.numerinhos b {
-  font: 600 28px/1.1 var(--titulos);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Os programas para sair: até cinco, numa linha só quando cabe. */
 .assuntos.destaques {
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
 }
 .programa {
   border-top-color: var(--cor, var(--tom));
+}
+/* A foto do programa, de ponta a ponta no alto do cartão. Chega sem cor: quem pinta é o tipo. */
+.programa-foto,
+.faixa-sair {
+  overflow: hidden;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--cor) 30%, #fff);
+}
+.programa-foto {
+  margin: -16px -18px 12px;
+  aspect-ratio: 16 / 9;
+}
+:is(.programa-foto, .faixa-sair) img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: calc(var(--corte, 0.5) * 100%) 30%;
+  mix-blend-mode: multiply;
+  filter: grayscale(1);
+}
+/* Fechada, os cinco viram faixas de foto, cada uma na cor do seu tipo. */
+.faixas-sair {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.faixa-sair {
+  height: 44px;
+  border: 3px solid var(--cor);
+  border-radius: 8px;
 }
 .programa-tipo {
   display: flex;
@@ -2001,56 +2036,7 @@ i.rotina {
 }
 
 /* Painel dos épicos (docs/epicos/indicadores.md) ------------------------------------------ */
-/* Fechado: o principal de cada épico, lado a lado. */
-/* Os cinco pedem a largura toda: a pista desce para baixo do nome, como em tela estreita. */
-@media (min-width: 900px) {
-  [data-gaveta='economia-numeros'] .pista {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-}
-.cinco-principais {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
-  gap: 10px;
-}
-.principal {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  padding: 10px 12px 12px;
-  border-top: 3px solid var(--cor);
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--cor) 7%, var(--papel));
-  cursor: pointer;
-}
-.principal:hover {
-  background: color-mix(in oklab, var(--cor) 14%, var(--papel));
-}
-.principal small {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--fraca);
-  font-size: 13px;
-  line-height: 1.25;
-}
-.principal small .icone-epico {
-  width: 16px;
-  height: 16px;
-  color: var(--cor);
-}
-.principal b {
-  font: 600 clamp(24px, 6.5vw, 30px)/1.1 var(--titulos);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  color: var(--tinta);
-}
-.principal .principal-diz {
-  color: var(--tinta);
-}
-
-/* Aberto: abas por épico. */
+/* Abas por épico. */
 .painel {
   display: grid;
   gap: 18px;
@@ -3534,6 +3520,51 @@ i.rotina {
   .agenda-lado {
     grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
     align-items: start;
+  }
+}
+
+/* Quando fechada: sem as listas, o calendário e os 7 dias ficam lado a lado. */
+.gaveta[data-fechada] .agenda-grade {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 700px) {
+  .gaveta[data-fechada] .agenda-lado {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+  .gaveta[data-fechada] .semana {
+    margin-top: 0;
+  }
+}
+/* Aberta, com o calendário ao lado, cada lista desce até onde terminam os 7 dias. */
+@media (min-width: 1240px) {
+  .parte-agenda .agenda-grade,
+  .parte-agenda .feeds {
+    align-items: stretch;
+  }
+  .parte-agenda .feeds > div,
+  .parte-agenda .feeds .lista {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .parte-agenda .feeds .lista {
+    flex: 1;
+  }
+  /* Sem altura própria (contain), a lista não estica a linha: só ocupa o que sobra. */
+  .parte-agenda .feeds .lista ul {
+    flex: 1 1 0;
+    max-height: none;
+    contain: size;
+  }
+  .parte-agenda .feeds .lista:has(> [data-vazio]:not([hidden])) ul {
+    flex: none;
+  }
+  .parte-agenda .feeds .mais-menos:not(:has(:not([hidden]))) {
+    margin-top: 0;
   }
 }
 

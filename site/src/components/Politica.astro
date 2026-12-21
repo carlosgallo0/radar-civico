@@ -2,7 +2,8 @@
 // A faixa de Política em gavetas, do macro ao micro:
 //   gaveta (Câmara, Prefeitura, Dinheiro público, Notícias) → capítulo (as contas, as emendas…)
 //   → gráfico ou lista.
-// Fechada, cada gaveta mostra uma pista do que guarda. Só as notícias vêm abertas, por assunto.
+// Fechada, cada gaveta mostra uma pista do que guarda. Só as notícias vêm abertas: os assuntos
+// e, embaixo, a lista inteira.
 // O que está dentro é o mesmo de antes: os filtros de filtros.ts continuam valendo.
 import Contas from './Contas.astro';
 import Emendas from './Emendas.astro';
@@ -152,7 +153,7 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     )
   }
 
-  <GavetaDeNoticias eixo="politica" id="noticias">
+  <GavetaDeNoticias eixo="politica" id="noticias" todasAbertas>
     <p class="sub" data-onde="mundo" hidden>
       As fontes oficiais, como a Casa Branca e a CGTN, contam a versão de cada governo.
     </p>

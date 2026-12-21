@@ -1,13 +1,15 @@
 ---
 // A faixa de Cultura em gavetas, como a de Política (docs/backlog.md):
-//   Para sair (aberta: até cinco programas, os de hoje primeiro) → a agenda de 3 meses em três gavetas:
-//   Quando (aberta, com o calendário e os filtros, que valem para as três), Programas (cinema e
-//   temporadas) e Onde (as casas) → Prêmios (no Mundo) → Notícias, abertas, por assunto.
+//   Para sair (fechada, com as fotos em faixas; aberta, até cinco programas, os de hoje primeiro)
+//   → a agenda de 3 meses em três gavetas: Quando (meia gaveta: fechada, ainda mostra o calendário
+//   e os filtros, que valem para as três; aberta, as listas), Programas (aberta: cinema e
+//   temporadas, fechados) e Onde (as casas) → Prêmios (no Mundo) → Notícias, abertas, por assunto.
 import Agenda from './Agenda.astro';
 import Gaveta from './Gaveta.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
 import Premios from './Premios.astro';
 import { cannes } from '../lib/cannes';
+import { imagemDoEvento } from '../lib/fotos';
 import { cartela, hoje, horaCurta, nomeDaCategoria, plural, radar, type Categoria, type Evento } from '../lib/dados';
 
 const { eventos } = radar;
@@ -47,6 +49,8 @@ for (const e of candidatos) {
   if (!destaques.includes(e)) destaques.push(e);
 }
 destaques.sort((a, b) => a.inicio!.localeCompare(b.inicio!) || (a.hora ?? '').localeCompare(b.hora ?? ''));
+// A foto de cada um, uma vez só: a escolha da foto geral conta quantas vezes cada uma já saiu.
+const comFoto = destaques.map((e) => ({ e, imagem: imagemDoEvento(e) }));
 const nosProximos = candidatos.length;
 const deGraca = candidatos.filter((e) => e.gratis).length;
 const deHoje = candidatos.filter((e) => e.inicio === hoje).length;
@@ -71,7 +75,7 @@ const [palma] = cannes.premios;
 <div class="gavetas" data-gavetas>
   {
     destaques.length > 0 && (
-      <Gaveta id="cultura-sair" tipo="Para sair" onde="bh" aberta>
+      <Gaveta id="cultura-sair" tipo="Para sair" onde="bh">
         <Fragment slot="titulo">{soHoje ? 'Hoje' : deHoje > 0 ? 'Hoje e nos próximos dias' : 'Nos próximos dias'}</Fragment>
         <Fragment slot="pista">
           <span class="pista-frase">
@@ -83,10 +87,24 @@ const [palma] = cannes.premios;
             {plural(nosProximos, 'programa', 'programas')} com dia marcado até {cartela(fimDosDestaques).semana},{' '}
             {deGraca} de graça.
           </span>
+          <span class="faixas-sair so-fechada" aria-hidden="true">
+            {comFoto.map(({ e, imagem }) => (
+              <span class="faixa-sair" data-categoria={e.categoria} title={`${nomeDaCategoria[e.categoria]}: ${e.titulo}`}>
+                {imagem && (
+                  <img src={imagem.mini} alt="" loading="lazy" decoding="async" style={`--corte:${imagem.corte.toFixed(2)}`} />
+                )}
+              </span>
+            ))}
+          </span>
         </Fragment>
         <div class="assuntos destaques">
-          {destaques.map((e) => (
+          {comFoto.map(({ e, imagem }) => (
             <article class="assunto programa" data-categoria={e.categoria}>
+              {imagem && (
+                <figure class="programa-foto" title={imagem.credito}>
+                  <img src={imagem.grande} alt="" loading="lazy" decoding="async" style={`--corte:${imagem.corte.toFixed(2)}`} />
+                </figure>
+              )}
               <p class="programa-tipo">
                 <span class="pilula">{nomeDaCategoria[e.categoria]}</span>
                 {e.gratis && <span class="selo">Grátis</span>}
@@ -109,11 +127,17 @@ const [palma] = cannes.premios;
 
   {
     eventos.length > 0 && (
-      <Gaveta id="cultura-agenda" tipo="Agenda" onde="bh" aberta>
+      <Gaveta id="cultura-agenda" tipo="Agenda" onde="bh" meia>
         <Fragment slot="titulo">Quando</Fragment>
+        <Fragment slot="pista">
+          <span class="pista-frase so-fechada">
+            Abra para ver as listas: <b data-conta="lista-marcados" /> com dia marcado e{' '}
+            <b data-conta="lista-cartaz" /> em cartaz.
+          </span>
+        </Fragment>
         <Agenda parte="quando" />
       </Gaveta>
-      <Gaveta id="cultura-programas" tipo="Agenda" onde="bh">
+      <Gaveta id="cultura-programas" tipo="Agenda" onde="bh" aberta>
         <Fragment slot="titulo">Programas</Fragment>
         <Fragment slot="pista">
           <span class="pista-frase">
