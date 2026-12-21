@@ -180,7 +180,16 @@ def preparar_previsao(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str
 
 
 # Na ordem em que aparecem no site.
-INDICADORES = ("selic", "dolar", "inflacao", "desemprego")
+INDICADORES = (
+    "selic",
+    "dolar",
+    "inflacao",
+    "aluguel",
+    "desemprego",
+    "renda",
+    "renda_homens",
+    "renda_mulheres",
+)
 
 
 def preparar_numeros(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:

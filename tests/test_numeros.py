@@ -83,9 +83,12 @@ def test_conector_do_ibge():
     cliente = Cliente(DESEMPREGO)
     conector = ibge.ConectorIbge("ibge_sidra", cliente)
     raws = conector.fetch(datetime.now(UTC))
-    assert [r.url.rsplit("/", 1)[1] for r in raws] == ["7060", "4099"]
+    assert [r.url.rsplit("/", 1)[1] for r in raws] == [
+        "7060", "7060#aluguel", "4099", "5436", "5436#renda_homens", "5436#renda_mulheres",
+    ]  # fmt: skip
     assert all(" " not in p for p in cliente.pedidos)
-    assert conector.parse(raws[1])[0].titulo == "Desemprego"
+    assert "c315/7448" in cliente.pedidos[1] and cliente.pedidos[5].endswith("c2/5/h/n")
+    assert conector.parse(raws[2])[0].titulo == "Desemprego"
 
 
 def test_numeros_de_cada_lugar():

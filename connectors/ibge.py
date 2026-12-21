@@ -1,4 +1,4 @@
-"""Inflação e desemprego (IBGE, tabelas do SIDRA): o valor mais recente, por lugar."""
+"""Inflação, aluguel, desemprego e renda (IBGE, tabelas do SIDRA): o valor mais novo, por lugar."""
 
 import json
 from datetime import datetime
@@ -10,13 +10,25 @@ from connectors.http import ClienteEducado
 API = "https://apisidra.ibge.gov.br/values"
 PAGINA = "https://sidra.ibge.gov.br/tabela/{tabela}"
 
-# (nível territorial, código) → lugar. O IPCA sai para a Grande BH; o desemprego, para a cidade.
+# (nível territorial, código) → lugar. O IPCA sai para a Grande BH; o desemprego e a renda, para a
+# cidade.
 LUGARES = {("1", "1"): "br", ("3", "31"): "mg", ("6", "3106200"): "bh", ("7", "3101"): "bh"}
 
 # indicador → (tabela, título, o que pedir dela)
 TABELAS = {
     "inflacao": (7060, "Inflação em 12 meses (IPCA)", "n1/all/n7/3101/v/2265/p/last 1/c315/7169"),
+    "aluguel": (7060, "Aluguel em 12 meses (IPCA)", "n1/all/n7/3101/v/2265/p/last 1/c315/7448"),
     "desemprego": (4099, "Desemprego", "n1/all/n3/31/n6/3106200/v/4099/p/last 1"),
+    # Renda média do trabalho principal, habitual (PNAD trimestral): de todos, dos homens e das
+    # mulheres. A mesma tabela, três pedidos: cada lugar tem um valor por indicador.
+    **{
+        indicador: (5436, titulo, f"n1/all/n6/3106200/v/5932/p/last 1/c2/{sexo}")
+        for indicador, titulo, sexo in (
+            ("renda", "Renda do trabalho", 6794),
+            ("renda_homens", "Renda do trabalho dos homens", 4),
+            ("renda_mulheres", "Renda do trabalho das mulheres", 5),
+        )
+    },
 }
 
 
@@ -38,7 +50,7 @@ class ConectorIbge:
             itens.append(
                 RawItem(
                     source_id=self.name,
-                    url=PAGINA.format(tabela=tabela),
+                    url=pagina(indicador),
                     payload={"indicador": indicador, **lido},
                 )
             )
@@ -47,6 +59,17 @@ class ConectorIbge:
     def parse(self, raw: RawItem) -> list[Item]:
         _, titulo, _ = TABELAS[raw.payload["indicador"]]
         return [Item(source_id=raw.source_id, tipo="indicador", titulo=titulo, url=raw.url)]
+
+
+def pagina(indicador: str) -> str:
+    """Um endereço por indicador, porque o banco guarda a última versão de cada endereço.
+
+    O primeiro indicador de cada tabela fica com o endereço dela; os outros ganham uma âncora.
+    """
+    tabela = TABELAS[indicador][0]
+    primeiro = next(i for i, (t, _, _) in TABELAS.items() if t == tabela)
+    endereco = PAGINA.format(tabela=tabela)
+    return endereco if indicador == primeiro else f"{endereco}#{indicador}"
 
 
 def ler_tabela(linhas: list[dict[str, str]]) -> dict[str, Any]:
