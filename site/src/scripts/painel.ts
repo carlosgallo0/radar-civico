@@ -1,5 +1,5 @@
-// As abas do painel dos épicos. Seguem o épico escolhido no chapéu; o cartão de um épico na
-// gaveta fechada abre a gaveta já nele; e a última aba vista volta na próxima visita.
+// As abas do painel dos épicos. Seguem o épico escolhido no chapéu, e a última aba vista volta
+// na próxima visita.
 import { todos } from './dom';
 import { epicoEscolhido } from './filtros';
 
@@ -32,11 +32,6 @@ abas[0]?.parentElement?.addEventListener('keydown', (e) => {
   e.preventDefault();
   mostrar(abas[(ir + abas.length) % abas.length].dataset.painelAba!, true);
 });
-
-// Fechada, a gaveta mostra o principal de cada épico; clicar num deles abre a gaveta nele.
-for (const cartao of todos<HTMLElement>('[data-painel-ir]')) {
-  cartao.addEventListener('click', () => mostrar(cartao.dataset.painelIr!));
-}
 
 document.addEventListener('epico', (e) => {
   const epico = (e as CustomEvent<string>).detail;

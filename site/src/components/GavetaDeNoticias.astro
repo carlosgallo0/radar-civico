@@ -14,8 +14,10 @@ interface Props {
   id: string;
   meio?: 'assuntos' | 'epicos';
   aberta?: boolean;
+  /** A lista inteira já vem aberta, embaixo dos cartões. */
+  todasAbertas?: boolean;
 }
-const { eixo, id, meio = 'assuntos', aberta = true } = Astro.props;
+const { eixo, id, meio = 'assuntos', aberta = true, todasAbertas = false } = Astro.props;
 
 const MANCHETES = 3;
 const de = { politica: 'de política', economia: 'de economia, espaço e vida', cultura: 'de cultura' }[eixo];
@@ -122,7 +124,7 @@ const doQue = meio === 'epicos' ? 'Os épicos que mais aparecem' : 'Os assuntos 
   }
   <slot />
 
-  <details class="capitulo todas" data-todas>
+  <details class="capitulo todas" data-todas open={todasAbertas}>
     <summary>
       <h4>
         Todas as notícias {de} <span class="conta" data-conta={`lista-${eixo}`}></span>

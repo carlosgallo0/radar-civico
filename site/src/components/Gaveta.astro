@@ -1,31 +1,39 @@
 ---
 // Uma gaveta da faixa: fechada, mostra o nome e uma pista do que guarda; aberta, o resto.
-// Abre e fecha sem script; gavetas.ts só lembra quais a pessoa deixou abertas.
+// Abre e fecha sem script, e sempre começa como o padrão de cada uma manda.
 interface Props {
-  /** Nome curto, para lembrar se a gaveta estava aberta. */
+  /** Nome curto, para outras partes acharem a gaveta. */
   id: string;
   /** Que tipo de coisa ela guarda: Legislativo, Executivo, Dados, Notícias. */
   tipo: string;
   aberta?: boolean;
+  /**
+   * Meia gaveta: fechada, ainda mostra o miolo, menos o que tem .so-aberta (os filtros da agenda
+   * ficam à mão). Por baixo ela fica sempre aberta; gavetas.ts abre e fecha só a parte escondida.
+   */
+  meia?: boolean;
   /** As instâncias em que ela aparece, como "bh mg br"; sem nada, em todas. */
   onde?: string;
 }
-const { id, tipo, aberta = false, onde } = Astro.props;
+const { id, tipo, aberta = false, meia = false, onde } = Astro.props;
+const temTitulo = Astro.slots.has('titulo');
 ---
 
 <details
-  class="gaveta"
+  class:list={['gaveta', { 'so-tipo': !temTitulo }]}
   data-gaveta={id}
-  open={aberta}
+  open={meia || aberta}
+  data-meia={meia ? '' : undefined}
+  data-fechada={meia && !aberta ? '' : undefined}
   data-onde={onde}
   hidden={onde !== undefined && !onde.split(' ').includes('bh')}
 >
-  <summary>
+  <summary aria-expanded={meia ? (aberta ? 'true' : 'false') : undefined}>
     <span class="gaveta-cabeca">
       <span class="gaveta-tipo">{tipo}</span>
-      <h3><slot name="titulo" /></h3>
+      {temTitulo && <h3><slot name="titulo" /></h3>}
     </span>
-    <span class="pista"><slot name="pista" /></span>
+    {Astro.slots.has('pista') && <span class="pista"><slot name="pista" /></span>}
     <span class="gaveta-seta" aria-hidden="true"></span>
   </summary>
   <div class="gaveta-miolo">
