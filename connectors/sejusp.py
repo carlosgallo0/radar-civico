@@ -1,45 +1,42 @@
-"""Assassinatos e roubos em BH, mês a mês (Sejusp, dados abertos da segurança pública de Minas).
+"""Assassinatos e roubos em BH, mês a mês (Sejusp, pelo portal de dados abertos de Minas).
 
-A página de dados abertos lista arquivos CSV que trocam de nome todo mês ("Atualizado Novembro
-2026"); o conector acha os que interessam pelo começo do nome. Os arquivos são agregados por
-município, mês e natureza do crime, sem dado de pessoa: do estado inteiro, só BH fica.
-São grandes (de 13 a 55 MB), por isso a fonte roda uma vez por semana. Órgão público: vale a
-LAI (ver a ADR 0015).
+O site da Sejusp não atende fora do Brasil (a conexão não sai do GitHub), e o portal
+`dados.mg.gov.br` publica os mesmos arquivos pela API CKAN. São agregados por município, mês
+e natureza do crime, sem dado de pessoa: do estado inteiro, só BH fica.
+- Assassinatos: vítimas de homicídio consumado, desde 2012, num arquivo só. O portal
+  atualiza esse arquivo com alguns meses de atraso.
+- Roubos: roubo consumado, num arquivo de crimes violentos por ano, desde 2019.
+O formato muda de um ano para outro (código de 6 ou 7 dígitos, natureza em caixa alta ou
+não), e o conector acerta os dois. São uns 100 MB ao todo: uma vez por semana. O robots.txt
+pede 10 s entre acessos; o portal é de órgão público e vale a LAI (ver a ADR 0015).
 """
 
 import csv
 import io
+import json
 import re
 from datetime import datetime
-from html import unescape
 from typing import Any
-from urllib.parse import unquote, urljoin
 
 from connectors.base import Item, RawItem
 from connectors.http import ClienteEducado
 
-PAGINA = "https://www.seguranca.mg.gov.br/index.php/transparencia/dados-abertos"
-BELO_HORIZONTE = "3106200"
+PORTAL = "https://dados.mg.gov.br"
+BELO_HORIZONTE = "310620"  # o código do IBGE sem o dígito verificador, que nem todo ano traz
 TAMANHO_MAXIMO = 120 * 1024 * 1024
 # Os roubos começam em 2019: o pior ano da série nova, e base de comparação desde então.
 ROUBOS_DESDE = 2019
 
-# indicador → (título, como o arquivo começa, a coluna que conta, a natureza que vale)
+# indicador → (título, conjunto no portal, a natureza que vale, ou None para todas)
 SERIES = {
-    "assassinatos": (
-        "Assassinatos em BH",
-        "Banco Vitimas de Homicidio Consumado",
-        "Vítimas",
-        None,
-    ),
-    "roubos": ("Roubos em BH", "Banco Crimes Violentos", "Registros", "ROUBO CONSUMADO"),
+    "assassinatos": ("Assassinatos em BH", "sejusp_homicidio_consumado", None),
+    "roubos": ("Roubos em BH", "crimes-violentos", "ROUBO CONSUMADO"),
 }
-_ARQUIVOS_DE_CRIMES = re.compile(r"Banco Crimes Violentos (\d{4}) a (\d{4})")
-_ATUALIZADO = re.compile(r"Atualizado (\w+ \d{4})")
+_POR_ANO = re.compile(r"Crimes Violentos (\d{4})$")
 
 
-class PaginaMudou(Exception):
-    """A página ou os arquivos não têm mais o que sempre tiveram."""
+class PortalMudou(Exception):
+    """O portal ou os arquivos não têm mais o que sempre tiveram."""
 
 
 class ConectorSejusp:
@@ -49,18 +46,26 @@ class ConectorSejusp:
 
     def fetch(self, since: datetime) -> list[RawItem]:
         # `since` não é usado: os arquivos vêm inteiros, e meses antigos são corrigidos depois.
-        arquivos = links_dos_arquivos(self._cliente.obter(PAGINA).decode("utf-8", "replace"))
         itens = []
-        for indicador, (_, comeco, coluna, natureza) in SERIES.items():
-            escolhidos = escolher(arquivos, comeco)
-            lidos = [ler_csv(self._cliente.obter(url, maximo=TAMANHO_MAXIMO)) for url in escolhidos]
-            linhas = [linha for de_bh, _ in lidos for linha in de_bh]
+        for indicador, (_, conjunto, natureza) in SERIES.items():
+            pacote = json.loads(
+                self._cliente.obter(f"{PORTAL}/api/3/action/package_show?id={conjunto}")
+            )
+            if not pacote.get("success"):
+                raise PortalMudou(f"O portal não achou o conjunto {conjunto}")
+            urls = escolher(pacote["result"]["resources"], indicador)
+            lidos = [ler_csv(self._cliente.obter(url, maximo=TAMANHO_MAXIMO)) for url in urls]
             payload = {
                 "indicador": indicador,
-                "atualizado": atualizado(escolhidos),
-                **contar(linhas, max(ate for _, ate in lidos), coluna, natureza),
+                "atualizado": pacote["result"].get("metadata_modified", "")[:10] or None,
+                **contar(
+                    [linha for de_bh, _ in lidos for linha in de_bh],
+                    max(ate for _, ate in lidos),
+                    natureza,
+                ),
             }
-            itens.append(RawItem(source_id=self.name, url=f"{PAGINA}#{indicador}", payload=payload))
+            url = f"{PORTAL}/dataset/{conjunto}"
+            itens.append(RawItem(source_id=self.name, url=url, payload=payload))
         return itens
 
     def parse(self, raw: RawItem) -> list[Item]:
@@ -68,69 +73,74 @@ class ConectorSejusp:
         return [Item(source_id=raw.source_id, tipo="indicador", titulo=titulo, url=raw.url)]
 
 
-def links_dos_arquivos(html: str) -> dict[str, str]:
-    """Nome do arquivo (sem a extensão) → endereço completo, para todo CSV da página."""
-    arquivos = {}
-    for href in re.findall(r'href="([^"]+\.csv)"', html, flags=re.I):
-        url = urljoin(PAGINA, unescape(href))
-        nome = unquote(url.rsplit("/", 1)[1])[: -len(".csv")]
-        arquivos[nome] = url
-    return arquivos
-
-
-def escolher(arquivos: dict[str, str], comeco: str) -> list[str]:
-    """Os arquivos da série. Os crimes violentos vêm em faixas de anos: só as desde 2019."""
-    nomes = [n for n in arquivos if n.startswith(comeco)]
-    if comeco == SERIES["roubos"][1]:
-        nomes = [
-            n for n in nomes if (m := _ARQUIVOS_DE_CRIMES.match(n)) and int(m[2]) >= ROUBOS_DESDE
+def escolher(recursos: list[dict[str, Any]], indicador: str) -> list[str]:
+    """Os CSVs da série. Dos crimes violentos, um por ano: só os desde 2019."""
+    csvs = [r for r in recursos if str(r.get("format", "")).upper() == "CSV"]
+    if indicador == "roubos":
+        csvs = [
+            r
+            for r in csvs
+            if (m := _POR_ANO.match(r.get("name", "").strip())) and int(m[1]) >= ROUBOS_DESDE
         ]
-    if not nomes:
-        raise PaginaMudou(f"Nenhum arquivo que comece com {comeco!r} na página")
-    return [arquivos[n] for n in sorted(nomes)]
+    if not csvs:
+        raise PortalMudou(f"Nenhum arquivo de {indicador} no conjunto")
+    return [r["url"] for r in sorted(csvs, key=lambda r: r.get("name", ""))]
 
 
-def atualizado(urls: list[str]) -> str | None:
-    """O mês da atualização, como o nome do arquivo diz: "Novembro 2026"."""
-    datas = {m[1] for url in urls if (m := _ATUALIZADO.search(unquote(url)))}
-    return datas.pop() if len(datas) == 1 else None
+def _coluna(campos: list[str], *comecos: str) -> str:
+    achada = next((c for c in campos if c.lower().startswith(comecos)), None)
+    if achada is None:
+        raise PortalMudou(f"Falta a coluna {comecos[0]!r} no arquivo")
+    return achada
 
 
-def ler_csv(conteudo: bytes) -> tuple[list[dict[str, str]], str]:
-    """As linhas de BH e o último mês do arquivo ("2026-11"); o resto do estado não passa daqui.
+def ler_csv(conteudo: bytes) -> tuple[list[dict[str, Any]], str]:
+    """As linhas de BH, já com nomes de sempre, e o último mês do arquivo ("2026-11").
 
     O último mês vem do estado inteiro: um mês sem crime em BH ainda é um mês contado.
     """
-    leitor = csv.DictReader(io.StringIO(conteudo.decode("utf-8-sig")), delimiter=";")
-    if faltam := {"Cod IBGE", "Mês", "Ano Fato", "Natureza"} - set(leitor.fieldnames or []):
-        raise PaginaMudou(f"Faltam colunas no arquivo: {sorted(faltam)}")
+    leitor = csv.DictReader(io.StringIO(conteudo.decode("utf-8-sig", "replace")), delimiter=";")
+    campos = leitor.fieldnames or []
+    colunas = {
+        "registros": _coluna(campos, "registros", "vítimas", "vitimas"),
+        "natureza": _coluna(campos, "natureza"),
+        "codigo": _coluna(campos, "cod"),
+        "mes": _coluna(campos, "mes", "mês"),
+        "ano": _coluna(campos, "ano"),
+    }
     ultimo = (0, 0)
     de_bh = []
     try:
         for linha in leitor:
-            ultimo = max(ultimo, (int(linha["Ano Fato"]), int(linha["Mês"])))
-            if linha["Cod IBGE"] == BELO_HORIZONTE:
-                de_bh.append(linha)
+            ano, mes = int(linha[colunas["ano"]]), int(linha[colunas["mes"]])
+            ultimo = max(ultimo, (ano, mes))
+            if linha[colunas["codigo"]].strip().startswith(BELO_HORIZONTE):
+                de_bh.append(
+                    {
+                        "ano": ano,
+                        "mes": mes,
+                        "natureza": linha[colunas["natureza"]].strip().upper(),
+                        "registros": int(linha[colunas["registros"]]),
+                    }
+                )
     except (TypeError, ValueError) as erro:
-        raise PaginaMudou("Arquivo ilegível") from erro
+        raise PortalMudou("Arquivo ilegível") from erro
     return de_bh, f"{ultimo[0]}-{ultimo[1]:02d}"
 
 
-def contar(
-    linhas: list[dict[str, str]], ate: str, coluna: str, natureza: str | None
-) -> dict[str, Any]:
+def contar(linhas: list[dict[str, Any]], ate: str, natureza: str | None) -> dict[str, Any]:
     """Total de cada mês de cada ano, até o último mês publicado."""
     ate_ano, ate_mes = (int(p) for p in ate.split("-"))
     anos: dict[str, list[int]] = {}
     try:
         for linha in linhas:
-            if natureza and linha["Natureza"] != natureza:
+            if natureza and linha["natureza"] != natureza:
                 continue
-            ano, mes = int(linha["Ano Fato"]), int(linha["Mês"])
+            ano = linha["ano"]
             meses = anos.setdefault(str(ano), [0] * (ate_mes if ano == ate_ano else 12))
-            meses[mes - 1] += int(linha[coluna])
-    except (KeyError, TypeError, ValueError, IndexError) as erro:
-        raise PaginaMudou("Arquivo ilegível") from erro
+            meses[linha["mes"] - 1] += linha["registros"]
+    except IndexError as erro:
+        raise PortalMudou("Mês fora do lugar") from erro
     if sum(anos.get(str(ate_ano - 1), [])) == 0:
-        raise PaginaMudou(f"Nenhum registro de BH em {ate_ano - 1}")
+        raise PortalMudou(f"Nenhum registro de BH em {ate_ano - 1}")
     return {"ate": ate, "meses": dict(sorted(anos.items()))}

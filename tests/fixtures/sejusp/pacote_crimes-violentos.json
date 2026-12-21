@@ -1,0 +1,34 @@
+{
+ "success": true,
+ "result": {
+  "name": "crimes-violentos",
+  "metadata_modified": "2026-12-18T11:26:36.435942",
+  "resources": [
+   {
+    "name": "Crimes Violentos 2018",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/x/resource/crimes_v/download/crimes_violentos_2018.csv"
+   },
+   {
+    "name": "Crimes Violentos 2019",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/x/resource/crimes_v/download/crimes_violentos_2019.csv"
+   },
+   {
+    "name": "Crimes Violentos 2025",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/x/resource/crimes_v/download/crimes_violentos_2025.csv"
+   },
+   {
+    "name": "Crimes Violentos 2026",
+    "format": "CSV",
+    "url": "https://dados.mg.gov.br/dataset/x/resource/crimes_v/download/crimes_violentos_2026.csv"
+   },
+   {
+    "name": "datapackage.json",
+    "format": "JSON",
+    "url": "https://dados.mg.gov.br/dataset/x/resource/datapack/download/datapackage.json"
+   }
+  ]
+ }
+}
