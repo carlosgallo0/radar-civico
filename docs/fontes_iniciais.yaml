@@ -921,6 +921,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: inmet_historico
+    nome: INMET (dados históricos das estações)
+    url: https://portal.inmet.gov.br/dadoshistoricos
+    tipo: dataset
+    pilares: [economia]
+    instancia: bh
+    coleta: "Dias que chegaram a 32 °C na estação da Pampulha (A521), para o painel dos épicos. A API das estações pede chave; o portal publica um ZIP por ano com todas as estações (uns 90 MB), atualizado uma vez por mês. Vêm o ano corrente e o anterior; do ZIP, só a Pampulha é lida. A cada duas semanas."
+    cron: "a cada duas semanas"
+    intervalo_horas: 336
+    onda: MVP
+    ativo: true
+
   # ---------------- MUNDO ----------------
   # A tabela `source` não tem a instância mundo: o assunto e o idioma ficam em
   # pipeline/classificar.py (MUNDIAIS). Nenhuma passa por IA: custo zero de tokens.

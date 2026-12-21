@@ -29,6 +29,7 @@ from connectors.http import ClienteEducado
 from connectors.ibge import ConectorIbge
 from connectors.imagens import LEITORES
 from connectors.inmet import ConectorInmet
+from connectors.inmet_historico import ConectorInmetHistorico
 from connectors.nobel import ConectorNobel
 from connectors.nytimes import ConectorNytimes
 from connectors.palacio_artes import ConectorPalacioArtes
@@ -104,6 +105,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "ibge_sidra": ConectorIbge,
         "sejusp": ConectorSejusp,
         "copasa": ConectorCopasa,
+        "inmet_historico": ConectorInmetHistorico,
     }
     if fonte.id in proprios:
         return proprios[fonte.id](fonte.id, cliente)

@@ -28,6 +28,7 @@ def test_catalogo_valido():
         "dom_bh",
         "sejusp",
         "copasa",
+        "inmet_historico",
     }  # fmt: skip
 
 

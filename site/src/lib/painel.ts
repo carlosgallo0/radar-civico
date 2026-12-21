@@ -1,7 +1,7 @@
 // O painel de números dos épicos (docs/epicos/indicadores.md), primeira onda.
 // Fechado, mostra o principal de cada épico; aberto, o épico escolhido inteiro, por subtema.
 // Os números que o robô já coleta (desemprego, renda, inflação, aluguel, juros, dólar, crimes,
-// reservatórios, contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
+// reservatórios, calor, contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
 // sempre com data e link, até ganharem conector.
 import { epicos, radar, type Numero, type SerieDeCrimes } from './dados';
 
@@ -238,6 +238,36 @@ function aguaGuardada(): Indicador {
     url: r.url,
     regua: { valor: r.sistema, ate: 100, bom: 'mais', marcas: [] },
     vivo: true,
+  };
+}
+
+function calor(): Indicador {
+  const c = radar.painel?.calor;
+  const inteiros = (c?.anos ?? []).filter((a) => a.ate.endsWith('-12-31'));
+  const ultimo = inteiros.at(-1);
+  if (!c || !ultimo) return fixos.calor;
+  const ateODia = (ate: string) => `${Number(ate.slice(8))}/${Number(ate.slice(5, 7))}`;
+  const p = c.parcial;
+  return {
+    ...fixos.calor,
+    valor: br(ultimo.total),
+    diz: `dias chegaram a 32 °C na Pampulha em ${ultimo.ano}`,
+    compara: p
+      ? `Em ${p.ano}, até ${ateODia(p.ate)}, foram ${br(p.total)}; no mesmo período de ${p.ano - 1}, ${br(p.antes)}.`
+      : undefined,
+    quando: String(ultimo.ano),
+    url: c.url,
+    barras: c.anos.map((a) => ({
+      rotulo: a.ate.endsWith('-12-31') ? String(a.ano) : `${a.ano}, até ${ateODia(a.ate)}`,
+      valor: a.total,
+      bh: true,
+    })),
+    vivo: true,
+    // Estação parada conta menos dias quentes do que houve.
+    cuidado:
+      ultimo.dias_medidos < 330
+        ? `A estação ficou ${365 - ultimo.dias_medidos} dias sem medir em ${ultimo.ano}.`
+        : undefined,
   };
 }
 
@@ -561,7 +591,7 @@ const fixos: Record<string, Indicador> = {
     id: 'calor',
     nome: 'Dias de calor forte',
     valor: '48',
-    diz: 'dias passaram de 32 °C na Pampulha em 2025',
+    diz: 'dias chegaram a 32 °C na Pampulha em 2025',
     compara: 'Em 2026, até novembro, foram 31.',
     quando: '2025',
     fonte: 'Inmet',
@@ -930,7 +960,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     principal: 'esgoto',
     subtemas: {
       saneamento: ['esgoto-bacia', 'agua-perdida', 'reciclagem'],
-      clima: [aguaGuardada, 'risco', 'arvores', 'calor'],
+      clima: [aguaGuardada, 'risco', 'arvores', calor],
     },
   },
   ia_trabalho: {
