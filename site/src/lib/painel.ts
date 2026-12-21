@@ -1,7 +1,7 @@
 // O painel de números dos épicos (docs/epicos/indicadores.md), primeira onda.
 // Fechado, mostra o principal de cada épico; aberto, o épico escolhido inteiro, por subtema.
 // Os números que o robô já coleta (desemprego, renda, inflação, aluguel, juros, dólar, crimes,
-// contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
+// reservatórios, contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
 // sempre com data e link, até ganharem conector.
 import { epicos, radar, type Numero, type SerieDeCrimes } from './dados';
 
@@ -218,6 +218,25 @@ function roubos(): Indicador {
     quando: String(s.ano),
     url: s.url,
     barras: desdeOPico(s),
+    vivo: true,
+  };
+}
+
+function aguaGuardada(): Indicador {
+  const r = radar.painel?.reservatorios;
+  if (!r) return fixos['agua-guardada'];
+  const [menor, nivel] = Object.entries(r.reservatorios).sort((a, b) => a[1] - b[1])[0] ?? [];
+  const { cuidado: _, ...semAviso } = fixos['agua-guardada'];
+  return {
+    ...semAviso,
+    valor: `${br(r.sistema, 1)}%`,
+    compara:
+      menor && nivel < 90
+        ? `${menor}, o mais baixo, está em ${br(nivel, 1)}%.`
+        : 'Todos os reservatórios estão acima de 90%.',
+    quando: new Date(`${r.dia}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }),
+    url: r.url,
+    regua: { valor: r.sistema, ate: 100, bom: 'mais', marcas: [] },
     vivo: true,
   };
 }
@@ -911,7 +930,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     principal: 'esgoto',
     subtemas: {
       saneamento: ['esgoto-bacia', 'agua-perdida', 'reciclagem'],
-      clima: ['agua-guardada', 'risco', 'arvores', 'calor'],
+      clima: [aguaGuardada, 'risco', 'arvores', 'calor'],
     },
   },
   ia_trabalho: {

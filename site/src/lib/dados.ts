@@ -279,6 +279,8 @@ export interface SerieDeCrimes {
 export interface NumerosDoPainel {
   assassinatos?: SerieDeCrimes;
   roubos?: SerieDeCrimes;
+  /** Nível do Sistema Paraopeba e de cada reservatório, em %. */
+  reservatorios?: { dia: string; sistema: number; reservatorios: Record<string, number>; url: string };
 }
 
 export interface Numero {

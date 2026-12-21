@@ -7,10 +7,11 @@ com o endereço de onde veio. O site cai no número conferido à mão quando a c
 from collections.abc import Callable
 from typing import Any
 
+from connectors.copasa import SISTEMA
 from pipeline.contas import POPULACAO
 
 # As fontes que só servem ao painel.
-FONTES = ("sejusp",)
+FONTES = ("sejusp", "copasa")
 
 
 def crimes(payload: dict[str, Any]) -> dict[str, Any]:
@@ -38,9 +39,16 @@ def crimes(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def reservatorios(payload: dict[str, Any]) -> dict[str, Any]:
+    """O nível do sistema e o de cada reservatório, no dia mais novo."""
+    niveis = dict(payload["niveis"])
+    return {"dia": payload["dia"], "sistema": niveis.pop(SISTEMA), "reservatorios": niveis}
+
+
 PREPARAR: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "assassinatos": crimes,
     "roubos": crimes,
+    "reservatorios": reservatorios,
 }
 
 
