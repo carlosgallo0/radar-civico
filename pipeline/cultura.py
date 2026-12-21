@@ -3,7 +3,10 @@
 import re
 import unicodedata
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
+
+import yaml
 
 # Formato e tipo vêm do endereço do evento no portal; o primeiro que combinar vale.
 _FORMATOS = {
@@ -151,6 +154,43 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
 
 def _ordem(e: dict[str, Any]) -> tuple:
     return (e["inicio"] or "", e["hora"] or "99", e["fim"] or "", e["titulo"])
+
+
+AGENDA_A_MAO = Path(__file__).parent.parent / "docs" / "agenda_a_mao.yaml"
+
+
+def ler_a_mao(caminho: Path = AGENDA_A_MAO) -> list[dict[str, Any]]:
+    """Os eventos que o dono conferiu e cadastrou à mão, como estão no arquivo."""
+    return yaml.safe_load(caminho.read_text(encoding="utf-8")).get("eventos") or []
+
+
+def eventos_a_mao(entradas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
+    """Os cadastrados à mão no formato da agenda, só os que ainda não passaram."""
+    eventos = []
+    for e in entradas:
+        dia = str(e["data"])
+        if dia < hoje.isoformat():
+            continue
+        eventos.append(
+            {
+                "titulo": e["titulo"],
+                "descricao": e.get("descricao"),
+                "categoria": e["categoria"],
+                "inicio": dia,
+                "fim": dia,
+                "hora": e.get("hora"),
+                "dias": [],
+                "casa": e["casa"],
+                "gratis": bool(e.get("gratis", False)),
+                "atencao": False,
+                "url": e["url"],
+                "ano": None,
+                "titulo_original": None,
+                "foto": None,
+                "credito": None,
+            }
+        )
+    return sorted(eventos, key=_ordem)
 
 
 def juntar_casas(

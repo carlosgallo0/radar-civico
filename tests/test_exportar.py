@@ -149,7 +149,9 @@ def test_registro_estragado_nao_derruba_o_site():
     assert [dados[p] for p in partes] == [[], [], [], []]
 
 
-def test_dia_em_que_o_evento_comecou_sobrevive_no_banco(conn):
+def test_dia_em_que_o_evento_comecou_sobrevive_no_banco(conn, monkeypatch):
+    # Só o que está no banco: o cadastro à mão de verdade mudaria a conta.
+    monkeypatch.setattr(exportar.cultura, "ler_a_mao", lambda: [])
     fontes.sincronizar(conn, fontes.carregar())
     url = "https://portalbelohorizonte.example/peca"
     base = {"titulo": "Peça", "descricao": None, "fim": "2999-12-31", "hora": None, "local": "CCBB",
