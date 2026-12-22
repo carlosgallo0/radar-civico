@@ -42,6 +42,8 @@
   /* O que fica preso no alto da tela. */
   --fixo: calc(var(--topo) + var(--barra));
   --tira: 76px;
+  /* A escala da página (ver o zoom logo abaixo); as medidas em vh se dividem por ela para valer a tela toda. */
+  --z: 1;
   /* As cores dos épicos: tons longe dos das faixas (magenta, azul royal, amarelo) para não parecer
      que um épico é de uma faixa só; ele atravessa as três. */
   --epico-direito_a_cidade: light-dark(#2e8540, #5fbf73);
@@ -60,6 +62,14 @@
 }
 html {
   scroll-behavior: smooth;
+}
+/* No computador, tudo a 80%: o dono prefere o site como fica com o navegador em 80% (22/12/2026).
+   No celular e no tablet fica como está. */
+@media (min-width: 1001px) {
+  :root {
+    --z: 0.8;
+    zoom: var(--z);
+  }
 }
 body {
   margin: 0;
@@ -282,7 +292,7 @@ a {
 /* Capa ------------------------------------------------------------------ */
 .capa {
   position: relative;
-  height: clamp(340px, 56vh, 560px);
+  height: clamp(340px, calc(56vh / var(--z)), 560px);
   overflow: hidden;
   color: #fff;
   background: linear-gradient(
@@ -515,7 +525,7 @@ a {
 }
 .capa-texto {
   position: relative;
-  padding: clamp(8px, 2vh, 28px) max(3vw, 16px) 0;
+  padding: clamp(8px, calc(2vh / var(--z)), 28px) max(3vw, 16px) 0;
   /* O texto não tapa o sol para o mouse; só os links, a frase e a previsão recebem cliques. */
   pointer-events: none;
 }
@@ -612,7 +622,7 @@ h1 {
 @media (min-width: 1001px) {
   .previsao {
     position: absolute;
-    top: clamp(18px, 4vh, 48px);
+    top: clamp(18px, calc(4vh / var(--z)), 48px);
     right: max(3vw, 16px);
   }
   .previsao li:first-child {
@@ -1013,7 +1023,7 @@ summary::-webkit-details-marker {
   display: flex;
   align-items: stretch;
   container-type: inline-size;
-  min-height: calc(100dvh - var(--fixo));
+  min-height: calc(100dvh / var(--z) - var(--fixo));
   scroll-margin-top: var(--fixo);
 }
 .eixo {
@@ -1042,7 +1052,7 @@ summary::-webkit-details-marker {
   justify-content: flex-start;
   gap: 18px;
   width: 100%;
-  height: calc(100dvh - var(--fixo));
+  height: calc(100dvh / var(--z) - var(--fixo));
   padding: 32px 0;
   border: 0;
   border-radius: 0;
@@ -2506,7 +2516,7 @@ i.rotina {
   /* Cada coluna rola sozinha, na agenda e no cinema. */
   .feeds .lista ul,
   .cinemas .lista ul {
-    max-height: clamp(380px, calc(100vh - var(--fixo) - 140px), 760px);
+    max-height: clamp(380px, calc(100vh / var(--z) - var(--fixo) - 140px), 760px);
     overflow-y: auto;
     padding-right: 12px;
     scrollbar-width: thin;
@@ -4044,7 +4054,7 @@ i.rotina {
 
 /* A visão por épicos: o mapa e o rio. */
 .visao-epicos {
-  min-height: calc(100dvh - var(--fixo));
+  min-height: calc(100dvh / var(--z) - var(--fixo));
   padding: clamp(28px, 4vw, 56px) max(3vw, 16px) 72px;
   scroll-margin-top: var(--fixo);
 }
