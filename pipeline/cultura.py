@@ -108,6 +108,17 @@ def _palavras(titulo: str) -> tuple[str, ...]:
 
 _REVEILLON = re.compile(r"\br[ée]veillon\b", re.I)
 _CANCELADO = re.compile(r"\b(?:cancelad|adiad|suspens)[oa]s?\b", re.I)
+# "Entrada gratuita", "entrada franca", "show gratuito"; não "entrada gratuita para crianças".
+_GRATIS = re.compile(
+    r"\bentrada\s+(?:gratuita|franca)\b(?!\s+(?:para|até|a\s+partir|somente|só|apenas))"
+    r"|\b(?:evento|show|espetáculo|apresentação|programação|sessão)\s+(?:é\s+)?gratuit[oa]\b",
+    re.I,
+)
+
+
+def diz_que_e_gratis(texto: str | None) -> bool:
+    """A casa marca o preço só no texto: "Beethoven, Brahms e Brasil • Entrada gratuita"."""
+    return bool(texto and _GRATIS.search(texto))
 
 
 def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
@@ -134,7 +145,7 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             "hora": e["hora"],
             "dias": e.get("dias") or [],
             "casa": casa(e["local"], titulo),
-            "gratis": e["gratis"],
+            "gratis": e["gratis"] or diz_que_e_gratis(e["descricao"]),
             "atencao": linha["sumiu"] or bool(_CANCELADO.search(e["titulo"])),
             "url": linha["url"],
             "ano": e.get("ano"),

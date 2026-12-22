@@ -319,3 +319,19 @@ def test_o_arquivo_de_verdade_se_le():
     for e in cultura.ler_a_mao():
         assert {"titulo", "data", "casa", "categoria", "url"} <= e.keys()
         assert e["categoria"] in {"musica", "teatro", "cinema", "exposicoes", "festas", "encontros"}
+
+
+@pytest.mark.parametrize(
+    ("descricao", "gratis"),
+    [
+        ("Beethoven, Brahms e Brasil • Entrada gratuita • Música de câmara", True),
+        ("Programação de Ensaios (Entrada Franca)", True),
+        ("O show é gratuito e aberto ao público.", True),
+        ("Entrada gratuita para crianças até 5 anos", False),
+        ("Jazz e Vinhos (Rolha Free)", False),
+        (None, False),
+    ],
+)
+def test_gratis_pelo_texto_da_casa(descricao, gratis):
+    [e] = cultura.preparar_eventos([evento(descricao=descricao)], HOJE)
+    assert e["gratis"] is gratis

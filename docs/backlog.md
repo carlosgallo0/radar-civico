@@ -165,7 +165,6 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
   - Imagens, nesta ordem: a do cinema ou da casa; a da distribuidora (Pandora e Imovision liberam a leitura); foto livre do Wikimedia Commons; cartaz só com texto. Do TMDB, nunca recortada nem recolorida
   - Prova feita à mão em 20/12/2026 para segunda a quarta, 21 a 23/12, com capa, 7 páginas, stories e legenda. Faltam: a escolha automática (nota de 0 a 1 por evento), a leitura das páginas para achar sessões e @, o e-mail e os testes
 - [ ] 🟢 **Cobertura na véspera** (**novo**, 20/12/2026): de todos os rolês de sexta, sábado e domingo desde o início da coleta, quantos por cento já estavam no banco (primeiro `coletado_em`) **na quinta**, depois das 11h. Três números, um por dia. Depois, a mesma conta **na sexta** (sexta, sábado e domingo) e **no sábado de manhã** (só sábado e domingo). Serve para decidir o melhor dia de publicar o carrossel
-- [ ] 🟢 **Local e preço por data** (**novo**, achado em 20/12/2026): no Portal BH, eventos com várias datas mostram um local só, mas a descrição muda o lugar a cada data. Exemplos: o Du Diversxs ensaia no Mercado da Lagoinha em 21/12, e não na sede; o Festival de Corais vai ao Teatro da Biblioteca em 21/12 e à Rodoviária em 23/12. O "grátis" também falha: Trio Pacífico, Vinícius Mendes Quarteto, Batuque de Saia e Samba Queixinho dizem "entrada gratuita" ou "entrada franca" e chegam como pagos
 
 **Fontes pendentes**
 

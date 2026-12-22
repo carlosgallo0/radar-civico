@@ -6,9 +6,21 @@ import httpx
 import pytest
 from selectolax.lexbor import LexborHTMLParser
 
-from connectors.agenda_bh import BRASILIA, AgendaMudou, ConectorAgendaBH, ler_pagina, ultima_pagina
+from connectors.agenda_bh import (
+    BRASILIA,
+    AgendaMudou,
+    ConectorAgendaBH,
+    _varios_lugares,
+    ler_descricao,
+    ler_pagina,
+    lugar_do_dia,
+    ultima_pagina,
+)
 
-PAGINA = (Path(__file__).parent / "fixtures" / "agenda_bh.html").read_text(encoding="utf-8")
+FIXTURES = Path(__file__).parent / "fixtures"
+PAGINA = (FIXTURES / "agenda_bh.html").read_text(encoding="utf-8")
+FESTIVAL = (FIXTURES / "agenda_bh_festival.html").read_text(encoding="utf-8")
+ENSAIOS = (FIXTURES / "agenda_bh_ensaios.html").read_text(encoding="utf-8")
 HOJE = date(2026, 12, 10)
 
 
@@ -112,3 +124,53 @@ def test_pagina_da_temporada_fora_do_ar_nao_derruba_a_agenda():
     raws = ConectorAgendaBH("agenda_bh", ClienteFalso(responder)).fetch(None)
     assert len(raws) == 3
     assert "dias" not in raws[0].payload
+
+
+@pytest.mark.parametrize(
+    ("pagina", "dia", "lugar"),
+    [
+        # Em prosa: "No dia 19 de dezembro, às 17h, a programação chega ao Museu Mineiro."
+        (FESTIVAL, date(2026, 12, 18), "Sesc Mercado das Flores"),
+        (FESTIVAL, date(2026, 12, 19), "Museu Mineiro"),
+        (FESTIVAL, date(2026, 12, 21), "Teatro da Biblioteca"),
+        (FESTIVAL, date(2026, 12, 23), "Rodoviária de Belo Horizonte"),
+        (FESTIVAL, date(2026, 12, 24), None),
+        # Em lista: "21/12 (segunda-feira), das 19h às 21h – Ensaio no Mercado da Lagoinha (…)"
+        (ENSAIOS, date(2026, 11, 30), "Sede Orisamba/MLab"),
+        (ENSAIOS, date(2026, 12, 21), "Mercado da Lagoinha"),
+        (ENSAIOS, date(2027, 1, 25), "Mercado da Lagoinha"),
+    ],
+)
+def test_lugar_de_cada_dia_pela_descricao(pagina, dia, lugar):
+    assert lugar_do_dia(ler_descricao(LexborHTMLParser(pagina)), dia) == lugar
+
+
+def test_dois_lugares_e_nao_lugar_com_endereco():
+    assert _varios_lugares("Sede Orisamba/MLab - Rua Fagundes Varela, 91\nMercado da Lagoinha")
+    assert not _varios_lugares(
+        "Centro Cultural Banco do Brasil - Teatro II\nPraça da Liberdade, 450"
+    )
+    assert not _varios_lugares("Minascentro - Avenida Augusto de Lima, 785 - Centro")
+
+
+def test_festival_ganha_o_lugar_do_dia_e_o_gratis_da_pagina():
+    hoje = datetime.now(BRASILIA).date()
+    perto = hoje + timedelta(days=3)
+    # O Quebra-Nozes vira um festival daqui a 3 dias, em dia que a descrição cita.
+    descricao = FESTIVAL.replace("21 de dezembro", f"{perto.day} de {MESES[perto.month - 1]}")
+    lista = PAGINA.replace("11/12/2026 até 11/12/2026", f"{perto:%d/%m/%Y} até {perto:%d/%m/%Y}")
+    lista = lista.replace("/eventos/apresentacao-artistica/danca/", "/eventos/festival/danca/")
+    # A busca dos gratuitos volta vazia: o grátis vem da página do evento.
+    gratuitos = "field_entrada_social_value[Gratuito]"
+    cliente = ClienteFalso(lambda c: ("" if gratuitos in c else lista) if c else descricao)
+    raws = ConectorAgendaBH("agenda_bh", cliente).fetch(None)
+
+    festival = next(r.payload for r in raws if "Quebra-Nozes" in r.payload["titulo"])
+    assert festival["local"] == "Teatro da Biblioteca"
+    assert festival["gratis"] is True
+
+
+MESES = (
+    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+)  # fmt: skip
