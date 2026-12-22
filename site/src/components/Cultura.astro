@@ -89,10 +89,18 @@ const [palma] = cannes.premios;
           </span>
           <span class="faixas-sair so-fechada" aria-hidden="true">
             {comFoto.map(({ e, imagem }) => (
-              <span class="faixa-sair" data-categoria={e.categoria} title={`${nomeDaCategoria[e.categoria]}: ${e.titulo}`}>
-                {imagem && (
-                  <img src={imagem.mini} alt="" loading="lazy" decoding="async" style={`--corte:${imagem.corte.toFixed(2)}`} />
-                )}
+              <span class="sair-item" title={`${nomeDaCategoria[e.categoria]}: ${e.titulo}`}>
+                <span class="faixa-sair">
+                  {imagem && (
+                    <img src={imagem.mini} alt="" loading="lazy" decoding="async" style={`--corte:${imagem.corte.toFixed(2)}`} />
+                  )}
+                </span>
+                {/* Embaixo, o título inteiro se couber numa linha; se não, o tipo (e o "grátis"); o script escolhe. */}
+                <span class="sair-legenda" data-legenda-sair>
+                  <span data-mostra="titulo">{e.titulo}</span>
+                  {e.gratis && <span data-mostra="tipo">{nomeDaCategoria[e.categoria]} · grátis</span>}
+                  <span data-mostra="categoria">{nomeDaCategoria[e.categoria]}</span>
+                </span>
               </span>
             ))}
           </span>
@@ -179,3 +187,5 @@ const [palma] = cannes.premios;
 
   <GavetaDeNoticias eixo="cultura" id="cultura-noticias" />
 </div>
+
+<script src="../scripts/legendas-sair.ts"></script>

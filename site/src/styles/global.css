@@ -1860,12 +1860,22 @@ i.rotina {
 .programa {
   border-top-color: var(--cor, var(--tom));
 }
-/* A foto do programa, de ponta a ponta no alto do cartão. Chega sem cor: quem pinta é o tipo. */
+/* A foto do programa, de ponta a ponta no alto do cartão. Chega sem cor e ganha o amarelo da
+   faixa, igual para todos os tipos, como as outras fotos (o claro por baixo, o escuro por cima). */
 .programa-foto,
 .faixa-sair {
+  position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: color-mix(in srgb, var(--cor) 30%, #fff);
+  background: var(--foto-clara);
+}
+:is(.programa-foto, .faixa-sair)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--foto-escura);
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 .programa-foto {
   margin: -16px -18px 12px;
@@ -1880,16 +1890,43 @@ i.rotina {
   mix-blend-mode: multiply;
   filter: grayscale(1);
 }
-/* Fechada, os cinco viram faixas de foto, cada uma na cor do seu tipo. */
+/* Fechada, os cinco viram faixas de foto, cada uma com a sua legenda embaixo. */
 .faixas-sair {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
+.sair-item {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
 .faixa-sair {
   height: 44px;
-  border: 3px solid var(--cor);
   border-radius: 8px;
+}
+/* As opções na mesma célula, numa linha só; só a escolhida aparece, e a linha fica mesmo vazia,
+   para as legendas não desalinharem. Sem script, o tipo, que é o que mais cabe. */
+.sair-legenda {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fraca);
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+.sair-legenda > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.sair-legenda:not([data-escolha]) > [data-mostra='categoria'],
+.sair-legenda[data-escolha='titulo'] > [data-mostra='titulo'],
+.sair-legenda[data-escolha='tipo'] > [data-mostra='tipo'],
+.sair-legenda[data-escolha='categoria'] > [data-mostra='categoria'] {
+  visibility: visible;
 }
 .programa-tipo {
   display: flex;
