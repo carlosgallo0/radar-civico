@@ -1027,6 +1027,13 @@ summary::-webkit-details-marker {
   flex-grow: 1;
   background: var(--campo);
 }
+/* No computador, uma faixa no tom da lombada, no alto: diz em que eixo se está.
+   No celular o dono desativou a marca (20/12/2026). */
+@media (min-width: 761px) {
+  .eixo.aberto {
+    box-shadow: inset 0 8px 0 var(--lombo);
+  }
+}
 .lombada {
   position: sticky;
   top: var(--fixo);
