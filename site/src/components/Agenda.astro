@@ -2,7 +2,8 @@
 import Eventos from './Eventos.astro';
 import Filmes from './Filmes.astro';
 import {
-  hoje, iconeDoPeriodo, nomeDaCategoria, nomeDoGrupo, nomeDoPeriodo, periodoDe, plural, radar,
+  ehBrasileiro, generosDoFilme, hoje, iconeDoPeriodo, nomeDaCategoria, nomeDoGrupo, nomeDoPeriodo, periodoDe,
+  plural, radar,
   type Categoria, type Evento, type Grupo, type Periodo,
 } from '../lib/dados';
 
@@ -36,6 +37,16 @@ const sessoes = daSecao('cinema').sort(porDia);
 const independentes = filmes.filter((f) => f.casas.length > 0);
 const dasRedes = filmes.filter((f) => f.casas.length === 0);
 const carnaval = daSecao('carnaval').sort(porDia);
+
+// Os gêneros que servem de filtro: os que aparecem em ao menos dois filmes ou sessões, até 8.
+const telas = [...filmes, ...sessoes];
+const contaDoGenero = new Map<string, number>();
+for (const g of telas.flatMap((f) => generosDoFilme(f))) contaDoGenero.set(g, (contaDoGenero.get(g) ?? 0) + 1);
+const generos = [...contaDoGenero]
+  .filter(([, n]) => n >= 2)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))
+  .slice(0, 8);
+const brasileiros = telas.filter(ehBrasileiro).length;
 
 const anunciados = [...marcados, ...emCartaz];
 
@@ -209,6 +220,24 @@ const quandos = [
           <span class="gaveta-seta" aria-hidden="true"></span>
         </summary>
         <div class="gaveta-miolo">
+          {
+            (generos.length > 0 || brasileiros > 0) && (
+              <div class="botoes generos" role="group" aria-label="Gênero e origem do filme">
+                {brasileiros > 0 && (
+                  <label class="so-gratis">
+                    <input type="checkbox" id="so-brasileiros" role="switch" />
+                    Só brasileiros <span>{brasileiros}</span>
+                  </label>
+                )}
+                <button type="button" data-genero-botao="" aria-pressed="true">Todos os gêneros</button>
+                {generos.map(([g, n]) => (
+                  <button type="button" data-genero-botao={g} aria-pressed="false">
+                    {g} <b>{n}</b>
+                  </button>
+                ))}
+              </div>
+            )
+          }
           <div class="cinemas">
             <div class="salas">
               <div data-some-vazio>

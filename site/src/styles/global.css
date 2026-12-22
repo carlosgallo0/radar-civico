@@ -1379,6 +1379,18 @@ input[type='checkbox'] {
 .filmes li[data-item] {
   min-height: 136px;
 }
+/* Gênero e origem dos filmes, no alto da gaveta do cinema. */
+.botoes.generos {
+  margin: 0 0 16px;
+}
+/* Selo do filme brasileiro, inclusive em coprodução. */
+.lista small .brasileiro {
+  padding: 0 8px;
+  border: 1.5px solid var(--tom);
+  border-radius: 99px;
+  color: var(--tinta);
+  font-weight: 600;
+}
 
 /* Política -------------------------------------------------------------- */
 .leis .lista li > a {

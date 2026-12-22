@@ -150,6 +150,9 @@ export interface Evento {
   /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
   foto: string | null;
   credito: string | null;
+  /** Do TMDB, nas sessões em que se achou o filme. */
+  generos?: string[];
+  paises?: string[];
 }
 
 export interface Filme {
@@ -488,3 +491,16 @@ export const porcento = (valor: number, casas = 0) =>
 
 export const plural = (n: number, um: string, varios: string) =>
   `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
+
+/** Os gêneros do filme: os do TMDB ou, sem eles, os do cinema ("Ficção-científica, Aventura"). */
+export function generosDoFilme(f: { generos?: string[]; genero?: string | null }): string[] {
+  if (f.generos?.length) return f.generos;
+  return (f.genero ?? '')
+    .split(/\s*[,/|]\s*/)
+    .map((g) => g.trim().replace(/-/g, ' '))
+    .filter(Boolean)
+    .map((g) => g[0].toUpperCase() + g.slice(1).toLowerCase());
+}
+
+/** Filme brasileiro, inclusive em coprodução, pelos países do TMDB. */
+export const ehBrasileiro = (f: { paises?: string[] }) => (f.paises ?? []).includes('BR');
