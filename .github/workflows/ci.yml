@@ -1,9 +1,12 @@
 name: CI
+# Só nos PRs: cada um é testado antes de entrar, e rodar de novo na main repetia o mesmo teste.
+# Fica de fora o PR que só mexe em texto (.md), nos rascunhos de docs/ideias ou no site: os testes
+# são do Python, e o site tem o próprio teste no workflow Site. Os YAML de docs/ continuam valendo,
+# porque o pipeline lê. À mão, pelo botão "Run workflow", roda em qualquer branch.
 on:
   pull_request:
-  push:
-    branches: [main]
-    paths-ignore: [docs/status.md]
+    paths-ignore: ["**.md", "docs/ideias/**", "site/**"]
+  workflow_dispatch:
 
 permissions:
   contents: read
