@@ -1,6 +1,6 @@
 // As três faixas (eixos) e as instâncias, ou a visão por épicos. O endereço guarda onde se está:
 // #cultura-bh, #epicos-bh (o mapa) ou #epicos-bh-saneamento_clima (o rio de um épico).
-import { marcar, pegar, todos } from './dom';
+import { escala, marcar, pegar, todos } from './dom';
 import { epicoEscolhido, escolherEpico, mudarInstancia } from './filtros';
 
 const faixas = pegar('.faixas');
@@ -120,7 +120,7 @@ for (const secao of eixos) {
 for (const botao of instancias) {
   // Trocar de instância não tira ninguém do topo da página.
   botao.addEventListener('click', () =>
-    ir({ ...atual, onde: botao.dataset.instancia! }, { rolar: scrollY > barra.offsetTop }),
+    ir({ ...atual, onde: botao.dataset.instancia! }, { rolar: scrollY > barra.offsetTop * escala() }),
   );
 }
 // Escondido: o duplo clique no nome do lugar passa para o próximo relevo dele, e no fim volta ao primeiro.

@@ -4,6 +4,7 @@
 // um balão conta mais. Vale para todas as instâncias: é sempre o céu de BH.
 import { type Arco, crista, desenhoDoArco, encaixar, pontoDoArco, pontosDoRelevo } from '../lib/arco';
 import { alturaDoSol, lua, meiaNoite, nascerEPor } from '../lib/ceu';
+import { escala, naPagina } from './dom';
 
 const capa = document.querySelector<HTMLElement>('.capa')!;
 const astro = document.querySelector<HTMLButtonElement>('#astro')!;
@@ -68,13 +69,14 @@ let andou: number | undefined;
 /** O que o arco não pode cruzar: cada linha de texto da capa e a previsão do tempo inteira. */
 function obstaculos(c: DOMRect) {
   const caixas: DOMRect[] = [];
+  const z = escala();
   for (const el of capa.querySelectorAll('.capa-texto > :not(.previsao)')) {
     const trecho = document.createRange();
     trecho.selectNodeContents(el);
-    caixas.push(...trecho.getClientRects());
+    caixas.push(...[...trecho.getClientRects()].map((r) => naPagina(r, z)));
   }
   const previsao = capa.querySelector('.previsao');
-  if (previsao) caixas.push(previsao.getBoundingClientRect());
+  if (previsao) caixas.push(naPagina(previsao.getBoundingClientRect(), z));
   return caixas
     .filter((b) => b.width > 0 && b.height > 0)
     .map((b) => ({ x0: b.left - c.left, y0: b.top - c.top, x1: b.right - c.left, y1: b.bottom - c.top }));
@@ -82,9 +84,9 @@ function obstaculos(c: DOMRect) {
 
 /** Acha o lugar do arco no céu de agora: muda com a largura da tela, a frase do dia e o relevo à vista. */
 function encaixarArco() {
-  const c = capa.getBoundingClientRect();
+  const c = naPagina(capa.getBoundingClientRect());
   const serra = capa.querySelector<HTMLElement>('.serra.de-pe') ?? capa.querySelector<HTMLElement>('.serra')!;
-  const s = serra.getBoundingClientRect();
+  const s = naPagina(serra.getBoundingClientRect());
   const camadas = [...serra.querySelectorAll('path')].map((p) => pontosDoRelevo(p.getAttribute('d')!));
   const caixa = { x0: s.left - c.left, y0: s.top - c.top, x1: s.right - c.left, y1: s.bottom - c.top };
   const raio = astro.offsetWidth / 2 || 16;
@@ -300,8 +302,8 @@ function mostrar() {
   );
   balao.hidden = false;
   // Em cima do astro, sem sair da capa; se não couber em cima, embaixo.
-  const c = capa.getBoundingClientRect();
-  const a = astro.getBoundingClientRect();
+  const c = naPagina(capa.getBoundingClientRect());
+  const a = naPagina(astro.getBoundingClientRect());
   const largura = balao.offsetWidth;
   const meio = a.left + a.width / 2 - c.left;
   balao.style.left = `${Math.min(Math.max(meio - largura / 2, 8), c.width - largura - 8)}px`;
