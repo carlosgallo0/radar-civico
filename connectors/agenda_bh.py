@@ -49,8 +49,12 @@ _DATA_NO_TEXTO = re.compile(
 )
 # Um nome próprio depois de "no", "na", "ao", "à", "do"...: "no Mercado da Lagoinha".
 _PALAVRA = r"[A-ZÀ-Ý][\w'’./-]*"
-_LUGAR = re.compile(
-    rf"\b(?:n[oa]s?|ao|à|d[oa])\s+({_PALAVRA}(?:\s+(?:(?:d[aeo]s?|e)\s+)?{_PALAVRA})*)"
+_NOME_PROPRIO = rf"({_PALAVRA}(?:\s+(?:(?:d[aeo]s?|e)\s+)?{_PALAVRA})*)"
+# Primeiro "no", "na", "ao", "à" ("Ensaio da Bateria no Mercado Distrital"); sem eles, "do" e "da"
+# ("será a vez do Teatro da Biblioteca").
+_LUGARES = (
+    re.compile(rf"\b(?:n[oa]s?|ao|à)\s+{_NOME_PROPRIO}"),
+    re.compile(rf"\bd[oa]\s+{_NOME_PROPRIO}"),
 )
 _FIM_DA_FRASE = re.compile(r"\.\s+(?=[A-ZÀ-Ý])")
 # Sinais, na descrição da lista, de que o evento passa por mais de um lugar.
@@ -195,8 +199,9 @@ def lugar_do_dia(texto: str, dia: date) -> str | None:
                 continue
             trecho = linha[atual.end() : fim]
             trecho = _FIM_DA_FRASE.split(trecho)[0]
-            if achado := _LUGAR.search(trecho):
-                return achado[1].rstrip(" .,;")
+            for lugar in _LUGARES:
+                if achado := lugar.search(trecho):
+                    return achado[1].rstrip(" .,;")
     return None
 
 

@@ -145,6 +145,12 @@ def test_lugar_de_cada_dia_pela_descricao(pagina, dia, lugar):
     assert lugar_do_dia(ler_descricao(LexborHTMLParser(pagina)), dia) == lugar
 
 
+def test_lugar_vem_antes_do_que_se_ensaia():
+    linha = "21/12 (segunda-feira), das 19h às 22h – Ensaio da Bateria no Mercado Distrital do "
+    linha += "Cruzeiro (Rua Opala, S/N, Cruzeiro)."
+    assert lugar_do_dia(linha, date(2026, 12, 21)) == "Mercado Distrital do Cruzeiro"
+
+
 def test_dois_lugares_e_nao_lugar_com_endereco():
     assert _varios_lugares("Sede Orisamba/MLab - Rua Fagundes Varela, 91\nMercado da Lagoinha")
     assert not _varios_lugares(
