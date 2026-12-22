@@ -182,7 +182,6 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 
 ## 8. Estrutura, capa e celular
 
-- [ ] 🟢 **Faixa do eixo aberto no computador**: a faixa horizontal no tom escuro, no alto do eixo aberto, foi aprovada em 15/12 e ainda não está no ar (`box-shadow: inset 0 8px 0 var(--lombo)`, no PR 93). Trazer e fechar o PR 93. No celular, nenhuma das três opções agradou e o dono desativou o pedido (20/12)
 - [ ] 🟢 **Letra grande demais no computador** (**novo**, 14/12): o dono usa o navegador a 80% porque a 100% fica grande. O topo foi espremido, mas o tamanho geral da letra não mudou. Ele vai mandar um print com a letra que quer
 - [ ] 🟡 **Revisar o site no celular** (**novo**, 20/12): o dono acha que não está bom. Testar a responsividade tela por tela
 - [ ] 🟡 **Trilho de navegação** (B6): pontinhos na lateral, um por capítulo, com o nome ao passar o mouse, o ponto ativo acompanhando a rolagem e os vizinhos crescendo como uma onda, como nas conversas do Claude
