@@ -2,7 +2,7 @@
 import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
 import { imagemDoFilme } from '../lib/fotos';
-import { dia, type Filme } from '../lib/dados';
+import { dia, ehBrasileiro, generosDoFilme, type Filme } from '../lib/dados';
 
 interface Props {
   filmes: Filme[];
@@ -13,8 +13,14 @@ interface Props {
 }
 const { filmes, id, mostrar, rolagem = false } = Astro.props;
 const nomeDoPais = new Intl.DisplayNames(['pt-BR'], { type: 'region' });
-const paises = (f: Filme) => (f.paises ?? []).slice(0, 2).map((p) => nomeDoPais.of(p) ?? p).join(', ');
-const generos = (f: Filme) => (f.generos?.length ? f.generos.slice(0, 2).join(', ') : f.genero);
+// O Brasil vira selo; numa coprodução, os outros países continuam escritos.
+const paises = (f: Filme) =>
+  (f.paises ?? [])
+    .filter((p) => p !== 'BR')
+    .slice(0, 2)
+    .map((p) => nomeDoPais.of(p) ?? p)
+    .join(', ');
+const generos = (f: Filme) => generosDoFilme(f).slice(0, 2).join(', ');
 ---
 
 <div
@@ -31,6 +37,8 @@ const generos = (f: Filme) => (f.generos?.length ? f.generos.slice(0, 2).join(',
           data-item="filme"
           data-estreia={f.estreia ?? ''}
           data-casas={f.casas.join('|')}
+          data-generos={generosDoFilme(f).join('|')}
+          data-brasileiro={ehBrasileiro(f) ? '1' : undefined}
           hidden={i >= mostrar}
         >
           <Faixa imagem={imagemDoFilme(f)} />
@@ -38,6 +46,7 @@ const generos = (f: Filme) => (f.generos?.length ? f.generos.slice(0, 2).join(',
             {f.titulo}
           </a>
           <small>
+            {ehBrasileiro(f) && <span class="brasileiro">Filme brasileiro</span>}
             {f.casas.length > 0 && <b>{f.casas.join(' e ')}</b>}
             {f.estreia && <b>estreia {dia(f.estreia)}</b>}
             {generos(f) && <span>{generos(f)}</span>}

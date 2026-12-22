@@ -155,7 +155,6 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide os 5 programas do "Para sair" e o "imperdível da semana". Hoje o "Para sair" mostra primeiro os de hoje e depois um de cada tipo, com preferência para os grátis e os com foto
 - [ ] **Resumo da cultura**: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
 - [ ] 🟡 **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar
-- [ ] 🟢 Filmes: filtro por gênero e selo "filme brasileiro". O dado já chega
 - [ ] Filtro por regional
 - [ ] Separar jazz, choro, concerto e MPB dentro de música; trilha de forró e danças
 - [ ] Cultura de Minas e do Brasil: festivais, discos, datas comemorativas; editais
