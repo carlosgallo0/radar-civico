@@ -19,6 +19,7 @@ const autores = todos<HTMLSelectElement>('[data-autor]');
 const gratis = pegar<HTMLInputElement>('#gratis');
 const contaGratis = pegar('#conta-gratis');
 const soPortugues = pegar<HTMLInputElement>('#so-portugues');
+const soBrasileiros = document.querySelector<HTMLInputElement>('#so-brasileiros');
 const limpar = pegar<HTMLButtonElement>('#limpar');
 const caixaDosTemas = pegar('#temas');
 const deNatureza = todos<HTMLElement>('button[data-natureza]');
@@ -36,6 +37,8 @@ const escolha = {
   categoria: '',
   grupo: '',
   casa: '',
+  /** Gênero dos filmes, na gaveta do cinema: "Drama", "Documentário"… */
+  genero: '',
   /** '', 'hoje', 'fds', '7' ou um dia, como "2026-12-11". */
   quando: '',
   /** '', 'manha', 'tarde' ou 'noite'. */
@@ -93,6 +96,7 @@ const tipos: Record<string, (el: HTMLElement) => boolean> = {
     !gratis.checked &&
     (!escolha.grupo || escolha.grupo === 'cinemas') &&
     (!escolha.casa || d.casas!.split('|').includes(escolha.casa)) &&
+    passaFilme(d) &&
     d.estreia! <= intervalo()[1],
 
   evento: (el) => {
@@ -136,7 +140,13 @@ const passaEvento = ({ dataset: d }: HTMLElement) =>
   (!escolha.grupo || d.grupo === escolha.grupo) &&
   (!escolha.casa || d.casa === escolha.casa) &&
   (!escolha.periodo || d.periodo === escolha.periodo) &&
-  (!gratis.checked || !!d.gratis);
+  (!gratis.checked || !!d.gratis) &&
+  (d.categoria !== 'cinema' || passaFilme(d));
+
+/** Gênero e origem valem para os filmes e para as sessões de cinema. */
+const passaFilme = (d: DOMStringMap) =>
+  (!escolha.genero || (d.generos ?? '').split('|').includes(escolha.genero)) &&
+  (!soBrasileiros?.checked || !!d.brasileiro);
 
 const passaNoticia = ({ dataset: d }: HTMLElement) =>
   d.lugar === escolha.onde &&
@@ -228,7 +238,7 @@ export function aplicar() {
 
   limpar.hidden = !(
     busca.value || fonte.value || deAutor() || casaLegislativa.value || escolha.grupo || escolha.casa ||
-    gratis.checked ||
+    gratis.checked || escolha.genero || soBrasileiros?.checked ||
     soPortugues.checked || escolha.periodo || escolha.assunto ||
     Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
     escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean) ||
@@ -700,6 +710,19 @@ for (const botao of deCategoria) {
   });
 }
 
+const deGenero = todos('[data-genero-botao]');
+function escolherGenero(genero: string) {
+  escolha.genero = genero;
+  marcar(deGenero, (b) => b.dataset.generoBotao === genero);
+}
+for (const botao of deGenero) {
+  botao.addEventListener('click', () => {
+    escolherGenero(botao.dataset.generoBotao!);
+    recomecar();
+  });
+}
+soBrasileiros?.addEventListener('change', () => recomecar());
+
 const deGrupo = todos('[data-grupo-botao]');
 const deCasa = todos('[data-casa-botao]');
 const casaEscolhida = document.querySelector<HTMLButtonElement>('#casa-escolhida');
@@ -807,6 +830,8 @@ limpar.addEventListener('click', () => {
   for (const s of autores) s.value = '';
   periodo.value = String(SEMANA);
   gratis.checked = soPortugues.checked = false;
+  if (soBrasileiros) soBrasileiros.checked = false;
+  escolherGenero('');
   escolha.temaDaLei = escolha.quando = '';
   escolha.assunto = null;
   escolherPeriodo('');
