@@ -37,6 +37,7 @@ class ConectorCasa:
         local: str,
         ler: Callable[[HTMLParser], list[dict]],
         foto: str | None = None,
+        vazia: str | None = None,
     ):
         self.name = name
         self._cliente = cliente
@@ -45,12 +46,15 @@ class ConectorCasa:
         self._ler = ler
         # Onde está a foto na página do evento, quando a agenda não traz nenhuma.
         self._foto = foto
+        # O que a casa escreve quando não tem nada marcado: aí a agenda vazia não é erro.
+        self._vazia = vazia
 
     def fetch(self, since: datetime) -> list[RawItem]:
         # `since` não é usado: interessa o que está na agenda agora.
-        eventos = self._ler(
-            HTMLParser(self._cliente.obter(self._pagina).decode("utf-8", "replace"))
-        )
+        html = HTMLParser(self._cliente.obter(self._pagina).decode("utf-8", "replace"))
+        eventos = self._ler(html)
+        if not eventos and self._vazia and self._vazia in html.text():
+            return []
         if not eventos:
             raise AgendaMudou(f"Nenhum evento em {self._pagina}")
         for e in eventos:
@@ -186,5 +190,7 @@ CASAS = {
         "pagina": "https://teatrofeluma.org.br/",
         "local": "Teatro Feluma",
         "ler": ler_teatro_feluma,
+        # Em recesso, o calendário do site (Modern Events Calendar) mostra só este aviso.
+        "vazia": "Nenhum evento encontrado",
     },
 }
