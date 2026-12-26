@@ -23,6 +23,7 @@ uv run python -m pipeline.smoke      # só lê as fontes
 uv run python -m pipeline.exportar   # banco → site/src/data/radar.json
 uv run python -m pipeline.cobertura  # quantos itens do radar.json caem em cada épico
 uv run python -m pipeline.fotos      # baixa e reduz as fotos citadas no radar.json
+uv run python -m pipeline.bacias     # bacias e rios do BHMap → site/src/lib/bacias.json (à mão, quando muda o plano)
 npm --prefix site run dev            # site (precisa do radar.json)
 ```
 

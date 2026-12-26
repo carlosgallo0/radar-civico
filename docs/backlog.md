@@ -56,7 +56,7 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 | **Método para priorizar os rolês**, que o dono vai criar com o Claude ([Cultura](#7-cultura)) | "Para sair" e "imperdível da semana" |
 | Sem pressa: **chave do Google Calendar** (agenda do prefeito, [PR 68](https://github.com/carlosgallo0/radar-civico/pull/68)), **chave Pix** e **confirmar o FormSubmit**, que manda um e-mail depois da primeira sugestão | O que está entre parênteses, o cafezinho e o formulário |
 | Arrudas: o que fazer com os coletivos que só têm Instagram, e se o Radar terá **temas acompanhados** ([detalhe](ideias/rio-arruda.md)) | Acompanhar o PL 932/2026 |
-| Água: onde mora no site, tipo de mapa e cadastro na ANA ([detalhe](ideias/hidrografia.md)) | Placar das bacias |
+| Água: cadastro na ANA ([detalhe](ideias/hidrografia.md)) | Nível e vazão do Arrudas |
 
 ## 1. Operação
 
@@ -111,7 +111,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 Quatro pedidos separados precisam da mesma base: o contorno de BH, leve e com a cara do site. Vale desenhar uma vez e trocar as camadas.
 
 - [ ] 🔴 **Cultura**, o pedido mais antigo (10/12): só o contorno, fora de escala, com um ícone para cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si. O espaço já está reservado na gaveta Onde; faltam as coordenadas das casas
-- [ ] 🟡 **Água**: o placar das 98 bacias e os rios escondidos saem de uma fonte só, o BHMap ([ideias](ideias/hidrografia.md)). É a camada mais barata para começar
+- [ ] 🟡 **Água, próximas camadas**: as estações de água e de esgoto (`docs/estacoes_agua.yaml`, feito à mão), as manchas de inundação e as nascentes, sobre o mesmo desenho das bacias ([ideias](ideias/hidrografia.md)). O placar das bacias e os rios escondidos já estão no painel
 - [ ] 🔴 **Edifícios de referência**: prédios históricos, com ano e arquiteto, a partir da base do ITBI e dos catálogos de patrimônio ([ideias](ideias/edificios.md)). Antes, ler o código e os aprendizados do Radar Imobiliário; falta o dono dizer a pasta ou o repositório
 - [ ] 🔴 **Transporte**: os infográficos de Direito à cidade, acima
 - [ ] **Ícones do mapa e do calendário** com uma identidade visual só

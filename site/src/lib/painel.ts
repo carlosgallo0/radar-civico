@@ -3,6 +3,7 @@
 // Os números que o robô já coleta (desemprego, renda, inflação, aluguel, juros, dólar, crimes,
 // reservatórios, calor, contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
 // sempre com data e link, até ganharem conector.
+import * as agua from './bacias';
 import { epicos, radar, type Numero, type SerieDeCrimes } from './dados';
 
 /** Barras de comparação; a marcada é a de BH. */
@@ -39,6 +40,8 @@ export interface Indicador {
   vivo?: boolean;
   /** Uma ressalva que o leitor precisa ver. */
   cuidado?: string;
+  /** Um dos mapas da água (MapaBacias.astro). */
+  mapa?: 'bacias' | 'rios';
 }
 export interface PainelDoEpico {
   epico: string;
@@ -568,12 +571,25 @@ const fixos: Record<string, Indicador> = {
   'esgoto-bacia': {
     id: 'esgoto-bacia',
     nome: 'Esgoto que não chega à estação',
-    valor: '259 mil',
-    diz: 'moradores têm o esgoto coletado, mas despejado no córrego antes da estação',
-    compara: 'São 10% de BH, espalhados por 98 bacias. Outras 128 mil pessoas não têm nem rede.',
-    quando: 'dado sem data, no mapa da prefeitura',
-    fonte: 'BHMap, soma do Democa',
+    valor: agua.mil(agua.totais.foraDaEstacao),
+    diz: 'moradores têm o esgoto despejado nos córregos, sem passar por estação de tratamento',
+    compara: `${agua.mil(agua.totais.semRede)} não têm rede; os outros ${agua.mil(agua.totais.foraDaEstacao - agua.totais.semRede)} têm, mas ela cai no córrego. Mais gente assim: ${agua.piores(3).join(', ')}.`,
+    quando: `índice sem data, lido em ${agua.extraidoEm}`,
+    fonte: 'BHMap, índice de salubridade por bacia',
     url: 'https://bhmap.pbh.gov.br/',
+    mapa: 'bacias',
+    cuidado: `Somadas, as bacias têm ${agua.mil(agua.totais.populacao)} de moradores, mais que os 2,3 milhões do Censo de 2022: o índice usa outra base.`,
+  },
+  'rios-escondidos': {
+    id: 'rios-escondidos',
+    nome: 'Rios escondidos',
+    valor: `${Math.round((100 * agua.rios.km.fechado) / agua.rios.total)}%`,
+    diz: 'dos rios e córregos de BH correm em canal fechado, debaixo do asfalto',
+    compara: `No cadastro da Prefeitura, ${agua.mil(agua.rios.km.fechado, 'km')} de ${agua.mil(agua.rios.total, 'km')}. Em leito natural, ${Math.round((100 * agua.rios.km.natural) / agua.rios.total)}%; outro tipo ou sem cadastro, ${Math.round((100 * agua.rios.km.sem_cadastro) / agua.rios.total)}%.`,
+    quando: `cadastro lido em ${agua.extraidoEm}`,
+    fonte: 'BHMap, cursos d\'água',
+    url: 'https://bhmap.pbh.gov.br/',
+    mapa: 'rios',
   },
   'agua-guardada': {
     id: 'agua-guardada',
@@ -960,7 +976,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     principal: 'esgoto',
     subtemas: {
       saneamento: ['esgoto-bacia', 'agua-perdida', 'reciclagem'],
-      clima: [aguaGuardada, 'risco', 'arvores', calor],
+      clima: [aguaGuardada, 'risco', 'rios-escondidos', 'arvores', calor],
     },
   },
   ia_trabalho: {

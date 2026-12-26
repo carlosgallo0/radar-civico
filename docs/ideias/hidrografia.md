@@ -23,7 +23,7 @@ As coordenadas vêm em SIRGAS 2000 / UTM 23S (EPSG:31983). Os textos de algumas 
 **Dois números que saem só dessa base** (contas minhas, a conferir antes de publicar):
 
 - BH tem cerca de **900 km de cursos d'água** cadastrados. **30% correm em canal fechado**, debaixo de avenidas, e só 29% em leito natural. Outros 30% estão como "não cadastrado", então a parte escondida pode ser maior.
-- Pelo ISA, **cerca de 260 mil pessoas moram onde o esgoto não é interceptado**: em geral é coletado, mas cai no córrego antes de chegar a uma estação de tratamento. Outras 128 mil não têm rede coletora. As bacias com mais gente nessa situação são as dos córregos Bonsucesso (31 mil), Nado (23 mil) e Embira (18 mil). A soma das bacias dá 2,5 milhões de habitantes, mais do que o Censo 2022 conta (2,3 milhões). Isso sugere que o índice usa uma projeção, e a data-base precisa ser conferida no Plano Municipal de Saneamento 2024–2027.
+- Pelo ISA, **cerca de 260 mil pessoas moram onde o esgoto não é interceptado**, ou seja, não chega a uma estação de tratamento. Desses, 128 mil não têm rede coletora; os outros 132 mil têm, mas ela cai no córrego. (Corrigido em 26/12/2026: a primeira versão somava as 128 mil por fora. Na Prefeitura, "sem interceptação" inclui quem não tem rede.) As bacias com mais gente nessa situação são as dos córregos Bonsucesso (31 mil), Nado (23 mil) e Embira (18 mil). A soma das bacias dá 2,5 milhões de habitantes, mais do que o Censo 2022 conta (2,3 milhões). Isso sugere que o índice usa uma projeção, e a data-base precisa ser conferida no Plano Municipal de Saneamento 2024–2027.
 
 **Outras bases:**
 
@@ -44,6 +44,9 @@ As coordenadas vêm em SIRGAS 2000 / UTM 23S (EPSG:31983). Os textos de algumas 
 Cada uma passa pelo checklist do briefing: que fluxo mostra, quem paga e quem ganha, com que evidência compara.
 
 ### 1. Placar das bacias (o mais barato e o mais forte)
+
+**No ar desde 26/12/2026**, junto com os rios escondidos (ideia 2, primeira camada): dois mapas em SVG nos cartões do painel de Saneamento e clima, na gaveta Números. Os desenhos saem de `pipeline/bacias.py` ([ADR 0019](../decisoes/0019-mapas-da-agua-em-svg.md)).
+
 
 Um mapa de BH dividido nas 98 bacias, pintado pelo ISA. Clicar numa bacia mostra o que pesa: água, coleta de esgoto, interceptação, lixo e gente em área de inundação. Ao lado, a lista das bacias da pior para a melhor.
 
@@ -109,9 +112,8 @@ As reuniões do COMUSA e as plenárias do CBH Rio das Velhas (já ligado) entram
 
 ## Para o dono decidir
 
-1. **Onde mora:** numa ficha própria do épico Saneamento e clima (item B5 do backlog) ou como gaveta Dados da Economia?
-2. **O mapa:** SVG estático, leve e com a identidade do site, ou uma biblioteca de mapa com zoom e fundo de ruas, que pesa mais?
-3. **ANA:** vale criar o cadastro no HidroWeb para ter nível e vazão do Arrudas quase em tempo real?
+1. ~~**Onde mora**~~ e ~~**o mapa**~~: em 26/12/2026, ao mandar seguir, ficou o mais simples. Os mapas estão nos cartões do painel dos épicos (gaveta Números, aba Saneamento e clima) e são SVG estático. Se a ficha do épico (B5) sair, eles mudam de lugar sem refazer nada. Uma biblioteca com zoom e ruas fica para quando houver pontos para clicar (as estações, as notícias)
+2. **ANA:** vale criar o cadastro no HidroWeb para ter nível e vazão do Arrudas quase em tempo real?
 
 ## Fontes
 
