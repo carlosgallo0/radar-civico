@@ -10,6 +10,19 @@ A edição semanal **não** é prioridade. O que importa é a ferramenta trazer 
 
 ## Próximos passos
 
+### Top 4 para escolher (26/12/2026)
+
+Quatro itens que podem começar já: nenhum espera chave, conta nova nem decisão do dono. O dono escolhe quais entram agora.
+
+1. 🟡 **Placar da transparência**. Uma página com cada órgão que lemos ou tentamos ler, por onde (API, RSS, página), se aceita a leitura automática e, quando recusa, o motivo e o artigo da LAI que vale. Quase todo o dado já existe: as recusas ficam registradas na coleta e na [ADR 0015](decisoes/0015-fontes-publicas-seguem-a-lai.md) (Planalto, STF, a busca de proposições da Câmara de BH, Portal da Transparência, Copasa fora do Brasil). Sem IA. Ver [Política](#4-política)
+2. 🟡 **"A cidade está saudável?"**. Um quadro só, com arrecadação, dívida e folha de BH e um semáforo pelos limites da Lei de Responsabilidade Fiscal. O Siconfi já é coletado (`connectors/siconfi.py`, `pipeline/contas.py`); falta a pergunta e a poda dos gráficos de hoje. É a primeira das três perguntas das Contas públicas. Ver [Contas públicas](#5-contas-públicas)
+3. 🟡 **Comissões da Câmara de BH**. Uma gaveta com as comissões, os membros e o que estão discutindo, pela agenda da Câmara, que é aberta (a busca de proposições recusa o robô). É o primeiro passo para o plenário ilustrado e a ficha do político. Ver [Política](#4-política)
+4. 🟡 **Coleta mais rápida e sem vermelho à toa**. Hoje a rodada leva de 5 a 30 minutos, e fontes paradas pintam a coleta inteira de vermelho: `metro_quadrado` com erro desde 24/12, `teatro_feluma` desde 21/12, BHAZ nunca, `almg` e `almg_noticias` caindo de vez em quando. Achar o que toma tempo, rodar em paralelo o que puder, tentar de novo as quedas por tempo esgotado e abrir issue para as que mudaram. Prepara o fechamento do repositório, que traz de volta o limite de 2.000 minutos por mês. Ver [Operação](#1-operação)
+
+Ficaram de fora por esperar algo: **Ler a lei** (chave da Anthropic), **Carrossel por e-mail** (conta no Resend), **Painel dos épicos, segunda onda** (o dono dizer a prioridade) e **Letra e celular** (o site a 80% no computador já foi ao ar em 22/12, no [PR 165](https://github.com/carlosgallo0/radar-civico/pull/165); o celular espera o print do dono).
+
+### Ordem de 20/12/2026
+
 Ordem do dono em 20/12/2026.
 
 **Agora**
