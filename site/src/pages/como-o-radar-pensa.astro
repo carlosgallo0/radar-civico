@@ -1,0 +1,173 @@
+---
+// "Como o Radar pensa" (D18 do backlog): a filosofia de produto da seção 4 de
+// docs/EPICOS_E_REFERENCIAS.md, em linguagem simples, mais o jeito como o Radar organiza e classifica.
+import Pagina from '../layouts/Pagina.astro';
+import IconeEpico from '../components/IconeEpico.astro';
+import { eixos, epicos, instancias } from '../lib/dados';
+import { fichaDoEpico } from '../lib/fichas';
+
+const fluxos = [
+  {
+    id: 'problemas',
+    nome: 'Problemas',
+    diz: 'O que a cidade passa a enxergar como problema. Quem puxa são os dados, as crises e as tragédias.',
+    radar: 'No Radar: as notícias e os números.',
+  },
+  {
+    id: 'solucoes',
+    nome: 'Soluções',
+    diz: 'Propostas que técnicos e pesquisadores guardam, às vezes por anos, esperando a vez.',
+    radar: 'No Radar: os casos de outras cidades e, depois, os estudos e relatórios.',
+  },
+  {
+    id: 'politica',
+    nome: 'Política',
+    diz: 'O humor do momento: eleições, quem governa, quanto dinheiro há.',
+    radar: 'No Radar: leis, projetos, votações e orçamento.',
+  },
+];
+---
+
+<Pagina
+  titulo="Como o Radar pensa"
+  descricao="Como o Democa organiza o que lê: eixos, lugares, épicos e os três fluxos que fazem uma política mudar."
+>
+  <header class="ficha-topo">
+    <p class="ficha-chapeu">Método</p>
+    <h1>Como o Radar pensa</h1>
+    <p class="ficha-pergunta">
+      O Democa serve para entender quem faz o quê em Belo Horizonte, quem paga a conta e o que funciona. Esta
+      página explica, sem jargão, como ele organiza o que lê.
+    </p>
+  </header>
+
+  <section class="ficha-bloco texto" aria-labelledby="faixas">
+    <h2 id="faixas">Três faixas, quatro lugares</h2>
+    <p>
+      Tudo o que entra tem uma <b>faixa</b>, o eixo: {eixos.map((e, n) => (<Fragment>{n > 0 && (n === eixos.length - 1 ? ' e ' : ' · ')}<i>{e.nome}</i></Fragment>))}.
+      Cada faixa tem a sua cor. E tem um <b>lugar</b>, a instância: {instancias.map((i, n) => (<Fragment>{n > 0 && (n === instancias.length - 1 ? ' e ' : ', ')}<i>{i.nome}</i></Fragment>))}.
+      BH+ é a cidade com o entorno. O lugar nunca tem cor, para não brigar com a faixa.
+    </p>
+  </section>
+
+  <section class="ficha-bloco texto" aria-labelledby="epicos">
+    <h2 id="epicos">Cinco épicos atravessam tudo</h2>
+    <p>
+      Os épicos são faróis: grandes perguntas que cortam as três faixas e os quatro lugares. Uma notícia pode cair
+      em mais de um épico, ou em nenhum. Cada épico se divide em subtemas.
+    </p>
+    <ul class="metodo-epicos">
+      {
+        epicos.map((e) => (
+          <li style={`--cor: var(--epico-${e.id})`}>
+            <a href={fichaDoEpico(e.id)}>
+              <IconeEpico epico={e.id} /> <b>{e.nome}</b>
+            </a>
+            <span>{e.pergunta}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="ficha-bloco texto" aria-labelledby="fluxos">
+    <h2 id="fluxos">Como uma política muda: três correntes</h2>
+    <p>
+      O cientista político John Kingdon estudou, em 1984, por que alguns assuntos viram política pública e outros
+      não. A resposta dele: três correntes correm separadas e, de vez em quando, se encontram.
+    </p>
+    <ol class="metodo-fluxos">
+      {
+        fluxos.map((f) => (
+          <li class={f.id}>
+            <b>{f.nome}</b>
+            <span>{f.diz}</span>
+            <small>{f.radar}</small>
+          </li>
+        ))
+      }
+    </ol>
+    <p>
+      Quando as três se alinham, abre-se uma <b>janela</b>. Um exemplo inventado: uma enchente grande (problema),
+      um projeto de contenção já desenhado (solução) e um ano de eleição (política). A obra sai. Muitas vezes a
+      solução existe antes do problema e só espera a hora.
+    </p>
+    <p>
+      Por isso a ficha de cada épico separa as três correntes. Mais adiante, quando as três subirem juntas num
+      subtema, o Radar vai avisar com um selo de janela aberta.
+    </p>
+  </section>
+
+  <section class="ficha-bloco texto" aria-labelledby="perguntas">
+    <h2 id="perguntas">Perguntas que o Radar faz a tudo</h2>
+    <dl class="metodo-perguntas">
+      <dt>Quem paga a conta?</dt>
+      <dd>
+        Toda política tem um custo e alguém que paga. O Radar quer deixar isso à vista, sem tomar partido, e mostrar
+        os dois lados sobre gasto e responsabilidade fiscal.
+      </dd>
+      <dt>Quem pediu esta lei?</dt>
+      <dd>
+        O economista George Stigler mostrou, em 1971, que regras costumam ser pedidas por grupos interessados. Cada
+        lei deveria mostrar quem defende, quem se opõe e quem ganha.
+      </dd>
+      <dt>Qual é o problema, aqui?</dt>
+      <dd>
+        Antes de importar uma solução, entender o problema local, com evidência. É o método PDIA, da Universidade
+        Harvard.
+      </dd>
+      <dt>Comparado com quem?</dt>
+      <dd>
+        BH se compara melhor com cidades de porte e história parecidos do que com Viena ou Copenhague. As pessoas
+        escolhem onde morar comparando cidades (Charles Tiebout, 1956).
+      </dd>
+    </dl>
+    <p>
+      E duas lentes valem para todos os épicos: <b>onde</b> (quem é afetado, em qual regional, bairro ou cidade da
+      região metropolitana) e <b>evidência</b> (o que funcionou em outros lugares e o que diz a pesquisa).
+    </p>
+  </section>
+
+  <section class="ficha-bloco texto" aria-labelledby="classifica">
+    <h2 id="classifica">Como uma notícia cai num épico</h2>
+    <p>
+      Hoje, por palavras-chave. Se a palavra está no título, a notícia entra inteira no épico; se só aparece na
+      linha fina, entra pela metade, e fica mais para baixo nas listas. Uma mesma notícia pode entrar em vários
+      épicos: uma greve de ônibus é mobilidade e é trabalho.
+    </p>
+    <p>
+      O boletim policial fica sem épico, porque um crime não é uma política de segurança. O alerta da Defesa Civil
+      entra em Saneamento e clima. Mais adiante, uma inteligência artificial vai dar um peso de 0 a 1 a cada
+      ligação, no lugar das palavras.
+    </p>
+  </section>
+
+  <section class="ficha-bloco texto" aria-labelledby="atencao">
+    <h2 id="atencao">Uma palavra: atenção</h2>
+    <p>
+      Em Redes humanas, o subtema Aprendizado e atenção também cuida de proteger a atenção das pessoas num mundo
+      de telas e de IA. A ideia vem do livro <i>Attensity! A Manifesto of the Attention Liberation Movement</i>,
+      do coletivo The Friends of Attention (Penguin, 2026).
+    </p>
+  </section>
+
+  <section class="ficha-bloco texto" aria-labelledby="regras">
+    <h2 id="regras">O que o Radar não faz</h2>
+    <ul>
+      <li>
+        Não escolhe um lado. Veículos de visões diferentes aparecem lado a lado, e boas notícias também entram.
+      </li>
+      <li>
+        Não pula paywall, login nem captcha. Dos jornais, guarda só o título, a linha fina, o link e a data: para
+        ler, você vai ao site deles.
+      </li>
+      <li>
+        Não esconde de onde veio cada número: todo número tem fonte e data. Os órgãos públicos são lidos com base
+        na Lei de Acesso à Informação, e o robô sempre se identifica.
+      </li>
+      <li>
+        Não expõe cidadãos comuns. Agentes públicos e empresas, sim (Lei Geral de Proteção de Dados).
+      </li>
+    </ul>
+  </section>
+</Pagina>
