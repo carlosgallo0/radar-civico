@@ -3364,12 +3364,37 @@ i.rotina {
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .chapeu .botoes.epicos {
+  .chapeu .botoes:is(.epicos, .subtemas) {
     flex: none;
     flex-wrap: nowrap;
   }
-  .chapeu .botoes.epicos > * {
+  .chapeu .botoes:is(.epicos, .subtemas) > * {
     flex: none;
+  }
+  /* Aberto, só o ícone do épico escolhido, preso à esquerda enquanto os subtemas rolam. */
+  .chapeu.dentro .chapeu-linha {
+    gap: 0;
+  }
+  .chapeu.dentro .epicos {
+    position: sticky;
+    left: -16px;
+    z-index: 1;
+    margin-left: -16px;
+    padding: 0 8px 0 16px;
+    background: var(--papel);
+  }
+  .chapeu.dentro .epicos button:not([aria-pressed='true']) {
+    display: none;
+  }
+  .chapeu.dentro .voltar {
+    display: block;
+  }
+  .chapeu.dentro .epicos :is(.nome-epico, b) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .faixas {
     flex-direction: column;
@@ -3940,7 +3965,9 @@ i.rotina {
   margin-top: 0;
 }
 .chapeu .botoes.subtemas {
-  margin-top: 8px;
+  margin-top: 0;
+  padding-left: 0;
+  border-left: 0;
 }
 /* Os épicos e, logo depois, a troca de visão. */
 .chapeu-linha {
@@ -3963,63 +3990,54 @@ i.rotina {
   border-color: var(--tinta);
   color: var(--papel);
 }
-.chapeu .subtemas {
-  border-left-color: color-mix(in oklab, var(--cor-epico) 50%, var(--papel));
-}
-/* Depois dos subtemas, um "+" discreto: a pergunta do épico aparece ao passar o mouse ou ao tocar.
-   A barra fixa não cresce. */
-/* A pergunta se prende à linha dos subtemas, e não ao "+": assim não sai da tela no celular. */
-.chapeu .botoes.subtemas {
+/* Aberto para dentro: o épico escolhido fica, os outros viram ícones, e os subtemas entram na mesma
+   linha, em cascata, saindo de trás dele. A posição do escolhido é animada em filtros.ts. */
+.chapeu .epicos button {
   position: relative;
 }
-.chapeu .mais-info {
-  display: inline-flex;
-  align-self: center;
-  margin-left: 2px;
+.chapeu .voltar {
+  display: none;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.chapeu .botoes .mais-info button {
-  width: 24px;
-  height: 24px;
-  justify-content: center;
-  min-height: 0;
-  border: 1px solid var(--linha);
-  border-radius: 50%;
-  padding: 0;
-  color: var(--fraca);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1;
+.chapeu.dentro .epicos button:not([aria-pressed='true']) :is(.nome-epico, b) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.chapeu .botoes .mais-info button:hover,
-.chapeu .botoes .mais-info button:focus-visible {
-  border-color: var(--cor-epico);
-  color: var(--tinta);
+.chapeu .subtemas button {
+  animation: sair-do-epico 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.chapeu .subtemas button:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.chapeu .subtemas button:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.chapeu .subtemas button:nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+@keyframes sair-do-epico {
+  from {
+    opacity: 0;
+    translate: -28px 0;
+  }
 }
 .chapeu .pergunta {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 5;
-  width: max-content;
-  max-width: min(360px, calc(100vw - 32px));
-  padding: 10px 12px;
-  border: 1px solid var(--linha);
-  border-radius: 10px;
-  background: var(--papel);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+  margin: 8px 0 0;
   color: var(--fraca);
   font-size: 13.5px;
-  font-style: italic;
-  line-height: 1.45;
-  white-space: normal;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.15s;
+  line-height: 1.4;
 }
-.chapeu .mais-info:hover .pergunta,
-.chapeu .mais-info:focus-within .pergunta {
-  opacity: 1;
-  visibility: visible;
+.chapeu .pergunta strong {
+  color: var(--tinta);
+  font-weight: 600;
 }
 
 /* O assunto do Em alta, no fim da linha dos épicos: entra empurrado para o lado deles. */
@@ -4082,6 +4100,7 @@ i.rotina {
     padding: 4px 12px;
   }
   .chapeu-linha {
+    flex-wrap: wrap;
     gap: 6px 12px;
   }
   .chapeu .botoes button {
@@ -4090,8 +4109,8 @@ i.rotina {
     border-top-width: 3px;
     font-size: 14px;
   }
-  .chapeu .botoes.subtemas {
-    margin-top: 6px;
+  .chapeu .pergunta {
+    margin-top: 5px;
   }
   .visoes {
     padding: 2px;

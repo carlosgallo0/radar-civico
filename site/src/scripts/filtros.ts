@@ -376,6 +376,31 @@ function contarTemasDasNoticias(noticias: Entrada[]) {
 const chapeu = todos('[data-chapeu] button');
 const linhasDeSubtemas = todos('[data-chapeu-subtemas]');
 const deGrupos = todos('[data-grupos-de]');
+const perguntas = todos('[data-pergunta-do-epico]');
+const blocoDoChapeu = document.querySelector<HTMLElement>('[data-chapeu-bloco]');
+const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+/** Onde a linha dos épicos estava rolada, para voltar ao mesmo lugar (só no celular ela rola). */
+let rolagemDosEpicos = 0;
+
+/** Abre o épico para dentro da linha, ou volta aos cinco: o botão desliza de onde estava. */
+function abrirParaDentro(epico: string, anterior: string) {
+  const linha = blocoDoChapeu?.querySelector<HTMLElement>('.chapeu-linha');
+  const pivo = chapeu.find((b) => b.dataset.epicoBotao === (epico || anterior));
+  if (!blocoDoChapeu || !linha || !pivo) return;
+  // offsetLeft, e não getBoundingClientRect: o site tem zoom no computador.
+  const lugar = () => pivo.offsetLeft - linha.scrollLeft;
+  const visivel = pivo.offsetParent !== null;
+  const antes = lugar();
+  if (epico && !anterior) rolagemDosEpicos = linha.scrollLeft;
+  blocoDoChapeu.classList.toggle('dentro', epico !== '');
+  for (const l of linhasDeSubtemas) l.hidden = l.dataset.doEpico !== epico;
+  for (const p of perguntas) p.hidden = p.dataset.perguntaDoEpico !== epico;
+  linha.scrollLeft = epico ? 0 : rolagemDosEpicos;
+  if (menosMovimento.matches) return;
+  const tempo = { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' };
+  if (visivel) pivo.animate({ translate: [`${antes - lugar()}px 0`, '0 0'] }, tempo);
+  if (!epico) for (const b of chapeu) if (b !== pivo) b.animate({ opacity: [0, 1] }, tempo);
+}
 
 /** O que cada épico tem agora, pelos outros filtros: a visão por épicos desenha com isto. */
 export const porEpico: Record<
@@ -424,13 +449,15 @@ function contarEpicos(noticias: Entrada[], leis: Entrada[]) {
 
 /** Escolhe o épico do chapéu (ou nenhum, com ''), e quem precisa saber fica sabendo. */
 export function escolherEpico(epico: string, subtema = '') {
-  const mudou = epico !== escolha.epico;
+  const anterior = escolha.epico;
+  const mudou = epico !== anterior;
   escolha.epico = epico;
   escolha.subtema = subtema;
   marcar(chapeu, (b) => b.dataset.epicoBotao === epico);
   for (const linha of linhasDeSubtemas) {
     marcar(todos('[data-subtema-botao]', linha), (b) => subtema !== '' && b.dataset.subtemaBotao === subtema);
   }
+  if (mudou) abrirParaDentro(epico, anterior);
   if (mudou) document.dispatchEvent(new CustomEvent('epico', { detail: epico }));
 }
 export const epicoEscolhido = () => escolha.epico;
