@@ -37,4 +37,6 @@ O dono escolheu o chapéu (H1) e pediu para não perder a matriz (H2) nem a idei
 4. **Rio dos três fluxos (V4), com um épico escolhido.** O topo da antiga página do épico (H3): nome e pergunta-guia. Embaixo, três correntes animadas (problemas, soluções e política) que se juntam na janela; a grossura de cada uma acompanha o quanto ela leva. Depois, as três colunas: notícias do épico de todas as faixas, casos de outras cidades, e leis e projetos. A corrente para de correr para quem pede menos movimento.
 5. **Endereços.** `#epicos-bh` abre o mapa; `#epicos-bh-saneamento_clima`, o rio de um épico. Dá para guardar e mandar.
 
+6. **Abrir para dentro (26/12/2026).** O épico escolhido desliza para o começo da linha e os subtemas entram na mesma linha, em cascata. No computador, os outros épicos viram ícones; no celular, somem, e o escolhido vira o botão de voltar (`‹` e o ícone), preso à esquerda enquanto os subtemas rolam. O nome e a pergunta-guia aparecem embaixo, no lugar do "+".
+
 **Próximo:** a constelação (V3) no lugar dos botões do chapéu: os épicos como sóis do tamanho do volume, e o escolhido ganha a órbita dos subtemas.
