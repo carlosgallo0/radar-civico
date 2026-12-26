@@ -1253,6 +1253,15 @@ fontes:
     onda: V2
 
   # ---------------- DEMANDA / BENCHMARK ----------------
+  - id: bhmap
+    nome: BHMap — bacias e cursos d'água (IDE-BHGEO, Prefeitura de BH)
+    url: https://bhmap.pbh.gov.br/v2/api/idebhgeo/wfs
+    tipo: dataset
+    pilares: [economia]
+    instancia: bh
+    coleta: "WFS aberto, GeoJSON. Camadas ISA_BACIA (índice de salubridade das 98 bacias, do Plano Municipal de Saneamento) e CURSO_DAGUA (tipo de canal de cada trecho). Carga à mão com `python -m pipeline.bacias`, que grava site/src/lib/bacias.json: o índice muda a cada plano. Outras camadas para depois: AREA_RISCO_INUNDACAO, NASCENTE, ESTACAO_HIDROMETEOROLOGICA (docs/ideias/hidrografia.md)."
+    onda: MVP
+
   - id: indicadores_cidade
     nome: Indicadores da cidade e rankings
     tipo: dataset

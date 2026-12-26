@@ -1,5 +1,6 @@
 ---
 // Um número do painel dos épicos: o valor, o que ele diz, uma comparação desenhada e a fonte.
+import MapaBacias from './MapaBacias.astro';
 import { escreverBarra, type Indicador } from '../lib/painel';
 
 interface Props {
@@ -44,6 +45,7 @@ const pos = (v: number) => `${Math.min(100, (100 * v) / (i.regua?.ate ?? 100))}%
       </div>
     )
   }
+  {i.mapa && <MapaBacias tipo={i.mapa} />}
   {i.compara && <p class="indicador-compara">{i.compara}</p>}
   {i.cuidado && <p class="indicador-cuidado">{i.cuidado}</p>}
   <p class="indicador-fonte">

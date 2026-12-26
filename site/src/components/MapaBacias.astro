@@ -1,0 +1,73 @@
+---
+// Os dois mapas da água no painel dos épicos, desenhados na hora do build, sem biblioteca de mapa.
+// "bacias": as 98 bacias de BH pintadas pela parte dos moradores cujo esgoto não chega à estação.
+// "rios": os rios e córregos pelo tipo de canal, recortados pela divisa da cidade.
+// Os desenhos vêm de lib/bacias.json, que sai de pipeline/bacias.py (BHMap, Prefeitura de BH).
+import mapa from '../lib/bacias.json';
+import { classeDaBacia, CLASSES_DE_BACIA, CANAIS, mil } from '../lib/bacias';
+
+interface Props {
+  tipo: 'bacias' | 'rios';
+}
+const { tipo } = Astro.props;
+const caixa = `0 0 ${mapa.largura} ${mapa.altura}`;
+const divisa = mapa.bacias.map((b) => b.d).join('');
+const pct = (v: number) => `${Math.round(100 * v)}%`;
+---
+
+{
+  tipo === 'bacias' ? (
+    <figure class="mapa-agua">
+      <svg viewBox={caixa} role="img" aria-label="Mapa das 98 bacias de BH, pela parte dos moradores cujo esgoto não chega à estação de tratamento">
+        {mapa.bacias.map((b) => {
+          const parte = b.populacao ? b.fora_da_estacao / b.populacao : 0;
+          return (
+            <path d={b.d} class={`bacia c${classeDaBacia(parte)}`}>
+              <title>
+                {b.nome}: {pct(parte)} dos {mil(b.populacao)} moradores sem o esgoto na estação ({mil(b.sem_rede)} sem
+                rede)
+              </title>
+            </path>
+          );
+        })}
+      </svg>
+      <figcaption>
+        <span class="mapa-legenda">
+          {CLASSES_DE_BACIA.map((c, n) => (
+            <span>
+              <i class={`c${n}`} aria-hidden="true" />
+              {c.rotulo}
+            </span>
+          ))}
+        </span>
+        <span>Parte dos moradores de cada bacia cujo esgoto não chega à estação. Passe o mouse numa bacia.</span>
+      </figcaption>
+    </figure>
+  ) : (
+    <figure class="mapa-agua">
+      <svg viewBox={caixa} role="img" aria-label="Mapa dos rios e córregos de BH pelo tipo de canal">
+        <defs>
+          <clipPath id="mapa-agua-divisa">
+            <path d={divisa} />
+          </clipPath>
+        </defs>
+        <path d={divisa} class="divisa" />
+        <g clip-path="url(#mapa-agua-divisa)">
+          {mapa.rios.map((r) => (
+            <path d={r.d} class={`rio ${r.canal}`} />
+          ))}
+        </g>
+      </svg>
+      <figcaption>
+        <span class="mapa-legenda">
+          {mapa.rios.map((r) => (
+            <span>
+              <i class={`rio ${r.canal}`} aria-hidden="true" />
+              {CANAIS[r.canal as keyof typeof CANAIS]}, {mil(r.km, 'km')}
+            </span>
+          ))}
+        </span>
+      </figcaption>
+    </figure>
+  )
+}
