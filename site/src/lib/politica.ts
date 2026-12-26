@@ -40,6 +40,42 @@ export function pistaDaCasa(onde: Lugar) {
   };
 }
 
+// Vereadores e comissões (só BH) -----------------------------------------------------------------
+
+/** Quantos vereadores, de quantos partidos, e as maiores bancadas. */
+export function pistaDosVereadores() {
+  const vereadores = radar.vereadores ?? [];
+  const partidos = radar.camara?.resumo.partidos ?? [];
+  const governo = vereadores.find((v) => v.liderancas.some((l) => l === 'Líder de Governo'));
+  return {
+    total: vereadores.length,
+    partidos: partidos.length,
+    maiores: partidos.slice(0, 4),
+    governo,
+  };
+}
+
+/** Quantas comissões, e o que elas fizeram no último mês. */
+export function pistaDasComissoes() {
+  const camara = radar.camara;
+  if (!camara || camara.comissoes.length === 0) return null;
+  const comPauta = camara.comissoes
+    .filter((c) => c.pauta?.itens.length)
+    .sort((a, b) => b.pauta!.dia.localeCompare(a.pauta!.dia));
+  return { ...camara.resumo, ultima: comPauta[0] ?? null };
+}
+
+/** "Iza Lourença" → "IL", para quem ainda não tem foto. */
+export const iniciais = (nome: string) =>
+  nome
+    .replace(/^(?:Dra?\.|Professora?|Sargento)\s+/, '')
+    .split(/\s+/)
+    .filter((p) => p.length > 2 || /^[A-ZÁÉÍÓÚ]/.test(p))
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
+
 // Prefeitura -------------------------------------------------------------------------------------
 
 export function pistaDaPrefeitura() {

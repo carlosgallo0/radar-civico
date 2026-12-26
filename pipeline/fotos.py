@@ -26,7 +26,7 @@ DEITADA = (480, 360)
 EM_PE = (360, 480)
 TEMPO_MAXIMO = 300  # segundos, porque os minutos do GitHub são contados; o resto fica para depois
 FALHAS_SEGUIDAS = 4  # depois disso, deixa a fonte em paz
-PARTES = ("noticias", "eventos", "filmes")
+PARTES = ("noticias", "eventos", "filmes", "vereadores")
 
 
 def nome(url: str) -> str:
@@ -80,7 +80,7 @@ def baixar(urls: list[str], pasta: Path, cliente: ClienteEducado, ate: float) ->
 def preparar(dados: dict[str, Any], pasta: Path, criar_cliente=ClienteEducado) -> None:
     """Troca o endereço da foto de cada item pelo nome da miniatura, ou por nada."""
     pasta.mkdir(parents=True, exist_ok=True)
-    itens = [item for parte in PARTES for item in dados[parte] if item.get("foto")]
+    itens = [item for parte in PARTES for item in dados.get(parte) or [] if item.get("foto")]
     pedidas = {nome(item["foto"]): item["foto"] for item in itens}
     prontas = {arquivo.stem for arquivo in pasta.glob("*.webp")}
 

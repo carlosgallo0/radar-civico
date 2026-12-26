@@ -20,6 +20,7 @@ from connectors.imagens import LEITORES
 from connectors.leis import eh_parlamentar, especie, rotulo
 from pipeline import (
     banco,
+    camara,
     casos,
     classificar,
     contas,
@@ -126,6 +127,28 @@ def escolher_leis(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:
             textos[chave] = lei
             quantos[coluna] += 1
     return list(textos.values())
+
+
+def preparar_camara(vereadores: list, comissoes: list, leis: list, hoje: date) -> dict[str, Any]:
+    """Comissões e vereadores de BH. Se algo der errado aqui, o resto do site sai igual."""
+    de_bh = [linha for linha in leis if linha["fonte"] in ("cmbh", "cmbh_plenario")]
+    try:
+        return camara.preparar(vereadores, comissoes, de_bh, hoje)
+    except Exception:
+        print("Câmara de BH: comissões e vereadores ficaram de fora", file=sys.stderr)
+        traceback.print_exc()
+        return camara.preparar([], [], [], hoje)
+
+
+def com_partido_em_bh(leis: list[dict], vereadores: list[dict]) -> list[dict]:
+    """A Câmara de BH não diz o partido de quem assina: a lista dos vereadores diz."""
+    partidos = camara.partidos_por_nome(vereadores)
+    return [
+        {**lei, "autores": camara.com_partido(lei["autores"], partidos)}
+        if lei["lugar"] == "bh"
+        else lei
+        for lei in leis
+    ]
 
 
 # As fontes do Executivo têm um bloco só delas, fora da lista de notícias.
@@ -270,6 +293,8 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         pagamentos = _versoes_atuais(cur, "gasto_bh")
         numeros = [n for f in ("bcb_sgs", "ibge_sidra") for n in _versoes_atuais(cur, f)]
         do_painel = [n for f in painel.FONTES for n in _versoes_atuais(cur, f)]
+        vereadores = _versoes_atuais(cur, "cmbh_vereadores")
+        comissoes = _versoes_atuais(cur, "cmbh_comissoes")
         diario = cur.execute(
             """
             select distinct on (url) url, payload from civico.raw_item
@@ -302,6 +327,8 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         estaduais,
         cultura.ler_a_mao(),
         do_painel,
+        vereadores,
+        comissoes,
     )
 
 
@@ -348,12 +375,15 @@ def montar(
     estaduais: list | None = None,
     a_mao: list | None = None,
     do_painel: list | None = None,
+    vereadores: list | None = None,
+    comissoes: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
         [n for n in noticias if n["source_id"] not in EXECUTIVO], preparar_noticia
     ) + legiveis([n for n in noticias if n["source_id"] in EXECUTIVO], preparar_executivo)
     leis = legiveis(leis, preparar_lei)
+    da_camara = preparar_camara(vereadores or [], comissoes or [], leis, hoje)
     eventos, casas = (
         legiveis(linhas, lambda x: cultura.preparar_eventos([x], hoje))
         for linhas in (eventos, casas)
@@ -406,7 +436,9 @@ def montar(
         "gasto": gasto.preparar(pagamentos),
         "numeros": preparar_numeros(numeros),
         "painel": painel.preparar(do_painel),
-        "leis": escolher_leis(leis),
+        "leis": com_partido_em_bh(escolher_leis(leis), da_camara["vereadores"]),
+        "camara": {k: v for k, v in da_camara.items() if k != "vereadores"},
+        "vereadores": da_camara["vereadores"],
         "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),
         "previsao": preparar_previsao(previsao, hoje),
         "filmes": cultura.juntar_filmes(

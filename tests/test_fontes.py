@@ -25,6 +25,8 @@ def test_catalogo_valido():
         "emendas_mg",
         "gasto_bh",
         "cmbh_plenario",
+        "cmbh_comissoes",
+        "cmbh_vereadores",
         "dom_bh",
         "sejusp",
         "inmet_historico",

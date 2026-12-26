@@ -1,0 +1,250 @@
+---
+// As comissões da Câmara de BH: quem está em cada uma, quando se reúnem e o que discutiram por
+// último. As permanentes primeiro; depois as CPIs e as de estudo. As de emenda à Lei Orgânica e
+// de veto, que duram um projeto só, vão no fim, só pelo nome.
+import TextoDaCamara from './TextoDaCamara.astro';
+import { dia, diaEAno, horaCurta, radar, type Comissao } from '../lib/dados';
+
+const camara = radar.camara!;
+const VISIVEIS = 4;
+
+const diaFixo = (c: Comissao) => {
+  const r = c.reuniao_fixa;
+  if (!r) return null;
+  const semana = r.dia.toLowerCase().replace('-feira', '');
+  return [`Toda ${semana}`, r.hora && horaCurta(r.hora), r.local].filter(Boolean).join(', ');
+};
+const comCargo = (c: Comissao) => c.membros.filter((m) => !m.suplente && m.cargo);
+const semCargo = (c: Comissao) => c.membros.filter((m) => !m.suplente && !m.cargo);
+const suplentes = (c: Comissao) => c.membros.filter((m) => m.suplente);
+const porTipo = new Map<string, typeof camara.outras_comissoes>();
+for (const c of camara.outras_comissoes) porTipo.set(c.tipo, [...(porTipo.get(c.tipo) ?? []), c]);
+const outras = [...porTipo];
+---
+
+<div class="comissoes">
+  <div class="grade-comissoes">
+    {
+      camara.comissoes.map((c) => {
+        const pauta = c.pauta;
+        const quando = diaFixo(c);
+        return (
+          <article class="comissao" id={`com-${c.id}`}>
+            <header>
+              <span class:list={['selo', { cheio: !c.permanente }]}>{c.permanente ? 'Permanente' : 'Temporária'}</span>
+              <h4>
+                <a href={c.url} target="_blank" rel="noopener">
+                  {c.nome}
+                </a>
+              </h4>
+              {quando && <p class="quando">{quando}</p>}
+              {c.prazo && <p class="quando">Funciona até {diaEAno(c.prazo)}</p>}
+            </header>
+            <p class="membros">
+              {comCargo(c).map((m) => (
+                <span class="cargo">
+                  {m.cargo}:{' '}
+                  <a href={`#ver-${m.id}`} data-ir>
+                    {m.nome}
+                  </a>
+                </span>
+              ))}
+              {semCargo(c).length > 0 && (
+                <span>
+                  {comCargo(c).length > 0 ? 'Membros: ' : ''}
+                  {semCargo(c).map((m, i) => (
+                    <Fragment>
+                      {i > 0 && ', '}
+                      <a href={`#ver-${m.id}`} data-ir>
+                        {m.nome}
+                      </a>
+                    </Fragment>
+                  ))}
+                </span>
+              )}
+            </p>
+            {suplentes(c).length > 0 && (
+              <p class="suplentes">Suplentes: {suplentes(c).map((m) => m.nome).join(', ')}</p>
+            )}
+            {c.assuntos.length > 0 && (
+              <details class="assuntos-comissao">
+                <summary>Do que trata</summary>
+                <ul>
+                  {c.assuntos.map((a) => (
+                    <li>{a}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {pauta && (
+              <section class="pauta">
+                <h5>
+                  {pauta.documento === 'resultado' ? 'Última reunião' : 'Na pauta'}:{' '}
+                  <a href={pauta.url} target="_blank" rel="noopener">
+                    {pauta.titulo}, {dia(pauta.dia)}
+                  </a>
+                </h5>
+                {pauta.situacao && pauta.situacao !== 'Reunião realizada' && (
+                  <p class="aviso">{pauta.situacao}</p>
+                )}
+                {pauta.audiencia && <p class="audiencia">Audiência pública: {pauta.audiencia}</p>}
+                <ul>
+                  {pauta.itens.slice(0, VISIVEIS).map((t) => (
+                    <TextoDaCamara texto={t} />
+                  ))}
+                </ul>
+                {pauta.itens.length > VISIVEIS && (
+                  <details class="mais">
+                    <summary>Mais {pauta.itens.length - VISIVEIS} da mesma pauta</summary>
+                    <ul>
+                      {pauta.itens.slice(VISIVEIS).map((t) => (
+                        <TextoDaCamara texto={t} />
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </section>
+            )}
+            {(c.proximas.length > 0 || (!pauta && c.ultimas.length > 0)) && (
+              <ul class="reunioes">
+                {c.proximas.map((r) => (
+                  <li>
+                    <b>Próxima, {dia(r.dia)}:</b> {r.titulo}
+                    {r.finalidade && <span class="finalidade"> — {r.finalidade}</span>}
+                  </li>
+                ))}
+                {!pauta &&
+                  c.ultimas.map((r) => (
+                    <li class:list={{ cancelada: r.cancelada }}>
+                      <b>{dia(r.dia)}:</b> {r.titulo}
+                      {r.cancelada && ' (cancelada)'}
+                      {r.finalidade && <span class="finalidade"> — {r.finalidade}</span>}
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </article>
+        );
+      })
+    }
+  </div>
+  {
+    outras.length > 0 && (
+      <p class="sub outras">
+        Também em atividade:{' '}
+        {outras.map(([tipo, lista], i) => (
+          <Fragment>
+            {i > 0 && '; '}
+            comissões especiais de {tipo.toLowerCase()} (
+            {lista.map((c, j) => (
+              <Fragment>
+                {j > 0 && ', '}
+                <a href={c.url} target="_blank" rel="noopener">
+                  {c.nome}
+                </a>
+              </Fragment>
+            ))}
+            )
+          </Fragment>
+        ))}
+        .
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .grade-comissoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .comissao {
+    padding: 14px;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    scroll-margin-top: calc(var(--fixo) + 16px);
+  }
+  .comissao header .selo {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .selo.cheio {
+    background: var(--tom);
+    color: var(--sobre-tom);
+  }
+  .comissao h4 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  .comissao p {
+    margin: 4px 0 0;
+    font-size: 14px;
+  }
+  .quando,
+  .suplentes,
+  .finalidade {
+    color: var(--fraca);
+  }
+  .membros {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cargo {
+    font-weight: 600;
+  }
+  .assuntos-comissao,
+  .mais {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .assuntos-comissao summary,
+  .mais summary {
+    min-height: 32px;
+    padding: 4px 0;
+    border: 0;
+    cursor: pointer;
+    color: var(--tom);
+    font-weight: 600;
+  }
+  .assuntos-comissao ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+  }
+  .pauta {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 2px solid var(--tom);
+  }
+  .pauta h5 {
+    margin: 0;
+    font-size: 15px;
+  }
+  .pauta ul {
+    margin: 4px 0 0;
+    padding: 0;
+  }
+  .aviso {
+    font-weight: 600;
+    color: var(--tom);
+  }
+  .reunioes {
+    margin: 10px 0 0;
+    padding: 0;
+    font-size: 14px;
+    list-style: none;
+  }
+  .reunioes li + li {
+    margin-top: 4px;
+  }
+  .cancelada {
+    text-decoration: line-through;
+    color: var(--fraca);
+  }
+  .outras {
+    margin-top: 16px;
+  }
+</style>

@@ -18,7 +18,9 @@ from connectors.cine_santa_tereza import ConectorCineSantaTereza
 from connectors.cineart import ConectorCineart
 from connectors.cinemas import CINEMAS, ConectorCinema
 from connectors.cmbh import ConectorCmbh
+from connectors.cmbh_comissoes import ConectorCmbhComissoes
 from connectors.cmbh_plenario import ConectorCmbhPlenario
+from connectors.cmbh_vereadores import ConectorCmbhVereadores
 from connectors.copasa import ConectorCopasa
 from connectors.dom_bh import ConectorDomBH
 from connectors.emendas_mg import ConectorEmendasMG
@@ -87,6 +89,8 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "almg": ConectorAlmg,
         "cmbh": ConectorCmbh,
         "cmbh_plenario": ConectorCmbhPlenario,
+        "cmbh_comissoes": ConectorCmbhComissoes,
+        "cmbh_vereadores": ConectorCmbhVereadores,
         "dom_bh": ConectorDomBH,
         "camara_deputados": ConectorCamaraDeputados,
         "senado": ConectorSenado,
