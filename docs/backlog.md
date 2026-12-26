@@ -84,12 +84,10 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
   - Conviver na cidade: as [ideias dos edifícios](ideias/edificios.md), sobre o mapa de BH
   - Os outros ganham os seus quando houver os indicadores
 - [ ] 🟡 **B4.** Constelação (V3) no lugar dos botões do chapéu. Opções em [visual](epicos/visual.md)
-- [ ] 🟡 **B5.** Ficha de épico no site: pergunta-guia, subtemas, indicadores, notícias, referências, casos
 - [ ] 🟢 **B8.** "Ver também" entre épico, eixo e bairro
 - [ ] **D15.** Campo `fluxo` (problema, solução, política) em todos os itens. Aproveitar o pilar `demanda` e a tabela `pauta`
 - [ ] **D16.** Selo "janela aberta" por subtema
 - [ ] **D17.** "Quem defende, quem se opõe" em leis e projetos
-- [ ] 🟢 **D18.** Página "Como o Radar pensa", em linguagem simples
 - [ ] **F22.** "BH comparada com cidades parecidas" (IDSC-BR e CLP)
 - [ ] 🟢 Mostrar por que uma notícia caiu num épico (a palavra que achou), quando o menu do item existir
 

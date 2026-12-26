@@ -12,6 +12,11 @@ Itens concluídos que saíram do [backlog](backlog.md) em 20/12/2026, com o text
 - **Mercosul**, revisto em 15/12/2026. Não é órgão brasileiro e a LAI não vale. O robots.txt libera, mas o site responde com um desafio de JavaScript (Cloudflare) a qualquer página e ao feed. Segue pela MercoPress, como já estava
 - **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`), começando pelas emendas de deputados estaduais (15/12/2026): quem indicou, para qual cidade e entidade, para quê e quanto já foi pago, em BH e em Minas. Outros conjuntos que valem um conector: voos oficiais do governador, viagens e diárias, convênios
 
+## Ficha do épico e "Como o Radar pensa" (26/12/2026)
+
+- **B5. Ficha de cada épico**, em `/epicos/<épico>/` (`site/src/pages/epicos/[id].astro`, `site/src/lib/fichas.ts`): pergunta-guia, subtemas, o número que resume e, nos três fluxos, problemas (os números e as 5 notícias mais novas de cada subtema, primeiro as que o título põe nele), soluções (os casos de outras cidades) e política (as 6 leis e projetos mais novos que mudam regras). Em Referências, as fontes dos números, agrupadas, e o link para a pesquisa do épico; os estudos e relatórios entram quando o capítulo de Referências existir (C10, C12). Chega-se a ela pelo "Ver a ficha do épico", no fim da pergunta que aparece embaixo do chapéu, e pelo painel dos números
+- **D18. "Como o Radar pensa"**, em `/como-o-radar-pensa/`: faixas e lugares, os cinco épicos, os três fluxos de Kingdon e a janela, as perguntas (quem paga, quem pediu a lei, qual é o problema aqui, comparado com quem), as duas lentes, como uma notícia cai num épico, o livro *Attensity!* (ADR 0013) e o que o Radar não faz. Link no rodapé, em "Sobre os dados", e no painel dos números
+
 ## Visão por épicos, ícones e comissões
 
 - **Em alta segue o épico**: escolher um épico no chapéu troca a linha do Em alta pelos assuntos contados só nas notícias dele (até 12 por janela e lugar, para a página não crescer demais)

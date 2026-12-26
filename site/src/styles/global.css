@@ -4531,3 +4531,299 @@ i.rotina {
     animation: none;
   }
 }
+
+/* Páginas de leitura: a ficha de cada épico e "Como o Radar pensa" --------------------------- */
+.voltar-capa {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (max-width: 480px) {
+  .leitura .lema {
+    display: none;
+  }
+}
+.pagina {
+  display: grid;
+  gap: 40px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 36px max(3vw, 16px) 56px;
+}
+.ficha-topo {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 4px solid var(--cor);
+}
+.ficha-chapeu {
+  margin: 0;
+  color: var(--cor);
+  font: 600 14px/1 var(--titulos);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ficha-topo h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(36px, 5vw, 56px);
+}
+.ficha-topo h1 .icone-epico {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--cor);
+}
+.ficha-pergunta {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 20px;
+  line-height: 1.4;
+}
+.ficha-subtemas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ficha-subtemas a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ficha-subtemas a:hover {
+  border-color: var(--cor);
+}
+.ficha-subtemas .icone-epico,
+.ficha-subtema h3 .icone-epico {
+  width: 20px;
+  height: 20px;
+  color: var(--cor);
+}
+.ficha-bloco {
+  display: grid;
+  gap: 16px;
+}
+.ficha-bloco > h2 {
+  font-size: clamp(28px, 3.4vw, 38px);
+}
+.ficha-bloco > h2 span {
+  color: var(--fraca);
+  font-size: 0.6em;
+}
+.ficha-principal .indicador {
+  max-width: 720px;
+}
+.ficha-subtema {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--linha);
+  scroll-margin-top: calc(var(--topo) + 16px);
+}
+.ficha-subtema h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+}
+.ficha-subtema-corpo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.ficha-numeros {
+  display: grid;
+  gap: 10px;
+}
+.ficha-noticias,
+.ficha-leis,
+.ficha-fontes {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ficha-noticias li,
+.ficha-leis li {
+  display: grid;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 3px solid var(--cor);
+}
+.ficha-noticias a,
+.ficha-leis a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.ficha-noticias a:hover,
+.ficha-leis a:hover {
+  text-decoration: underline;
+}
+.ficha-leis p {
+  margin: 0;
+}
+.ficha-noticias small,
+.ficha-leis small {
+  color: var(--fraca);
+}
+.ficha-leis {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+.ficha-casos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ficha-casos li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--linha);
+  border-top: 4px solid var(--cor);
+  border-radius: 12px;
+}
+.ficha-casos p {
+  margin: 0;
+}
+.ficha-casos .ficha-onde {
+  color: var(--fraca);
+  font-size: 14px;
+}
+.ficha-casos .ficha-onde b {
+  color: var(--tinta);
+}
+.ficha-casos h3 {
+  font-size: 20px;
+}
+.ficha-casos .problema span {
+  font-weight: 600;
+}
+.ficha-casos a {
+  color: var(--fraca);
+  font-size: 14px;
+}
+.ficha-sobre {
+  font-size: 18px;
+}
+.ficha-fontes {
+  gap: 6px;
+}
+.ficha-nota {
+  margin: 0;
+  max-width: 68ch;
+  padding: 12px 16px;
+  border-left: 3px solid var(--cor);
+  background: color-mix(in srgb, var(--cor) 8%, transparent);
+}
+.ficha-metodo {
+  margin: 0;
+  color: var(--fraca);
+}
+.texto p,
+.texto li,
+.texto dd {
+  max-width: 68ch;
+}
+.texto p {
+  margin: 0;
+}
+.texto ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+.metodo-epicos {
+  list-style: none;
+  padding: 0 !important;
+}
+.metodo-epicos li {
+  display: grid;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 4px solid var(--cor);
+}
+.metodo-epicos a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+}
+.metodo-epicos .icone-epico {
+  width: 22px;
+  height: 22px;
+  color: var(--cor);
+}
+.metodo-epicos span {
+  color: var(--fraca);
+}
+.metodo-fluxos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.metodo-fluxos li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px solid var(--linha);
+  border-top: 4px solid var(--tom);
+  border-radius: 12px;
+}
+.metodo-fluxos b {
+  font: 600 20px/1.1 var(--titulos);
+}
+.metodo-fluxos small {
+  color: var(--fraca);
+}
+.metodo-perguntas {
+  display: grid;
+  gap: 4px 0;
+  margin: 0;
+}
+.metodo-perguntas dt {
+  margin-top: 10px;
+  font: 600 18px/1.2 var(--titulos);
+}
+.metodo-perguntas dd {
+  margin: 0;
+}
+.pagina-rodape {
+  display: grid;
+  gap: 8px;
+  padding: 24px max(3vw, 16px) 32px;
+  border-top: 1px solid var(--linha);
+  color: var(--fraca);
+  font-size: 14px;
+}
+.pagina-rodape nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.pagina-rodape p {
+  margin: 0;
+}
+/* O link da ficha, no fim da pergunta do épico (chapéu) e no painel dos números. */
+.ficha-link {
+  color: var(--fraca);
+  font-size: 13.5px;
+  white-space: nowrap;
+}

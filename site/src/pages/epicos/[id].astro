@@ -1,0 +1,200 @@
+---
+// A ficha de um épico (B5 do backlog, docs/EPICOS_E_REFERENCIAS.md, seção 7): pergunta-guia,
+// subtemas, números, notícias, casos, leis e referências. As três partes do meio seguem os três
+// fluxos de Kingdon, explicados em "Como o Radar pensa".
+import Pagina from '../../layouts/Pagina.astro';
+import IconeEpico from '../../components/IconeEpico.astro';
+import Indicador from '../../components/Indicador.astro';
+import { diaEAno, instancias, nomeDaFonte, quando } from '../../lib/dados';
+import { fichas, LEIS, POR_SUBTEMA, type Ficha } from '../../lib/fichas';
+import { comoEscolhemos } from '../../lib/painel';
+
+export function getStaticPaths() {
+  return fichas.map((f) => ({ params: { id: f.epico.id.replaceAll('_', '-') }, props: { f } }));
+}
+
+const { f } = Astro.props as { f: Ficha };
+const { epico } = f;
+const cor = `var(--epico-${epico.id})`;
+const onde = new Map<string, string>(instancias.map((i) => [i.id, i.nome]));
+
+const DOCS = 'https://github.com/carlosgallo0/radar-civico/blob/main/docs/epicos';
+const pesquisa: Record<string, string> = {
+  direito_a_cidade: `${DOCS}/01-direito-a-cidade.md`,
+  saneamento_clima: `${DOCS}/02-saneamento-e-clima.md`,
+  ia_trabalho: `${DOCS}/03-ia-e-trabalho.md`,
+  orcamento_gestao: `${DOCS}/04-orcamento-e-gestao.md`,
+  redes_humanas: `${DOCS}/05-redes-humanas.md`,
+};
+// O que a ficha precisa explicar e não cabe nos números (ADR 0013).
+const notas: Record<string, string> = {
+  redes_humanas:
+    'Aprendizado e atenção também cuida de proteger a atenção num mundo de telas e de IA. A ideia vem do livro Attensity! A Manifesto of the Attention Liberation Movement, do coletivo The Friends of Attention (Penguin, 2026).',
+};
+---
+
+<Pagina titulo={epico.nome} descricao={epico.pergunta} cor={cor}>
+  <header class="ficha-topo">
+    <p class="ficha-chapeu">Épico</p>
+    <h1><IconeEpico epico={epico.id} /> {epico.nome}</h1>
+    <p class="ficha-pergunta">{epico.pergunta}</p>
+    <nav class="ficha-subtemas" aria-label="Subtemas">
+      {
+        f.subtemas.map((s) => (
+          <a href={`#${s.id}`}>
+            <IconeEpico epico={epico.id} subtema={s.id} /> {s.nome}
+          </a>
+        ))
+      }
+    </nav>
+  </header>
+
+  {
+    f.principal && (
+      <section class="ficha-bloco ficha-principal" aria-labelledby="principal">
+        <h2 id="principal">O número que resume</h2>
+        <Indicador i={f.principal} grande />
+      </section>
+    )
+  }
+
+  <section class="ficha-bloco" aria-labelledby="problemas">
+    <h2 id="problemas">Problemas <span>o que os números e as notícias contam</span></h2>
+    <p class="sub">
+      {f.noticias} notícias do épico no radar, de BH+, Minas, do Brasil e do mundo. Em cada subtema, os números
+      dele e as {POR_SUBTEMA} notícias mais novas.
+    </p>
+    {
+      f.subtemas.map((s) => (
+        <section class="ficha-subtema" id={s.id} aria-labelledby={`titulo-${s.id}`}>
+          <h3 id={`titulo-${s.id}`}>
+            <IconeEpico epico={epico.id} subtema={s.id} /> {s.nome} <span class="conta">{s.total}</span>
+          </h3>
+          <div class="ficha-subtema-corpo">
+            {s.indicadores.length > 0 && (
+              <div class="ficha-numeros">
+                {s.indicadores.map((i) => (
+                  <Indicador i={i} />
+                ))}
+              </div>
+            )}
+            {s.noticias.length > 0 ? (
+              <ol class="ficha-noticias">
+                {s.noticias.map((n) => (
+                  <li>
+                    <a href={n.url} target="_blank" rel="noopener" lang={n.idioma === 'pt' ? undefined : n.idioma}>
+                      {n.titulo}
+                    </a>
+                    <small>
+                      <b>{nomeDaFonte(n.fonte)}</b> · {onde.get(n.lugar)} ·{' '}
+                      <time datetime={n.data}>{quando(n.data)}</time>
+                    </small>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p class="sub">Nenhuma notícia deste subtema no radar agora.</p>
+            )}
+          </div>
+        </section>
+      ))
+    }
+  </section>
+
+  <section class="ficha-bloco" aria-labelledby="solucoes">
+    <h2 id="solucoes">Soluções <span>o que outras cidades já fizeram</span></h2>
+    {
+      f.casos.length > 0 ? (
+        <ul class="ficha-casos">
+          {f.casos.map((c) => (
+            <li>
+              <p class="ficha-onde">
+                <b>{c.cidade}</b>
+                {c.pais !== c.cidade ? `, ${c.pais}` : ''} · {c.quando}
+              </p>
+              <h3>{c.titulo}</h3>
+              <p class="problema">
+                <span>Problema:</span> {c.problema}
+              </p>
+              <p>{c.solucao}</p>
+              <a href={c.url} target="_blank" rel="noopener">
+                Fonte: {c.fonte}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="sub">Ainda não há caso deste épico no repertório.</p>
+      )
+    }
+  </section>
+
+  <section class="ficha-bloco" aria-labelledby="politica">
+    <h2 id="politica">Política <span>leis e projetos que mudam regras</span></h2>
+    <p class="sub">
+      {
+        f.totalDeLeis > LEIS
+          ? `As ${LEIS} mais novas de ${f.totalDeLeis}, da Câmara de BH à Câmara dos Deputados. Homenagens e atos de rotina ficam de fora.`
+          : 'Da Câmara de BH à Câmara dos Deputados. Homenagens e atos de rotina ficam de fora.'
+      }
+    </p>
+    {
+      f.leis.length > 0 ? (
+        <ul class="ficha-leis">
+          {f.leis.map((l) => (
+            <li>
+              <a href={l.url} target="_blank" rel="noopener">
+                {l.rotulo}
+              </a>
+              <p>{l.ementa}</p>
+              <small>
+                {onde.get(l.lugar)}
+                {l.casa ? ` · ${l.casa}` : ''}
+                {l.situacao ? ` · ${l.situacao}` : ''} · {diaEAno(l.data)}
+              </small>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="sub">Nenhuma lei ou projeto deste épico no radar agora.</p>
+      )
+    }
+  </section>
+
+  <section class="ficha-bloco" aria-labelledby="referencias">
+    <h2 id="referencias">Referências</h2>
+    {notas[epico.id] && <p class="ficha-nota">{notas[epico.id]}</p>}
+    {
+      f.fontes.length > 0 && (
+        <Fragment>
+          <h3 class="ficha-sobre">De onde vêm os números</h3>
+          <ul class="ficha-fontes">
+            {f.fontes.map((x) => (
+              <li>
+                <b>{x.fonte}</b>:{' '}
+                {x.numeros.map((n, k) => (
+                  <Fragment>
+                    {k > 0 && ', '}
+                    <a href={n.url} target="_blank" rel="noopener">
+                      {n.nome}
+                    </a>
+                  </Fragment>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      )
+    }
+    <p class="sub">
+      Estudos e relatórios de fóruns de cidades (ONU-Habitat, OCDE, Ipea, Fundação João Pinheiro…) entram aqui
+      quando o capítulo de Referências existir. Até lá, a <a href={pesquisa[epico.id]} target="_blank"
+        rel="noopener">pesquisa do épico</a
+      > e <a href={comoEscolhemos} target="_blank" rel="noopener">como escolhemos cada número</a>.
+    </p>
+  </section>
+
+  <p class="ficha-metodo">
+    Por que problemas, soluções e política? <a href="/como-o-radar-pensa/">Como o Radar pensa</a>.
+  </p>
+</Pagina>

@@ -1,0 +1,52 @@
+---
+// O molde das páginas de leitura (a ficha de cada épico e "Como o Radar pensa"): o mesmo topo
+// azul e a mesma aparência da capa, sem as faixas nem os filtros. A marca volta para a capa.
+import '../styles/global.css';
+import Oca from '../components/Oca.astro';
+import { epicos, radar } from '../lib/dados';
+import { fichaDoEpico } from '../lib/fichas';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  /** A cor de destaque da página: a do épico, nas fichas. */
+  cor?: string;
+}
+const { titulo, descricao, cor = 'var(--tom)' } = Astro.props;
+const lido = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'America/Sao_Paulo',
+}).format(new Date(radar.atualizado_em));
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{titulo} · Democa</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.dataset.theme = localStorage.getItem('aparencia') ?? 'light';
+    </script>
+    <meta name="description" content={descricao} />
+  </head>
+  <body class="leitura" style={`--cor: ${cor}`}>
+    <header class="topo">
+      <a class="marca" href="/"><Oca /> democa <span class="lema">seu radar cívico</span></a>
+      <a class="voltar-capa" href="/">Voltar ao radar</a>
+    </header>
+    <main class="pagina">
+      <slot />
+    </main>
+    <footer class="pagina-rodape">
+      <nav aria-label="Épicos e método">
+        {epicos.map((e) => <a href={fichaDoEpico(e.id)}>{e.nome}</a>)}
+        <a href="/como-o-radar-pensa/">Como o Radar pensa</a>
+      </nav>
+      <p>Dados lidos em {lido}.</p>
+    </footer>
+  </body>
+</html>

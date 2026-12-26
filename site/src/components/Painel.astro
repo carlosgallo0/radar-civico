@@ -3,6 +3,7 @@
 // destaque e os outros por subtema. A aba acompanha o épico escolhido no chapéu (painel.ts).
 import IconeEpico from './IconeEpico.astro';
 import Indicador from './Indicador.astro';
+import { fichaDoEpico } from '../lib/fichas';
 import { comoEscolhemos, painel } from '../lib/painel';
 ---
 
@@ -50,6 +51,10 @@ import { comoEscolhemos, painel } from '../lib/painel';
             </div>
           ))}
         </div>
+        <p class="painel-rodape">
+          <a href={fichaDoEpico(p.epico)}>Ver a ficha de {p.nome}</a>: notícias, casos de outras cidades e leis do
+          épico.
+        </p>
       </section>
     ))
   }
@@ -57,7 +62,7 @@ import { comoEscolhemos, painel } from '../lib/painel';
     Números de BH, salvo quando dito. Os marcados <span class="vivo">ao vivo</span> se atualizam sozinhos; os
     outros foram conferidos à mão e mostram a data. <a href={comoEscolhemos} target="_blank" rel="noopener"
       >Como escolhemos cada um</a
-    >.
+    > e <a href="/como-o-radar-pensa/">como o Radar pensa</a>.
   </p>
 </div>
 
