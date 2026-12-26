@@ -97,3 +97,9 @@ def test_teatro_feluma_ignora_evento_sem_data():
     assert (danca.payload["inicio"], danca.payload["hora"]) == ("2026-12-11", "20:00")
     assert (sarau.payload["inicio"], sarau.payload["hora"]) == ("2027-03-13", None)
     assert [e.payload["formato"] for e in (danca, sarau)] == ["espetaculo", "sarau"]
+
+
+def test_teatro_feluma_em_recesso_nao_e_erro():
+    pagina = "<html><main><h2>PROGRAMAÇÃO</h2><p>Nenhum evento encontrado!</p></main></html>"
+    vazio = conector("teatro_feluma", pagina.encode()).fetch(datetime(2026, 12, 24, tzinfo=UTC))
+    assert vazio == []
