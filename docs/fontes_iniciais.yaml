@@ -39,6 +39,30 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: cmbh_comissoes
+    nome: Câmara de BH (comissões)
+    url: https://www.cmbh.mg.gov.br/atividade-legislativa/comissoes
+    tipo: html
+    pilares: [politica]
+    instancia: bh
+    coleta: "Páginas abertas das comissões: a lista das que estão em atividade, os membros com os cargos, os assuntos, o dia fixo e as reuniões de cada uma, e o resultado (ou a pauta) .docx das reuniões recentes, com cada projeto e requerimento, autoria, relator e o que aconteceu. É por essas pautas que o Radar sabe o que cada vereador propõe: a busca de proposições recusa robôs (ver docs/decisoes/0007-casas-legislativas.md). O robots.txt pede 10 s entre acessos: até 5 reuniões por rodada."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
+  - id: cmbh_vereadores
+    nome: Câmara de BH (vereadores)
+    url: https://www.cmbh.mg.gov.br/vereadores
+    tipo: html
+    pilares: [politica]
+    instancia: bh
+    coleta: "Lista dos vereadores em exercício (nome parlamentar, partido, foto oficial) e a página de blocos e bancadas (bloco e lideranças). Duas páginas; o robots.txt pede 10 s entre acessos."
+    cron: "a cada 3 dias"
+    intervalo_horas: 68
+    onda: MVP
+    ativo: true
+
   - id: cmbh_noticias
     nome: Câmara de BH (notícias)
     url: https://www.cmbh.mg.gov.br

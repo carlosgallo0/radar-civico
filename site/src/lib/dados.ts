@@ -362,7 +362,94 @@ export interface Caso {
   url: string;
 }
 
+/** Um projeto, requerimento ou lei da Câmara de BH, como as pautas o descrevem. */
+export interface TextoDaCamara {
+  rotulo: string;
+  /** "PL", "PELO", "Requerimento", "LEI"… */
+  selo: string;
+  projeto: boolean;
+  texto: string;
+  solicitacao: string | null;
+  turno: string | null;
+  autores: string[];
+  relator: string | null;
+  resultado: string | null;
+  /** Só nos textos de um vereador: quando e onde apareceu por último. */
+  data?: string;
+  onde?: string | null;
+  url?: string;
+  lei?: boolean;
+}
+
+export interface ReuniaoDaComissao {
+  id: string;
+  titulo: string;
+  dia: string;
+  finalidade: string | null;
+  cancelada: boolean;
+}
+
+export interface Comissao {
+  id: string;
+  nome: string;
+  /** "Permanente", "CPI", "Estudo"… */
+  tipo: string;
+  permanente: boolean;
+  url: string;
+  assuntos: string[];
+  reuniao_fixa: { dia: string; hora: string | null; local: string | null } | null;
+  prazo: string | null;
+  membros: { id: string; nome: string; cargo: string | null; suplente: boolean }[];
+  proximas: ReuniaoDaComissao[];
+  ultimas: ReuniaoDaComissao[];
+  no_mes: { reunioes: number; visitas: number; audiencias: number };
+  pauta: {
+    dia: string;
+    titulo: string;
+    url: string;
+    documento: 'resultado' | 'pauta';
+    situacao: string | null;
+    audiencia: string | null;
+    itens: TextoDaCamara[];
+  } | null;
+}
+
+export interface Camara {
+  comissoes: Comissao[];
+  outras_comissoes: { nome: string; tipo: string; url: string }[];
+  /** A pauta mais antiga que entrou na conta dos vereadores. */
+  pautas_desde: string | null;
+  resumo: {
+    permanentes: number;
+    temporarias: number;
+    cpis: number;
+    reunioes_no_mes: number;
+    audiencias_no_mes: number;
+    visitas_no_mes: number;
+    proxima: (ReuniaoDaComissao & { comissao: string; comissao_id: string }) | null;
+    partidos: { sigla: string; n: number }[];
+  };
+}
+
+export interface Vereador {
+  id: string;
+  nome: string;
+  url: string;
+  partido: string | null;
+  bloco: string | null;
+  liderancas: string[];
+  /** O nome da miniatura em /fotos/itens; vazio quando a montagem não baixou. */
+  foto: string | null;
+  credito: string;
+  comissoes: { id: string; nome: string; tipo: string; cargo: string | null; suplente: boolean }[];
+  conta: { projetos: number; requerimentos: number; leis: number; relatorias: number };
+  recentes: TextoDaCamara[];
+}
+
 interface Radar {
+  /** Câmara de BH: comissões e vereadores (pipeline/camara.py). */
+  camara?: Camara;
+  vereadores?: Vereador[];
   em_alta?: EmAlta;
   numeros?: Numero[];
   painel?: NumerosDoPainel;

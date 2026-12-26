@@ -1,0 +1,247 @@
+---
+// Os 41 vereadores de BH, por partido: quem é quem, em que comissões está e o que assinou nas
+// pautas que o Radar leu. A lista completa de cada um fica no site da Câmara, cuja busca de
+// proposições recusa robôs (ADR 0007).
+import TextoDaCamara from './TextoDaCamara.astro';
+import { diaEAno, plural, radar, type Vereador } from '../lib/dados';
+import { iniciais } from '../lib/politica';
+
+const vereadores = radar.vereadores ?? [];
+const partidos = radar.camara?.resumo.partidos ?? [];
+const desde = radar.camara?.pautas_desde;
+const tamanho = new Map(partidos.map((p) => [p.sigla, p.n]));
+// As maiores bancadas primeiro; dentro delas, pelo nome.
+const ordem = [...vereadores].sort(
+  (a, b) =>
+    (tamanho.get(b.partido ?? '') ?? 0) - (tamanho.get(a.partido ?? '') ?? 0) ||
+    (a.partido ?? '').localeCompare(b.partido ?? '') ||
+    a.nome.localeCompare(b.nome, 'pt-BR'),
+);
+
+const fotoDe = (v: Vereador) =>
+  v.foto && /^[0-9a-f]{16}$/.test(v.foto) ? `/fotos/itens/${v.foto}.webp` : null;
+
+function contas(v: Vereador) {
+  const { projetos, requerimentos, leis, relatorias } = v.conta;
+  return [
+    projetos && plural(projetos, 'projeto', 'projetos'),
+    requerimentos && plural(requerimentos, 'requerimento', 'requerimentos'),
+    leis && plural(leis, 'lei', 'leis'),
+    relatorias && plural(relatorias, 'relatoria', 'relatorias'),
+  ].filter(Boolean);
+}
+const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
+---
+
+<div class="vereadores" data-vereadores>
+  <p class="sub">
+    O que cada um assina e relata vem das pautas das comissões e do plenário{desde && ` lidas desde ${diaEAno(desde)}`}: é
+    uma amostra, não a lista completa, que fica na página de cada vereador no site da Câmara.
+  </p>
+  <div class="botoes" role="group" aria-label="Partido">
+    <button type="button" data-partido="" aria-pressed="true">Todos <b>{vereadores.length}</b></button>
+    {
+      partidos.map((p) => (
+        <button type="button" data-partido={p.sigla} aria-pressed="false">
+          {p.sigla} <b>{p.n}</b>
+        </button>
+      ))
+    }
+  </div>
+  <ul class="bancada">
+    {
+      ordem.map((v) => {
+        const foto = fotoDe(v);
+        const efetivo = v.comissoes.filter((c) => !c.suplente);
+        const suplente = v.comissoes.filter((c) => c.suplente);
+        const numeros = contas(v);
+        return (
+          <li class="vereador" id={`ver-${v.id}`} data-partido={v.partido ?? ''}>
+            <span class="rosto" title={foto ? `Foto: ${v.credito}` : undefined}>
+              {foto ? (
+                <img src={foto} alt="" width="72" height="96" loading="lazy" />
+              ) : (
+                <span class="iniciais" aria-hidden="true">
+                  {iniciais(v.nome)}
+                </span>
+              )}
+            </span>
+            <div class="ficha">
+              <h4>
+                <a href={v.url} target="_blank" rel="noopener">
+                  {v.nome}
+                </a>
+              </h4>
+              <p class="partido">
+                {v.partido}
+                {v.bloco && <span> · Bloco {v.bloco}</span>}
+              </p>
+              {v.liderancas.length > 0 && <p class="liderancas">{v.liderancas.join(' · ')}</p>}
+              {efetivo.length > 0 && (
+                <p class="nas-comissoes">
+                  {efetivo.map((c, i) => (
+                    <Fragment>
+                      {i > 0 && ', '}
+                      <a href={`#com-${c.id}`} data-ir>
+                        {c.nome}
+                      </a>
+                      {cargo(c) && ` (${cargo(c)})`}
+                    </Fragment>
+                  ))}
+                  {suplente.length > 0 && `; suplente em ${plural(suplente.length, 'outra', 'outras')}`}
+                </p>
+              )}
+              {numeros.length > 0 && <p class="conta">{numeros.join(' · ')}</p>}
+              {v.recentes.length > 0 && (
+                <details class="assinou">
+                  <summary>O que assinou por último</summary>
+                  <ul>
+                    {v.recentes.map((t) => (
+                      <TextoDaCamara texto={t} doVereador />
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<script>
+  import { todos } from '../scripts/dom';
+
+  // Os botões de partido mostram só os vereadores dele.
+  for (const caixa of todos<HTMLElement>('[data-vereadores]')) {
+    const botoes = [...caixa.querySelectorAll<HTMLButtonElement>('[data-partido]:is(button)')];
+    const pessoas = [...caixa.querySelectorAll<HTMLElement>('.vereador')];
+    for (const botao of botoes) {
+      botao.addEventListener('click', () => {
+        const partido = botao.dataset.partido!;
+        for (const b of botoes) b.setAttribute('aria-pressed', String(b === botao));
+        for (const p of pessoas) p.hidden = !!partido && p.dataset.partido !== partido;
+      });
+    }
+  }
+
+  // Um link para um vereador ou uma comissão abre a gaveta onde ele mora e rola até lá.
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-ir]');
+    const alvo = link && document.querySelector<HTMLElement>(link.getAttribute('href')!);
+    if (!alvo) return;
+    e.preventDefault();
+    alvo.closest<HTMLDetailsElement>('details[data-gaveta]')?.setAttribute('open', '');
+    alvo.hidden = false;
+    alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    alvo.classList.remove('piscou');
+    void alvo.offsetWidth;
+    alvo.classList.add('piscou');
+  });
+</script>
+
+<style>
+  .bancada {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0;
+  }
+  .vereador {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    list-style: none;
+    scroll-margin-top: calc(var(--fixo) + 16px);
+  }
+  .vereador[hidden] {
+    display: none;
+  }
+  .rosto {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--foto-clara);
+  }
+  .rosto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+    mix-blend-mode: multiply;
+  }
+  .rosto:has(img)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--foto-escura);
+    mix-blend-mode: screen;
+  }
+  .iniciais {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--titulos);
+    font-weight: 600;
+    color: var(--tom);
+  }
+  .ficha {
+    min-width: 0;
+  }
+  .ficha h4 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .ficha p {
+    margin: 2px 0 0;
+    font-size: 14px;
+  }
+  .partido {
+    font-weight: 600;
+    color: var(--tom);
+  }
+  .liderancas,
+  .nas-comissoes {
+    color: var(--fraca);
+  }
+  .conta {
+    font-variant-numeric: tabular-nums;
+  }
+  .assinou {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .assinou summary {
+    min-height: 32px;
+    padding: 4px 0;
+    border: 0;
+    cursor: pointer;
+    color: var(--tom);
+    font-weight: 600;
+  }
+  .assinou ul {
+    margin: 4px 0 0;
+    padding: 0;
+  }
+  :global(.piscou) {
+    animation: piscar 1.6s ease-out;
+  }
+  @keyframes piscar {
+    0%,
+    30% {
+      box-shadow: 0 0 0 3px var(--tom);
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+</style>

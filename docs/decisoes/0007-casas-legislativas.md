@@ -12,6 +12,13 @@
 
 **Atualização de 15/12/2026.** Com a [ADR 0015](0015-fontes-publicas-seguem-a-lai.md), testamos de novo a busca de proposições enviando o formulário como a página envia, com o campo escondido que ela entrega: a resposta continua "Pesquisa de fonte não autorizada". É recusa de fato, e não insistimos. Os projetos de BH vêm agora do resultado de cada reunião do plenário (`cmbh_plenario`), publicado pela busca de reuniões, que responde.
 
+**Atualização de 26/12/2026: comissões e vereadores de BH.** A página "Projetos e +" de cada vereador usa a mesma busca de proposições que recusa robôs, com o mesmo código gerado pela página: fica de fora. O que é aberto:
+
+- a lista dos vereadores e a de blocos e bancadas (`cmbh_vereadores`, 2 acessos a cada 3 dias): nome parlamentar, partido, foto oficial, bloco e lideranças. Telefone e e-mail do gabinete ficam no site da Câmara;
+- a página de cada comissão, com membros, cargos, assuntos e reuniões, e o resultado (ou a pauta) em .docx de cada reunião (`cmbh_comissoes`, uma vez por dia, até 5 reuniões por rodada). A pauta traz cada projeto e requerimento com ementa ou finalidade, autoria, relator e o que aconteceu.
+
+Quase todo projeto passa pela Comissão de Legislação e Justiça, e os requerimentos de comissão (pedidos de informação, audiências públicas) passam pela comissão do tema. Por isso "o que cada vereador assina" sai dessas pautas e do resultado do plenário, cruzados pelo nome parlamentar sem acento (as páginas escrevem o endereço do vereador de vários jeitos, às vezes errado). É uma amostra que cresce a cada dia, não a lista completa, e o site diz isso. Com a lista dos vereadores, as leis de BH passam a mostrar o partido de quem as assina.
+
 **Senado.** *Revisto em 15/12/2026 pela [ADR 0015](0015-fontes-publicas-seguem-a-lai.md): a API responde ao robô e passou a ser a fonte, com a situação atual e os projetos votados na semana. O texto abaixo é o histórico.* A API (`legis.senado.leg.br`) responde 403 até no robots.txt, que o nosso cliente lê como proibição. As páginas de `www25.senado.leg.br` permitem robôs, com 10 s entre acessos, e mostram o que chegou ao Senado em 7 dias. Perdemos a situação de cada projeto.
 
 **Planalto.** Derruba a conexão. As leis federais vêm da Câmara.

@@ -1,0 +1,99 @@
+---
+// Um projeto, requerimento ou lei da Câmara de BH, como a pauta o descreve: o selo, o número, o
+// que propõe, quem assina, quem relata e o que aconteceu.
+import { diaEAno, type TextoDaCamara } from '../lib/dados';
+
+interface Props {
+  texto: TextoDaCamara;
+  /** Na ficha do vereador, o autor é ele: no lugar, vai onde e quando apareceu. */
+  doVereador?: boolean;
+}
+const { texto: t, doVereador = false } = Astro.props;
+const autores = t.autores.join(', ');
+const pedido = t.solicitacao && !t.projeto ? `${t.solicitacao}. ` : '';
+---
+
+<li class="texto-camara">
+  <span class:list={['selo', { cheio: t.projeto || t.lei }]}>{t.selo}</span>
+  <span class="corpo">
+    <span class="cabeca">
+    {
+      t.url ? (
+        <a href={t.url} target="_blank" rel="noopener">
+          <b>{t.rotulo}</b>
+        </a>
+      ) : (
+        <b>{t.rotulo}</b>
+      )
+    }
+    {t.turno && <span class="turno"> · {t.turno}</span>}
+    </span>
+    <span class="o-que">
+      {pedido}
+      {t.texto}
+    </span>
+    <span class="quem">
+      {
+        doVereador
+          ? [t.onde, t.data && diaEAno(t.data)].filter(Boolean).join(', ')
+          : [autores && `De ${autores}`, t.relator && `relator: ${t.relator}`]
+              .filter(Boolean)
+              .join('; ')
+      }
+      {t.resultado && <span class="resultado">{t.resultado}</span>}
+    </span>
+  </span>
+</li>
+
+<style>
+  .texto-camara {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 0;
+    border-top: 1px solid var(--linha);
+    list-style: none;
+  }
+  .texto-camara:first-child {
+    border-top: 0;
+  }
+  .selo {
+    flex: none;
+    min-width: 3.2em;
+    text-align: center;
+    font-size: 12px;
+    margin: 0;
+  }
+  .selo.cheio {
+    background: var(--tom);
+    color: var(--sobre-tom);
+  }
+  .corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .turno {
+    color: var(--fraca);
+    font-size: 14px;
+  }
+  .o-que {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .quem {
+    color: var(--fraca);
+    font-size: 14px;
+  }
+  .resultado {
+    margin-left: 6px;
+    padding: 0 7px;
+    border-radius: 99px;
+    background: var(--campo);
+    color: var(--tinta);
+    white-space: nowrap;
+  }
+</style>
