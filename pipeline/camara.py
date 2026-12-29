@@ -18,7 +18,7 @@ from connectors.cmbh_vereadores import chave
 from connectors.leis import ESPECIES, rotulo
 
 # Pautas mais velhas que isso não entram na conta de ninguém nem vão para o site.
-DIAS_DE_PAUTA = 120
+DIAS_DE_PAUTA = 365
 DIAS_DE_RESUMO = 30
 RECENTES_POR_VEREADOR = 6
 PROJETOS = {"PL", "PLC", "PELO", "PRE", "PDL"}

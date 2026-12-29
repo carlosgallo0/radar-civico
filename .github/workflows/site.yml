@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths: ["site/**", "docs/agenda_a_mao.yaml", "pipeline/exportar.py", "pipeline/em_alta.py", "pipeline/etiquetas.py", "pipeline/classificar.py", "pipeline/cultura.py", "pipeline/fotos.py", "pipeline/cartazes.py", "pipeline/contas.py", "pipeline/emendas.py", "pipeline/gasto.py", "pipeline/epicos.py", "pipeline/casos.py", "pipeline/camara.py", "docs/taxonomia.yaml", "docs/casos.yaml", ".github/workflows/site.yml"]
   workflow_run:
-    workflows: [Coleta]
+    workflows: [Coleta, Carga das comissões]
     branches: [main]
     types: [completed] # mesmo se uma fonte falhar: as outras trouxeram novidades
   workflow_dispatch:
