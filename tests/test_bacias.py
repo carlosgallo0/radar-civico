@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from pipeline import bacias
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -35,10 +37,63 @@ def test_projecao_poe_o_norte_em_cima():
     assert proj((300, 0)) == (30, 60)
 
 
+def feicao(tipo: str, coordenadas: list, **propriedades) -> dict:
+    return {
+        "geometry": {"type": tipo, "coordinates": coordenadas},
+        "properties": propriedades,
+    }
+
+
+def quadrado(x: float, y: float, lado: float) -> list:
+    return [[x, y], [x + lado, y], [x + lado, y + lado], [x, y + lado], [x, y]]
+
+
+def test_area_desconta_os_buracos():
+    com_buraco = feicao("MultiPolygon", [[quadrado(0, 0, 2000), quadrado(500, 500, 1000)]])
+    assert bacias.area([com_buraco]) == 3.0
+
+
+def test_nascentes_ficam_no_grupo_da_nota():
+    proj = bacias.Projecao([feicao("Polygon", [quadrado(0, 0, 100)])], largura=100)
+    nascentes = [feicao("Point", [10, 90], ID_NASCENTE=i) for i in (1, 2, 3)]
+    notas = [
+        feicao("Point", [10, 90], ID_NASC=1, AVALIACAO_QUALIDADE="OTIMA"),
+        feicao("Point", [10, 90], ID_NASC=2, AVALIACAO_QUALIDADE="ABAIXO DO ESPERADO"),
+    ]
+    dados = bacias.nascentes_no_mapa(nascentes, notas, proj)
+    assert dados["total"] == 3
+    assert {g["nota"]: g["quantas"] for g in dados["grupos"]} == {
+        "otima": 1,
+        "boa": 0,
+        "abaixo": 1,
+        "sem_nota": 1,
+    }
+    assert dados["grupos"][0]["d"] == "M10 10h0"
+
+
+def test_estacao_sem_fonte_nao_passa(tmp_path):
+    texto = bacias.ESTACOES.read_text("utf-8").replace("fonte: Agência Minas", "fonte:")
+    arquivo = tmp_path / "estacoes.yaml"
+    arquivo.write_text(texto, "utf-8")
+    with pytest.raises(ValueError, match="pampulha"):
+        bacias.ler_estacoes(arquivo)
+
+
 def test_montar_com_as_camadas_do_bhmap():
     isa = carregar("bhmap_isa_bacia.json")
     rios = carregar("bhmap_curso_dagua.json")
-    dados = bacias.montar(isa, rios, "2026-12-26")
+    x, y = isa["features"][0]["geometry"]["coordinates"][0][0][0][:2]
+    camadas = {
+        "isa": isa,
+        "rios": rios,
+        "limite": {"features": [feicao("MultiPolygon", [[quadrado(x, y, 1000)]])]},
+        "inundacao": {"features": [feicao("MultiPolygon", [[quadrado(x, y, 500)]])]},
+        "nascentes": {"features": [feicao("Point", [x, y], ID_NASCENTE=1)]},
+        "notas": {"features": []},
+    }
+    dados = bacias.montar(camadas, bacias.ler_estacoes(), "2026-12-26")
+    assert dados["area_km2"] == 1.0 and dados["divisa"].startswith("M")
+    assert dados["inundacao"]["km2"] == 0.2
 
     assert dados["extraido_em"] == "2026-12-26"
     assert dados["largura"] == bacias.LARGURA and dados["altura"] > 0
@@ -61,6 +116,15 @@ def test_o_json_do_site_esta_coerente():
     assert len(dados["bacias"]) == 98
     assert all(contem(b) for b in dados["bacias"])
     assert {r["canal"] for r in dados["rios"]} == {"natural", "aberto", "fechado", "sem_cadastro"}
+    # A lista de estações mudou? Rode `python -m pipeline.bacias` para o mapa acompanhar.
+    no_mapa = [{c: v for c, v in e.items() if c not in ("x", "y")} for e in dados["estacoes"]]
+    lido = bacias.ler_estacoes()
+    assert no_mapa == [{c: v for c, v in e.items() if c != "utm"} for e in lido["estacoes"]]
+    assert dados["agua"] == lido["agua"]
+    for e in dados["estacoes"]:
+        assert 0 <= e["x"] <= dados["largura"] and 0 <= e["y"] <= dados["altura"]
+    assert sum(g["quantas"] for g in dados["nascentes"]["grupos"]) == dados["nascentes"]["total"]
+    assert 0 < dados["inundacao"]["km2"] < dados["area_km2"]
     # As bacias cabem na moldura, com folga do arredondamento. Os rios do cadastro passam um
     # pouco da divisa; o site os recorta pelas bacias.
     for b in dados["bacias"]:

@@ -1,0 +1,97 @@
+# As estações de esgoto de BH e de onde vem a água, para o mapa do painel (Saneamento e clima).
+#
+# Curadoria à mão: a camada do estado (IDE-Sisema) tem os pontos, mas não os nomes. Cada número
+# leva a data e o documento. Ao mudar este arquivo, rode `uv run python -m pipeline.bacias`.
+#
+# Posição em metros (x, y), UTM 23S, SIRGAS 2000 (EPSG:31983), a mesma do BHMap. Saiu do mapa
+# "Diagnóstico do sistema de esgotamento sanitário" do Plano Municipal de Saneamento 2024-2027,
+# conferido com a camada do estado: Jardim Vitória e Pilar batem a menos de 20 m, e Onça, a 340 m.
+# Na Arrudas, o estado aponta 1,3 km a nordeste; vale o Plano, que a põe à beira do ribeirão.
+#
+# Campos: id, nome, tipo (grande, pequena ou fluvial), utm, rotulo (lado do nome no mapa),
+# vazao_ls e capacidade_ls (litros por segundo, opcionais), diz, quando, fonte, url e aviso
+# (opcional, com texto, fonte e url próprios).
+
+versao: 1
+
+estacoes:
+  - id: arrudas
+    nome: ETE Arrudas
+    tipo: grande
+    utm: [616526, 7798609]
+    rotulo: esquerda
+    vazao_ls: 2500
+    capacidade_ls: 3375
+    diz: Recebe o esgoto de 46% de BH e de parte de Contagem. Fica na divisa com Sabará.
+    quando: janeiro de 2024
+    fonte: Conselho Municipal de Saneamento, ata 158
+    url: https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/obras-e-infraestrutura/2026/ata-no-158-30_01_24.pdf
+
+  - id: onca
+    nome: ETE Onça
+    tipo: grande
+    utm: [615760, 7807465]
+    rotulo: esquerda
+    vazao_ls: 2147
+    diz: Atende parte de BH, Contagem, Ribeirão das Neves e Betim.
+    quando: janeiro de 2024
+    fonte: Conselho Municipal de Saneamento, ata 158
+    url: https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/obras-e-infraestrutura/2026/ata-no-158-30_01_24.pdf
+    aviso:
+      texto: O Tribunal de Contas do Estado suspendeu a licitação da ampliação em abril de 2026.
+      fonte: O Fator
+      url: https://ofator.com.br/informacao/tce-suspende-licitacao-da-copasa-para-obra-em-estacao-de-tratamento-em-bh/
+
+  - id: pampulha
+    nome: Etaf Pampulha
+    tipo: fluvial
+    utm: [605232, 7804016]
+    rotulo: direita
+    vazao_ls: 555
+    diz: Não trata esgoto das casas, e sim a água dos córregos Ressaca e Sarandi, antes da lagoa.
+    quando: dezembro de 2025
+    fonte: Agência Minas
+    url: https://www.agenciaminas.mg.gov.br/noticia/monitoramento-aponta-nivel-otimo-de-qualidade-da-agua-na-lagoa-da-pampulha/
+
+  - id: jardim_vitoria
+    nome: ETE Jardim Vitória
+    tipo: pequena
+    utm: [618258, 7805450]
+    diz: Estação pequena, na região Nordeste.
+    quando: plano de 2024 a 2027
+    fonte: Plano Municipal de Saneamento
+    url: https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/obras-e-infraestrutura/05_diagnostico-sistema-esgotamento-sanitario.pdf
+
+  - id: minas_solidaria
+    nome: ETE Minas Solidária
+    tipo: pequena
+    utm: [617348, 7798135]
+    diz: Estação pequena, na divisa com Sabará.
+    quando: plano de 2024 a 2027
+    fonte: Plano Municipal de Saneamento
+    url: https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/obras-e-infraestrutura/05_diagnostico-sistema-esgotamento-sanitario.pdf
+
+  - id: pilar
+    nome: ETE Pilar / Olhos d'Água
+    tipo: pequena
+    utm: [607896, 7788849]
+    diz: Estação pequena, no sul da cidade.
+    quando: plano de 2024 a 2027
+    fonte: Plano Municipal de Saneamento
+    url: https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/obras-e-infraestrutura/05_diagnostico-sistema-esgotamento-sanitario.pdf
+
+# De onde vem a água que BH bebe. As estações de água dos dois sistemas ficam fora da cidade.
+agua:
+  - id: velhas
+    nome: Rio das Velhas
+    parte: 70
+    estacoes: Bela Fama, em Nova Lima
+  - id: paraopeba
+    nome: Paraopeba e outros
+    parte: 30
+    estacoes: Rio Manso, Serra Azul e Vargem das Flores
+
+agua_fonte:
+  fonte: Copasa, no Conselho Municipal de Saneamento
+  quando: fevereiro de 2022
+  url: https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/obras-e-infraestrutura/2022-02_copasa_segurancahidrica_bvelhas.pdf

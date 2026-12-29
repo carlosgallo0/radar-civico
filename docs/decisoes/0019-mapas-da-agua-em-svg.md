@@ -12,8 +12,10 @@ O dono pediu para juntar a hidrografia ao radar ([ideias](../ideias/hidrografia.
 - O site desenha os mapas em SVG na hora do build (`MapaBacias.astro`), sem biblioteca de mapa nem fundo de ruas. A cor é a do épico em degraus, como no resto do painel.
 - Os números do cartão saem do mesmo arquivo, para não haver um mapa e um texto que discordam.
 
+- **Estações** (29/12/2026): a camada do estado não tem os nomes, então a lista é feita à mão em `docs/estacoes_agua.yaml`, com posição, data e link em cada uma. Um teste acusa quando a lista muda e o mapa não foi refeito.
+
 ## Consequências
 
-- Os mapas pesam uns 140 KB no HTML (bem menos comprimido) e não pedem nada a terceiros na visita.
-- Sem zoom nem ruas. Quando houver pontos para clicar (as estações, as notícias), reavaliar uma biblioteca.
+- Os cinco mapas pesam uns 200 KB no HTML (bem menos comprimido) e não pedem nada a terceiros na visita.
+- Sem zoom nem ruas. As seis estações cabem no desenho, com nome e texto embaixo. Se as notícias entrarem no mapa, reavaliar uma biblioteca.
 - Se o BHMap recusar a nuvem, nada quebra: o arquivo fica no repositório até a próxima carga.

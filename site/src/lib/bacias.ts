@@ -19,6 +19,13 @@ export const CANAIS = {
   sem_cadastro: 'outro ou sem cadastro',
 } as const;
 
+export const NOTAS = {
+  otima: 'ótima',
+  boa: 'boa',
+  abaixo: 'abaixo do esperado',
+  sem_nota: 'sem avaliação',
+} as const;
+
 /** 2512076 → "2,5 milhões"; 259400 → "259 mil"; 3757 → "3,8 mil"; 812 → "812"; com unidade, só arredonda. */
 export function mil(v: number, unidade?: string): string {
   if (unidade) return `${Math.round(v).toLocaleString('pt-BR')} ${unidade}`;
@@ -36,6 +43,7 @@ export const totais = {
   populacao: soma((b) => b.populacao),
   semRede: soma((b) => b.sem_rede),
   foraDaEstacao: soma((b) => b.fora_da_estacao),
+  naMancha: soma((b) => b.na_mancha),
 };
 
 /** As bacias com mais gente cujo esgoto não chega à estação, sem repetir o nome. */
@@ -51,6 +59,20 @@ export function piores(n: number): string[] {
 
 const km = Object.fromEntries(mapa.rios.map((r) => [r.canal, r.km])) as Record<keyof typeof CANAIS, number>;
 export const rios = { km, total: Object.values(km).reduce((a, b) => a + b, 0) };
+
+/** As áreas de risco de inundação e quanto da cidade elas tomam. */
+export const inundacao = { km2: mapa.inundacao.km2, parte: mapa.inundacao.km2 / mapa.area_km2 };
+
+const nota = Object.fromEntries(mapa.nascentes.grupos.map((g) => [g.nota, g.quantas])) as Record<
+  keyof typeof NOTAS,
+  number
+>;
+export const nascentes = { total: mapa.nascentes.total, avaliadas: mapa.nascentes.total - nota.sem_nota, nota };
+
+/** O esgoto que chega às duas grandes estações, em litros por segundo. */
+export const esgotoNasGrandes = mapa.estacoes
+  .filter((e) => e.tipo === 'grande')
+  .reduce((t, e) => t + (e.vazao_ls ?? 0), 0);
 
 /** "2026-12-26" → "26/12/2026". */
 export const extraidoEm = mapa.extraido_em.split('-').reverse().join('/');

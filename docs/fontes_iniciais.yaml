@@ -1283,7 +1283,7 @@ fontes:
     tipo: dataset
     pilares: [economia]
     instancia: bh
-    coleta: "WFS aberto, GeoJSON. Camadas ISA_BACIA (índice de salubridade das 98 bacias, do Plano Municipal de Saneamento) e CURSO_DAGUA (tipo de canal de cada trecho). Carga à mão com `python -m pipeline.bacias`, que grava site/src/lib/bacias.json: o índice muda a cada plano. Outras camadas para depois: AREA_RISCO_INUNDACAO, NASCENTE, ESTACAO_HIDROMETEOROLOGICA (docs/ideias/hidrografia.md)."
+    coleta: "WFS aberto, GeoJSON. Camadas ISA_BACIA (índice de salubridade das 98 bacias, do Plano Municipal de Saneamento) e CURSO_DAGUA (tipo de canal de cada trecho). Carga à mão com `python -m pipeline.bacias`, que grava site/src/lib/bacias.json: o índice muda a cada plano. Desde 29/12/2026, também LIMITE_MUNICIPIO, AREA_RISCO_INUNDACAO, NASCENTE e INDICE_QUALIDADE_NASCENTES. Para depois: ESTACAO_HIDROMETEOROLOGICA (docs/ideias/hidrografia.md)."
     onda: MVP
 
   - id: indicadores_cidade

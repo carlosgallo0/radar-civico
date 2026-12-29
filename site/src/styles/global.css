@@ -2310,6 +2310,56 @@ i.rotina {
   stroke: color-mix(in oklab, var(--tinta) 30%, var(--papel));
   stroke-width: 0.6;
 }
+.mapa-agua .rio.principal {
+  stroke: var(--cor);
+  stroke-width: 2;
+}
+.mapa-agua .mancha {
+  fill: color-mix(in oklab, var(--cor) 60%, var(--tinta));
+  fill-opacity: 0.75;
+}
+.mapa-agua .nascente {
+  fill: none;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.mapa-agua .nascente.otima {
+  stroke: var(--cor);
+}
+.mapa-agua .nascente.boa {
+  stroke: color-mix(in oklab, var(--cor) 50%, var(--papel));
+}
+.mapa-agua .nascente.abaixo {
+  stroke: var(--epico-redes_humanas);
+}
+.mapa-agua .nascente.sem_nota {
+  stroke: color-mix(in oklab, var(--tinta) 28%, var(--papel));
+}
+.mapa-agua .estacao circle {
+  fill: color-mix(in oklab, var(--cor) 60%, var(--tinta));
+  stroke: var(--papel);
+  stroke-width: 1.5;
+}
+.mapa-agua .estacao.fluvial circle {
+  fill: var(--papel);
+  stroke: color-mix(in oklab, var(--cor) 60%, var(--tinta));
+  stroke-width: 2.5;
+}
+.mapa-agua .estacao text {
+  fill: var(--tinta);
+  font: 600 15px var(--titulos);
+  paint-order: stroke;
+  stroke: var(--papel);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.mapa-estacoes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .mapa-agua figcaption {
   display: grid;
   gap: 4px;
@@ -2348,6 +2398,27 @@ i.rotina {
 }
 .mapa-legenda i.c4 {
   background: color-mix(in oklab, var(--cor) 92%, var(--tinta));
+}
+.mapa-legenda i.mancha {
+  background: color-mix(in oklab, var(--cor) 60%, var(--tinta));
+  opacity: 0.75;
+}
+.mapa-legenda i.nascente {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.mapa-legenda i.nascente.otima {
+  background: var(--cor);
+}
+.mapa-legenda i.nascente.boa {
+  background: color-mix(in oklab, var(--cor) 50%, var(--papel));
+}
+.mapa-legenda i.nascente.abaixo {
+  background: var(--epico-redes_humanas);
+}
+.mapa-legenda i.nascente.sem_nota {
+  background: color-mix(in oklab, var(--tinta) 28%, var(--papel));
 }
 .mapa-legenda i.rio {
   height: 0;
