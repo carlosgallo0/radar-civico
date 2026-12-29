@@ -176,3 +176,4 @@ Constavam abertos no backlog, mas já estavam no ar.
 ## Mapa de BH
 
 - **Água**: o placar das 98 bacias (parte dos moradores cujo esgoto não chega à estação) e os rios escondidos (o tipo de canal de cada trecho), em SVG nos cartões do painel de Saneamento e clima, a partir do BHMap (26/12/2026, [ADR 0019](decisoes/0019-mapas-da-agua-em-svg.md)). Corrigiu o cartão do esgoto, que somava duas vezes quem não tem rede
+- **Água, segunda leva** (29/12/2026): as estações de esgoto, com vazão e fonte ([lista](estacoes_agua.yaml)), e de onde vem a água de BH; as áreas de risco de inundação; e as 1.525 nascentes, pela qualidade

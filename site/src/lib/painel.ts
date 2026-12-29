@@ -41,7 +41,7 @@ export interface Indicador {
   /** Uma ressalva que o leitor precisa ver. */
   cuidado?: string;
   /** Um dos mapas da água (MapaBacias.astro). */
-  mapa?: 'bacias' | 'rios';
+  mapa?: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes';
 }
 export interface PainelDoEpico {
   epico: string;
@@ -580,6 +580,40 @@ const fixos: Record<string, Indicador> = {
     mapa: 'bacias',
     cuidado: `Somadas, as bacias têm ${agua.mil(agua.totais.populacao)} de moradores, mais que os 2,3 milhões do Censo de 2022: o índice usa outra base.`,
   },
+  estacoes: {
+    id: 'estacoes',
+    nome: 'Para onde vai o esgoto',
+    valor: `${agua.mil(agua.esgotoNasGrandes)} litros`,
+    diz: 'de esgoto por segundo chegam às duas grandes estações, Arrudas e Onça',
+    compara: 'Elas também atendem Contagem e outras cidades vizinhas. Depois de tratado, volta ao ribeirão e segue para o Rio das Velhas.',
+    quando: 'médias informadas em janeiro de 2024',
+    fonte: 'Conselho Municipal de Saneamento, ata 158',
+    url: 'https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/obras-e-infraestrutura/2026/ata-no-158-30_01_24.pdf',
+    mapa: 'estacoes',
+  },
+  inundacao: {
+    id: 'inundacao',
+    nome: 'Gente em área de inundação',
+    valor: agua.mil(agua.totais.naMancha),
+    diz: 'moradores vivem dentro da mancha de inundação dos córregos',
+    compara: `No mapa, as áreas com risco de inundação: ${agua.inundacao.km2.toLocaleString('pt-BR')} km², ${Math.round(100 * agua.inundacao.parte)}% da cidade.`,
+    quando: `dados sem data, lidos em ${agua.extraidoEm}`,
+    fonte: 'BHMap, índice por bacia e áreas de risco',
+    url: 'https://bhmap.pbh.gov.br/',
+    mapa: 'inundacao',
+    cuidado: 'A conta de moradores e o desenho vêm de duas camadas diferentes da Prefeitura.',
+  },
+  nascentes: {
+    id: 'nascentes',
+    nome: 'Nascentes',
+    valor: agua.nascentes.total.toLocaleString('pt-BR'),
+    diz: 'nascentes estão no cadastro da Prefeitura',
+    compara: `Das ${agua.nascentes.avaliadas.toLocaleString('pt-BR')} avaliadas, ${Math.round((100 * agua.nascentes.nota.abaixo) / agua.nascentes.avaliadas)}% estão abaixo do esperado e ${Math.round((100 * agua.nascentes.nota.otima) / agua.nascentes.avaliadas)}%, em ótima condição.`,
+    quando: `cadastro sem data, lido em ${agua.extraidoEm}`,
+    fonte: 'BHMap, nascentes e índice de qualidade',
+    url: 'https://bhmap.pbh.gov.br/',
+    mapa: 'nascentes',
+  },
   'rios-escondidos': {
     id: 'rios-escondidos',
     nome: 'Rios escondidos',
@@ -975,8 +1009,8 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
   saneamento_clima: {
     principal: 'esgoto',
     subtemas: {
-      saneamento: ['esgoto-bacia', 'agua-perdida', 'reciclagem'],
-      clima: [aguaGuardada, 'risco', 'rios-escondidos', 'arvores', calor],
+      saneamento: ['esgoto-bacia', 'estacoes', 'agua-perdida', 'reciclagem'],
+      clima: [aguaGuardada, 'inundacao', 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
     },
   },
   ia_trabalho: {

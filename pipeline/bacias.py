@@ -1,12 +1,14 @@
-"""As bacias e os rios de BH, do mapa aberto da Prefeitura (BHMap), para os mapas do painel.
+"""As bacias, os rios, as nascentes e as estações de BH, para os mapas do painel.
 
-Lê duas camadas do WFS da IDE-BHGEO: `ISA_BACIA` (o Índice de Salubridade Ambiental das 98
-bacias, do Plano Municipal de Saneamento) e `CURSO_DAGUA` (os rios e córregos, com o tipo de
-canal). Simplifica os desenhos, projeta para o SVG e grava `site/src/lib/bacias.json`.
+Lê as camadas do WFS aberto da Prefeitura (BHMap, IDE-BHGEO): `ISA_BACIA` (o Índice de
+Salubridade Ambiental das 98 bacias), `CURSO_DAGUA` (os rios, com o tipo de canal),
+`LIMITE_MUNICIPIO`, `AREA_RISCO_INUNDACAO`, `NASCENTE` e `INDICE_QUALIDADE_NASCENTES`. Junta as
+estações de `docs/estacoes_agua.yaml`, simplifica os desenhos, projeta para o SVG e grava
+`site/src/lib/bacias.json`.
 
 Não é recorrente: o índice muda a cada plano (de quatro em quatro anos) e o cadastro dos rios,
-devagar. Roda à mão quando a Prefeitura publicar um plano novo (docs/ideias/hidrografia.md e
-ADR 0019).
+devagar. Roda à mão quando a Prefeitura publicar um plano novo ou quando a lista de estações
+mudar (docs/ideias/hidrografia.md e ADR 0019).
 
 Uso: uv run python -m pipeline.bacias
 """
@@ -17,11 +19,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from connectors.http import ClienteEducado
 from connectors.leis import BRASILIA
 
 RAIZ = Path(__file__).resolve().parents[1]
 SAIDA = RAIZ / "site/src/lib/bacias.json"
+ESTACOES = RAIZ / "docs/estacoes_agua.yaml"
 WFS = (
     "https://bhmap.pbh.gov.br/v2/api/idebhgeo/wfs?service=WFS&version=2.0.0&request=GetFeature"
     "&outputFormat=application/json&typeNames=ide_bhgeo:{}"
@@ -39,6 +44,18 @@ CANAIS = {
     "LEITO NATURAL": "natural",
     "LEITO SEMINATURAL": "natural",
 }
+# Os dois ribeirões que levam às grandes estações, como aparecem no cadastro.
+PRINCIPAIS = {"DOS ARRUDAS": "Ribeirão Arrudas", "DA ONCA": "Ribeirão do Onça"}
+NOTAS = {"OTIMA": "otima", "BOA": "boa", "ABAIXO DO ESPERADO": "abaixo"}
+CAMADAS = {
+    "isa": "ISA_BACIA",
+    "rios": "CURSO_DAGUA",
+    "limite": "LIMITE_MUNICIPIO",
+    "inundacao": "AREA_RISCO_INUNDACAO",
+    "nascentes": "NASCENTE",
+    "notas": "INDICE_QUALIDADE_NASCENTES",
+}
+TIPOS_DE_ESTACAO = {"grande", "pequena", "fluvial"}
 
 
 def ler_json(corpo: bytes) -> dict[str, Any]:
@@ -128,7 +145,72 @@ def comprimento(partes: list[list[tuple[float, float]]]) -> float:
     return sum(math.dist(a, b) for parte in partes for a, b in zip(parte, parte[1:], strict=False))
 
 
-def montar(isa: dict[str, Any], rios: dict[str, Any], quando: str) -> dict[str, Any]:
+def area(features: list[dict[str, Any]]) -> float:
+    """Em km², descontados os buracos dos polígonos."""
+
+    def anel(pontos: list[list[float]]) -> float:
+        pares = zip(pontos, pontos[1:] + pontos[:1], strict=True)
+        return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in pares)) / 2
+
+    total = 0.0
+    for f in features:
+        c = f["geometry"]["coordinates"]
+        for poligono in c if f["geometry"]["type"] == "MultiPolygon" else [c]:
+            total += anel(poligono[0]) - sum(anel(buraco) for buraco in poligono[1:])
+    return total / 1e6
+
+
+def ler_estacoes(caminho: Path = ESTACOES) -> dict[str, Any]:
+    """A lista feita à mão, conferida: nenhum número sem data e sem link."""
+    lido = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+    vistos: set[str] = set()
+    for e in lido["estacoes"]:
+        faltam = [c for c in ("id", "nome", "utm", "diz", "quando", "fonte", "url") if not e.get(c)]
+        if faltam or e["id"] in vistos or e.get("tipo") not in TIPOS_DE_ESTACAO:
+            raise ValueError(f"estação {e.get('id')}: faltam {faltam}, repetida ou tipo errado")
+        vistos.add(e["id"])
+    if sum(a["parte"] for a in lido["agua"]) != 100:
+        raise ValueError("as partes da água não somam 100")
+    if not all(e["url"].startswith("https://") for e in [*lido["estacoes"], lido["agua_fonte"]]):
+        raise ValueError("link sem https")
+    return lido
+
+
+def estacoes_no_mapa(lido: dict[str, Any], proj: Projecao) -> dict[str, Any]:
+    lista = []
+    for e in lido["estacoes"]:
+        x, y = proj(tuple(e["utm"]))
+        resto = {c: v for c, v in e.items() if c != "utm"}
+        lista.append({**resto, "x": round(x, 1), "y": round(y, 1)})
+    return {"estacoes": lista, "agua": lido["agua"], "agua_fonte": lido["agua_fonte"]}
+
+
+def nascentes_no_mapa(
+    nascentes: list[dict[str, Any]], notas: list[dict[str, Any]], proj: Projecao
+) -> dict[str, Any]:
+    """Um ponto por nascente, agrupado pela nota. Cada ponto é um traço de tamanho zero."""
+    nota = {
+        f["properties"]["ID_NASC"]: NOTAS.get(f["properties"]["AVALIACAO_QUALIDADE"] or "")
+        for f in notas
+    }
+    grupos: dict[str, list[str]] = {g: [] for g in ("otima", "boa", "abaixo", "sem_nota")}
+    for f in nascentes:
+        x, y = proj(tuple(f["geometry"]["coordinates"][:2]))
+        grupo = nota.get(f["properties"]["ID_NASCENTE"]) or "sem_nota"
+        grupos[grupo].append(f"M{_num(x)} {_num(y)}h0")
+    return {
+        "total": len(nascentes),
+        "grupos": [
+            {"nota": g, "quantas": len(pontos), "d": "".join(pontos)}
+            for g, pontos in grupos.items()
+        ],
+    }
+
+
+def montar(
+    camadas: dict[str, dict[str, Any]], estacoes: dict[str, Any], quando: str
+) -> dict[str, Any]:
+    isa, rios, limite = camadas["isa"], camadas["rios"], camadas["limite"]
     proj = Projecao(isa["features"])
     bacias = []
     for f in isa["features"]:
@@ -140,6 +222,7 @@ def montar(isa: dict[str, Any], rios: dict[str, Any], quando: str) -> dict[str, 
                 "sem_rede": int(p["POPULACAO_SEM_REDE_COLETORA"]),
                 # Inclui quem não tem rede: sem rede, o esgoto também não chega à estação.
                 "fora_da_estacao": int(p["POPULACAO_SEM_INTERCEPTACAO"]),
+                "na_mancha": int(p["POPULACAO_MANCHA_INUNDACAO"]),
                 "isa": round(float(p["ISA"]), 3),
                 "d": caminho(linhas(f["geometry"]), proj, fechar=True),
             }
@@ -148,6 +231,7 @@ def montar(isa: dict[str, Any], rios: dict[str, Any], quando: str) -> dict[str, 
 
     tracos: dict[str, list[str]] = {}
     metros: dict[str, float] = {}
+    principais: dict[str, list[str]] = {}
     for f in rios["features"]:
         grupo = CANAIS.get(f["properties"].get("TIPO_CANAL") or "", "sem_cadastro")
         partes = linhas(f["geometry"])
@@ -155,6 +239,8 @@ def montar(isa: dict[str, Any], rios: dict[str, Any], quando: str) -> dict[str, 
         d = caminho(partes, proj, fechar=False)
         if d:
             tracos.setdefault(grupo, []).append(d)
+            if nome := PRINCIPAIS.get((f["properties"].get("NOME") or "").strip()):
+                principais.setdefault(nome, []).append(d)
 
     ordem = ["natural", "aberto", "fechado", "sem_cadastro"]
     return {
@@ -163,11 +249,27 @@ def montar(isa: dict[str, Any], rios: dict[str, Any], quando: str) -> dict[str, 
         "extraido_em": quando,
         "largura": proj.largura,
         "altura": proj.altura,
+        "area_km2": round(area(limite["features"]), 1),
+        "divisa": "".join(
+            caminho(linhas(f["geometry"]), proj, fechar=True) for f in limite["features"]
+        ),
         "bacias": bacias,
         "rios": [
             {"canal": g, "km": round(metros.get(g, 0.0) / 1000, 1), "d": "".join(tracos.get(g, []))}
             for g in ordem
         ],
+        "principais": [{"nome": n, "d": "".join(ds)} for n, ds in sorted(principais.items())],
+        "inundacao": {
+            "km2": round(area(camadas["inundacao"]["features"]), 1),
+            "d": "".join(
+                caminho(linhas(f["geometry"]), proj, fechar=True)
+                for f in camadas["inundacao"]["features"]
+            ),
+        },
+        "nascentes": nascentes_no_mapa(
+            camadas["nascentes"]["features"], camadas["notas"]["features"], proj
+        ),
+        **estacoes_no_mapa(estacoes, proj),
     }
 
 
@@ -178,8 +280,8 @@ def baixar(cliente: ClienteEducado, camada: str) -> dict[str, Any]:
 def main() -> None:
     cliente = ClienteEducado()
     dados = montar(
-        baixar(cliente, "ISA_BACIA"),
-        baixar(cliente, "CURSO_DAGUA"),
+        {nome: baixar(cliente, camada) for nome, camada in CAMADAS.items()},
+        ler_estacoes(),
         datetime.now(BRASILIA).date().isoformat(),
     )
     SAIDA.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), "utf-8")
@@ -187,6 +289,9 @@ def main() -> None:
     fora = sum(b["fora_da_estacao"] for b in dados["bacias"])
     km = {r["canal"]: r["km"] for r in dados["rios"]}
     print(f"{len(dados['bacias'])} bacias, {pop} pessoas, {fora} com esgoto fora da estação")
+    print(f"nascentes: {[(g['nota'], g['quantas']) for g in dados['nascentes']['grupos']]}")
+    print(f"inundação: {dados['inundacao']['km2']} de {dados['area_km2']} km²")
+    print(f"principais: {[(p['nome'], len(p['d'])) for p in dados['principais']]}")
     print(f"rios: {km}; {SAIDA.stat().st_size // 1024} KB")
 
 

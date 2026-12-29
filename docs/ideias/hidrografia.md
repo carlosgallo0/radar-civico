@@ -57,6 +57,8 @@ Um mapa de BH dividido nas 98 bacias, pintado pelo ISA. Clicar numa bacia mostra
 
 ### 2. O mapa da água
 
+**No ar desde 29/12/2026**, em cartões separados no mesmo painel: as estações, as áreas de risco de inundação e as nascentes, além dos rios escondidos. A lista das estações está em [estacoes_agua.yaml](../estacoes_agua.yaml). Falta acender o rio citado numa notícia.
+
 A mesma base de bacias, com camadas que se ligam e desligam:
 
 - **Os rios escondidos:** cada trecho com a cor do tipo de canal. Mostra de uma vez que um terço dos rios virou avenida. É o pano de fundo do Parque Linear Arrudas e do Drenurbs.
@@ -98,13 +100,13 @@ As reuniões do COMUSA e as plenárias do CBH Rio das Velhas (já ligado) entram
 
 1. **Placar das bacias e rios escondidos**, num PR só: um conector de WFS, dois GeoJSON e um mapa SVG. Uma base, uma fonte, nenhum cadastro.
 2. **Monitor do SINISA** com as metas de 2033 e a comparação entre capitais.
-3. **`estacoes_agua.yaml`** com as ETEs e as ETAs, e o diagrama do caminho da água.
+3. **O diagrama do caminho da água.** O `estacoes_agua.yaml` já existe; as ETAs entram nele só como texto, porque ficam fora de BH.
 4. **Igam e ANA SAR**, depois de achar o endereço estável dos dados.
 
 ## Cuidados
 
 - **Datas:** o ISA não traz a data-base na camada, e a população somada passa a do Censo. Publicar com "segundo o Plano Municipal de Saneamento", depois de conferir o ano.
-- **Os números da Copasa variam.** Nas atas do COMUSA e na imprensa, a ETE Arrudas trata 2.000 ou 2.300 l/s, e a ETE Onça, 1.800 ou 2.147 l/s. A ampliação da Onça vai a 2.700 l/s. Cada número entra com a data e o documento.
+- **Os números da Copasa variam.** Vale a ata 158 do COMUSA (janeiro de 2024), onde a própria Copasa informa: ETE Arrudas com média de 2.500 l/s e capacidade de 3.375 l/s; ETE Onça com média de 2.147 l/s. O governo do Estado fala em 1.800 l/s na Onça, que iria a 2.700 l/s com a ampliação. O TCE suspendeu essa licitação em abril de 2026, e até 29/12/2026 não achei decisão final. Cada número entra com a data e o documento.
 - **Licença vencida?** Na camada do estado, uma ETE de BH aparece com "licença válida até 24/07/2026". A camada foi revisada em 2023: antes de virar notícia, é preciso conferir a situação atual.
 - **Nada de contornar:** a Arsae falhou na verificação do certificado e ficou de fora. A API nova do HidroWeb pede cadastro, e criar conta é com o dono.
 - **A nuvem:** testei do computador local. O GitHub Actions pode ser recusado, como já aconteceu com outras fontes.
