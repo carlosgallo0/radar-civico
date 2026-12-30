@@ -1,0 +1,53 @@
+---
+// "Pedro Patrus · PT": o nome abre o cartão do vereador (passar o mouse mostra, tocar fixa) e a
+// sigla vem com a cor do partido. O cartão é o mesmo do plenário (CartaoVereador, na gaveta
+// Vereadores). Quem não está em exercício não tem cartão: fica só o nome.
+import { idDoCartao, partidoDe, vereadores } from '../lib/camara';
+import { estiloDe } from '../lib/partidos';
+
+interface Props {
+  id: string;
+  nome: string;
+}
+const { id, nome } = Astro.props;
+const v = vereadores.find((x) => x.id === id);
+const sigla = v ? partidoDe(v) : null;
+---
+
+<span class="nome-com-partido"
+  >{
+    v ? (
+      <span class="quem" data-cartao={idDoCartao(v)} tabindex="0" role="button" aria-label={`${nome}, ${sigla}`}>
+        {nome}
+      </span>
+    ) : (
+      <span class="quem">{nome}</span>
+    )
+  }{sigla && <span class="sigla" style={estiloDe(sigla)}>{sigla}</span>}</span
+>
+
+<style>
+  .nome-com-partido {
+    white-space: nowrap;
+  }
+  .quem[data-cartao] {
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--linha);
+    text-underline-offset: 3px;
+  }
+  .quem[data-cartao]:hover,
+  .quem[data-ativo] {
+    text-decoration-color: currentColor;
+  }
+  .sigla {
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--cor);
+    color: var(--cor-texto);
+    font-size: 0.78em;
+    font-weight: 600;
+    vertical-align: 1px;
+  }
+</style>

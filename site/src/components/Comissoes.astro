@@ -1,132 +1,215 @@
 ---
-// As comissões da Câmara de BH: quem está em cada uma, quando se reúnem e o que discutiram por
-// último. As permanentes primeiro; depois as CPIs e as de estudo. As de emenda à Lei Orgânica e
-// de veto, que duram um projeto só, vão no fim, só pelo nome.
+// As comissões da Câmara de BH, em três níveis:
+// 1. Gaveta fechada: as miniaturas da capa (Politica.astro).
+// 2. Gaveta aberta: um resumo por comissão — dia e hora, presidente e vice com o partido, e as
+//    três primeiras linhas da última pauta, cada uma com o que aconteceu.
+// 3. Comissão aberta: ela ocupa 4/5 da largura com tudo (membros, suplentes, do que trata, a
+//    pauta inteira, as próximas reuniões) e as outras viram uma lista no último quinto. O estado
+//    fica na URL (?comissao=id); Esc ou "Todas as comissões" volta ao resumo.
+//
+// O nome de cada vereador abre o cartão dele (o mesmo do plenário). No resumo, requerimento
+// aparece só pelo tipo de pedido: o texto às vezes traz o nome de um cidadão comum (LGPD).
+import NomeComPartido from './NomeComPartido.astro';
 import TextoDaCamara from './TextoDaCamara.astro';
-import { dia, diaEAno, horaCurta, radar, type Comissao } from '../lib/dados';
+import { dia, diaEAno, horaCurta, radar, type Comissao, type TextoDaCamara as Texto } from '../lib/dados';
 
 const camara = radar.camara!;
-const VISIVEIS = 4;
+const NO_RESUMO = 3;
+const VISIVEIS = 8;
+const ORDEM_DOS_CARGOS = ['Presidente', 'Vice-Presidente', 'Relator'];
 
-const diaFixo = (c: Comissao) => {
+const semana = (c: Comissao) => c.reuniao_fixa?.dia.replace('-feira', '') ?? null;
+const quandoCurto = (c: Comissao) => {
   const r = c.reuniao_fixa;
-  if (!r) return null;
-  const semana = r.dia.toLowerCase().replace('-feira', '');
-  return [`Toda ${semana}`, r.hora && horaCurta(r.hora), r.local].filter(Boolean).join(', ');
+  return r ? [semana(c), r.hora && horaCurta(r.hora)].filter(Boolean).join(', ') : null;
 };
-const comCargo = (c: Comissao) => c.membros.filter((m) => !m.suplente && m.cargo);
-const semCargo = (c: Comissao) => c.membros.filter((m) => !m.suplente && !m.cargo);
+const quandoCompleto = (c: Comissao) => {
+  const r = c.reuniao_fixa;
+  return r ? [`Toda ${semana(c)!.toLowerCase()}`, r.hora && horaCurta(r.hora), r.local].filter(Boolean).join(', ') : null;
+};
+const cargos = (c: Comissao) =>
+  c.membros
+    .filter((m) => !m.suplente && m.cargo)
+    .sort((a, b) => ORDEM_DOS_CARGOS.indexOf(a.cargo!) - ORDEM_DOS_CARGOS.indexOf(b.cargo!));
+const membros = (c: Comissao) => c.membros.filter((m) => !m.suplente && !m.cargo);
 const suplentes = (c: Comissao) => c.membros.filter((m) => m.suplente);
+const cargo = (nome: string) => nome.replace('Vice-Presidente', 'Vice-presidente');
+// Uma linha por item: o rótulo e, de projeto, o que propõe; de requerimento, só o tipo de pedido.
+const detalhe = (t: Texto) =>
+  t.projeto ? t.texto.replace(/^(Este )?Projeto de Lei (que )?/i, '') : (t.solicitacao ?? '');
+const rotuloCurto = (t: Texto) => t.rotulo.replace(/^Requerimento de comissão/, 'Requerimento');
+const tipo = (c: Comissao) => [c.tipo, c.prazo && `até ${diaEAno(c.prazo)}`].filter(Boolean).join(', ');
+
 const porTipo = new Map<string, typeof camara.outras_comissoes>();
 for (const c of camara.outras_comissoes) porTipo.set(c.tipo, [...(porTipo.get(c.tipo) ?? []), c]);
 const outras = [...porTipo];
 ---
 
-<div class="comissoes">
-  <div class="grade-comissoes">
+<div class="comissoes" data-comissoes>
+  <div class="grade-comissoes" data-grade>
     {
       camara.comissoes.map((c) => {
         const pauta = c.pauta;
-        const quando = diaFixo(c);
+        const itens = pauta?.itens ?? [];
+        const proxima = c.proximas[0];
         return (
-          <article class="comissao" id={`com-${c.id}`}>
-            <header>
-              <span class:list={['selo', { cheio: !c.permanente }]}>{c.permanente ? 'Permanente' : 'Temporária'}</span>
-              <h4>
-                <a href={c.url} target="_blank" rel="noopener">
-                  {c.nome}
-                </a>
-              </h4>
-              {quando && <p class="quando">{quando}</p>}
-              {c.prazo && <p class="quando">Funciona até {diaEAno(c.prazo)}</p>}
-            </header>
-            <p class="membros">
-              {comCargo(c).map((m) => (
-                <span class="cargo">
-                  {m.cargo}:{' '}
-                  <a href={`#ver-${m.id}`} data-ir>
-                    {m.nome}
-                  </a>
-                </span>
-              ))}
-              {semCargo(c).length > 0 && (
-                <span>
-                  {comCargo(c).length > 0 ? 'Membros: ' : ''}
-                  {semCargo(c).map((m, i) => (
-                    <Fragment>
-                      {i > 0 && ', '}
-                      <a href={`#ver-${m.id}`} data-ir>
-                        {m.nome}
-                      </a>
-                    </Fragment>
-                  ))}
-                </span>
-              )}
-            </p>
-            {suplentes(c).length > 0 && (
-              <p class="suplentes">Suplentes: {suplentes(c).map((m) => m.nome).join(', ')}</p>
-            )}
-            {c.assuntos.length > 0 && (
-              <details class="assuntos-comissao">
-                <summary>Do que trata</summary>
-                <ul>
-                  {c.assuntos.map((a) => (
-                    <li>{a}</li>
-                  ))}
-                </ul>
-              </details>
-            )}
-            {pauta && (
-              <section class="pauta">
-                <h5>
-                  {pauta.documento === 'resultado' ? 'Última reunião' : 'Na pauta'}:{' '}
-                  <a href={pauta.url} target="_blank" rel="noopener">
-                    {pauta.titulo}, {dia(pauta.dia)}
-                  </a>
-                </h5>
-                {pauta.situacao && pauta.situacao !== 'Reunião realizada' && (
-                  <p class="aviso">{pauta.situacao}</p>
-                )}
-                {pauta.audiencia && <p class="audiencia">Audiência pública: {pauta.audiencia}</p>}
-                <ul>
-                  {pauta.itens.slice(0, VISIVEIS).map((t) => (
-                    <TextoDaCamara texto={t} />
-                  ))}
-                </ul>
-                {pauta.itens.length > VISIVEIS && (
-                  <details class="mais">
-                    <summary>Mais {pauta.itens.length - VISIVEIS} da mesma pauta</summary>
-                    <ul>
-                      {pauta.itens.slice(VISIVEIS).map((t) => (
-                        <TextoDaCamara texto={t} />
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </section>
-            )}
-            {(c.proximas.length > 0 || (!pauta && c.ultimas.length > 0)) && (
-              <ul class="reunioes">
-                {c.proximas.map((r) => (
-                  <li>
-                    <b>Próxima, {dia(r.dia)}:</b> {r.titulo}
-                    {r.finalidade && <span class="finalidade"> — {r.finalidade}</span>}
-                  </li>
-                ))}
-                {!pauta &&
-                  c.ultimas.map((r) => (
-                    <li class:list={{ cancelada: r.cancelada }}>
-                      <b>{dia(r.dia)}:</b> {r.titulo}
-                      {r.cancelada && ' (cancelada)'}
-                      {r.finalidade && <span class="finalidade"> — {r.finalidade}</span>}
+          <article class="comissao" id={`com-${c.id}`} data-comissao={c.id}>
+            <h4>
+              <button type="button" data-abrir aria-expanded="false" aria-controls={`det-${c.id}`}>
+                {c.nome}
+              </button>
+            </h4>
+
+            <div class="resumo">
+              {quandoCurto(c) && <p class="quando">{quandoCurto(c)}</p>}
+              {cargos(c).length > 0 && (
+                <ul class="cargos">
+                  {cargos(c).map((m) => (
+                    <li>
+                      <span class="cargo">{cargo(m.cargo!)}:</span> <NomeComPartido id={m.id} nome={m.nome} />
                     </li>
                   ))}
-              </ul>
-            )}
+                </ul>
+              )}
+              {itens.length > 0 ? (
+                <ul class="itens" aria-label={`${pauta!.titulo}, ${dia(pauta!.dia)}`}>
+                  {itens.slice(0, NO_RESUMO).map((t) => (
+                    <li>
+                      <span class="linha">
+                        <b>{rotuloCurto(t)}</b>
+                        {detalhe(t) && <span class="o-que"> · {detalhe(t)}</span>}
+                      </span>
+                      {t.resultado && <span class="status">{t.resultado}</span>}
+                    </li>
+                  ))}
+                </ul>
+              ) : proxima ? (
+                <p class="quando">
+                  Próxima reunião: {dia(proxima.dia)}
+                  {proxima.finalidade && `, ${proxima.finalidade}`}
+                </p>
+              ) : (
+                <p class="quando">Sem reunião recente.</p>
+              )}
+              {!c.permanente && <p class="tipo">{tipo(c)}</p>}
+            </div>
+
+            <div class="aberta-detalhe" id={`det-${c.id}`} hidden>
+              <button type="button" class="fechar-comissao" data-fechar>
+                <span aria-hidden="true">←</span> Todas as comissões
+              </button>
+              <p class="quando">
+                {[quandoCompleto(c), !c.permanente && tipo(c)].filter(Boolean).join(' · ')}
+                {' · '}
+                <a href={c.url} target="_blank" rel="noopener">
+                  Página na Câmara
+                </a>
+              </p>
+              <div class="colunas">
+                <section>
+                  <h5>Quem está</h5>
+                  <ul class="pessoas">
+                    {cargos(c).map((m) => (
+                      <li>
+                        <span class="cargo">{cargo(m.cargo!)}</span>
+                        <NomeComPartido id={m.id} nome={m.nome} />
+                      </li>
+                    ))}
+                  </ul>
+                  {membros(c).length > 0 && (
+                    <Fragment>
+                      <h6>Membros</h6>
+                      <ul class="pessoas">
+                        {membros(c).map((m) => (
+                          <li>
+                            <NomeComPartido id={m.id} nome={m.nome} />
+                          </li>
+                        ))}
+                      </ul>
+                    </Fragment>
+                  )}
+                  {suplentes(c).length > 0 && (
+                    <Fragment>
+                      <h6>Suplentes</h6>
+                      <ul class="pessoas suplentes">
+                        {suplentes(c).map((m) => (
+                          <li>
+                            <NomeComPartido id={m.id} nome={m.nome} />
+                          </li>
+                        ))}
+                      </ul>
+                    </Fragment>
+                  )}
+                  {c.assuntos.length > 0 && (
+                    <Fragment>
+                      <h5>Do que trata</h5>
+                      <ul class="assuntos">
+                        {c.assuntos.map((a) => (
+                          <li>{a}</li>
+                        ))}
+                      </ul>
+                    </Fragment>
+                  )}
+                </section>
+                <section>
+                  {pauta && (
+                    <Fragment>
+                      <h5>
+                        {pauta.documento === 'resultado' ? 'Última reunião' : 'Na pauta'}:{' '}
+                        <a href={pauta.url} target="_blank" rel="noopener">
+                          {pauta.titulo}, {dia(pauta.dia)}
+                        </a>
+                      </h5>
+                      {pauta.situacao && pauta.situacao !== 'Reunião realizada' && (
+                        <p class="aviso">{pauta.situacao}</p>
+                      )}
+                      {pauta.audiencia && <p class="quando">Audiência pública: {pauta.audiencia}</p>}
+                      <ul class="pauta">
+                        {itens.slice(0, VISIVEIS).map((t) => (
+                          <TextoDaCamara texto={t} />
+                        ))}
+                      </ul>
+                      {itens.length > VISIVEIS && (
+                        <details class="mais">
+                          <summary>Mais {itens.length - VISIVEIS} da mesma pauta</summary>
+                          <ul class="pauta">
+                            {itens.slice(VISIVEIS).map((t) => (
+                              <TextoDaCamara texto={t} />
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                    </Fragment>
+                  )}
+                  {(c.proximas.length > 0 || (!pauta && c.ultimas.length > 0)) && (
+                    <Fragment>
+                      <h5>Reuniões</h5>
+                      <ul class="reunioes">
+                        {c.proximas.map((r) => (
+                          <li>
+                            <b>Próxima, {dia(r.dia)}:</b> {r.titulo}
+                            {r.finalidade && <span class="quando"> — {r.finalidade}</span>}
+                          </li>
+                        ))}
+                        {!pauta &&
+                          c.ultimas.map((r) => (
+                            <li class:list={{ cancelada: r.cancelada }}>
+                              <b>{dia(r.dia)}:</b> {r.titulo}
+                              {r.cancelada && ' (cancelada)'}
+                              {r.finalidade && <span class="quando"> — {r.finalidade}</span>}
+                            </li>
+                          ))}
+                      </ul>
+                    </Fragment>
+                  )}
+                </section>
+              </div>
+            </div>
           </article>
         );
       })
     }
+    <nav class="lateral" data-lateral aria-label="Outras comissões" hidden></nav>
   </div>
   {
     outras.length > 0 && (
@@ -153,89 +236,305 @@ const outras = [...porTipo];
   }
 </div>
 
+<script>
+  const PARAM = 'comissao';
+  const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const area of document.querySelectorAll<HTMLElement>('[data-comissoes]')) {
+    const grade = area.querySelector<HTMLElement>('[data-grade]')!;
+    const artigos = [...grade.querySelectorAll<HTMLElement>('.comissao')];
+    const lateral = grade.querySelector<HTMLElement>('[data-lateral]')!;
+    let aberta: HTMLElement | null = null;
+
+    // Aberta: ela fica na primeira coluna e as outras vão para a lista ao lado, na ordem de sempre.
+    const aplicar = (alvo: HTMLElement | null) => {
+      for (const a of artigos) {
+        const sim = a === alvo;
+        a.classList.toggle('aberta', sim);
+        a.classList.toggle('na-lista', !!alvo && !sim);
+        a.querySelector<HTMLElement>('.aberta-detalhe')!.hidden = !sim;
+        a.querySelector('[data-abrir]')!.setAttribute('aria-expanded', String(sim));
+      }
+      if (alvo) {
+        grade.prepend(alvo);
+        lateral.replaceChildren(...artigos.filter((a) => a !== alvo));
+      } else {
+        grade.prepend(...artigos);
+      }
+      lateral.hidden = !alvo;
+      grade.classList.toggle('com-aberta', !!alvo);
+      aberta = alvo;
+    };
+
+    const mudar = (alvo: HTMLElement | null, animar = true) => {
+      if (alvo === aberta) return;
+      const url = new URL(location.href);
+      if (alvo) url.searchParams.set(PARAM, alvo.dataset.comissao!);
+      else url.searchParams.delete(PARAM);
+      history.replaceState(history.state, '', url);
+      const antes = aberta;
+      const trocar = () => {
+        aplicar(alvo);
+        if (grade.getBoundingClientRect().top < 0) grade.scrollIntoView({ block: 'start' });
+        // Mudar o artigo de lugar tira o foco dele: o foco volta depois, para o lugar certo.
+        const foco = alvo ? alvo.querySelector('[data-fechar]') : antes?.querySelector('[data-abrir]');
+        (foco as HTMLElement | null | undefined)?.focus({ preventScroll: true });
+      };
+      if (animar && 'startViewTransition' in document && !semMovimento.matches) {
+        // Os nomes só existem durante a animação: assim as outras transições da página não os veem.
+        artigos.forEach((a, i) => (a.style.viewTransitionName = `comissao-${i}`));
+        const t = document.startViewTransition(trocar);
+        t.finished.finally(() => artigos.forEach((a) => (a.style.viewTransitionName = '')));
+      } else {
+        trocar();
+      }
+    };
+
+    grade.addEventListener('click', (e) => {
+      const alvo = e.target as Element;
+      if (alvo.closest('[data-fechar]')) return mudar(null);
+      const comissao = alvo.closest<HTMLElement>('.comissao');
+      if (!comissao || comissao === aberta) return;
+      // O nome do vereador abre o cartão dele; os links seguem o caminho deles.
+      if (alvo.closest('[data-cartao], a, summary') && !alvo.closest('[data-abrir]')) return;
+      mudar(comissao);
+    });
+
+    // Esc fecha a comissão, mas o cartão de vereador aberto sai primeiro.
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape' || !aberta) return;
+        if (document.querySelector('.cartao-flutuante:not([hidden])')) return;
+        mudar(null);
+      },
+      { capture: true },
+    );
+
+    // A ficha do vereador leva à comissão (#com-id): chega com ela aberta.
+    document.addEventListener(
+      'click',
+      (e) => {
+        const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#com-"]');
+        const alvo = link && artigos.find((a) => `#${a.id}` === link.getAttribute('href'));
+        if (alvo) mudar(alvo, false);
+      },
+      { capture: true },
+    );
+
+    const pedida = new URLSearchParams(location.search).get(PARAM);
+    const alvo = pedida && artigos.find((a) => a.dataset.comissao === pedida);
+    if (alvo) {
+      aplicar(alvo);
+      for (let d = alvo.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+      requestAnimationFrame(() => {
+        alvo.dispatchEvent(new CustomEvent('cartao:revelar', { bubbles: true }));
+        alvo.scrollIntoView({ block: 'start' });
+      });
+    }
+  }
+</script>
+
 <style>
   .grade-comissoes {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
     gap: 12px;
     margin-top: 16px;
+    scroll-margin-top: calc(var(--fixo) + 16px);
   }
   .comissao {
+    position: relative;
     padding: 14px;
     border: 1px solid var(--linha);
     border-radius: 12px;
+    background: var(--papel);
+    cursor: pointer;
     scroll-margin-top: calc(var(--fixo) + 16px);
+    transition: border-color 0.15s;
   }
-  .comissao header .selo {
-    font-size: 12px;
-    margin-bottom: 4px;
-  }
-  .selo.cheio {
-    background: var(--tom);
-    color: var(--sobre-tom);
+  .comissao:hover {
+    border-color: var(--tom);
   }
   .comissao h4 {
     margin: 0;
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1.25;
   }
-  .comissao p {
+  .comissao h4 button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .comissao p,
+  .comissao ul {
     margin: 4px 0 0;
     font-size: 14px;
   }
   .quando,
-  .suplentes,
-  .finalidade {
+  .tipo,
+  .o-que {
     color: var(--fraca);
   }
-  .membros {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  .tipo {
+    font-size: 13px !important;
+  }
+  .cargos,
+  .itens,
+  .pessoas,
+  .reunioes {
+    padding: 0;
+    list-style: none;
   }
   .cargo {
     font-weight: 600;
   }
-  .assuntos-comissao,
-  .mais {
-    margin-top: 6px;
-    font-size: 14px;
+  .itens {
+    margin-top: 10px !important;
+    padding-top: 6px;
+    border-top: 2px solid var(--tom);
   }
-  .assuntos-comissao summary,
-  .mais summary {
-    min-height: 32px;
-    padding: 4px 0;
-    border: 0;
-    cursor: pointer;
-    color: var(--tom);
+  .itens li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 3px 0;
+  }
+  .itens .linha {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .itens b {
     font-weight: 600;
   }
-  .assuntos-comissao ul {
-    margin: 4px 0 0;
+  .status {
+    flex: none;
+    max-width: 45%;
+    overflow: hidden;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--linha);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Nível 3: a comissão aberta em 4/5 e a lista das outras no último quinto. */
+  .grade-comissoes.com-aberta {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .comissao.aberta {
+    cursor: auto;
+  }
+  .comissao.aberta:hover {
+    border-color: var(--linha);
+  }
+  .comissao.aberta h4 {
+    padding-right: 170px;
+    font-size: 22px;
+  }
+  .comissao.aberta .resumo,
+  .comissao.na-lista .resumo {
+    display: none;
+  }
+  .lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .comissao.na-lista {
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .comissao.na-lista h4 {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .fechar-comissao {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .fechar-comissao:hover {
+    border-color: var(--tinta);
+  }
+  .colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    gap: 24px;
+    margin-top: 12px;
+  }
+  .colunas h5 {
+    margin: 16px 0 4px;
+    font-size: 15px;
+  }
+  .colunas section > h5:first-child {
+    margin-top: 0;
+  }
+  .colunas h6 {
+    margin: 10px 0 2px;
+    color: var(--fraca);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pessoas li {
+    padding: 2px 0;
+  }
+  .pessoas .cargo {
+    display: block;
+    color: var(--fraca);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .aberta-detalhe {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .pauta :global(.resultado) {
+    white-space: normal;
+  }
+  .suplentes {
+    font-size: 13px !important;
+  }
+  .assuntos {
     padding-left: 18px;
   }
   .pauta {
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 2px solid var(--tom);
-  }
-  .pauta h5 {
-    margin: 0;
-    font-size: 15px;
-  }
-  .pauta ul {
-    margin: 4px 0 0;
     padding: 0;
   }
   .aviso {
     font-weight: 600;
     color: var(--tom);
   }
-  .reunioes {
-    margin: 10px 0 0;
-    padding: 0;
+  .mais {
+    margin-top: 6px;
     font-size: 14px;
-    list-style: none;
+  }
+  .mais summary {
+    min-height: 32px;
+    padding: 4px 0;
+    cursor: pointer;
+    color: var(--tom);
+    font-weight: 600;
   }
   .reunioes li + li {
     margin-top: 4px;
@@ -246,5 +545,29 @@ const outras = [...porTipo];
   }
   .outras {
     margin-top: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .grade-comissoes.com-aberta {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .comissao.aberta h4 {
+      padding-right: 0;
+      padding-top: 40px;
+      font-size: 19px;
+    }
+    .fechar-comissao {
+      left: 12px;
+      right: auto;
+    }
+    .colunas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lateral::before {
+      content: 'Outras comissões';
+      margin-top: 8px;
+      color: var(--fraca);
+      font-size: 13px;
+    }
   }
 </style>
