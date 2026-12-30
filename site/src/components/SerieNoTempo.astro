@@ -1,0 +1,61 @@
+---
+// A história de um número, ano a ano: uma linha que parte do zero, com o primeiro e o último
+// ano escritos. Passar o mouse (ou tocar) mostra o valor de cada ano.
+import { escreverBarra, type Indicador, type Serie } from '../lib/painel';
+
+interface Props {
+  serie: Serie;
+  unidade: Indicador['unidade'];
+}
+const { serie, unidade } = Astro.props;
+const { anos } = serie;
+const [primeiro, ultimo] = [anos[0], anos[anos.length - 1]];
+const teto = Math.max(...anos.map((a) => a.valor)) * 1.08;
+const casas = serie.casas ?? 0;
+const escrever = (v: number) => escreverBarra(v, unidade, casas);
+// Pelo ano, e não pela posição: a série pode pular anos.
+const x = (ano: number) => (100 * (ano - primeiro.ano)) / (ultimo.ano - primeiro.ano);
+const y = (v: number) => 100 - (100 * v) / teto;
+const pontos = anos.map((a) => `${x(a.ano).toFixed(2)},${y(a.valor).toFixed(2)}`);
+// O trecho que leva ao ano preliminar vai tracejado.
+const firmes = serie.preliminar ? pontos.slice(0, -1) : pontos;
+const passo = 100 / (ultimo.ano - primeiro.ano);
+---
+
+<figure class="serie">
+  <figcaption>
+    {serie.titulo}{
+      serie.fonte && (
+        <>
+          {' ('}
+          <a href={serie.fonte.url} target="_blank" rel="noopener">{serie.fonte.nome}</a>)
+        </>
+      )
+    }
+  </figcaption>
+  <div class="serie-area" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polyline points={firmes.join(' ')}></polyline>
+      {serie.preliminar && <polyline class="preliminar" points={pontos.slice(-2).join(' ')} />}
+    </svg>
+    <i
+      class:list={['serie-fim', { preliminar: serie.preliminar }]}
+      style={`--x:${x(ultimo.ano)}%;--y:${y(ultimo.valor)}%`}></i>
+    {
+      anos.map((a) => (
+        <span
+          class:list={['serie-ano', { direita: x(a.ano) > 50 }]}
+          style={`--x:${x(a.ano)}%;--y:${y(a.valor)}%;--l:${passo}%`}
+          data-valor={`${a.ano}: ${escrever(a.valor)}`}
+        />
+      ))
+    }
+  </div>
+  <p class="serie-pontas" aria-hidden="true">
+    <span>{primeiro.ano}: <b>{escrever(primeiro.valor)}</b></span>
+    <span>{ultimo.ano}{serie.preliminar && ', preliminar'}: <b>{escrever(ultimo.valor)}</b></span>
+  </p>
+  <ul class="so-leitor">
+    {anos.map((a) => <li>{`${a.ano}: ${escrever(a.valor)}`}</li>)}
+  </ul>
+</figure>

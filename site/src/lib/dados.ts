@@ -297,12 +297,23 @@ export interface SerieDeCrimes {
   atualizado: string | null;
   url: string;
 }
+/** O valor de cada ano, em ordem. */
+export type PorAno = { ano: number; valor: number }[];
+/** Uma série anual da Prefeitura; `preliminar` vale para o último ano. */
+export interface SerieDaCidade {
+  anos: PorAno;
+  preliminar: boolean;
+}
 /** Os números do painel dos épicos que têm conector próprio. */
 export interface NumerosDoPainel {
   assassinatos?: SerieDeCrimes;
   roubos?: SerieDeCrimes;
   /** Nível do Sistema Paraopeba e de cada reservatório, em %. */
   reservatorios?: { dia: string; sistema: number; reservatorios: Record<string, number>; url: string };
+  /** As séries da cidade que a Prefeitura publica; os nomes estão em connectors/indicadores_bh.py. */
+  cidade?: { series: Record<string, SerieDaCidade | undefined>; url: string };
+  /** Pessoas em situação de rua no cadastro: o mês mais novo ("2026-08") e o mesmo mês de cada ano. */
+  rua?: { mes: string; anos: PorAno; regionais: Record<string, number>; url: string };
   /** Dias que chegaram a 32 °C na Pampulha, por ano; `ate` é o último dia medido. */
   calor?: {
     anos: { ano: number; total: number; ate: string; dias_medidos: number }[];

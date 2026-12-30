@@ -873,6 +873,30 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: indicadores_bh
+    nome: Prefeitura de BH (indicadores da cidade, dados abertos)
+    url: https://dados.pbh.gov.br/dataset/indicadores-dos-objetivos-de-desenvolvimento-sustentavel-ods
+    tipo: api
+    pilares: [politica, economia]
+    instancia: bh
+    coleta: "Séries anuais da cidade no arquivo dos Objetivos de Desenvolvimento Sustentável, para o painel dos épicos: mortes de bebês, mortes antes da hora, Ideb, informalidade, desemprego de jovens, água perdida, reciclagem. A Prefeitura atualiza uma vez por ano, em dezembro, e revisa os anos anteriores; o último ano da saúde é preliminar. Pela API CKAN, só as linhas da cidade. Licença Creative Commons, com atribuição."
+    cron: "uma vez por semana"
+    intervalo_horas: 160
+    onda: MVP
+    ativo: true
+
+  - id: rua_bh
+    nome: Prefeitura de BH (população de rua no Cadastro Único, dados abertos)
+    url: https://dados.pbh.gov.br/dataset/populacao-de-rua
+    tipo: api
+    pilares: [politica, economia]
+    instancia: bh
+    coleta: "Quantas pessoas em situação de rua estão no Cadastro Único, no mês mais novo e no mesmo mês dos anos anteriores, para o painel dos épicos. O arquivo tem uma linha por pessoa: só a coluna da regional é pedida, e só a contagem é guardada (LGPD). Inclui cadastros de até 4 anos. Sai com uns meses de atraso. Licença Creative Commons, com atribuição."
+    cron: "uma vez por semana"
+    intervalo_horas: 160
+    onda: MVP
+    ativo: true
+
   - id: copasa
     nome: Copasa — nível dos reservatórios
     url: https://www.copasa.com.br/wps/portal/internet/abastecimento-de-agua/nivel-dos-reservatorios

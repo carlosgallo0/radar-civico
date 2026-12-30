@@ -3,6 +3,7 @@
 import CaminhoDaAgua from './CaminhoDaAgua.astro';
 import Capitais from './Capitais.astro';
 import MapaBacias from './MapaBacias.astro';
+import SerieNoTempo from './SerieNoTempo.astro';
 import { escreverBarra, type Indicador } from '../lib/painel';
 
 interface Props {
@@ -47,6 +48,7 @@ const pos = (v: number) => `${Math.min(100, (100 * v) / (i.regua?.ate ?? 100))}%
       </div>
     )
   }
+  {i.serie && <SerieNoTempo serie={i.serie} unidade={i.unidade} />}
   {i.mapa && <MapaBacias tipo={i.mapa} />}
   {i.quadro === 'capitais' && <Capitais />}
   {i.quadro === 'caminho' && <CaminhoDaAgua />}

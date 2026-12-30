@@ -6,7 +6,7 @@
 import * as agua from './bacias';
 import * as sinisa from './sinisa';
 import { DIAS, riosNasNoticias } from './riosNasNoticias';
-import { epicos, radar, type Numero, type SerieDeCrimes } from './dados';
+import { epicos, radar, type Numero, type PorAno, type SerieDaCidade, type SerieDeCrimes } from './dados';
 
 /** Barras de comparação; a marcada é a de BH. */
 export interface Barra {
@@ -21,6 +21,15 @@ export interface Regua {
   marcas: { rotulo: string; valor: number }[];
   /** Mais é melhor (esgoto tratado) ou pior (gasto com pessoal)? */
   bom: 'mais' | 'menos';
+}
+/** A história do número, ano a ano; com `preliminar`, o último ano ainda pode mudar. */
+export interface Serie {
+  titulo: string;
+  anos: PorAno;
+  preliminar: boolean;
+  casas?: number;
+  /** A fonte da série, quando não é a do número. */
+  fonte?: { nome: string; url: string };
 }
 export interface Indicador {
   id: string;
@@ -38,6 +47,7 @@ export interface Indicador {
   /** Como escrever o valor de cada barra. */
   unidade?: '%' | 'n' | 'R$' | 'x';
   regua?: Regua;
+  serie?: Serie;
   /** Coletado pelo robô: muda sozinho. */
   vivo?: boolean;
   /** Uma ressalva que o leitor precisa ver. */
@@ -396,6 +406,162 @@ function obra(): Indicador | null {
 
 // Os números conferidos à mão -------------------------------------------------------------------
 
+// Da Prefeitura: séries da cidade e o cadastro da população de rua ---------------------------
+
+const cidade = radar.painel?.cidade;
+const daCidade = (nome: string) => cidade?.series[nome];
+/** O último ano que a Prefeitura não chama de preliminar. */
+const firme = (s: SerieDaCidade) => s.anos[s.anos.length - (s.preliminar ? 2 : 1)];
+const historia = (s: SerieDaCidade, titulo: string, casas = 1): Serie => ({ ...s, titulo, casas });
+
+function bebes(): Indicador {
+  const s = daCidade('bebes');
+  if (!s || !cidade) return fixos.bebes;
+  const [agora, fim] = [firme(s), s.anos[s.anos.length - 1]];
+  return {
+    ...fixos.bebes,
+    valor: br(agora.valor, 1),
+    compara:
+      (s.preliminar ? `A conta de ${fim.ano}, ainda preliminar, dá ${br(fim.valor, 1)}. ` : '') + fixos.bebes.compara,
+    quando: `${agora.ano}`,
+    fonte: 'Prefeitura de BH',
+    url: cidade.url,
+    // As outras cidades são de 2024: só dá para comparar com o mesmo ano.
+    barras: agora.ano === 2024 ? fixos.bebes.barras : undefined,
+    serie: historia(s, 'Mortes a cada mil nascidos'),
+    vivo: true,
+  };
+}
+
+function cedo(): Indicador {
+  const s = daCidade('cedo');
+  if (!s || !cidade) return fixos.cedo;
+  const [antes, agora] = [s.anos[0], firme(s)];
+  return {
+    ...fixos.cedo,
+    valor: br(agora.valor),
+    compara: `Eram ${br(antes.valor)} em ${antes.ano}.`,
+    quando: `${agora.ano}`,
+    fonte: 'Prefeitura de BH',
+    url: cidade.url,
+    serie: historia(s, 'Mortes por 100 mil pessoas de 30 a 69 anos', 0),
+    unidade: 'n',
+    vivo: true,
+  };
+}
+
+function ideb(): Indicador {
+  const [iniciais, finais] = [daCidade('ideb_iniciais'), daCidade('ideb_finais')];
+  if (!iniciais || !finais || !cidade) return fixos.ideb;
+  const [i, f] = [firme(iniciais), firme(finais)];
+  const [iAntes, fAntes] = [iniciais.anos.at(-2), finais.anos.at(-2)];
+  if (i.ano !== f.ano || !iAntes || !fAntes) return fixos.ideb;
+  return {
+    ...fixos.ideb,
+    valor: `${br(i.valor, 1)} e ${br(f.valor, 1)}`,
+    compara: [
+      `Em ${iAntes.ano}, ${br(iAntes.valor, 1)} e ${br(fAntes.valor, 1)}.`,
+      i.ano === 2025 && 'Escolas públicas do Brasil em 2025: 6,1 e 5,0.',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    quando: `${i.ano}`,
+    fonte: 'Inep, pela Prefeitura de BH',
+    url: cidade.url,
+    vivo: true,
+  };
+}
+
+function reciclagem(): Indicador {
+  const s = daCidade('reciclagem');
+  if (!s || !cidade) return fixos.reciclagem;
+  const [agora, pico] = [firme(s), s.anos.reduce((a, b) => (b.valor > a.valor ? b : a))];
+  return {
+    ...fixos.reciclagem,
+    valor: `${br(agora.valor, 1)}%`,
+    compara: `O melhor ano foi ${pico.ano}, com ${br(pico.valor, 1)}%. ${fixos.reciclagem.compara}`,
+    quando: `${agora.ano}`,
+    fonte: 'SLU, Prefeitura de BH',
+    url: cidade.url,
+    serie: historia(s, 'Parte do lixo das casas que foi reciclada'),
+    unidade: '%',
+    vivo: true,
+  };
+}
+
+function aguaPerdida(): Indicador {
+  const s = daCidade('agua_perdida');
+  const fixo = fixos['agua-perdida'];
+  if (!s || !cidade) return fixo;
+  const agora = firme(s);
+  return {
+    ...fixo,
+    compara: `${fixo.compara} A Prefeitura usa ${br(agora.valor, 1)}% para ${agora.ano}.`,
+    serie: { ...historia(s, 'O número que a Prefeitura usa', 0), fonte: { nome: 'Prefeitura de BH', url: cidade.url } },
+    unidade: '%',
+  };
+}
+
+function jovens(): Indicador {
+  const s = daCidade('desemprego_jovem');
+  if (!s || !cidade) return fixos.jovens;
+  return {
+    ...fixos.jovens,
+    serie: { ...historia(s, 'A média de cada ano em BH'), fonte: { nome: 'Prefeitura de BH', url: cidade.url } },
+  };
+}
+
+function informal(): Indicador | null {
+  const s = daCidade('informal');
+  if (!s || !cidade) return null;
+  const [agora, pico] = [firme(s), s.anos.reduce((a, b) => (b.valor > a.valor ? b : a))];
+  return {
+    id: 'informal',
+    nome: 'Trabalho informal',
+    valor: `${br(agora.valor)}%`,
+    diz: 'de quem trabalha em BH está sem carteira, por conta própria ou ajudando a família',
+    compara: `O pico foi em ${pico.ano}: ${br(pico.valor)}%.`,
+    quando: `${agora.ano}`,
+    fonte: 'Prefeitura de BH, com dados do IBGE',
+    url: cidade.url,
+    serie: historia(s, 'Parte dos trabalhadores, fora do campo', 0),
+    unidade: '%',
+    cuidado: 'A conta é da Prefeitura e deixa de fora os donos de empresa: não dá para comparar com a do IBGE.',
+    vivo: true,
+  };
+}
+
+function rua(): Indicador {
+  const r = radar.painel?.rua;
+  const antes = r?.anos.at(-2);
+  const agora = r?.anos.at(-1);
+  if (!r || !antes || !agora) return fixos.rua;
+  const mes = new Date(`${r.mes}-15T12:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const onde = Object.entries(r.regionais)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([regional, n]) => `${regional} (${br(n)})`);
+  const doisAnos = daCidade('rua_dois_anos')?.anos.at(-1);
+  return {
+    ...fixos.rua,
+    valor: br(agora.valor),
+    diz: `pessoas em situação de rua estavam no cadastro social de BH em ${mes}`,
+    compara: `Eram ${br(antes.valor)} em ${antes.ano}. As regiões com mais gente são ${onde.join(' e ')}.`,
+    quando: mes,
+    url: r.url,
+    serie: { anos: r.anos, preliminar: false, titulo: `No cadastro, em ${mes.split(' ')[0]} de cada ano`, casas: 0 },
+    unidade: 'n',
+    cuidado:
+      'O cadastro guarda registros de até 4 anos. ' +
+      (doisAnos ? `Só com os de até 2 anos, eram ${br(doisAnos.valor)} em ${doisAnos.ano}. ` : '') +
+      CENSO_DE_RUA,
+    vivo: true,
+  };
+}
+
+const CENSO_DE_RUA =
+  'O censo da Prefeitura com a UFMG, que conta quem foi encontrado na rua, achou 5.344 em 2024.';
+
 const fixos: Record<string, Indicador> = {
   // Direito à cidade
   'uma-hora': {
@@ -483,13 +649,13 @@ const fixos: Record<string, Indicador> = {
   rua: {
     id: 'rua',
     nome: 'Pessoas em situação de rua',
-    valor: '16.115',
-    diz: 'pessoas em situação de rua estavam no cadastro social de BH em maio de 2026',
-    compara: 'Eram 9.157 em 2021. O censo da prefeitura com a UFMG, que conta quem foi encontrado na rua, achou 5.344 em 2024.',
-    quando: 'maio de 2026',
-    fonte: 'Hoje em Dia, citando a UFMG',
-    url: 'https://www.hojeemdia.com.br/minas/minas-cola-no-rio-de-janeiro-em-numero-de-pessoas-vivendo-nas-ruas-mostra-pesquisa-da-ufmg-1.1119218',
-    cuidado: 'Número de notícia, ainda não confirmado na fonte original. Cadastro e censo medem coisas diferentes.',
+    valor: '16.639',
+    diz: 'pessoas em situação de rua estavam no cadastro social de BH em agosto de 2026',
+    compara: 'Eram 15.119 em agosto de 2025.',
+    quando: 'agosto de 2026',
+    fonte: 'Cadastro Único, Prefeitura de BH',
+    url: 'https://dados.pbh.gov.br/dataset/populacao-de-rua',
+    cuidado: `O cadastro guarda registros de até 4 anos. ${CENSO_DE_RUA}`,
   },
   onibus: {
     id: 'onibus',
@@ -944,15 +1110,17 @@ const fixos: Record<string, Indicador> = {
     nome: 'Espera por especialista',
     valor: '59,9%',
     diz: 'das consultas e exames especializados são marcados em até 60 dias',
+    compara: 'Melhorou ao longo do ano, mas a meta de 2025 era 65%.',
     quando: 'fim de 2025',
     fonte: 'Saúde de BH',
     url: SAUDE_BH,
     barras: [
-      { rotulo: '2023', valor: 58.1, bh: true },
-      { rotulo: '2024', valor: 44.1, bh: true },
-      { rotulo: '2025', valor: 59.9, bh: true },
+      { rotulo: 'jan. a abr. de 2025', valor: 55.2, bh: true },
+      { rotulo: 'maio a ago. de 2025', valor: 57.7, bh: true },
+      { rotulo: 'set. a dez. de 2025', valor: 59.9, bh: true },
     ],
     unidade: '%',
+    cuidado: 'O sistema de marcação mudou: a Secretaria de Saúde avisa que os números de 2023 não batem com os de 2024 em diante.',
   },
   idosos: {
     id: 'idosos',
@@ -1054,7 +1222,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
   direito_a_cidade: {
     principal: 'uma-hora',
     subtemas: {
-      moradia: [aluguel, 'mora-de-aluguel', 'favelas', 'rua'],
+      moradia: [aluguel, 'mora-de-aluguel', 'favelas', rua],
       mobilidade: ['alcance', 'onibus'],
       seguranca: [assassinatos, roubos, 'mulher'],
     },
@@ -1062,15 +1230,15 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
   saneamento_clima: {
     principal: 'esgoto',
     subtemas: {
-      saneamento: ['capitais', 'caminho-da-agua', 'agua-perdida', 'esgoto-bacia', 'estacoes', 'reciclagem'],
+      saneamento: ['capitais', 'caminho-da-agua', aguaPerdida, 'esgoto-bacia', 'estacoes', reciclagem],
       clima: [aguaGuardada, riosNoNoticiario, 'inundacao', 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
     },
   },
   ia_trabalho: {
     principal: desemprego,
     subtemas: {
-      ia_disrupcao: ['jovens', 'empresas-ia', 'exposto-ia'],
-      emprego_renda: ['vagas', renda],
+      ia_disrupcao: [jovens, 'empresas-ia', 'exposto-ia'],
+      emprego_renda: ['vagas', renda, informal],
       empresas_investimentos: ['empresas-abertas', 'abrir-empresa', 'pib'],
     },
   },
@@ -1086,8 +1254,8 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
   redes_humanas: {
     principal: 'telas',
     subtemas: {
-      aprendizado_atencao: ['leitura', 'ideb'],
-      vida_longa: ['bebes', 'cedo', 'espera', 'idosos'],
+      aprendizado_atencao: ['leitura', ideb],
+      vida_longa: [bebes, cedo, 'espera', 'idosos'],
       conviver_cidade: ['cultura', 'sozinho', 'solidao', 'abstencao'],
     },
   },
