@@ -135,21 +135,19 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
       <Gaveta id="vereadores" tipo="Legislativo" onde="bh">
         <Fragment slot="titulo">Vereadores</Fragment>
         <Fragment slot="pista">
-          <span class="campos">
+          <span class="campos so-fechada">
             {vereadores.campos.map((c, i) => (
               <span class="lado" style={`--colunas:${Math.ceil(c.membros.length / 2)}`}>
                 <span class="campo-cabeca">
                   {c.nome} <b>{c.membros.length}</b>
                   <button
                     type="button"
-                    class="mais"
+                    class="mais soma"
                     data-alterna
                     aria-expanded="false"
                     aria-controls={`partidos-${c.campo}`}
                     aria-label={`Ver os partidos: ${c.nome.toLowerCase()}`}
-                  >
-                    +
-                  </button>
+                  />
                   {i === vereadores.campos.length - 1 && (
                     <button
                       type="button"
@@ -192,7 +190,7 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
               </span>
             ))}
           </span>
-          <span class="pista-fonte" id="de-onde-vem-o-campo" hidden>
+          <span class="pista-fonte so-fechada" id="de-onde-vem-o-campo" hidden>
             Esquerda, centro e direita são a média das notas que {FONTE_DA_IDEOLOGIA.especialistas} cientistas
             políticos deram a cada partido em {FONTE_DA_IDEOLOGIA.ano} (Bolognesi, Ribeiro e Codato): esquerda abaixo de 4,5,
             centro até 7, direita acima. A nota é do partido, não do vereador. O anel é a cor do partido.
@@ -344,7 +342,6 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
       if (!alvo) return;
       alvo.hidden = !alvo.hidden;
       b.setAttribute('aria-expanded', String(!alvo.hidden));
-      if (!b.classList.contains('ajuda')) b.textContent = alvo.hidden ? '+' : '−';
     });
   }
 </script>
@@ -510,8 +507,25 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     border-color: var(--tom);
     color: var(--tom);
   }
+  /* O + e o − desenhados com duas linhas: o glifo da fonte não fica no centro do círculo. */
+  .soma::before,
+  .soma::after {
+    content: '';
+    grid-area: 1 / 1;
+    width: 8px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .soma::after {
+    rotate: 90deg;
+    transition: rotate 0.15s;
+  }
+  .soma[aria-expanded='true']::after {
+    rotate: 0deg;
+  }
   .ajuda {
-    font-size: 11px;
+    font: 600 10.5px/1 system-ui, sans-serif;
   }
   .campo-corpo {
     display: flex;
@@ -607,6 +621,10 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     margin-right: 4px;
     border-radius: 50%;
     background: var(--cor);
+  }
+  /* Aberta a gaveta, o resumo dos campos some: fica só o plenário. */
+  :global(.gaveta[open]) :is(.campos, .pista-fonte) {
+    display: none;
   }
   .pista-fonte:not([hidden]) {
     display: block;
