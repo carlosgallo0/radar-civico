@@ -167,7 +167,8 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide os 5 programas do "Para sair" e o "imperdível da semana". Hoje o "Para sair" mostra primeiro os de hoje e depois um de cada tipo, com preferência para os grátis e os com foto
 - [ ] **Resumo da cultura**: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
 - [ ] 🟡 **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar
-- [ ] Filtro por regional
+- [ ] 🟡 **Cada rolê na sua regional**: filtro e contagem pelas 9 regionais e o Hipercentro. A Prefeitura publica o contorno das regionais e dos bairros; falta uma tabela das casas (nome, regional, coordenada), a mesma que o mapa da cultura pede
+- [ ] 🟢 **Diversificar a agenda** (**novo**, 30/12/2026): hoje 74% dos eventos fora os cinemas vêm do Portal BH, e Barreiro, Venda Nova, Norte e Nordeste somam 6%. Ordem sugerida: eventos licenciados, programação dos centros culturais, Culturaliza BH, casas com agenda própria ([análise](fontes_ideias.md))
 - [ ] Separar jazz, choro, concerto e MPB dentro de música; trilha de forró e danças
 - [ ] Cultura de Minas e do Brasil: festivais, discos, datas comemorativas; editais
 - [ ] 🔴 **Carrossel semanal por e-mail** (**novo**, 20/12/2026): toda quinta, depois da Coleta das 11h, o robô escolhe os rolês, monta as imagens do Instagram (1080×1350) e os stories (1080×1920) e manda um e-mail ao dono com tudo e a legenda pronta, com os @ das casas. Começa só por Cultura. Envio pelo Resend (grátis), com `RESEND_API_KEY` no GitHub Secrets; disparo por `workflow_run` da Coleta, porque o Worker já usa os 5 crons
@@ -181,7 +182,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 
 - [ ] Cinemas sem agenda fácil de ler: Cine Graciano (Lagoinha) e Cine Cardume
 - [ ] Newsletters Vem Curtir e Culturadoria, só por e-mail. O dono assina; falta decidir como a nuvem lê a caixa (senha de aplicativo do Gmail, de preferência numa conta só para isso)
-- [ ] Cine Theatro Brasil: a página mostra só os 3 próximos eventos e não diz o ano; achar a data na página de cada evento
+- [ ] Cine Theatro Brasil: a página `/programacao/` lista 8 ou mais eventos (a capa, só 3), mas não diz o ano; achar a data na página de cada evento
 - [ ] Teatro da Assembleia: a agenda cultural abre só no dia de hoje; descobrir como pedir um período
 - [ ] Fundação de Educação Artística: a agenda é texto livre na capa, sem marcação de data
 - [ ] SouBH: agenda ampla, com data, casa e preço, mas em forma de notícia; medir a cobertura e os repetidos antes de adotar
