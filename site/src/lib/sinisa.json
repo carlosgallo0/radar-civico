@@ -211,5 +211,13 @@
    "perdas_sem_importada": 37.18,
    "agua_ls": 24485
   }
- ]
+ ],
+ "caminho": {
+  "entra": 8509,
+  "perdida": 3164,
+  "outros": 473,
+  "usada": 4872,
+  "coletado": 3966,
+  "tratado": 3741
+ }
 }
