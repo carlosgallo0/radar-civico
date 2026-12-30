@@ -63,7 +63,7 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 - [ ] Mais adiante: o dono pretende fechar o repositório de novo. Antes disso, deixar a Coleta, o Site e o CI mais leves (abaixo), porque volta o limite de 2.000 minutos por mês
 - [ ] 🟡 **Coleta mais rápida**: entre 5 e 30 minutos por rodada. Ver quais fontes tomam o tempo (esperas do robots.txt, páginas lidas uma a uma, quedas por tempo esgotado) e o que pode correr em paralelo
 - [ ] 🟡 **Site mais rápido**: cache de dependências e das fotos, e não montar quando o radar.json não mudou
-- [ ] 🟢 **Fontes que pararam**: `gasto_bh` sem leitura boa desde 13/12 ([issue 85](https://github.com/carlosgallo0/radar-civico/issues/85)); `almg` e `almg_noticias` desde 18/12 ([127](https://github.com/carlosgallo0/radar-civico/issues/127), [128](https://github.com/carlosgallo0/radar-civico/issues/128)); BHAZ nunca ([55](https://github.com/carlosgallo0/radar-civico/issues/55)). São quedas por tempo esgotado, menos a BHAZ. Tentar de novo alguns minutos depois; hoje, quando só elas estão na vez, a coleta inteira sai em vermelho
+- [ ] 🟢 **Fontes que pararam**: ~~`gasto_bh`~~ (voltou em 21/12, com o portal da Prefeitura); `almg` e `almg_noticias` desde 18/12 ([127](https://github.com/carlosgallo0/radar-civico/issues/127), [128](https://github.com/carlosgallo0/radar-civico/issues/128)); BHAZ nunca ([55](https://github.com/carlosgallo0/radar-civico/issues/55)). São quedas por tempo esgotado, menos a BHAZ. Tentar de novo alguns minutos depois; hoje, quando só elas estão na vez, a coleta inteira sai em vermelho
 - [ ] 🟡 **Fontes que não atendem fora do Brasil** (**novo**, 21/12/2026): o site da Copasa e o da Sejusp derrubam a conexão vinda do GitHub (ConnectTimeout), e daqui funcionam. A Sejusp passou para o portal `dados.mg.gov.br`, que atende; a Copasa ficou desligada, e o cartão "Água guardada" mostra o número conferido à mão. Pode ser a mesma causa das quedas da `almg` e da `almg_noticias`. Saída possível: rodar essas fontes de uma máquina no Brasil, o que pede conta nova (decisão do dono)
 - [ ] 🟢 **Notícias sem hora** (**novo**, 16/12): parte das fontes informa só o dia, e a notícia fica gravada como 0h. Não conferido no banco; distorce a conta de horários e, talvez, a janela de 24 horas
 - [ ] Uma vez por ano: atualizar a população em `pipeline/contas.py`
@@ -91,6 +91,20 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 - [ ] **F22.** "BH comparada com cidades parecidas" (IDSC-BR e CLP)
 - [ ] 🟢 Mostrar por que uma notícia caiu num épico (a palavra que achou), quando o menu do item existir
 
+**Dados da Prefeitura nos épicos** (**novo**, 30/12/2026; [levantamento](epicos/dados-da-prefeitura.md))
+
+Proposta de ordem; cada passo aproveita o anterior.
+
+- [ ] 🟢 **P0. Seis números que não aparecem no painel**: juros, dólar, abstenção, casas com uma pessoa só, solidão e cultura perto de casa. Em `painel.ts`, `conjuntura`, `convivencia` e `ocupar_cidade` ficaram com o nome antigo dos subtemas
+- [ ] 🟡 **P1. Conector dos indicadores ODS** (`ods_bh`): um arquivo por ano, 171 indicadores. Guardar cidade, regional e território, só dos escolhidos. Conector à parte e mensal para as pessoas em situação de rua, só com o total e a regional
+- [ ] 🟢 **P2. Enriquecer o painel de hoje**: trocar os números à mão pelos do P1 e pôr a série de anos nos cartões (rua, bebês, mortes antes da hora, Ideb, reciclagem, água perdida, espera, informalidade de BH, desemprego de jovens)
+- [ ] 🟢 **P3. Números novos**: equipamento cultural a 10 minutos a pé (26,6% das casas), posto de saúde, creche, escola e esporte a 10 minutos (19,1% têm todos), gente em mancha de inundação (51,5 mil), feminicídios (49), fome moderada ou grave (3,9%)
+- [ ] 🟡 **P4. "Meu território"**: mapa dos 40 territórios e do Hipercentro, com nome de bairro. Um clique mostra aquele lugar em todos os épicos, ao lado da cidade. É o filtro que os outros mapas reaproveitam
+- [ ] 🟡 **P5. Prometido × entregue**: as metas do plano plurianual, uma a uma, com a justificativa oficial, e a situação das obras no mapa
+- [ ] 🟡 **P6. Um dia de BH, de ônibus**: a matriz de origem e destino por hora. Somar por hexágono e esconder os que têm pouca gente
+- [ ] 🟡 **P7. Do que BH reclama**: as manifestações da Ouvidoria por serviço, mês e regional
+- [ ] 🟡 **P8. Preço do metro quadrado por bairro**, pelo ITBI, e os bairros que ganharam e perderam moradores de 2010 a 2022. Começa o capítulo de mercado imobiliário ([Economia](#6-economia-espaço-e-vida))
+
 **Referências**
 
 - [ ] **C10.** Conectores das fontes de referência, começando por ONU-Habitat, OCDE, BID, Ipea, FJP e Trata Brasil
@@ -108,7 +122,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 
 Três pedidos separados precisam da mesma base: o contorno de BH, leve e com a cara do site. Vale desenhar uma vez e trocar as camadas.
 
-- [ ] 🔴 **Cultura**, o pedido mais antigo (10/12): só o contorno, fora de escala, com um ícone para cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si. O espaço já está reservado na gaveta Onde; faltam as coordenadas das casas
+- [ ] 🔴 **Cultura**, o pedido mais antigo (10/12): só o contorno, fora de escala, com um ícone para cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si. O espaço já está reservado na gaveta Onde; faltam as coordenadas das casas privadas; 57 equipamentos públicos já têm, no portal da Prefeitura
 - [ ] 🔴 **Edifícios de referência**: prédios históricos, com ano e arquiteto, a partir da base do ITBI e dos catálogos de patrimônio ([ideias](ideias/edificios.md)). Antes, ler o código e os aprendizados do Radar Imobiliário; falta o dono dizer a pasta ou o repositório
 - [ ] 🔴 **Transporte**: os infográficos de Direito à cidade, acima
 - [ ] **Ícones do mapa e do calendário** com uma identidade visual só
@@ -125,12 +139,12 @@ Três pedidos separados precisam da mesma base: o contorno de BH, leve e com a c
 - [ ] 🟡 **Leis citadas na imprensa ganham destaque** (**novo**, pedido em 10/12): contar quantas notícias falam de cada lei ou projeto, como indício de relevância, sem depender só da mídia. Conversa com "ligar itens" ([Curadoria](#9-curadoria))
 - [ ] 🟡 **Licitações e contratos pelo PNCP**: API aberta, testada em 15/12 com o nosso robô. Pelo CNPJ da Prefeitura (18.715.383/0001-40), de 1 a 14/12: 17 licitações e compras diretas e 123 contratos, com fornecedor e valor. Faltam os CNPJs da Sudecap, BHTrans, Urbel e dos fundos municipais. Espera a decisão do dono
 - [ ] 🟢 **Agenda do prefeito na página**: espera a chave do Google (PR 68). O mesmo conector serve aos secretários. O link da agenda do vice no site está velho (para em 03/04/2025): o PR 68 já o tira
-- [ ] **Grandes obras**, com valor e andamento, três à vista e o resto recolhido. Os dados abertos da Prefeitura só trazem as 598 já concluídas, sem valor nem data. Procurar outra fonte
+- [ ] **Grandes obras**, com valor e andamento, três à vista e o resto recolhido. O portal da Prefeitura só traz as concluídas, mas o BHMap tem 1.631 empreendimentos com a situação (60 em obra, 56 paralisados em 30/12/2026). Faltam valor e prazo: procurar outra fonte
 - [ ] **Governo de Minas no Executivo**: separar, na Agência Minas, o que é do governo. O portal de dados do Estado agora abre pela API: voos oficiais do governador, viagens e diárias e convênios valem um conector
 - [ ] 🟢 Incluir o Executivo na busca
 - [ ] **Projetos da Câmara de BH** que ainda não chegaram ao plenário (a busca recusa robôs) e o voto de cada vereador, que o resultado não traz
 - [ ] **Situação dos projetos na Câmara dos Deputados** (o Senado já informa)
-- [ ] 🟢 Dados abertos da Prefeitura (`ckan.pbh.gov.br`): estavam fora do ar em 14/12; testar de novo, porque podem ter alvarás
+- [x] Dados abertos da Prefeitura (`ckan.pbh.gov.br`): voltaram ao ar, com 614 conjuntos, alvarás inclusive ([levantamento](epicos/dados-da-prefeitura.md), 30/12/2026)
 - [ ] Mudanças de 2027: nova Mesa Diretora e suplentes que assumem
 
 ## 5. Contas públicas
