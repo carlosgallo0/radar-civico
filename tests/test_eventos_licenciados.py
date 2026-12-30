@@ -41,7 +41,7 @@ def test_so_o_autorizado_e_aberto():
         "Illusions Circus (Venda Nova)",
         "Circuito Natal da Mineiridade",
     ]
-    assert "DATA_HORA_FIM_DT%3E%3D%272026-12-30%27" in cliente.pedidos[0]
+    assert "Evento%20autorizado" in cliente.pedidos[0]
     assert len({r.url for r in raws}) == 3
 
 
@@ -74,10 +74,15 @@ def test_festa_que_vira_a_noite_e_de_um_dia_so():
     assert lic.ler_licenca(licenca, HOJE)["fim"] == "2026-12-31"
 
 
-@pytest.mark.parametrize("corpo", [b'{"features": []}'])
-def test_camada_vazia_e_erro(corpo):
-    with pytest.raises(lic.CamadaMudou):
-        lic.ConectorEventosLicenciados("eventos_licenciados", ClienteFalso(corpo)).fetch(None)
+def test_sem_nenhuma_licenca_nao_e_erro():
+    cliente = ClienteFalso(b'{"features": []}')
+    assert lic.ConectorEventosLicenciados("eventos_licenciados", cliente).fetch(None) == []
+
+
+def test_camada_que_mudou_de_campos_e_erro():
+    cliente = ClienteFalso(b'{"features": [{"properties": {"NOME": "x"}, "geometry": null}]}')
+    with pytest.raises(KeyError):
+        lic.ConectorEventosLicenciados("eventos_licenciados", cliente).fetch(None)
 
 
 @pytest.mark.parametrize(

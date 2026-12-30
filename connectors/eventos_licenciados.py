@@ -96,10 +96,6 @@ _ACENTOS = {
 }  # fmt: skip
 
 
-class CamadaMudou(Exception):
-    """A camada respondeu, mas vazia ou sem os campos de sempre."""
-
-
 class ConectorEventosLicenciados:
     def __init__(self, name: str, cliente: ClienteEducado):
         self.name = name
@@ -108,11 +104,11 @@ class ConectorEventosLicenciados:
     def fetch(self, since: datetime) -> list[RawItem]:
         # `since` não é usado: interessa o que ainda vai acontecer.
         hoje = datetime.now(BRASILIA).date()
-        filtro = f"DATA_HORA_INICIO_DT>='{hoje}' OR DATA_HORA_FIM_DT>='{hoje}'"
-        licencas = json.loads(self._cliente.obter(CAMADA.format(quote(filtro))))["features"]
-        # Os pedidos em análise vêm junto: sempre há dezenas. Nenhum é sinal de que algo mudou.
-        if not licencas:
-            raise CamadaMudou("Nenhuma licença daqui para a frente")
+        # Depois da data, a situação vira "Vencida": estas são só as que ainda valem, umas dez. O
+        # servidor recusa (403) consulta com "OR", então a data é conferida aqui.
+        filtro = quote(f"SITUACAO_LICENCA_PUBLICO='{AUTORIZADO}'")
+        # Pode não haver nenhuma. Se a camada mudar, falta um campo e a leitura para com erro.
+        licencas = json.loads(self._cliente.obter(CAMADA.format(filtro)))["features"]
         eventos = [e for licenca in licencas if (e := ler_licenca(licenca, hoje))]
         return [RawItem(source_id=self.name, url=e.pop("url"), payload=e) for e in eventos]
 
