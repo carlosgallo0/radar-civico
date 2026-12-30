@@ -2884,9 +2884,77 @@ i.rotina {
   background: color-mix(in srgb, var(--cor) 24%, var(--cartao));
 }
 .tipos [data-categoria][aria-pressed='true'] {
-  background: var(--cor);
-  border-color: var(--cor);
   color: light-dark(#fff, #1b1505);
+}
+/* O tipo escolhido se expande: a cor se espalha de onde se clicou (--x e --y, em filtros.ts), e o
+   ícone e a conta abrem espaço dos dois lados do nome. O leve quique também está em filtros.ts. */
+.tipos [data-categoria-botao] {
+  --quique: cubic-bezier(0.3, 1.5, 0.5, 1);
+  position: relative;
+  isolation: isolate;
+  gap: 0;
+  transition:
+    color 0.25s,
+    scale 0.3s var(--quique);
+}
+.tipos [data-categoria-botao='']:not(:hover) {
+  border-color: var(--linha);
+}
+.tipos [data-categoria-botao=''] {
+  --cor: var(--tom);
+  background: var(--cartao);
+}
+.tipos [data-categoria-botao=''][aria-pressed='true'] {
+  border-color: var(--tom);
+}
+.tipos [data-categoria-botao]:active {
+  scale: 0.95;
+}
+.tipos [data-categoria-botao]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cor);
+  clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+  transition: clip-path 0.4s ease-out;
+}
+.tipos [data-categoria-botao][aria-pressed='true']::before {
+  clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+}
+.tipos .abre {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-columns 0.45s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.25s,
+    visibility 0.45s;
+}
+.tipos [aria-pressed='true'] > .abre {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+.tipos .abre > span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+.tipos .abre svg {
+  flex: none;
+  margin-right: 7px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tipos .abre b {
+  margin-left: 8px;
 }
 .agenda-grade {
   display: grid;
