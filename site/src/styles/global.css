@@ -136,6 +136,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  column-gap: 16px;
   padding-inline: max(3vw, 16px);
   background: var(--azul);
   color: #fff;
@@ -200,6 +201,160 @@ a {
 @media (max-width: 359px) {
   .lema {
     display: none;
+  }
+}
+/* O resumo do dia: no meio do topo; quando a capa some, a data e a temperatura entram no lugar do
+   "Hoje:" (scripts/hoje.ts). Em tela pequena não cabe no topo, e ele vai para a capa. */
+.resumo-do-dia {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.resumo-do-dia.na-topo {
+  flex: 1 1 0;
+  justify-content: center;
+  overflow: hidden;
+}
+.na-topo > * {
+  flex: none;
+}
+.resumo-do-dia .rotulo {
+  margin-right: 6px;
+}
+.resumo-do-dia a {
+  text-decoration: none;
+}
+.resumo-do-dia a:hover {
+  text-decoration: underline;
+}
+.resumo-do-dia a:focus-visible {
+  outline-color: #fff;
+  outline-offset: -1px;
+}
+.resumo-do-dia b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.resumo-do-dia a:not([hidden]) ~ a::before {
+  content: '·';
+  display: inline-block;
+  width: 20px;
+  text-align: center;
+  opacity: 0.6;
+}
+.ao-rolar,
+.na-topo .rotulo {
+  display: inline-grid;
+  transition:
+    grid-template-columns 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.25s;
+}
+.ao-rolar > span,
+.na-topo .rotulo > span {
+  overflow: hidden;
+}
+.ao-rolar {
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+.rolou .ao-rolar {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+.na-topo .rotulo {
+  grid-template-columns: 1fr;
+}
+.rolou .resumo-do-dia .rotulo {
+  grid-template-columns: 0fr;
+  margin-right: 0;
+  opacity: 0;
+}
+.ao-rolar > span {
+  display: flex;
+  align-items: center;
+}
+.ao-rolar time::first-letter {
+  text-transform: uppercase;
+}
+.ao-rolar time {
+  display: inline-block;
+  font-weight: 600;
+}
+.temperatura {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 14px;
+}
+.temperatura svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.temperatura i {
+  font-style: normal;
+  opacity: 0.75;
+}
+.do-dia {
+  display: inline-flex;
+  align-items: center;
+}
+
+.rolou .na-topo .do-dia {
+  margin-left: 14px;
+  padding-left: 9px;
+  border-left: 1px solid rgb(255 255 255 / 0.35);
+}
+.resumo-do-dia.na-capa {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .resumo-do-dia.na-topo {
+    display: none;
+  }
+  .resumo-do-dia.na-capa {
+    display: flex;
+    margin-top: 6px;
+    pointer-events: auto;
+  }
+}
+/* Sem largura para tudo, saem primeiro o "na Câmara" e o subtítulo da marca. */
+@media (min-width: 1001px) and (max-width: 1559px) {
+  .na-topo .na-camara {
+    display: none;
+  }
+}
+/* Em notebook, o subtítulo da marca dá o lugar à data e à temperatura. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .lema {
+    max-width: 200px;
+    white-space: nowrap;
+    transition:
+      max-width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
+      margin 0.35s,
+      padding 0.35s,
+      opacity 0.2s;
+  }
+  .rolou .lema {
+    max-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1279px) {
+  .lema {
+    display: none;
+  }
+  .topo .campo-busca {
+    flex-basis: 180px;
   }
 }
 .oca {
@@ -672,7 +827,7 @@ h1 {
   }
 }
 
-/* Barra: épicos, busca e instâncias --------------------------------------------- */
+/* Barra: épicos, filtros e instâncias --------------------------------------------- */
 .barra {
   position: sticky;
   top: var(--topo);
@@ -702,25 +857,22 @@ h1 {
   background: var(--tinta);
   color: var(--papel);
 }
-.busca {
-  flex: 1;
-  display: flex;
-  gap: 8px;
-}
-.busca > * {
+/* A ponta direita da barra: o Limpar, os filtros das notícias e o lugar. */
+.ponta {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
-/* A lupa fica dentro do campo. Sem espaço (épico aberto em tela menor), sobra só ela, e o campo se
-   abre por cima dos vizinhos quando se clica. */
-.campo {
+/* A busca mora no topo, sobre o azul; com o cursor ou com texto, o campo acende. */
+.campo-busca {
   position: relative;
-  flex: 1 1 0;
-  min-width: 40px;
-  container-type: inline-size;
+  flex: 0 1 300px;
+  min-width: 150px;
 }
-.campo svg {
+.campo-busca svg {
   position: absolute;
-  z-index: 3;
   left: 11px;
   top: 50%;
   translate: 0 -50%;
@@ -728,37 +880,45 @@ h1 {
   height: 18px;
   pointer-events: none;
 }
-.campo svg,
+.campo-busca svg,
 .mais-filtros summary svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
 }
-.barra .campo input[type='search'] {
+.topo .campo-busca input {
   display: block;
   width: 100%;
-  padding-left: 36px;
-  background: var(--papel);
+  min-height: 36px;
+  padding: 4px 10px 4px 36px;
+  border-color: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  text-overflow: ellipsis;
+  transition: background-color 0.2s;
 }
-@container (max-width: 130px) {
-  .barra .campo input:not(:focus) {
-    padding-right: 0;
-    color: transparent;
-  }
-  .campo input:not(:focus)::placeholder {
-    color: transparent;
-  }
-  .barra .campo input:focus {
-    position: relative;
-    z-index: 2;
-    width: 300px;
-    margin-left: calc(100cqw - 300px);
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
-  }
-  .campo:focus-within svg {
-    left: calc(100cqw - 289px);
-  }
+.topo .campo-busca input::placeholder {
+  color: rgb(255 255 255 / 0.85);
+}
+.topo .campo-busca input:hover {
+  border-color: #fff;
+}
+.topo .campo-busca input:is(:focus, :not(:placeholder-shown)) {
+  color-scheme: light;
+  border-color: #fff;
+  background: #fff;
+  color: #0f1f3d;
+}
+.topo .campo-busca input:focus::placeholder {
+  color: #4d5d7c;
+}
+.topo .campo-busca input:focus-visible {
+  outline-color: #9dc0ff;
+  outline-offset: 0;
+}
+.campo-busca:has(input:is(:focus, :not(:placeholder-shown))) svg {
+  color: #4d5d7c;
 }
 /* Limpar: só aparece com filtro, e aí é a coisa mais viva da barra. */
 .limpar {
@@ -789,9 +949,6 @@ h1 {
   line-height: 20px;
   text-align: center;
   font-variant-numeric: tabular-nums;
-}
-.instancias .limpar {
-  display: none;
 }
 @keyframes limpar-surge {
   from {
@@ -4067,7 +4224,7 @@ i.rotina {
   }
 }
 
-/* Sem largura para uma linha só, os épicos ficam em cima, e a busca e o lugar embaixo. */
+/* Sem largura para uma linha só, os épicos ficam em cima, e os filtros e o lugar embaixo. */
 @media (max-width: 1279px) {
   .barra > .chapeu {
     flex-basis: 100%;
@@ -4087,17 +4244,31 @@ i.rotina {
     position: static;
     flex-wrap: wrap;
     height: auto;
+    column-gap: 0;
     padding: 6px 16px 0;
   }
   /* A marca e os botões em cima; os eixos na linha de baixo. */
   .topo nav {
-    order: 1;
+    order: 2;
     flex: 0 0 100%;
     justify-content: space-between;
     height: 44px;
   }
+  /* A busca, numa linha dela, entre a marca e os eixos. O texto de 16px evita o zoom do iPhone. */
+  .campo-busca {
+    order: 1;
+    flex: 0 0 100%;
+    margin-block: 4px 2px;
+  }
+  .topo .campo-busca input {
+    min-height: 40px;
+  }
   .icone {
+    width: 40px;
     height: 44px;
+  }
+  .sugerir {
+    margin-left: 0;
   }
   /* Quem encolhe é "Economia, espaço e vida", que quebra a linha; os outros não cortam o nome. */
   .topo .menu,
@@ -4160,19 +4331,38 @@ i.rotina {
   .barra {
     display: contents;
   }
-  .instancias {
+  .ponta {
     position: sticky;
     top: 0;
     z-index: 4;
-    border: 0;
-    border-bottom: 1px solid var(--linha);
-    border-radius: 0;
+    gap: 4px;
+    margin: 0;
     padding: 8px 12px;
+    border-bottom: 1px solid var(--linha);
     background: var(--papel);
+  }
+  .instancias {
+    order: -1;
+    flex: 1;
+    border: 0;
+    padding: 0;
   }
   .instancias button {
     flex: 1 0 auto;
-    padding-inline: 10px;
+    padding-inline: 9px;
+  }
+  /* Só o ícone: o período está dentro. */
+  .mais-filtros summary {
+    min-height: 36px;
+    padding: 4px 9px;
+  }
+  .mais-filtros [data-periodo-nome],
+  .limpar-nome {
+    display: none;
+  }
+  .limpar {
+    min-height: 36px;
+    padding: 4px 9px;
   }
   /* O título, as janelas e o "?" numa linha só. */
   .em-alta-topo {
@@ -4182,19 +4372,6 @@ i.rotina {
   .em-alta .abas {
     gap: 12px;
     font-size: 15px;
-  }
-  .instancias .limpar {
-    display: inline-flex;
-    flex: none;
-    margin-left: 4px;
-  }
-  .instancias .limpar[hidden],
-  .busca .limpar {
-    display: none;
-  }
-  .busca {
-    padding: 0 16px 10px;
-    background: var(--papel);
   }
   /* No celular o chapéu não fica preso, e os épicos rolam de lado numa linha só: tomariam a tela. */
   .chapeu {
@@ -4896,9 +5073,17 @@ i.rotina {
   background: var(--tinta);
   color: var(--papel);
 }
-/* O nome curto do eixo é só do topo do celular. */
+/* O nome curto do eixo é só do topo das telas menores, que dividem a linha com a busca. */
 .nome-curto {
   display: none;
+}
+@media (max-width: 1179px) {
+  .nome-longo {
+    display: none;
+  }
+  .nome-curto {
+    display: inline;
+  }
 }
 .nav-epicos .menu > a {
   gap: 8px;
@@ -5145,16 +5330,12 @@ i.rotina {
     min-height: 30px;
     padding: 2px 14px;
   }
-  .barra input[type='search'],
   .barra select,
   .barra summary,
-  .busca > button {
+  .ponta > button {
     min-height: 34px;
     padding-block: 4px;
     padding-inline: 12px;
-  }
-  .barra .campo input[type='search'] {
-    padding-left: 36px;
   }
   .chapeu-linha {
     gap: 6px 12px;
@@ -5190,7 +5371,7 @@ i.rotina {
   .barra {
     column-gap: 12px;
   }
-  .busca .limpar-nome {
+  .limpar-nome {
     display: none;
   }
 }
@@ -5450,13 +5631,6 @@ i.rotina {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-  /* No topo do celular, "Economia, espaço e vida" vira "Espaço". */
-  .nome-longo {
-    display: none;
-  }
-  .nome-curto {
-    display: inline;
   }
   .rio-desenho .janela {
     display: none;

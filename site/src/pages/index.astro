@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Chapeu from '../components/Chapeu.astro';
 import IconeEpico from '../components/IconeEpico.astro';
 import EmAlta from '../components/EmAlta.astro';
+import Hoje from '../components/Hoje.astro';
 import Cultura from '../components/Cultura.astro';
 import Economia from '../components/Economia.astro';
 import Politica from '../components/Politica.astro';
@@ -81,6 +82,11 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
   <body>
     <header class="topo">
       <a class="marca" href="#economia-bh"><Oca /> <span class="nome">democa</span> <span class="lema">seu radar cívico</span></a>
+      <Hoje na="topo" />
+      <div class="campo-busca" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+        <input id="busca" type="search" enterkeyhint="search" placeholder="Buscar: metrô, Pampulha…" aria-label="Buscar no radar" />
+      </div>
       <nav aria-label="Eixos" data-nav="eixos">
         {
           eixos.map((e) => (
@@ -247,24 +253,17 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
           </cite>
         </p>
         <p>{hoje.replace(/^./, (l) => l.toUpperCase())}</p>
+        <Hoje na="capa" />
         <Previsao />
       </div>
     </div>
 
-    <!-- Uma linha só (30/12/2026): épicos, busca e, na ponta, o lugar. -->
+    <!-- Uma linha só: épicos e, na ponta, o Limpar, os filtros das notícias e o lugar. A busca mora no topo. -->
     <div class="barra">
       <Chapeu />
-      <div class="busca" role="search">
-        <div class="campo">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
-          <input
-            id="busca"
-            type="search"
-            placeholder="Buscar: metrô, Pampulha…"
-            aria-label="Buscar no radar"
-          />
-        </div>
-        <button type="button" class="limpar" id="limpar" data-limpar hidden>
+      <!-- No celular, só esta parte fica presa no alto. -->
+      <div class="ponta">
+        <button type="button" class="limpar" data-limpar aria-label="Limpar os filtros" hidden>
           <span class="limpar-x" aria-hidden="true">✕</span> <span class="limpar-nome">Limpar</span> <b data-limpar-conta></b>
         </button>
         <details class="mais-filtros">
@@ -309,24 +308,20 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
             </label>
           </div>
         </details>
-      </div>
-      <div class="instancias" role="group" aria-label="Instância">
-        {
-          instancias.map((i) => (
-            <button
-              type="button"
-              data-instancia={i.id}
-              data-em={i.em}
-              aria-pressed={i.id === 'bh' ? 'true' : 'false'}
-            >
-              {i.nome}
-            </button>
-          ))
-        }
-        <!-- No celular só esta linha fica presa no alto: o Limpar vai junto. -->
-        <button type="button" class="limpar" data-limpar aria-label="Limpar os filtros" hidden>
-          <span class="limpar-x" aria-hidden="true">✕</span> <b data-limpar-conta></b>
-        </button>
+        <div class="instancias" role="group" aria-label="Instância">
+          {
+            instancias.map((i) => (
+              <button
+                type="button"
+                data-instancia={i.id}
+                data-em={i.em}
+                aria-pressed={i.id === 'bh' ? 'true' : 'false'}
+              >
+                {i.nome}
+              </button>
+            ))
+          }
+        </div>
       </div>
     </div>
 
@@ -472,6 +467,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
     <script src="../scripts/navegacao.ts"></script>
     <script src="../scripts/aparencia.ts"></script>
     <script src="../scripts/ceu.ts"></script>
+    <script src="../scripts/hoje.ts"></script>
     <script src="../scripts/citacao.ts"></script>
     <script src="../scripts/contato.ts"></script>
   </body>

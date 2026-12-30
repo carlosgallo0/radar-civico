@@ -105,12 +105,15 @@ for (const todas of todos<HTMLDetailsElement>('[data-todas]')) {
   }
 }
 
+/** Abre uma gaveta pelo nome e leva até ela. */
+export function abrirGavetaDe(id: string) {
+  const alvo = gavetas.find((g) => g.dataset.gaveta === id);
+  if (!alvo) return;
+  abrirGaveta(alvo);
+  alvo.scrollIntoView({ behavior: 'smooth' });
+}
+
 // "Ver a agenda completa": abre outra gaveta e leva até ela.
 for (const botao of todos('[data-abrir-gaveta]')) {
-  botao.addEventListener('click', () => {
-    const alvo = gavetas.find((g) => g.dataset.gaveta === botao.dataset.abrirGaveta);
-    if (!alvo) return;
-    abrirGaveta(alvo);
-    alvo.scrollIntoView({ behavior: 'smooth' });
-  });
+  botao.addEventListener('click', () => abrirGavetaDe(botao.dataset.abrirGaveta!));
 }

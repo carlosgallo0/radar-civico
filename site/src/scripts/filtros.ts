@@ -21,8 +21,7 @@ const gratis = pegar<HTMLInputElement>('#gratis');
 const contaGratis = pegar('#conta-gratis');
 const soPortugues = pegar<HTMLInputElement>('#so-portugues');
 const soBrasileiros = document.querySelector<HTMLInputElement>('#so-brasileiros');
-/** O Limpar da busca e, no celular, o da linha dos lugares, que fica presa no alto. */
-const deLimpar = todos<HTMLButtonElement>('[data-limpar]');
+const deLimpar = pegar<HTMLButtonElement>('[data-limpar]');
 /** Quantos filtros há agora. */
 let quantosFiltros = 0;
 const caixaDosTemas = pegar('#temas');
@@ -262,11 +261,9 @@ export function aplicar() {
     escolha.quando, escolha.natureza !== 'regra', escolha.epico, escolha.subtema,
     ...Object.values(escolha.temaDaNoticia), ...Object.values(escolha.recolhido),
   ].filter(Boolean).length;
-  for (const botao of deLimpar) {
-    botao.hidden = quantosFiltros === 0;
-    botao.title = quantosFiltros === 1 ? 'Tirar o filtro' : `Tirar os ${quantosFiltros} filtros`;
-    pegar('[data-limpar-conta]', botao).textContent = String(quantosFiltros);
-  }
+  deLimpar.hidden = quantosFiltros === 0;
+  deLimpar.title = quantosFiltros === 1 ? 'Tirar o filtro' : `Tirar os ${quantosFiltros} filtros`;
+  pegar('[data-limpar-conta]', deLimpar).textContent = String(quantosFiltros);
   // O botão dos filtros das notícias diz o período; um ponto avisa que há fonte ou idioma escolhido.
   pegar('[data-periodo-nome]').textContent = periodo.selectedOptions[0].textContent;
   pegar('.mais-filtros').toggleAttribute('data-ativo', !!fonte.value || soPortugues.checked);
@@ -453,12 +450,11 @@ const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 /** Onde a linha dos épicos estava rolada, para voltar ao mesmo lugar (só no celular ela rola). */
 let rolagemDosEpicos = 0;
 
-/** O que se mexe na barra quando se escolhe um épico: os épicos, a etiqueta do assunto e a busca. */
+/** O que se mexe na barra quando se escolhe um épico: os épicos e a etiqueta do assunto. */
 const queSeMexe = [
   ...todos('[data-epico-botao=""]'),
   ...caixasDosEpicos,
   ...todos('[data-assunto-etiqueta]'),
-  ...todos('.barra .busca'),
 ];
 const SUAVE = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
 
@@ -720,6 +716,16 @@ marcarAgora();
 setInterval(() => {
   if (marcarAgora()) aplicar();
 }, 60_000);
+
+/** Quantos eventos há num dia, sem filtro nenhum: a mesma conta do calendário. */
+export const quantosNoDia = (dia: string) =>
+  doTipo('evento').filter(({ el: { dataset: d } }) => !!d.inicio && aconteceEm(d, dia)).length;
+
+/** Vem do resumo do dia: a agenda só com um dia (ou 'hoje', 'fds', '7'). */
+export function verODia(quando: string) {
+  escolha.quando = quando;
+  recomecar({ animar: false });
+}
 
 function escolherQuando(quando: string) {
   escolha.quando = escolha.quando === quando ? '' : quando;
@@ -1074,4 +1080,4 @@ function limparTudo() {
   // O Limpar some: o foco vai para o "Todos", e não para a busca, que abriria o teclado do celular.
   chapeu[0]?.focus({ preventScroll: true });
 }
-for (const botao of deLimpar) botao.addEventListener('click', limparTudo);
+deLimpar.addEventListener('click', limparTudo);

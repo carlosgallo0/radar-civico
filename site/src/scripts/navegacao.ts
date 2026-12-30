@@ -96,6 +96,11 @@ export function abrirEixo(eixo: string) {
   if (eixo !== atual.eixo || atual.visao !== 'eixos') ir({ ...atual, visao: 'eixos', eixo }, { rolar: false });
 }
 
+/** Abre uma faixa num lugar, sem rolar a página: quem chama leva até o que quer mostrar. */
+export function irPara(eixo: string, onde: string) {
+  ir({ visao: 'eixos', eixo, onde }, { rolar: false });
+}
+
 /** Abre uma faixa já filtrada pelo épico do chapéu (vem do mapa dos épicos). */
 export function verEixo(eixo: string) {
   ir({ ...atual, visao: 'eixos', eixo });
@@ -172,6 +177,20 @@ document.addEventListener('epico', () => {
     if (link.dataset.irEpico === epicoEscolhido()) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   }
+});
+// A busca mora no topo, longe do que ela filtra: ao começar a escrever, a página desce até as faixas.
+// No celular o topo não fica preso, e descer esconderia o campo: só com o Enter.
+const busca = pegar<HTMLInputElement>('#busca');
+const topoPreso = matchMedia('(min-width: 761px)');
+let tinhaBusca = false;
+busca.addEventListener('input', () => {
+  if (busca.value && !tinhaBusca && topoPreso.matches) irParaAsFaixas();
+  tinhaBusca = !!busca.value;
+});
+busca.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !busca.value) return;
+  if (!topoPreso.matches) busca.blur(); // fecha o teclado
+  irParaAsFaixas();
 });
 pegar('.marca').addEventListener('click', (e) => {
   e.preventDefault();
