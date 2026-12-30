@@ -185,7 +185,7 @@ fontes:
     tipo: dataset
     pilares: [politica]
     instancia: [bh, mg, br]
-    coleta: "CSV por eleição: candidatos, votos por zona/seção, prestação de contas. Carga pontual. Desde 30/12/2026, os eleitos e os primeiros suplentes de vereador em BH (consulta_cand e votacao_candidato_munzona de 2024), por `python -m pipeline.eleitos`, que grava docs/eleitos_cmbh_2024.yaml (ADR 0020)."
+    coleta: "CSV por eleição: candidatos, votos por zona/seção, prestação de contas. Carga pontual. Desde 30/12/2026, os eleitos e os primeiros suplentes de vereador em BH (consulta_cand e votacao_candidato_munzona de 2024), por `python -m pipeline.eleitos`, que grava docs/eleitos_cmbh_2024.yaml (ADR 0020). Também o mapa de votos de BH (votacao_secao e eleitorado_local_votacao de 2024 e 2026, com o limite do município pela API de malhas do IBGE), por `python -m pipeline.mapa_votos`, que grava site/public/eleicoes/bh-2024-vereador/ e só grava se os números de controle do dossiê baterem."
     onda: V2
 
   - id: querido_diario
@@ -1126,6 +1126,18 @@ fontes:
     pilares: [cultura]
     instancia: bh
     coleta: "Busca do portal: eventos culturais dos próximos 90 dias, de casas públicas e privadas (Palácio das Artes, Filarmônica, CCBB, Sesc, centros culturais)."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
+  - id: eventos_licenciados
+    nome: Eventos licenciados (Prefeitura de BH)
+    url: https://bhmap.pbh.gov.br/v2/mapa/idebhgeo
+    tipo: api
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Camada aberta Eventos Autorizados do BHMap: samba na praça, feira, rua de lazer e circo, com endereço e ponto no mapa. Ficam de fora corridas, festas particulares, cultos e atos políticos."
     cron: "uma vez por dia"
     intervalo_horas: 20
     onda: MVP

@@ -1,0 +1,71 @@
+# Onde ficam as casas, quando a agenda não diz o bairro ou o bairro se divide entre duas regiões.
+# O resto sai sozinho do bairro do endereço (pipeline/regioes.json). Ver ADR 0021.
+#
+# Campos: casa; regiao (barreiro, centro-sul, hipercentro, leste, nordeste, noroeste, norte, oeste,
+# pampulha, venda-nova); bairro, se souber; municipio, só fora de BH; procurar, uma expressão
+# regular, quando o nome aparece escrito de vários jeitos. O primeiro que combinar vale.
+#
+# As regiões foram conferidas com o ponto no mapa da Prefeitura (equipamentos culturais, atrativos
+# turísticos e eventos licenciados no mesmo endereço), em 30/12/2026. O Hipercentro da Prefeitura
+# deixa de fora o Parque Municipal, o Palácio das Artes e a Serraria: são da Centro-Sul.
+
+casas:
+  # Centros culturais da Prefeitura
+  - {casa: Centro Cultural Alto Vera Cruz, regiao: leste, bairro: Alto Vera Cruz}
+  - {casa: Centro Cultural Bairro das Indústrias, regiao: barreiro, bairro: Bairro das Indústrias I, procurar: "Centro Cultural Bairro das Indústrias|Rua dos Industriários, 289"}
+  - {casa: Centro Cultural Jardim Guanabara, regiao: norte, bairro: Jardim Guanabara}
+  - {casa: Centro Cultural Liberalino Alves de Oliveira, regiao: noroeste, bairro: Lagoinha, procurar: "Liberalino Alves"}
+  - {casa: Centro Cultural Lindeia Regina, regiao: barreiro, bairro: Lindéia, procurar: "Centro Cultural Lind[eé]ia"}
+  - {casa: Centro Cultural Padre Eustáquio, regiao: noroeste, bairro: Padre Eustáquio}
+  - {casa: Centro Cultural Pampulha, regiao: pampulha, bairro: Urca}
+  - {casa: Centro Cultural Salgado Filho, regiao: oeste, bairro: Salgado Filho}
+  - {casa: Centro Cultural São Bernardo, regiao: norte, bairro: São Bernardo}
+  - {casa: Centro Cultural São Geraldo, regiao: leste, bairro: São Geraldo}
+  - {casa: Centro Cultural Urucuia, regiao: barreiro, bairro: Pongelupe}
+  - {casa: Centro Cultural Usina de Cultura, regiao: nordeste, bairro: Ipiranga, procurar: "Usina de Cultura"}
+  - {casa: Centro Cultural Venda Nova, regiao: venda-nova, bairro: Jardim dos Comerciários}
+  - {casa: Centro Cultural Vila Fátima, regiao: centro-sul, bairro: Nossa Senhora de Fátima}
+  - {casa: Centro Cultural Vila Marçola, regiao: centro-sul, bairro: Marçola}
+  - {casa: Centro Cultural Vila Santa Rita, regiao: barreiro, bairro: Santa Rita}
+  - {casa: Centro Cultural Zilah Spósito, regiao: norte, bairro: Zilah Spósito, procurar: "Centro Cultural Zilah"}
+  - {casa: Lagoa do Nado, regiao: pampulha, bairro: Itapoã}
+
+  # Teatros, museus e casas de show
+  - {casa: A Autêntica, regiao: centro-sul, bairro: Santa Efigênia}
+  - {casa: ABESC, regiao: leste, bairro: Horto Florestal}
+  - {casa: Academia Mineira de Letras, regiao: hipercentro, bairro: Lourdes}
+  - {casa: Arena MRV, regiao: noroeste, bairro: Califórnia}
+  - {casa: Café com Letras, regiao: centro-sul}
+  - {casa: Casa Sapucaí, regiao: centro-sul, bairro: Floresta}
+  - {casa: Cine Santa Tereza, regiao: leste, bairro: Santa Tereza}
+  - {casa: Clube de Jazz do Café com Letras, regiao: centro-sul}
+  - {casa: Forno da Saudade, regiao: noroeste, bairro: Carlos Prates}
+  - {casa: Mercado da Lagoinha, regiao: noroeste, bairro: Lagoinha}
+  - {casa: Mercado Distrital do Cruzeiro, regiao: centro-sul, bairro: Cruzeiro}
+  - {casa: Mineirão, regiao: pampulha, bairro: São Luíz}
+  - {casa: Mister Rock, regiao: oeste, bairro: Prado}
+  - {casa: Museu da Imagem e do Som, regiao: hipercentro, bairro: Lourdes}
+  - {casa: Museu da Moda, regiao: hipercentro, bairro: Centro}
+  - {casa: Museu Histórico Abílio Barreto, regiao: centro-sul, bairro: Cidade Jardim}
+  - {casa: Palácio das Artes, regiao: centro-sul, bairro: Centro}
+  - {casa: Palácio das Mangabeiras, regiao: centro-sul, bairro: Mangabeiras, procurar: "Palácio das Mangabeiras|Parque do Palácio"}
+  - {casa: Parque Municipal, regiao: centro-sul, bairro: Centro, procurar: "Parque Municipal Américo|Renn[ée] Giannetti|Parque Municipal(?= *(?:,|-|–|$))"}
+  - {casa: Quadra Unidos dos Guaranys, regiao: noroeste, bairro: São Cristóvão}
+  - {casa: Reitoria da UFMG, regiao: pampulha, bairro: Campus UFMG}
+  - {casa: Rodoviária de Belo Horizonte, regiao: hipercentro, bairro: Centro}
+  - {casa: Serraria Souza Pinto, regiao: centro-sul, bairro: Centro}
+  - {casa: Sesc CAT – Mercado das Flores, regiao: centro-sul, bairro: Centro, procurar: "Mercado das Flores"}
+  - {casa: Sesiminas, regiao: centro-sul, bairro: Santa Efigênia}
+  - {casa: Teatro Estação BH, regiao: venda-nova}
+  - {casa: Teatro Feluma, regiao: centro-sul, bairro: Santa Efigênia}
+  - {casa: Teatro Francisco Nunes, regiao: centro-sul, bairro: Centro, procurar: "Francisco Nunes"}
+  - {casa: Teatro Marília, regiao: centro-sul, bairro: Santa Efigênia, procurar: "Teatro Marília|Alfredo Balena, 586"}
+  - {casa: Teatro Nossa Senhora das Dores, regiao: centro-sul, bairro: Floresta}
+
+  # Lugares da rua
+  - {casa: Orla da Lagoa da Pampulha, regiao: pampulha, procurar: "Otac[íi]lio Negrão de Lima|Lagoa da Pampulha|Praça da Pampulha"}
+  - {casa: Viaduto Santa Tereza, regiao: centro-sul, bairro: Centro}
+
+  # Fora de BH
+  - {casa: Jardim Canadá, municipio: Nova Lima, bairro: Jardim Canadá, procurar: "Jardim Canad[áa]"}
+  - {casa: Praça Quatro Elementos, municipio: Nova Lima, bairro: Jardim Canadá}
