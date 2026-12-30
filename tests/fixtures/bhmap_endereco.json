@@ -1,0 +1,35 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     611561.86159691,
+     7796357.73055909
+    ]
+   },
+   "properties": {
+    "ID_EDC": 6249,
+    "ID_LOGRADOURO": 1259,
+    "SIGLA_TIPO_LOGRADOURO": "AVE",
+    "DESC_TIPO_LOGRADOURO": "AVENIDA",
+    "NOME_LOGRADOURO": "AFONSO PENA",
+    "NUMERO_IMOVEL": 1537,
+    "NUM_BAIRRO_POPULAR": 642,
+    "NOME_BAIRRO_POPULAR": "Centro",
+    "NUM_BAIRRO_OFICIAL": 1,
+    "TIPO_BAIRRO_OFICIAL": "Seção Urbana",
+    "NOME_BAIRRO_OFICIAL": "Primeira",
+    "NOME_REGIONAL": "CENTRO-SUL"
+   },
+   "bbox": [
+    611561.86159691,
+    7796357.73055909,
+    611561.86159691,
+    7796357.73055909
+   ]
+  }
+ ]
+}

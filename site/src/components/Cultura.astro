@@ -1,8 +1,8 @@
 ---
 // A faixa de Cultura em gavetas, como a de Política (docs/backlog.md):
 //   Para sair (fechada, com as fotos em faixas; aberta, até cinco programas, os de hoje primeiro)
-//   → a agenda de 3 meses em três gavetas: Quando (meia gaveta: fechada, ainda mostra o calendário
-//   e os filtros, que valem para as três; aberta, as listas), Programas (aberta: cinema e
+//   → a agenda de 3 meses em três gavetas: Quando (meia gaveta, aberta: as listas; fechada,
+//   ainda mostra o calendário e os filtros, que valem para as três), Programas (aberta: cinema e
 //   temporadas, fechados) e Onde (as casas) → Prêmios (no Mundo) → Notícias, abertas, por assunto.
 import Agenda from './Agenda.astro';
 import Gaveta from './Gaveta.astro';
@@ -135,7 +135,7 @@ const [palma] = cannes.premios;
 
   {
     eventos.length > 0 && (
-      <Gaveta id="cultura-agenda" tipo="Agenda" onde="bh" meia>
+      <Gaveta id="cultura-agenda" tipo="Agenda" onde="bh" meia aberta>
         <Fragment slot="titulo">Quando</Fragment>
         <Fragment slot="pista">
           <span class="pista-frase so-fechada">

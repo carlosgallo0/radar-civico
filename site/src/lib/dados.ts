@@ -130,6 +130,13 @@ export const nomeDoGrupo = {
 } as const;
 export type Grupo = keyof typeof nomeDoGrupo;
 
+export interface Regiao {
+  id: string;
+  nome: string;
+  /** Do Censo 2022. */
+  moradores: number;
+}
+
 export interface Evento {
   titulo: string;
   descricao: string | null;
@@ -142,6 +149,8 @@ export interface Evento {
   /** Dias da semana das temporadas, quando a agenda diz; domingo é 0. */
   dias: number[];
   casa: string | null;
+  /** "Rua da Bahia, 1201 - Centro", quando a agenda diz; o mapa usa docs/casas.yaml. */
+  endereco?: string | null;
   grupo: Grupo;
   /** Em que parte da agenda aparece. */
   secao: 'dia' | 'cartaz' | 'cinema' | 'programacao' | 'carnaval';
@@ -152,6 +161,12 @@ export interface Evento {
   /** O nome da miniatura em /fotos/itens; vazio quando não há foto própria. */
   foto: string | null;
   credito: string | null;
+  /** Em que regiões acontece (os ids de `regioes`, ou "entorno"); vazio quando não se sabe. */
+  regioes: string[];
+  /** O bairro, quando o evento fica num lugar só. */
+  bairro: string | null;
+  /** A cidade, quando não é BH. */
+  municipio: string | null;
   /** Do TMDB, nas sessões em que se achou o filme. */
   generos?: string[];
   paises?: string[];
@@ -507,6 +522,8 @@ interface Radar {
   casos?: Caso[];
   leis: Lei[];
   eventos: Evento[];
+  /** As 9 regionais e o Hipercentro, para filtrar e comparar os rolês. */
+  regioes?: Regiao[];
   filmes: Filme[];
   executivo: Anuncio[];
   nobel: Nobel[];

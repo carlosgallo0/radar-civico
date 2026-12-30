@@ -21,13 +21,16 @@ uv run ruff format . && uv run ruff check .
 uv run python -m pipeline.coletar    # grava no banco de verdade
 uv run python -m pipeline.smoke      # só lê as fontes
 uv run python -m pipeline.exportar   # banco → site/src/data/radar.json
-uv run python -m pipeline.cobertura  # quantos itens do radar.json caem em cada épico
+uv run python -m pipeline.cobertura  # quantos itens do radar.json caem em cada épico e quantos rolês em cada região
+uv run python -m pipeline.regioes    # contorno das regionais e bairros de BH → pipeline/regioes.json (à mão)
 uv run python -m pipeline.fotos      # baixa e reduz as fotos citadas no radar.json
 uv run python -m pipeline.bacias     # mapas da água: BHMap + docs/estacoes_agua.yaml → site/src/lib/bacias.json e rios.json (à mão)
 uv run python -m pipeline.territorios  # bebês por território de BH (PBH) → site/src/lib/territorios.json (à mão, uma vez por ano)
 uv run python -m pipeline.calor      # máxima de cada dia, duas estações → site/src/lib/calor.json (à mão; depois a Coleta atualiza)
 uv run python -m pipeline.eleitos    # eleitos e suplentes de vereador em BH, 2024 (TSE) → docs/eleitos_cmbh_2024.yaml (à mão)
+uv run python -m pipeline.mapa_votos # mapa de votos de BH, 2024 (TSE + IBGE) → site/public/eleicoes/ (à mão, confere os números de controle)
 uv run python -m pipeline.sinisa     # BH e as capitais no saneamento → site/src/lib/sinisa.json (à mão, uma vez por ano)
+uv run python -m pipeline.mapa_casas # casas da agenda + BHMap → docs/casas.yaml, com endereço e ponto (à mão, casa nova)
 npm --prefix site run dev            # site (precisa do radar.json)
 ```
 

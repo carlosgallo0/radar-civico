@@ -39,6 +39,8 @@ Nenhuma é pequena.
 | 🟡 | **Onde as empresas nascem** | IA e trabalho |
 | 🔴 | **O rio do dinheiro** | Orçamento e gestão |
 
+O levantamento dos dados da Prefeitura, com o passo a passo técnico, está em [dados da Prefeitura](../epicos/dados-da-prefeitura.md).
+
 O **Mapa da cultura** está sendo feito na faixa de Cultura e não entra nesta fila.
 
 ## O que se sabe de cada uma
@@ -67,4 +69,4 @@ O **Mapa da cultura** está sendo feito na faixa de Cultura e não entra nesta f
 
 **Onde as empresas nascem.** BHMap, `ATIVIDADE_ECONOMICA`, 582 mil registros. Traz nome e até CPF de MEI: só somas por área. Pode não incluir as que fecharam.
 
-**O rio do dinheiro.** De onde vem, para que área vai, quem recebe. [Despesas da Prefeitura](https://ckan.pbh.gov.br/dataset/despesas-orcamentarias): 288 mil linhas de 2026, com empresa e valor, atualizadas em 30/12/2026. Pode substituir a fonte `gasto_bh`.
+**O rio do dinheiro.** De onde vem, para que área vai, quem recebe. [Despesas da Prefeitura](https://ckan.pbh.gov.br/dataset/despesas-orcamentarias): 288 mil linhas de 2026, com empresa e valor, atualizadas em 30/12/2026.

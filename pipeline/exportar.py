@@ -33,6 +33,7 @@ from pipeline import (
     etiquetas,
     gasto,
     painel,
+    regioes,
     repetidas,
     rios,
 )
@@ -492,6 +493,7 @@ def montar(
         "partidos": cores,
         "composicao": composicoes,
         "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),
+        "regioes": regioes.catalogo(),
         "previsao": preparar_previsao(previsao, hoje),
         "filmes": cultura.juntar_filmes(
             cultura.preparar_filmes(filmes, hoje),
