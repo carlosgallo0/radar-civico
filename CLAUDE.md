@@ -24,6 +24,8 @@ uv run python -m pipeline.exportar   # banco → site/src/data/radar.json
 uv run python -m pipeline.cobertura  # quantos itens do radar.json caem em cada épico
 uv run python -m pipeline.fotos      # baixa e reduz as fotos citadas no radar.json
 uv run python -m pipeline.bacias     # mapas da água: BHMap + docs/estacoes_agua.yaml → site/src/lib/bacias.json e rios.json (à mão)
+uv run python -m pipeline.territorios  # bebês por território de BH (PBH) → site/src/lib/territorios.json (à mão, uma vez por ano)
+uv run python -m pipeline.calor      # máxima de cada dia, duas estações → site/src/lib/calor.json (à mão; depois a Coleta atualiza)
 uv run python -m pipeline.eleitos    # eleitos e suplentes de vereador em BH, 2024 (TSE) → docs/eleitos_cmbh_2024.yaml (à mão)
 uv run python -m pipeline.sinisa     # BH e as capitais no saneamento → site/src/lib/sinisa.json (à mão, uma vez por ano)
 npm --prefix site run dev            # site (precisa do radar.json)

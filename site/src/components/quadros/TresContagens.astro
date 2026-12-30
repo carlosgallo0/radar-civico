@@ -1,0 +1,143 @@
+---
+// As três contas dos assassinatos de 2024, um ponto por morte. As pilhas têm a mesma largura e
+// crescem de baixo para cima: a altura compara. Não são o mesmo conjunto de mortes (a polícia
+// conta onde aconteceu; a saúde, onde a vítima morava), e por isso cada conta tem a sua pilha.
+import { radar } from '../../lib/dados';
+
+const COLUNAS = 20;
+const PASSO = 10;
+const contas = [
+  {
+    quem: 'Saúde',
+    total: 235,
+    certas: 235,
+    diz: 'Moradores de BH com homicídio na certidão de óbito, incluindo as mortes causadas pela polícia.',
+  },
+  { quem: 'Polícia', total: 342, certas: 342, diz: 'Vítimas de crimes que aconteceram em BH, morassem aqui ou não.' },
+  {
+    quem: 'Atlas da Violência',
+    total: 676,
+    certas: 235,
+    diz: 'As 235 da saúde e mais 441 mortes sem causa definida que, pela estatística, parecem homicídio.',
+  },
+];
+const maior = Math.ceil(Math.max(...contas.map((c) => c.total)) / COLUNAS) * PASSO;
+/** Um traço de tamanho zero por ponto: 676 círculos num elemento só. */
+const pontos = (de: number, ate: number) =>
+  Array.from({ length: ate - de }, (_, k) => {
+    const i = de + k;
+    return `M${(i % COLUNAS) * PASSO + 5} ${maior - Math.floor(i / COLUNAS) * PASSO - 5}h0`;
+  }).join('');
+const roubos = radar.painel?.roubos;
+const queda = roubos ? Math.round(100 - (100 * roubos.total) / roubos.pico.total) : null;
+---
+
+<div class="contagens">
+  {
+    contas.map((c) => (
+      <div>
+        <svg viewBox={`0 0 ${COLUNAS * PASSO} ${maior}`} role="img" aria-label={`${c.quem}: ${c.total} mortes`}>
+          <path d={pontos(0, c.certas)} class="certa" />
+          {c.total > c.certas && <path d={pontos(c.certas, c.total)} class="oculta" />}
+        </svg>
+        <p class="contagens-numero">
+          <b>{c.total}</b> {c.quem}
+        </p>
+        <p>{c.diz}</p>
+      </div>
+    ))
+  }
+</div>
+<p class="contagens-legenda" aria-hidden="true">
+  <span><i class="certa"></i> registrada como homicídio</span>
+  <span><i class="oculta"></i> causa indefinida, parece homicídio</span>
+</p>
+<p class="contagens-medo">
+  <b>E o medo?</b> Em 2024, quem mora em BH deu nota 7,62, de 0 a 10, para a própria insegurança, e 92% disseram ter mudado
+  hábitos por medo.
+  {
+    queda !== null && (
+      <>
+        {' '}
+        Os roubos registrados, enquanto isso, caíram {queda}% entre {roubos!.pico.ano} e {roubos!.ano}.
+      </>
+    )
+  }
+</p>
+
+<style>
+  .contagens {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 18px;
+  }
+  .contagens > div {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    gap: 6px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 210px;
+  }
+  path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 7.4px;
+  }
+  path.certa {
+    stroke: var(--cor);
+  }
+  path.oculta {
+    stroke: color-mix(in oklab, var(--cor) 42%, var(--papel));
+  }
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .contagens-numero {
+    font-weight: 600;
+  }
+  .contagens-numero b {
+    display: block;
+    font: 600 32px/1 var(--titulos);
+    font-variant-numeric: tabular-nums;
+  }
+  .contagens-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 14px 0;
+    color: var(--fraca);
+  }
+  .contagens-legenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .contagens-legenda i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--cor);
+  }
+  .contagens-legenda i.oculta {
+    background: color-mix(in oklab, var(--cor) 42%, var(--papel));
+  }
+  .contagens-medo {
+    padding-left: 12px;
+    border-left: 3px solid var(--cor);
+    font-size: 15px;
+  }
+  @media (max-width: 560px) {
+    .contagens {
+      gap: 8px 12px;
+    }
+    .contagens p {
+      font-size: 13px;
+    }
+  }
+</style>

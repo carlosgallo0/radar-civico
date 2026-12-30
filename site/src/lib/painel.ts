@@ -314,19 +314,21 @@ function divida(): Indicador | null {
   if (!d) return null;
   const moradores = d.bruta / d.por_habitante;
   const liquida = d.liquida / moradores;
+  const mg = (radar.contas?.mg as typeof contasBH)?.divida;
+  const deMinas = mg ? mg.por_habitante : 9734;
   return {
     id: 'divida',
     nome: 'Dívida por morador',
     valor: reais(d.por_habitante),
     diz: `é o que BH deve por morador. Descontado o dinheiro em caixa, ${reais(liquida)}`,
-    compara: 'Minas deve R$ 9.734 por mineiro (outubro de 2026). Dívida baixa não quer dizer cidade saudável: veja os sinais ao lado.',
+    compara: `Minas deve ${reais(deMinas)} por mineiro. Dívida baixa não quer dizer cidade saudável: veja os sinais ao lado.`,
     quando: `${d.mes} de ${d.ano}`,
     fonte: 'Siconfi',
     url: SICONFI,
     barras: [
       { rotulo: 'BH, bruta', valor: d.por_habitante, bh: true },
       { rotulo: 'BH, líquida', valor: liquida, bh: true },
-      { rotulo: 'Minas, bruta', valor: 9734 },
+      { rotulo: 'Minas, bruta', valor: deMinas },
     ],
     unidade: 'R$',
     vivo: true,
@@ -916,7 +918,7 @@ const fixos: Record<string, Indicador> = {
     nome: 'Mortes de bebês',
     valor: '10,7',
     diz: 'bebês morrem antes de 1 ano a cada mil que nascem em BH',
-    compara: 'Dentro de BH, vai de 2,0 a 20,6, conforme o território.',
+    compara: 'Dentro da cidade, a diferença entre os territórios é enorme: veja o mapa em "Para ver melhor".',
     quando: '2024',
     fonte: 'Saúde de BH',
     url: SAUDE_BH,
@@ -1047,6 +1049,7 @@ type Peca = string | (() => Indicador | null);
 const montar = (pecas: Peca[]) =>
   pecas.map((p) => (typeof p === 'string' ? fixos[p] : p())).filter((i): i is Indicador => !!i);
 
+// Os subtemas são os de docs/taxonomia.yaml; tests/test_painel_do_site.py acusa nome que sobrou.
 const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]> }> = {
   direito_a_cidade: {
     principal: 'uma-hora',
@@ -1077,7 +1080,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
       financas_publicas: ['resultado', folha, dividaNaReceita, 'capag'],
       financas_privadas: [inflacao, 'cesta', 'atraso'],
       maquina_publica: [obra, 'ranking'],
-      conjuntura: [juros, dolar],
+      macroeconomia: [juros, dolar],
     },
   },
   redes_humanas: {
@@ -1085,8 +1088,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     subtemas: {
       aprendizado_atencao: ['leitura', 'ideb'],
       vida_longa: ['bebes', 'cedo', 'espera', 'idosos'],
-      convivencia: ['abstencao', 'sozinho', 'solidao'],
-      ocupar_cidade: ['cultura'],
+      conviver_cidade: ['cultura', 'sozinho', 'solidao', 'abstencao'],
     },
   },
 };

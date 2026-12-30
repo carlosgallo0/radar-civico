@@ -10,6 +10,28 @@ A edição semanal **não** é prioridade. O que importa é a ferramenta trazer 
 
 ## Próximos passos
 
+### Visualizações adicionais dos épicos (30/12/2026)
+
+Fila decidida pelo dono. O detalhe, as fontes e os cuidados estão em [visualizações adicionais](ideias/visualizacoes-adicionais.md).
+
+- **Início da fila**
+  - [x] 🟢 Três contagens da violência, Calendário do calor, Sua parte da dívida, Relógio da cesta básica e Nascer em BH (30/12/2026), em "Para ver melhor", no painel e nas fichas
+  - [ ] 🟡 **Meu território**: um clique filtra todos os épicos pelos 40 territórios
+  - [ ] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular
+  - [ ] 🟡 **Um dia de BH, de ônibus**
+  - [ ] 🟡 **Quantos empregos cabem em uma hora**
+  - [ ] 🟡 **Prometido × entregue**: as metas e as obras da Prefeitura
+  - [ ] 🟢 **Porta giratória do emprego**: espera o arquivo do Caged, pela issue do mês
+- **Meio da fila**
+  - [ ] 🟡 **Onde a sua renda compra**
+  - [ ] 🟡 **A cidade que envelhece**
+  - [ ] 🟡 **Calor × árvore × renda**
+- **Final da fila**
+  - [ ] 🔴 **Mapa das profissões** (a primeira deste grupo)
+  - [ ] 🟢 **A cidade que muda de lugar**
+  - [ ] 🟡 **Onde as empresas nascem**
+  - [ ] 🔴 **O rio do dinheiro**
+
 ### Top 4 para escolher (26/12/2026)
 
 Quatro itens que podem começar já: nenhum espera chave, conta nova nem decisão do dono. O dono escolhe quais entram agora.
@@ -78,7 +100,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 - [ ] 🔴 **Desenho novo**: o mesmo das faixas dos eixos, só que deitado. Duas partes:
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
-- [ ] 🔴 **Infográficos por épico**:
+- [ ] 🔴 **Infográficos por épico** (a fila nova está em [Próximos passos](#visualizações-adicionais-dos-épicos-30122026)):
   - Saneamento e clima: as [ideias da água](ideias/hidrografia.md), sobre o [mapa de BH](#3-mapa-de-bh)
   - Direito à cidade: regiões mais e menos afetadas pelo transporte; tempo médio de deslocamento por região de moradia; distância de casa ao trabalho, com mapa de calor de onde se mora e onde se trabalha. A Pesquisa Origem e Destino da RMBH é a candidata a fonte
   - Conviver na cidade: as [ideias dos edifícios](ideias/edificios.md), sobre o mapa de BH
@@ -130,7 +152,7 @@ Três pedidos separados precisam da mesma base: o contorno de BH, leve e com a c
 - [ ] 🟢 Incluir o Executivo na busca
 - [ ] **Projetos da Câmara de BH** que ainda não chegaram ao plenário (a busca recusa robôs) e o voto de cada vereador, que o resultado não traz
 - [ ] **Situação dos projetos na Câmara dos Deputados** (o Senado já informa)
-- [ ] 🟢 Dados abertos da Prefeitura (`ckan.pbh.gov.br`): estavam fora do ar em 14/12; testar de novo, porque podem ter alvarás
+- [ ] 🟢 Dados abertos da Prefeitura (`ckan.pbh.gov.br`): voltaram ao ar, com 614 conjuntos (30/12/2026). Têm alvarás, eventos autorizados e a despesa por empresa, que pode substituir a `gasto_bh`
 - [ ] Mudanças de 2027: nova Mesa Diretora e suplentes que assumem
 
 ## 5. Contas públicas
@@ -140,7 +162,7 @@ Quanto cada governo arrecada, gasta e deve, em BH, em Minas e no Brasil. Fonte: 
 - [ ] 🟡 **A cidade está saudável?** Arrecadação contra dívida e folha num só quadro, com semáforo pelos limites da Lei de Responsabilidade Fiscal
 - [ ] 🟡 Juntar os gráficos atuais em torno de três perguntas: está saudável, de onde vem e para onde vai, quem recebe
 - [ ] 🔴 **Quem recebe**: o gasto diário por empresa abre a ficha da empresa (CNPJ, atividade, desde quando existe, quanto recebeu no ano), com gráficos que abrem gráficos. Nunca chamar nada de "suspeito": mostrar os fatos. MEI pode expor uma pessoa (princípio 7): fica de fora ou sem o nome
-- [ ] **E19.** "Sua parte da dívida": por esfera e consolidado, bruta e líquida lado a lado, sem dupla contagem ([ADR 0013](decisoes/0013-pontas-dos-epicos.md)), com série histórica e juros por habitante
+- [ ] **E19.** "Sua parte da dívida": ~~por esfera e consolidado, bruta e líquida, sem dupla contagem~~ (30/12/2026, [ADR 0013](decisoes/0013-pontas-dos-epicos.md)). Falta a série histórica e os juros por habitante
 - [ ] **E20.** Painel de finanças das famílias: endividamento e custo de vida
 - [ ] **No tempo**: rombo da previdência; "de cada R$ 100"; histórico corrigido pela inflação; dívida do Brasil em % do PIB (Banco Central)
 - [ ] **Seguir o dinheiro**: repasses da União para Minas e BH; BH contra outras capitais

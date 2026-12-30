@@ -1,0 +1,173 @@
+---
+// "Sua parte da dívida" (E19, ADR 0013): bruta e líquida, por governo e somadas sem contar duas
+// vezes o que Minas deve à União. Cada quadradinho vale R$ 1.000 por morador; o último de cada
+// governo vem cheio só até onde a conta chega.
+import { divida, dividaTotal } from '../../lib/quadros';
+
+const VALE = 1000;
+const COLUNAS = 20;
+const PASSO = 12;
+const LADO = 10;
+const br = (v: number) => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
+const quadrinhos = (valor: number, repetida = 0) => {
+  const n = Math.ceil(valor / VALE);
+  return Array.from({ length: n }, (_, i) => ({
+    x: (i % COLUNAS) * PASSO,
+    y: Math.floor(i / COLUNAS) * PASSO,
+    cheio: Math.min(1, valor / VALE - i),
+    repete: (i + 0.5) * VALE < repetida,
+  }));
+};
+const linhas = Math.ceil(Math.max(...divida.map((d) => d.bruta)) / VALE / COLUNAS);
+const altura = (n: number) => Math.ceil(n / VALE / COLUNAS) * PASSO;
+const tipos = ['bruta', 'liquida'] as const;
+---
+
+<div class="parte-divida" data-parte data-tipo="bruta" data-bruta={dividaTotal.bruta} data-liquida={dividaTotal.liquida}>
+  <div class="quadro-controle">
+    <span class="quadro-opcoes" role="group" aria-label="Que dívida mostrar">
+      <button type="button" aria-pressed="true" data-parte-tipo="bruta">Tudo o que se deve</button>
+      <button type="button" aria-pressed="false" data-parte-tipo="liquida">Descontado o que há em caixa</button>
+    </span>
+    <span class="divida-gente">
+      <button type="button" data-parte-gente="-1" aria-label="Uma pessoa a menos">−</button>
+      <output data-parte-pessoas>1 pessoa em casa</output>
+      <button type="button" data-parte-gente="1" aria-label="Uma pessoa a mais">+</button>
+    </span>
+  </div>
+  <p class="quadro-resposta" aria-live="polite">
+    <b data-parte-total>{br(dividaTotal.bruta)}</b> <span data-parte-frase>é a sua parte, somando os três governos.</span>
+  </p>
+  <div class="divida-governos">
+    {
+      divida.map((d) => (
+        <div>
+          {tipos.map((t) => (
+            <p data-de={t}>
+              <b>{br(d[t])}</b> {d.quem}
+            </p>
+          ))}
+          {tipos.map((t) => (
+            <svg
+              data-de={t}
+              viewBox={`0 0 ${COLUNAS * PASSO} ${Math.max(PASSO, altura(d[t]))}`}
+              style={`--linhas:${linhas}`}
+              aria-hidden="true"
+            >
+              {quadrinhos(d[t], t === 'bruta' ? d.repetida : 0).map((q) => (
+                <>
+                  <rect class="fundo" x={q.x} y={q.y} width={LADO} height={LADO} rx="1.5" />
+                  <rect
+                    class:list={['cheio', { repete: q.repete }]}
+                    x={q.x}
+                    y={q.y}
+                    width={Number((LADO * q.cheio).toFixed(1))}
+                    height={LADO}
+                    rx="1.5"
+                  />
+                </>
+              ))}
+            </svg>
+          ))}
+          {d.repetida > 0 && (
+            <small data-de="bruta">
+              <i aria-hidden="true" /> {br(d.repetida)} são dívida com a União, que já está na conta dela. Na soma, entram
+              uma vez só.
+            </small>
+          )}
+        </div>
+      ))
+    }
+  </div>
+  <p class="divida-nota">
+    Não é boleto: ninguém vai cobrar isso de você. Os governos pagam aos poucos, com impostos, e parte da dívida virou obra e
+    serviço. A prefeitura quase não deve; o peso está no estado e na União.
+  </p>
+</div>
+
+<script src="../../scripts/quadros/divida.ts"></script>
+
+<style>
+  .parte-divida[data-tipo='bruta'] [data-de='liquida'],
+  .parte-divida[data-tipo='liquida'] [data-de='bruta'] {
+    display: none;
+  }
+  .divida-gente {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .divida-gente button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--linha);
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font: 600 18px/1 var(--titulos);
+    cursor: pointer;
+  }
+  .divida-gente button:hover:not(:disabled) {
+    border-color: var(--cor);
+  }
+  .divida-gente button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .divida-gente output {
+    min-width: 9.5em;
+    text-align: center;
+  }
+  .divida-governos {
+    display: grid;
+    gap: 14px;
+  }
+  .divida-governos p {
+    margin: 0 0 4px;
+    font-size: 15px;
+  }
+  .divida-governos b {
+    display: inline-block;
+    min-width: 6em;
+    font-variant-numeric: tabular-nums;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+  }
+  .fundo {
+    fill: color-mix(in oklab, var(--cor) 14%, var(--papel));
+  }
+  .cheio {
+    fill: var(--cor);
+  }
+  .cheio.repete {
+    fill: color-mix(in oklab, var(--cor) 38%, var(--papel));
+  }
+  small {
+    display: block;
+    margin-top: 4px;
+    max-width: 60ch;
+    color: var(--fraca);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  small i {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 2px;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--cor) 38%, var(--papel));
+  }
+  .divida-nota {
+    margin: 16px 0 0;
+    max-width: 68ch;
+    padding-left: 12px;
+    border-left: 3px solid var(--cor);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+</style>
