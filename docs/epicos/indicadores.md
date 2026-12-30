@@ -2,7 +2,7 @@
 
 Quais números o Radar Cívico deve acompanhar em cada épico e subtema. A primeira onda já está no site, na gaveta Números da faixa de Economia, montada em `site/src/lib/painel.ts`.
 
-**Situação em 20/12/2026:** pesquisa avaliada pelo dono. Primeira onda no ar. As decisões dele estão na seção 9.
+**Situação em 20/12/2026:** pesquisa avaliada pelo dono. Primeira onda no ar. As decisões dele estão na seção 9. Em 30/12/2026, os dados abertos da Prefeitura abriram caminhos novos: ver [dados da Prefeitura](dados-da-prefeitura.md).
 
 **Como ler**
 
@@ -93,7 +93,7 @@ Se for trocar, minha escolha seria **quem mora de aluguel**, com o preço do alu
 | --- | --- | --- | --- |
 | **1. Famílias pobres sem moradia adequada.** Quantas famílias precisam de outra casa ou não dão conta do aluguel? | BH: **35.862 famílias**, 19,4% das inscritas no CadÚnico; em 33.456 delas o problema é o peso do aluguel ([FJP e Urbel, dados de 2021](https://plhisbelohorizonte.com.br/wp-content/uploads/2026/04/Oficina-2-Resultados-Preliminares.pdf), preliminar) | Entre regionais: Barreiro 5.073, Venda Nova 4.757, Norte 4.375, Centro-Sul 2.970. Referência: déficit de 7,4% dos domicílios no Brasil e 506.419 moradias em Minas ([FJP, 2024](https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/)) | Cobra o plano municipal de habitação. Mostra que construir casa não basta: o maior problema é pagar aluguel |
 | **2. Quanto o aluguel subiu em 12 meses.** Morar está ficando mais caro que o resto? | Grande BH: **6,06%** até novembro de 2026 ([IBGE, IPCA, tabela 7060](https://sidra.ibge.gov.br/tabela/7060)) | Inflação geral da Grande BH: 5,22%. Aluguel no Brasil: 3,98% | Cobra locação social, bolsa moradia e uso de imóveis vazios |
-| **3. Pessoas em situação de rua.** Quantas pessoas não têm casa nenhuma? | BH: **16.115** inscritas no CadÚnico em maio de 2026 ([Hoje em Dia, citando a UFMG](https://www.hojeemdia.com.br/minas/minas-cola-no-rio-de-janeiro-em-numero-de-pessoas-vivendo-nas-ruas-mostra-pesquisa-da-ufmg-1.1119218); não confirmado na fonte original) | BH em 2021: 9.157. O censo da prefeitura e da UFMG contou 5.344 ([Diário do Comércio, 19/6/2024](https://diariodocomercio.com.br/mm2032/censo-populacao-rua-bh-pessoas-situacao/)) | Cobra vagas de acolhimento e moradia |
+| **3. Pessoas em situação de rua.** Quantas pessoas não têm casa nenhuma? | BH: **16.115** inscritas no CadÚnico em maio de 2026 ([Hoje em Dia, citando a UFMG](https://www.hojeemdia.com.br/minas/minas-cola-no-rio-de-janeiro-em-numero-de-pessoas-vivendo-nas-ruas-mostra-pesquisa-da-ufmg-1.1119218); confirmado em 30/12/2026 no [arquivo da PBH](https://dados.pbh.gov.br/dataset/populacao-de-rua), que já traz 16.639 em agosto) | BH em 2021: 9.157. O censo da prefeitura e da UFMG contou 5.344 ([Diário do Comércio, 19/6/2024](https://diariodocomercio.com.br/mm2032/censo-populacao-rua-bh-pessoas-situacao/)) | Cobra vagas de acolhimento e moradia |
 | **4. Moradores de favelas.** Quanta gente vive onde a cidade chegou pela metade? | BH: **307.729 pessoas, 13,3%** ([Censo 2022, IBGE, tabela 9888](https://sidra.ibge.gov.br/tabela/9888), percentual meu) | Brasil: 8,1%. Rio: 21,7%. São Paulo: 15,1%. Porto Alegre: 13,2%. Curitiba: 6,9% | Cobra urbanização e regularização |
 
 | Indicador | Fonte, menor recorte e frequência | Como coletar | Cuidados | Visual |
