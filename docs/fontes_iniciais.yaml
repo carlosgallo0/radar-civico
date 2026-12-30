@@ -185,7 +185,7 @@ fontes:
     tipo: dataset
     pilares: [politica]
     instancia: [bh, mg, br]
-    coleta: "CSV por eleição: candidatos, votos por zona/seção, prestação de contas. Carga pontual. Desde 30/12/2026, os eleitos e os primeiros suplentes de vereador em BH (consulta_cand e votacao_candidato_munzona de 2024), por `python -m pipeline.eleitos`, que grava docs/eleitos_cmbh_2024.yaml (ADR 0020)."
+    coleta: "CSV por eleição: candidatos, votos por zona/seção, prestação de contas. Carga pontual. Desde 30/12/2026, os eleitos e os primeiros suplentes de vereador em BH (consulta_cand e votacao_candidato_munzona de 2024), por `python -m pipeline.eleitos`, que grava docs/eleitos_cmbh_2024.yaml (ADR 0020). Também o mapa de votos de BH (votacao_secao e eleitorado_local_votacao de 2024 e 2026, com o limite do município pela API de malhas do IBGE), por `python -m pipeline.mapa_votos`, que grava site/public/eleicoes/bh-2024-vereador/ e só grava se os números de controle do dossiê baterem."
     onda: V2
 
   - id: querido_diario
