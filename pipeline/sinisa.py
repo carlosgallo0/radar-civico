@@ -44,6 +44,7 @@ INDICADORES = {
     "perdas": ("IAG2013", ()),
 }
 VOLUMES = ("GTA1001", "GTA1009", "GTA1203", "GTA1207", "GTA1211")
+LITROS_POR_SEGUNDO = 1e6 / (365 * 24 * 3600)  # as planilhas vêm em mil m³ por ano
 Tabela = dict[int, dict[str, Any]]
 
 
@@ -103,6 +104,24 @@ def perda_sem_importada(linha: dict[str, Any]) -> float:
     return round(100 * (produzida - exportada - autorizada - consumida) / produzida, 2)
 
 
+def caminho(linha: dict[str, Any]) -> dict[str, int]:
+    """A água de BH em litros por segundo, da saída da estação até o esgoto tratado.
+
+    `entra` = `perdida` + `outros` + `usada`. Sem a "água importada" (ver `perda_sem_importada`).
+    `outros` soma o que vai para cidades vizinhas e o uso operacional, de emergência e social.
+    """
+    produzida, _, exportada, autorizada, consumida = (float(linha[c]) for c in VOLUMES)
+    volumes = {
+        "entra": produzida,
+        "perdida": produzida - exportada - autorizada - consumida,
+        "outros": exportada + autorizada,
+        "usada": consumida,
+        "coletado": float(linha["GTE1002"]),
+        "tratado": float(linha["GTE1014"]),
+    }
+    return {nome: round(v * LITROS_POR_SEGUNDO) for nome, v in volumes.items()}
+
+
 def juntar(agua: bytes, esgoto: bytes) -> Tabela:
     """As quatro planilhas de um ano, numa tabela só."""
     partes = [
@@ -136,11 +155,13 @@ def montar(anos: dict[int, Tabela], quando: str) -> dict[str, Any]:
                 "perdas_sem_importada": perda_sem_importada(tabela[BH]),
                 # Produzida e importada, em litros por segundo.
                 "agua_ls": round(
-                    (float(tabela[BH]["GTA1001"]) + float(tabela[BH]["GTA1009"])) * 1e6 / 31_536_000
+                    (float(tabela[BH]["GTA1001"]) + float(tabela[BH]["GTA1009"]))
+                    * LITROS_POR_SEGUNDO
                 ),
             }
             for ano, tabela in sorted(anos.items())
         ],
+        "caminho": caminho(anos[ultimo][BH]),
     }
 
 

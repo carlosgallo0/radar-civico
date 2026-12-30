@@ -68,7 +68,9 @@ A mesma base de bacias, com camadas que se ligam e desligam:
 
 ### 3. O caminho da água
 
-Um diagrama, não um mapa: a água sai do Rio das Velhas e do Paraopeba, passa pelas ETAs, chega às casas (e se perde no caminho), vira esgoto, vai ou não para a ETE e volta ao Rio das Velhas. Cada seta leva o número do ano e a fonte: atendimento de água, perdas, esgoto coletado e esgoto tratado, do SINISA. É o "rio dos três fluxos" do épico, desenhado de verdade com água.
+**No ar desde 30/12/2026** (`CaminhoDaAgua.astro`), com os volumes de BH no Sinisa 2025, em litros por segundo: 8.509 saem das estações, 3.164 se perdem, 473 têm outros usos, 4.872 são consumidos, 3.966 viram esgoto coletado e 3.741 são tratados. Três cuidados: a "água importada" fica de fora (a Copasa diz ter errado o campo); o volume de esgoto pode ser estimado em 80% do consumo, como o glossário permite; e a divisão de 70% e 30% entre os rios é de 2022.
+
+A ideia original: um diagrama, não um mapa: a água sai do Rio das Velhas e do Paraopeba, passa pelas ETAs, chega às casas (e se perde no caminho), vira esgoto, vai ou não para a ETE e volta ao Rio das Velhas. Cada seta leva o número do ano e a fonte: atendimento de água, perdas, esgoto coletado e esgoto tratado, do SINISA. É o "rio dos três fluxos" do épico, desenhado de verdade com água.
 
 ### 4. Monitor de índices
 
@@ -100,7 +102,7 @@ As reuniões do COMUSA e as plenárias do CBH Rio das Velhas (já ligado) entram
 
 1. **Placar das bacias e rios escondidos**, num PR só: um conector de WFS, dois GeoJSON e um mapa SVG. Uma base, uma fonte, nenhum cadastro.
 2. ~~**Monitor do SINISA**~~ com as metas de 2033 e a comparação entre capitais: no painel desde 30/12/2026.
-3. **O diagrama do caminho da água.** O `estacoes_agua.yaml` já existe; as ETAs entram nele só como texto, porque ficam fora de BH.
+3. ~~**O diagrama do caminho da água**~~: no painel desde 30/12/2026.
 4. **Igam e ANA SAR**, depois de achar o endereço estável dos dados.
 
 ## Cuidados

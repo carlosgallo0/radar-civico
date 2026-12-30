@@ -43,8 +43,8 @@ export interface Indicador {
   cuidado?: string;
   /** Um dos mapas da água (MapaBacias.astro). */
   mapa?: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes';
-  /** O quadro das capitais no Sinisa (Capitais.astro). */
-  quadro?: 'capitais';
+  /** Os quadros do Sinisa: as capitais (Capitais.astro) e o caminho da água (CaminhoDaAgua.astro). */
+  quadro?: 'capitais' | 'caminho';
 }
 export interface PainelDoEpico {
   epico: string;
@@ -565,6 +565,19 @@ const fixos: Record<string, Indicador> = {
     url: sinisa.url,
     quadro: 'capitais',
   },
+  'caminho-da-agua': {
+    id: 'caminho-da-agua',
+    nome: 'O caminho da água',
+    valor: `${agua.mil(sinisa.caminho.entra)} litros`,
+    diz: 'de água tratada por segundo saem das estações para BH. A largura de cada faixa mostra o quanto segue adiante',
+    compara: `De cada 100 litros, ${br((100 * sinisa.caminho.usada) / sinisa.caminho.entra)} são usados e ${br((100 * sinisa.caminho.perdida) / sinisa.caminho.entra)} se perdem antes.`,
+    cuidado:
+      'É uma aproximação: o Sinisa aceita volume de esgoto estimado, e a conta deixa de fora a "água importada", que a Copasa diz ter preenchido errado. A divisão entre os rios é de 2022.',
+    quando: `dados de ${sinisa.ano}, em conta do Democa`,
+    fonte: 'Sinisa, Ministério das Cidades',
+    url: sinisa.url,
+    quadro: 'caminho',
+  },
   'agua-perdida': {
     id: 'agua-perdida',
     nome: 'Água perdida no caminho',
@@ -1027,7 +1040,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
   saneamento_clima: {
     principal: 'esgoto',
     subtemas: {
-      saneamento: ['capitais', 'esgoto-bacia', 'estacoes', 'agua-perdida', 'reciclagem'],
+      saneamento: ['capitais', 'caminho-da-agua', 'agua-perdida', 'esgoto-bacia', 'estacoes', 'reciclagem'],
       clima: [aguaGuardada, 'inundacao', 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
     },
   },

@@ -8,7 +8,8 @@ type Indicador = 'agua' | 'esgoto' | 'perdas';
 export type Capital = { nome: string; uf: string } & Record<Indicador, Valor>;
 
 export const capitais = dados.capitais as Capital[];
-export const { ano, url } = dados;
+/** A água de BH em cada etapa, em litros por segundo. */
+export const { ano, url, caminho } = dados;
 export const bh = dados.bh[dados.bh.length - 1];
 export const bhAntes = dados.bh[dados.bh.length - 2];
 export const publicado = new Date(`${dados.publicado}T12:00`).toLocaleDateString('pt-BR', {

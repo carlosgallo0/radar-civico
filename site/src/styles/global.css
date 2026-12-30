@@ -2627,6 +2627,39 @@ i.rotina {
   font-weight: 600;
 }
 
+/* O caminho da água: faixas com a largura do volume, do rio à torneira e de volta ao rio. */
+.caminho {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  margin: 4px auto;
+}
+.caminho .agua {
+  fill: var(--cor);
+}
+.caminho .agua.clara {
+  fill: color-mix(in oklab, var(--cor) 65%, var(--papel));
+}
+.caminho .esgoto {
+  fill: color-mix(in oklab, var(--cor) 45%, var(--tinta));
+}
+.caminho .perda {
+  fill: var(--epico-redes_humanas);
+}
+.caminho .resto {
+  fill: color-mix(in oklab, var(--tinta) 28%, var(--papel));
+}
+.caminho text {
+  fill: var(--fraca);
+  font-size: 12.5px;
+}
+.caminho text.forte {
+  fill: var(--tinta);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
 /* Contas públicas ------------------------------------------------------- */
 .contas > .ano + .duas,
 .contas > .duas + .duas {

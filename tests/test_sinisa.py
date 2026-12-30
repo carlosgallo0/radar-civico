@@ -63,6 +63,15 @@ def test_perda_sem_a_agua_importada_e_a_conta_da_copasa():
     assert sinisa.perda_sem_importada(bh) == 38.04
 
 
+def test_o_caminho_da_agua_fecha_a_conta():
+    # BH em 2025, da planilha oficial.
+    agua = zip(sinisa.VOLUMES, (268340.72, 503808.47, 2125.18, 12804.24, 153629.13), strict=True)
+    c = sinisa.caminho({**dict(agua), "GTE1002": 125074.24, "GTE1014": 117970.03})
+    assert c["entra"] == 8509 and c["perdida"] == 3164
+    assert abs(c["entra"] - c["perdida"] - c["outros"] - c["usada"]) <= 2  # arredondamento
+    assert c["usada"] > c["coletado"] > c["tratado"]
+
+
 def test_o_json_do_site_esta_inteiro():
     dados = json.loads(sinisa.SAIDA.read_text("utf-8"))
     assert dados["ano"] == max(sinisa.PLANILHAS) and len(dados["capitais"]) == 27
@@ -70,6 +79,7 @@ def test_o_json_do_site_esta_inteiro():
     assert {i: bh[i] for i in sinisa.INDICADORES} == {
         i: dados["bh"][-1][i] for i in sinisa.INDICADORES
     }
+    assert dados["caminho"]["entra"] > dados["caminho"]["usada"] > dados["caminho"]["tratado"]
     for c in dados["capitais"]:
         for i in sinisa.INDICADORES:
             assert c[i] in (None, "acima") or 0 <= c[i] <= 100
