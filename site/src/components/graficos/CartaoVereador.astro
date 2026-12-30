@@ -18,6 +18,7 @@ const { cor, cor_texto } = corDe(v.partido);
 const linhas: LinhaDoCartao[] = [
   ...v.liderancas.map((l) => ({ nome: l })),
   ...(v.votos_2024 !== null ? [{ nome: 'Votos em 2024', valor: v.votos_2024.toLocaleString('pt-BR') }] : []),
+  { nome: 'Projetos assinados', valor: v.conta.projetos.toLocaleString('pt-BR') },
   ...(v.mudou_de_partido && v.partido_eleicao
     ? [{ cor: corDe(v.partido_eleicao).cor, nome: 'Partido na eleição de 2024', detalhe: v.partido_eleicao }]
     : []),
