@@ -20,8 +20,10 @@ interface Props {
   chave?: string;
   /** A frase que resume o placar, para leitor de tela. */
   resumo: string;
+  /** Escrever o total de cada ponta acima da barra (padrão: sim). */
+  pontas?: boolean;
 }
-const { partes, total, marcas = [], chave, resumo } = Astro.props;
+const { partes, total, marcas = [], chave, resumo, pontas = true } = Astro.props;
 const primeira = partes[0];
 const ultima = partes.length > 1 ? partes[partes.length - 1] : undefined;
 const pct = (n: number) => `${((n / total) * 100).toFixed(3)}%`;
@@ -29,8 +31,8 @@ const pct = (n: number) => `${((n / total) * 100).toFixed(3)}%`;
 const naCadeira = (n: number) => pct(n - 0.5);
 ---
 
-<figure class="placar" aria-label={resumo}>
-  <div class="placar-pontas" aria-hidden="true">
+<figure class:list={['placar', { 'sem-pontas': !pontas }]} aria-label={resumo}>
+  {pontas && <div class="placar-pontas" aria-hidden="true">
     {
       primeira && (
         <span class="placar-ponta">
@@ -45,7 +47,7 @@ const naCadeira = (n: number) => pct(n - 0.5);
         </span>
       )
     }
-  </div>
+  </div>}
   <div class="placar-trilho" aria-hidden="true">
     <div class="placar-barra">
       {
@@ -75,6 +77,9 @@ const naCadeira = (n: number) => pct(n - 0.5);
 <style is:global>
   .placar {
     margin: 16px 0 8px;
+  }
+  .placar.sem-pontas {
+    padding-top: 18px;
   }
   .placar-pontas {
     display: flex;

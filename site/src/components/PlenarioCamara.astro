@@ -2,9 +2,10 @@
 // O plenário da Câmara de BH (docs/modulo_camara_votos.md, F1): as 41 cadeiras na cor do partido,
 // da esquerda para a direita pela nota de cada partido (ADR 0021), com as mulheres primeiro em
 // cada partido. Arcos por fora marcam onde acabam a esquerda, o centro e a direita.
-// Também agrupa por bloco oficial e empilha por gênero; o tamanho da bolinha pode seguir os
-// votos de 2024 ou os projetos assinados. Esquerda e direita não são juízo do Radar: vêm da média
-// de cientistas políticos. Passar o mouse mostra quem é; clicar fixa e leva à ficha.
+// Também empilha por gênero e agrupa por bloco oficial, com os nomes dos blocos por fora; o
+// tamanho da bolinha segue os projetos assinados (ou os votos de 2024, ou nada). Esquerda e
+// direita não são juízo do Radar: vêm da média de cientistas políticos. Passar o mouse mostra
+// quem é; clicar fixa o cartão e filtra as fichas e a tabela até ele.
 import CartaoVereador from './graficos/CartaoVereador.astro';
 import Fonte from './graficos/Fonte.astro';
 import Hemiciclo, { type Cadeira, type Faixa } from './graficos/Hemiciclo.astro';
@@ -13,6 +14,7 @@ import Placar from './graficos/Placar.astro';
 import {
   blocoDe,
   blocos,
+  SEM_BLOCO,
   CADEIRAS,
   composicao,
   DOIS_TERCOS,
@@ -62,6 +64,14 @@ const faixa = (c: Campo | typeof SEM, n: number): Faixa => ({
 const faixasDeCadeiras = camposNaCasa.map((c) => faixa(c, vereadores.filter((v) => campoOuSem(v.partido) === c).length));
 const faixasDeColunas = camposNaCasa.map((c) => faixa(c, partidos.filter((p) => p.grupo === c).length));
 
+const faixasDeBlocos: Faixa[] = blocos.map((b) => ({
+  rotulo: b.id,
+  n: b.n,
+  cor: b.cor,
+  tinta: b.id === SEM_BLOCO ? 'var(--fraca)' : b.cor,
+}));
+const generoDe = (v: Vereador) => (v.genero === 'feminino' ? 'mulher' : 'homem');
+
 const lugarDoBloco = new Map(blocos.map((b, i) => [b.id, i]));
 const porBloco = (a: Vereador, b: Vereador) => lugarDoBloco.get(blocoDe(a))! - lugarDoBloco.get(blocoDe(b))! || porEspectro(a, b);
 
@@ -75,12 +85,12 @@ const cadeiras: Cadeira[] = vereadores.map((v) => ({
   rotulo: `${v.nome}, ${partidoDe(v)}${v.bloco ? `, bloco ${v.bloco}` : ''}`,
   cor: corDe(v.partido).cor,
   cartao: idDoCartao(v),
-  dados: { partido: partidoDe(v), bloco: blocoDe(v) },
+  dados: { partido: partidoDe(v), bloco: blocoDe(v), genero: generoDe(v) },
   escalas: { votos: escala(v.votos_2024, maxVotos), projetos: escala(v.conta.projetos, maxProjetos) },
 }));
 const agrupamentos = [
   { id: 'partido', rotulo: 'Partido', ordem: ordem.map((v) => v.id), faixas: faixasDeCadeiras },
-  { id: 'bloco', rotulo: 'Bloco', ordem: [...vereadores].sort(porBloco).map((v) => v.id) },
+  { id: 'bloco', rotulo: 'Bloco', ordem: [...vereadores].sort(porBloco).map((v) => v.id), faixas: faixasDeBlocos },
 ];
 const mulher = (v: Vereador) => v.genero === 'feminino';
 const pilhas = {
@@ -93,10 +103,11 @@ const pilhas = {
   acima: ['mulher', 'mulheres'] as [string, string],
   abaixo: ['homem', 'homens'] as [string, string],
   faixas: faixasDeColunas,
+  legenda: { chave: 'genero', acima: 'mulher', abaixo: 'homem' },
 };
 const tamanhos = [
-  { id: 'votos', rotulo: 'Votos em 2024' },
   { id: 'projetos', rotulo: 'Projetos' },
+  { id: 'votos', rotulo: 'Votos em 2024' },
 ];
 
 const marcas = [
@@ -130,19 +141,38 @@ const fontes = [
         agrupamentos={agrupamentos}
         pilhas={pilhas}
         tamanhos={tamanhos}
+        tamanho="projetos"
+        botoes={['partido', 'genero', 'bloco']}
         total={CADEIRAS}
         rotulo={`Plenário da Câmara de BH: ${vereadores.length} vereadores em exercício, da esquerda para a direita`}
-      />
-      <p class="plenario-dica">
-        <span class="com-mouse">Passe o mouse na cadeira para ver quem é; clique para fixar.</span>
-        <span class="com-dedo">Toque na cadeira para ver quem é.</span>
-      </p>
+      >
+        <button
+          slot="controles"
+          type="button"
+          class="plenario-ajuda"
+          aria-expanded="false"
+          aria-controls="plenario-fonte"
+          aria-label="De onde vêm os dados"
+          title="De onde vêm os dados"
+        >
+          ?
+        </button>
+      </Hemiciclo>
+      <div class="plenario-fonte" id="plenario-fonte" hidden>
+        <Fonte
+          fontes={fontes}
+          data={radar.atualizado_em.slice(0, 10)}
+          metodo={`Esquerda, centro e direita: a nota de cada partido em ${FONTE_DA_IDEOLOGIA.ano}, de 0 a 10, na média de ${FONTE_DA_IDEOLOGIA.especialistas} cientistas políticos; a esquerda vai até 4,5, o centro até 7 e a direita inclui a extrema-direita. A nota é do partido, não de cada vereador. Os blocos são os que a Câmara publica. Votos de 2024: nominais válidos, 1º turno. Projetos: os que cada um assina nas pautas das comissões e do plenário lidas pelo Radar${desde ? ` desde ${diaEAno(desde)}` : ''}, uma amostra.${
+            saidas.length ? ` Saíram desde a eleição: ${saidas.map((s) => `${s.nome} (${s.partido ?? 'sem partido'})`).join(', ')}.` : ''
+          }`}
+        />
+      </div>
 
       <div data-placar="partido">
-        <Placar partes={partidos} total={CADEIRAS} marcas={marcas} chave="partido" resumo={resumo(partidos, 'partido')} />
+        <Placar partes={partidos} total={CADEIRAS} marcas={marcas} chave="partido" resumo={resumo(partidos, 'partido')} pontas={false} />
       </div>
       <div data-placar="bloco" hidden>
-        <Placar partes={blocos} total={CADEIRAS} marcas={marcas} chave="bloco" resumo={resumo(blocos, 'bloco')} />
+        <Placar partes={blocos} total={CADEIRAS} marcas={marcas} chave="bloco" resumo={resumo(blocos, 'bloco')} pontas={false} />
       </div>
       <LegendaAtiva
         itens={partidos}
@@ -156,10 +186,13 @@ const fontes = [
           n: vereadores.filter((v) => campoOuSem(v.partido) === c).length,
         }))}
       />
-      <LegendaAtiva itens={blocos} chave="bloco" rotulo="Blocos" param="bloco" />
+      <div data-legenda-em="bloco" hidden>
+        <LegendaAtiva itens={blocos} chave="bloco" rotulo="Blocos" param="bloco" />
+      </div>
 
-      <details class="plenario-tabela">
-        <summary>Ver como tabela</summary>
+      <details class="plenario-tabela" open>
+        <summary>Tabela</summary>
+        <div class="tabela-rolagem">
         <table data-tabela-vereadores>
           <thead>
             <tr>
@@ -169,7 +202,7 @@ const fontes = [
                   Partido
                 </button>
               </th>
-              <th scope="col">Bloco</th>
+              <th scope="col">Gênero</th>
               <th scope="col" class="num" aria-sort="descending">
                 <button type="button" data-ordenar="votos">
                   Votos em 2024
@@ -186,7 +219,15 @@ const fontes = [
             {[...vereadores].sort(porVotos).map((v) => {
               const c = campoOuSem(v.partido);
               return (
-                <tr data-votos={v.votos_2024 ?? 0} data-projetos={v.conta.projetos} data-partido-ordem={lugarNaTabela.get(v.id)}>
+                <tr
+                  data-votos={v.votos_2024 ?? 0}
+                  data-projetos={v.conta.projetos}
+                  data-partido-ordem={lugarNaTabela.get(v.id)}
+                  data-filtro-partido={partidoDe(v)}
+                  data-filtro-bloco={blocoDe(v)}
+                  data-filtro-genero={generoDe(v)}
+                  data-filtro-vereador={v.id}
+                >
                   <th scope="row">
                     {v.nome}
                     {v.condicao === 'suplente' && ' (suplente)'}
@@ -194,7 +235,7 @@ const fontes = [
                   <td class="no-campo" style={`color:${tintaDe(c)}`} title={nomeDe(c)}>
                     {partidoDe(v)}
                   </td>
-                  <td>{blocoDe(v)}</td>
+                  <td>{generoDe(v) === 'mulher' ? 'Mulher' : 'Homem'}</td>
                   <td class="num">{v.votos_2024?.toLocaleString('pt-BR') ?? '—'}</td>
                   <td class="num">{v.conta.projetos}</td>
                 </tr>
@@ -202,15 +243,8 @@ const fontes = [
             })}
           </tbody>
         </table>
+        </div>
       </details>
-
-      <Fonte
-        fontes={fontes}
-        data={radar.atualizado_em.slice(0, 10)}
-        metodo={`Esquerda, centro e direita: a nota de cada partido em ${FONTE_DA_IDEOLOGIA.ano}, de 0 a 10, na média de ${FONTE_DA_IDEOLOGIA.especialistas} cientistas políticos; a esquerda vai até 4,5, o centro até 7 e a direita inclui a extrema-direita. A nota é do partido, não de cada vereador. Os blocos são os que a Câmara publica. Votos de 2024: nominais válidos, 1º turno. Projetos: os que cada um assina nas pautas das comissões e do plenário lidas pelo Radar${desde ? ` desde ${diaEAno(desde)}` : ''}, uma amostra.${
-          saidas.length ? ` Saíram desde a eleição: ${saidas.map((s) => `${s.nome} (${s.partido ?? 'sem partido'})`).join(', ')}.` : ''
-        }`}
-      />
 
       {vereadores.map((v) => (
         <CartaoVereador v={v} ficha />
@@ -220,12 +254,30 @@ const fontes = [
 }
 
 <script>
-  // O placar acompanha o agrupamento; nas pilhas por gênero, os totais já estão no desenho.
+  import { fixarDestaque } from '../scripts/destaque';
+
+  // O placar e a legenda acompanham o agrupamento: a dos blocos só no modo bloco, a dos partidos
+  // nos outros. Um filtro que fica escondido (bloco, gênero) é solto ao trocar.
   for (const area of document.querySelectorAll<HTMLElement>('.plenario')) {
     area.addEventListener('hemiciclo:agrupou', (e) => {
       const { modo } = (e as CustomEvent<{ modo: string }>).detail;
       for (const p of area.querySelectorAll<HTMLElement>('[data-placar]')) p.hidden = p.dataset.placar !== modo;
+      for (const l of area.querySelectorAll<HTMLElement>('[data-legenda-em]')) l.hidden = l.dataset.legendaEm !== modo;
+      const partidos = area.querySelector<HTMLElement>('[data-legenda="partido"]');
+      if (partidos) partidos.hidden = modo === 'bloco';
+      if (modo !== 'bloco') fixarDestaque(area, 'bloco', null);
+      if (modo !== 'genero') fixarDestaque(area, 'genero', null);
+      if (modo === 'bloco') fixarDestaque(area, 'partido', null);
     });
+    // O ? abre a fonte e o método.
+    for (const b of area.querySelectorAll<HTMLButtonElement>('.plenario-ajuda')) {
+      b.addEventListener('click', () => {
+        const alvo = document.getElementById(b.getAttribute('aria-controls')!);
+        if (!alvo) return;
+        alvo.hidden = !alvo.hidden;
+        b.setAttribute('aria-expanded', String(!alvo.hidden));
+      });
+    }
   }
 
   // A tabela ordena por votos (de saída), por partido (da esquerda para a direita) ou por projetos.
@@ -255,21 +307,34 @@ const fontes = [
   .plenario {
     margin: 8px 0 24px;
   }
-  .plenario-dica {
-    margin: 4px 0;
+  .plenario-ajuda {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    min-width: 0;
+    min-height: 0;
+    align-self: center;
+    padding: 0;
+    border: 1px solid var(--linha);
+    border-radius: 50%;
+    background: none;
     color: var(--fraca);
-    font-size: 14px;
+    font: 600 12px/1 system-ui, sans-serif;
+    cursor: pointer;
   }
-  .com-dedo {
+  .plenario-ajuda:hover,
+  .plenario-ajuda[aria-expanded='true'] {
+    border-color: var(--tom);
+    color: var(--tom);
+  }
+  .plenario-fonte :global(.fonte-do-grafico) {
+    margin: 0 0 8px;
+  }
+  [data-legenda-em][hidden],
+  :global(.legenda-ativa[data-legenda][hidden]) {
     display: none;
-  }
-  @media (hover: none) {
-    .com-mouse {
-      display: none;
-    }
-    .com-dedo {
-      display: inline;
-    }
   }
   .plenario-tabela {
     margin-top: 12px;
@@ -280,10 +345,27 @@ const fontes = [
     color: var(--tom);
     font-weight: 600;
   }
+  /* Cabem uns seis vereadores; o resto, rolando. */
+  .tabela-rolagem {
+    max-height: 236px;
+    margin-top: 8px;
+    overflow-y: auto;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--papel);
+  }
   .plenario-tabela table {
     width: 100%;
-    margin-top: 8px;
     border-collapse: collapse;
+  }
+  .plenario-tabela thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--papel);
+  }
+  .plenario-tabela tr[hidden] {
+    display: none;
   }
   .plenario-tabela th,
   .plenario-tabela td {
