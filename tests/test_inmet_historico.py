@@ -1,4 +1,5 @@
 import io
+import json
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -7,7 +8,7 @@ import httpx
 import pytest
 
 from connectors import inmet_historico
-from pipeline import painel
+from pipeline import calor, painel
 
 FIXTURES = Path(__file__).parent / "fixtures" / "inmet_historico"
 
@@ -110,3 +111,33 @@ def test_ano_fechado_nao_tem_parcial():
         },
     }
     assert painel.preparar([linha])["calor"]["parcial"] is None
+
+
+def test_calendario_leva_a_maxima_de_cada_dia_das_duas_estacoes(hoje):
+    raws = inmet_historico.ConectorInmetHistorico("x", Cliente()).fetch(datetime.now(UTC))
+    dias = painel.preparar([{"url": r.url, "payload": r.payload} for r in raws])["calor"]["dias"]
+    assert list(dias) == ["2025", "2026"]
+    quentes = [d for d, t in dias["2025"]["pampulha"].items() if t >= inmet_historico.CALOR]
+    assert quentes == raws[0].payload["quentes"]
+    assert dias["2026"]["pampulha"]["01-05"] == 36.6
+    assert dias["2026"]["cercadinho"]["01-05"] == 40.0
+
+
+def test_sem_o_cercadinho_o_calendario_fica_so_com_a_pampulha():
+    so_pampulha = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(zip_do_ano(2026))) as cheio,
+        zipfile.ZipFile(so_pampulha, "w") as zf,
+    ):
+        for nome in cheio.namelist():
+            if "_A521_" in nome:
+                zf.writestr(nome, cheio.read(nome))
+    assert list(inmet_historico.dias_por_estacao(so_pampulha.getvalue())) == ["pampulha"]
+
+
+def test_base_do_calor_junta_os_anos(tmp_path):
+    saida = tmp_path / "calor.json"
+    calor.gravar({"2025": {"pampulha": {"01-01": 30.0}}}, saida)
+    calor.gravar({"2024": {"pampulha": {"01-01": 29.0}}}, saida)
+    guardado = json.loads(saida.read_text("utf-8"))
+    assert list(guardado["dias"]) == ["2024", "2025"]

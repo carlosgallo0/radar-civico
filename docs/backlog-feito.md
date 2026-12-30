@@ -12,6 +12,16 @@ Itens concluídos que saíram do [backlog](backlog.md) em 20/12/2026, com o text
 - **Mercosul**, revisto em 15/12/2026. Não é órgão brasileiro e a LAI não vale. O robots.txt libera, mas o site responde com um desafio de JavaScript (Cloudflare) a qualquer página e ao feed. Segue pela MercoPress, como já estava
 - **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`), começando pelas emendas de deputados estaduais (15/12/2026): quem indicou, para qual cidade e entidade, para quê e quanto já foi pago, em BH e em Minas. Outros conjuntos que valem um conector: voos oficiais do governador, viagens e diárias, convênios
 
+## "Para ver melhor": os quadros dos épicos (30/12/2026)
+
+Cinco desenhos que respondem ao clique, no painel de números e nas fichas ([lista e fila](ideias/visualizacoes-adicionais.md)). Definições em `site/src/lib/quadros.ts`, desenhos em `site/src/components/quadros`.
+
+- **Três contagens da violência**: saúde 235, polícia 342, Atlas 676, um ponto por morte de 2024. Cada conta tem a sua pilha, porque não são as mesmas pessoas
+- **Calendário do calor**: Pampulha e Cercadinho, dia a dia, com o limite de "dia quente" na mão de quem lê. A Coleta mensal do Inmet passa a guardar a máxima de cada dia; `calor.json` é a base até lá
+- **Sua parte da dívida**: ao vivo, do Siconfi. Na bruta, a dívida de Minas com a União entra uma vez só; na líquida, a da União já desconta o que os estados lhe devem, e a soma é simples
+- **Relógio da cesta básica**: a conta do Dieese, de 220 horas, com o salário e a família à escolha
+- **Nascer em BH**: 40 territórios em médias de 5 anos, desde 2002, com `?territorio=` na URL. Taxa de um ano só pula demais num território pequeno
+
 ## A água no painel (26 a 30/12/2026)
 
 - **Água** ([ideias](ideias/hidrografia.md), [ADR 0019](decisoes/0019-mapas-da-agua-em-svg.md)): seis mapas (bacias, rios escondidos, estações, inundação, nascentes e rios na notícia), o quadro das capitais no Sinisa e o caminho da água
