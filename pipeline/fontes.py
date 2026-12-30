@@ -25,6 +25,7 @@ from connectors.copasa import ConectorCopasa
 from connectors.dom_bh import ConectorDomBH
 from connectors.emendas_mg import ConectorEmendasMG
 from connectors.emendas_pix import ConectorEmendasPix
+from connectors.eventos_licenciados import ConectorEventosLicenciados
 from connectors.feeds import ConectorFeeds
 from connectors.gasto_bh import ConectorGastoBH
 from connectors.http import ClienteEducado
@@ -95,6 +96,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "camara_deputados": ConectorCamaraDeputados,
         "senado": ConectorSenado,
         "agenda_bh": ConectorAgendaBH,
+        "eventos_licenciados": ConectorEventosLicenciados,
         "cineart": ConectorCineart,
         "palacio_artes": ConectorPalacioArtes,
         "cine_santa_tereza": ConectorCineSantaTereza,

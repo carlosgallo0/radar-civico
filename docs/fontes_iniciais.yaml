@@ -1107,6 +1107,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: eventos_licenciados
+    nome: Eventos licenciados (Prefeitura de BH)
+    url: https://bhmap.pbh.gov.br/v2/mapa/idebhgeo
+    tipo: api
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Camada aberta Eventos Autorizados do BHMap: samba na praça, feira, rua de lazer e circo, com endereço e ponto no mapa. Ficam de fora corridas, festas particulares, cultos e atos políticos."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: cineart
     nome: Filmes em cartaz (Cineart)
     url: https://cineart.com.br/em-cartaz
