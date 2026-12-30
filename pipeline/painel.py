@@ -96,7 +96,9 @@ def cidade(payload: dict[str, Any]) -> dict[str, Any]:
                 "preliminar": s["preliminar"],
             }
             for nome, s in payload["series"].items()
-        }
+        },
+        # Os registros guardados até 30/12/2026 não têm.
+        "regionais": payload.get("regionais", {}),
     }
 
 

@@ -20,7 +20,7 @@ Os 49 por território, por épico: Direito à cidade 16, Saneamento e clima 8, R
 | --- | --- | --- | --- |
 | 1 | Pessoas em situação de rua | 16.115, não confirmado, à mão | **Confirmado** (maio de 2026) e já em **16.639** em agosto. Mensal, por regional: Centro-Sul 5.374, Noroeste 4.128. Inclui cadastros de até 4 anos; só com os dos últimos 2 anos, eram 12.758 no fim de 2025 |
 | 1 | Assassinatos | Só a cidade | Homicídio de homens de 15 a 29 anos por território, 2010 a 2024: BH 44 por 100 mil; CS5 (Barragem Santa Lúcia e vizinhos) 184,9 |
-| 1 | Violência contra a mulher | Seis meses, à mão | Série de 2013 a 2025 da cidade e feminicídios (49 em 2025) |
+| 1 | Violência contra a mulher | Seis meses, à mão | Série de 2013 a 2025 da cidade e feminicídios (18 mortes e 31 tentativas em 2025) |
 | 2 | Esgoto | Cidade e bacia | Também por território: de 74,2% (NE3) a 99,7% (O1), em 2024 |
 | 2 | Água perdida | 78,17% ou 37,18% | A Prefeitura usa 38,13% para 2025, com série desde 2001. Reforça o segundo número |
 | 2 | Lixo reciclado | "Cerca de 1%", conta nossa | 1,11% em 2025, oficial, com série |

@@ -26,18 +26,37 @@ ODS = "indicadores-dos-objetivos-de-desenvolvimento-sustentavel-ods"
 RUA = "populacao-de-rua"
 POR_PAGINA = 32_000
 
-# Nome aqui → código no arquivo da Prefeitura.
+# Nome aqui → código no arquivo da Prefeitura, da cidade inteira.
 SERIES = {
+    "a_pe": "O11-I19",
     "bebes": "O03-I05",
     "cedo": "O03-I16",
+    "cultura_a_pe": "O11-I21",
+    "fome": "O02-I05",
     "ideb_iniciais": "O04-I01b",
     "ideb_finais": "O04-I02b",
     "informal": "O08-I02",
+    "inundacao": "O13-I04",
+    "violencia_mulher": "O05-I02",
     "desemprego_jovem": "O08-I04",
     "rua_dois_anos": "O10-I04",
     "agua_perdida": "O12-I01",
     "reciclagem": "O12-I02",
 }
+# Uma parte só do indicador: código, tipo de recorte e categoria.
+_CRIME, _EQUIPAMENTO = "NATUREZA DO CRIME", "TIPO DE EQUIPAMENTO"
+PARTES = {
+    # O total do arquivo soma mortes e tentativas.
+    "feminicidio": ("O05-I02b", _CRIME, "Homicídio Consumado"),
+    "feminicidio_tentado": ("O05-I02b", _CRIME, "Homicídio Tentado"),
+    "a_pe_saude": ("O11-I19", _EQUIPAMENTO, "Saúde - Centro de Saúde"),
+    "a_pe_infantil": ("O11-I19", _EQUIPAMENTO, "Educação - Ensino Infantil"),
+    "a_pe_fundamental": ("O11-I19", _EQUIPAMENTO, "Educação - Ensino Fundamental"),
+    "a_pe_esporte": ("O11-I19", _EQUIPAMENTO, "Esporte e Lazer"),
+}
+# Os indicadores que também saem por regional, só no último ano.
+POR_REGIONAL = {"cultura_a_pe": "O11-I21"}
+_CIDADE, _REGIONAL = "MUNICÍPIO", "TERRITORIAL - REGIONAL"
 _REGIONAIS = {
     "BARREIRO": "Barreiro", "CENTRO SUL": "Centro-Sul", "HIPERCENTRO": "Hipercentro",
     "LESTE": "Leste", "NORDESTE": "Nordeste", "NOROESTE": "Noroeste", "NORTE": "Norte",
@@ -80,13 +99,22 @@ class ConectorIndicadoresBH(_Portal):
             "datastore_search",
             resource_id=arquivos[max(arquivos)],
             filters=json.dumps(
-                {"CODIND": list(SERIES.values()), "TIPO_DESAGREGA": "MUNICÍPIO"},
+                {
+                    "CODIND": sorted({*SERIES.values(), *(p[0] for p in PARTES.values())}),
+                    "TIPO_DESAGREGA": [_CIDADE, _REGIONAL, _CRIME, _EQUIPAMENTO],
+                },
                 ensure_ascii=False,
             ),
-            fields="CODIND,ANO,VALOR,OBSERVACOES_COMPLEMENTARES,DATA_ATUALIZACAO",
+            fields="CODIND,TIPO_DESAGREGA,CATEGORIA,ANO,VALOR,OBSERVACOES_COMPLEMENTARES,DATA_ATUALIZACAO",
             limit=POR_PAGINA,
         )
-        payload = {"indicador": "cidade", "series": series(lido["records"])}
+        if len(lido["records"]) != lido["total"]:
+            raise PortalMudou(f"Vieram {len(lido['records'])} linhas de {lido['total']}")
+        payload = {
+            "indicador": "cidade",
+            "series": series(lido["records"]),
+            "regionais": regionais(lido["records"]),
+        }
         return [RawItem(source_id=self.name, url=f"{PORTAL}/{ODS}", payload=payload)]
 
     def parse(self, raw: RawItem) -> list[Item]:
@@ -142,17 +170,39 @@ class ConectorRuaBH(_Portal):
 def series(linhas: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Cada indicador com os anos em ordem, e se o último ano ainda é preliminar."""
     saida = {}
-    for nome, codigo in SERIES.items():
-        dele = [x for x in linhas if x["CODIND"] == codigo and _numero(x["VALOR"]) is not None]
+    escolhidas = {nome: (codigo, _CIDADE, None) for nome, codigo in SERIES.items()} | PARTES
+    for nome, (codigo, recorte, categoria) in escolhidas.items():
+        dele = [
+            x
+            for x in linhas
+            if (x["CODIND"], x["TIPO_DESAGREGA"]) == (codigo, recorte)
+            and categoria in (None, x["CATEGORIA"])
+            and _numero(x["VALOR"]) is not None
+        ]
         if not dele:
-            raise PortalMudou(f"O indicador {codigo} sumiu")
+            raise PortalMudou(f"O indicador {codigo} ({categoria or 'cidade'}) sumiu")
         dele.sort(key=lambda x: int(x["ANO"]))
         saida[nome] = {
             "codigo": codigo,
             "anos": {str(x["ANO"]): _numero(x["VALOR"]) for x in dele},
-            "preliminar": "preliminar" in (dele[-1]["OBSERVACOES_COMPLEMENTARES"] or "").lower(),
+            # Só vale para o último ano: a nota da inundação fala de um ano que já passou.
+            "preliminar": "último ano são preliminares"
+            in (dele[-1]["OBSERVACOES_COMPLEMENTARES"] or ""),
             "atualizado": dele[-1]["DATA_ATUALIZACAO"],
         }
+    return saida
+
+
+def regionais(linhas: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """O valor de cada regional no último ano publicado."""
+    saida = {}
+    for nome, codigo in POR_REGIONAL.items():
+        dele = [x for x in linhas if (x["CODIND"], x["TIPO_DESAGREGA"]) == (codigo, _REGIONAL)]
+        if not dele:
+            raise PortalMudou(f"O indicador {codigo} não sai mais por regional")
+        ano = max(int(x["ANO"]) for x in dele)
+        valores = {x["CATEGORIA"]: _numero(x["VALOR"]) for x in dele if int(x["ANO"]) == ano}
+        saida[nome] = {"ano": ano, "valores": {r: v for r, v in valores.items() if v is not None}}
     return saida
 
 

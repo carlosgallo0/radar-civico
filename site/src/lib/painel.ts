@@ -531,6 +531,165 @@ function informal(): Indicador | null {
   };
 }
 
+function inundacao(): Indicador {
+  const s = daCidade('inundacao');
+  if (!s || !cidade) return fixos.inundacao;
+  const [antes, agora] = [s.anos.at(-2), s.anos[s.anos.length - 1]];
+  return {
+    ...fixos.inundacao,
+    valor: agua.mil(agora.valor),
+    compara: (antes ? `Eram ${agua.mil(antes.valor)} em ${antes.ano}. ` : '') + fixos.inundacao.compara,
+    quando: `${agora.ano}`,
+    fonte: 'Prefeitura de BH, plano de saneamento',
+    url: cidade.url,
+    serie: historia(s, 'Moradores na mancha de inundação', 0),
+    unidade: 'n',
+    cuidado:
+      'A Prefeitura não explica o salto: pode ser gente nova ou mapa mais completo, como em 2014. O desenho vem de outra base, o BHMap.',
+    vivo: true,
+  };
+}
+
+function mulher(): Indicador {
+  const s = daCidade('violencia_mulher');
+  if (!s || !cidade) return fixos.mulher;
+  return {
+    ...fixos.mulher,
+    serie: {
+      ...historia(s, 'Registros de violência doméstica por 100 mil mulheres, por ano', 0),
+      fonte: { nome: 'Prefeitura de BH', url: cidade.url },
+    },
+    unidade: 'n',
+  };
+}
+
+/** A contagem mudou de sistema em 2019: antes disso, não se compara. */
+const FEMINICIDIO_DESDE = 2019;
+
+function feminicidio(): Indicador | null {
+  const [mortes, tentativas] = [daCidade('feminicidio'), daCidade('feminicidio_tentado')];
+  if (!mortes || !tentativas || !cidade) return null;
+  const agora = firme(mortes);
+  const antes = mortes.anos.find((a) => a.ano === agora.ano - 1);
+  const tentou = tentativas.anos.find((a) => a.ano === agora.ano);
+  return {
+    id: 'feminicidio',
+    nome: 'Feminicídios',
+    valor: br(agora.valor),
+    diz: `mulheres foram mortas em BH por serem mulheres, em ${agora.ano}`,
+    compara: [
+      tentou && `Outras ${br(tentou.valor)} sofreram tentativa.`,
+      antes && `Em ${antes.ano}, foram ${br(antes.valor)} mortes.`,
+    ]
+      .filter(Boolean)
+      .join(' '),
+    quando: `${agora.ano}`,
+    fonte: 'Sejusp, pela Prefeitura de BH',
+    url: cidade.url,
+    serie: historia(
+      { ...mortes, anos: mortes.anos.filter((a) => a.ano >= FEMINICIDIO_DESDE) },
+      'Mortes por ano',
+      0,
+    ),
+    unidade: 'n',
+    vivo: true,
+  };
+}
+
+const A_PE = 'A Prefeitura conta 10 minutos num passo de 4,3 km por hora. O passo mudou em 2023: não dá para comparar com antes.';
+const SERVICOS_A_PE = {
+  a_pe_saude: 'Posto de saúde',
+  a_pe_fundamental: 'Escola pública',
+  a_pe_infantil: 'Creche e pré-escola',
+  a_pe_esporte: 'Esporte e lazer',
+};
+
+function servicosAPe(): Indicador | null {
+  const s = daCidade('a_pe');
+  if (!s || !cidade) return null;
+  const agora = firme(s);
+  const servicos = Object.entries(SERVICOS_A_PE)
+    .map(([nome, rotulo]) => ({ rotulo, valor: daCidade(nome)?.anos.find((a) => a.ano === agora.ano)?.valor }))
+    .filter((b): b is { rotulo: string; valor: number } => b.valor !== undefined)
+    .sort((a, b) => a.valor - b.valor);
+  const antes = s.anos.find((a) => a.ano === 2023);
+  return {
+    id: 'a-pe',
+    nome: 'Tudo a 10 minutos a pé',
+    valor: `${br(agora.valor)}%`,
+    diz: 'das moradias de BH têm posto de saúde, creche, escola e esporte a até 10 minutos a pé',
+    compara: [
+      servicos.length > 1 && `O que mais falta por perto é ${servicos[0].rotulo.toLowerCase()}.`,
+      antes && antes.ano < agora.ano && `Em ${antes.ano}, eram ${br(antes.valor)}%.`,
+    ]
+      .filter(Boolean)
+      .join(' '),
+    quando: `${agora.ano}`,
+    fonte: 'Prefeitura de BH',
+    url: cidade.url,
+    barras: servicos.map((b) => ({ ...b, bh: true })),
+    unidade: '%',
+    cuidado: A_PE,
+    vivo: true,
+  };
+}
+
+function culturaAPe(): Indicador | null {
+  const s = daCidade('cultura_a_pe');
+  if (!s || !cidade) return null;
+  const agora = firme(s);
+  const daRegional = cidade.regionais?.cultura_a_pe;
+  const regionais =
+    daRegional?.ano === agora.ano
+      ? Object.entries(daRegional.valores)
+          .map(([rotulo, valor]) => ({ rotulo, valor, bh: true }))
+          .sort((a, b) => b.valor - a.valor)
+      : [];
+  return {
+    id: 'cultura-a-pe',
+    nome: 'Cultura a 10 minutos a pé',
+    valor: `${br(agora.valor)}%`,
+    diz: 'das moradias de BH têm biblioteca, centro cultural ou outro espaço de graça a até 10 minutos a pé',
+    compara: regionais.length ? 'Depende muito da região onde se mora.' : undefined,
+    quando: `${agora.ano}`,
+    fonte: 'Prefeitura de BH',
+    url: cidade.url,
+    barras: regionais.length ? regionais : undefined,
+    unidade: '%',
+    cuidado: A_PE,
+    vivo: true,
+  };
+}
+
+function fome(): Indicador | null {
+  const s = daCidade('fome');
+  if (!s || !cidade) return null;
+  const agora = firme(s);
+  const antes = s.anos.find((a) => a.ano === agora.ano - 1);
+  return {
+    id: 'fome',
+    nome: 'Falta de comida',
+    valor: `${br(agora.valor, 1)}%`,
+    diz: 'dos moradores de BH vivem em casas onde falta comida ou a comida é pouca',
+    compara: antes && `Em ${antes.ano}, eram ${br(antes.valor, 1)}%.`,
+    quando: `${agora.ano}`,
+    fonte: 'Prefeitura de BH, com dados do IBGE',
+    url: cidade.url,
+    // Minas e Brasil: moradores, insegurança moderada mais grave em 2024 (SIDRA, tabela 9552).
+    barras:
+      agora.ano === 2024
+        ? [
+            { rotulo: 'BH', valor: agora.valor, bh: true },
+            { rotulo: 'Minas', valor: 5.2 },
+            { rotulo: 'Brasil', valor: 7.7 },
+          ]
+        : undefined,
+    unidade: '%',
+    cuidado: 'É o que o IBGE chama de insegurança alimentar moderada ou grave. A amostra de BH é pequena.',
+    vivo: true,
+  };
+}
+
 function rua(): Indicador {
   const r = radar.painel?.rua;
   const antes = r?.anos.at(-2);
@@ -1223,15 +1382,15 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     principal: 'uma-hora',
     subtemas: {
       moradia: [aluguel, 'mora-de-aluguel', 'favelas', rua],
-      mobilidade: ['alcance', 'onibus'],
-      seguranca: [assassinatos, roubos, 'mulher'],
+      mobilidade: ['alcance', servicosAPe, 'onibus'],
+      seguranca: [assassinatos, roubos, mulher, feminicidio],
     },
   },
   saneamento_clima: {
     principal: 'esgoto',
     subtemas: {
       saneamento: ['capitais', 'caminho-da-agua', aguaPerdida, 'esgoto-bacia', 'estacoes', reciclagem],
-      clima: [aguaGuardada, riosNoNoticiario, 'inundacao', 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
+      clima: [aguaGuardada, riosNoNoticiario, inundacao, 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
     },
   },
   ia_trabalho: {
@@ -1246,7 +1405,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     principal: divida,
     subtemas: {
       financas_publicas: ['resultado', folha, dividaNaReceita, 'capag'],
-      financas_privadas: [inflacao, 'cesta', 'atraso'],
+      financas_privadas: [inflacao, 'cesta', fome, 'atraso'],
       maquina_publica: [obra, 'ranking'],
       macroeconomia: [juros, dolar],
     },
@@ -1256,7 +1415,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     subtemas: {
       aprendizado_atencao: ['leitura', ideb],
       vida_longa: [bebes, cedo, 'espera', 'idosos'],
-      conviver_cidade: ['cultura', 'sozinho', 'solidao', 'abstencao'],
+      conviver_cidade: ['cultura', culturaAPe, 'sozinho', 'solidao', 'abstencao'],
     },
   },
 };
