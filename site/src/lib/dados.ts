@@ -57,6 +57,8 @@ export interface Noticia {
   credito: string | null;
   /** Os épicos, por palavras-chave (ADR 0012). Peso 1 pelo título; 0,5 só pela linha fina. */
   epicos?: MarcaDeEpico[];
+  /** Os rios de BH que a notícia cita, pelo id em lib/rios.json (pipeline/rios.py). */
+  rios?: string[];
   /** Os outros veículos que deram a mesma notícia, do primeiro ao último (pipeline/repetidas.py). */
   tambem?: { fonte: string; url: string }[];
 }
@@ -183,6 +185,8 @@ export interface Anuncio {
   data: string;
   /** Só nas obras, quando o título diz. */
   etapa: string | null;
+  /** Os rios que o título cita, como em Noticia. */
+  rios?: string[];
   /** Só no Diário Oficial. */
   categoria?: string;
   numero?: string;

@@ -33,6 +33,7 @@ from pipeline import (
     gasto,
     painel,
     repetidas,
+    rios,
 )
 
 BRASILIA = timezone(timedelta(hours=-3))
@@ -71,19 +72,21 @@ def preparar_noticia(
     n: dict[str, Any], fotos: dict[str, dict[str, Any]] | None = None
 ) -> dict[str, Any]:
     eixo, tema = classificar.eixo_e_tema(n)
+    lugar = classificar.lugar(n)
     return {
         "titulo": n["titulo"],
         "linha_fina": n["linha_fina"],
         "url": n["url"],
         "fonte": n["source_id"],
         "data": n["publicado_em"].isoformat(),
-        "lugar": classificar.lugar(n),
+        "lugar": lugar,
         "eixo": eixo,
         "tema": tema,
         "idioma": classificar.idioma(n),
         "epicos": etiquetas.marcar_epicos(n.get("etiquetas") or [], tema)
         if n["source_id"] == etiquetas.FONTE
         else epicos.da_noticia(n["titulo"], n["linha_fina"], tema),
+        "rios": rios.da_noticia(n["titulo"], n["linha_fina"], lugar, tema),
         **cultura.foto({} if tema in SEM_FOTO else (fotos or {}).get(n["url"], {})),
     }
 
@@ -163,6 +166,7 @@ def preparar_executivo(n: dict[str, Any]) -> dict[str, Any]:
         "url": n["url"],
         "data": n["publicado_em"].isoformat(),
         "etapa": classificar.etapa_da_obra(n["titulo"]) if tipo == "obra" else None,
+        "rios": rios.da_noticia(n["titulo"], None, "bh"),
     }
 
 

@@ -13,9 +13,10 @@ O dono pediu para juntar a hidrografia ao radar ([ideias](../ideias/hidrografia.
 - Os números do cartão saem do mesmo arquivo, para não haver um mapa e um texto que discordam.
 
 - **Estações** (29/12/2026): a camada do estado não tem os nomes, então a lista é feita à mão em `docs/estacoes_agua.yaml`, com posição, data e link em cada uma. Um teste acusa quando a lista muda e o mapa não foi refeito.
+- **Rios na notícia** (30/12/2026): `pipeline/rios.py` marca em cada notícia os rios que ela cita, e o site acende o traço deles, de `site/src/lib/rios.json`. São poucos rios por mês, com o número no mapa e as notícias embaixo: continua sem precisar de biblioteca.
 
 ## Consequências
 
-- Os cinco mapas pesam uns 200 KB no HTML (bem menos comprimido) e não pedem nada a terceiros na visita.
-- Sem zoom nem ruas. As seis estações cabem no desenho, com nome e texto embaixo. Se as notícias entrarem no mapa, reavaliar uma biblioteca.
+- Os seis mapas pesam uns 200 KB no HTML (bem menos comprimido) e não pedem nada a terceiros na visita.
+- Sem zoom nem ruas. As seis estações cabem no desenho, com nome e texto embaixo. As notícias entraram sem biblioteca; reavaliar se um dia forem dezenas de rios de uma vez.
 - Se o BHMap recusar a nuvem, nada quebra: o arquivo fica no repositório até a próxima carga.

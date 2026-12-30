@@ -2314,6 +2314,26 @@ i.rotina {
   stroke: var(--cor);
   stroke-width: 2;
 }
+.mapa-agua .rio.apagado {
+  stroke: color-mix(in oklab, var(--tinta) 25%, var(--papel));
+  stroke-width: 1.2;
+}
+.mapa-agua .rio.aceso {
+  stroke: var(--cor);
+  stroke-width: 3;
+}
+.mapa-agua .lagoa {
+  fill: var(--cor);
+}
+.mapa-agua .numero-do-rio circle {
+  fill: color-mix(in oklab, var(--cor) 60%, var(--tinta));
+  stroke: var(--papel);
+  stroke-width: 1.5;
+}
+.mapa-agua .numero-do-rio text {
+  fill: var(--papel);
+  font: 700 13px var(--titulos);
+}
 .mapa-agua .mancha {
   fill: color-mix(in oklab, var(--cor) 60%, var(--tinta));
   fill-opacity: 0.75;
@@ -2357,6 +2377,22 @@ i.rotina {
   display: grid;
   gap: 4px;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mapa-noticias {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+}
+.mapa-noticias b {
+  color: var(--tinta);
+}
+.mapa-noticias ul {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }
