@@ -149,6 +149,8 @@ export interface Evento {
   /** Dias da semana das temporadas, quando a agenda diz; domingo é 0. */
   dias: number[];
   casa: string | null;
+  /** "Rua da Bahia, 1201 - Centro", quando a agenda diz; o mapa usa docs/casas.yaml. */
+  endereco?: string | null;
   grupo: Grupo;
   /** Em que parte da agenda aparece. */
   secao: 'dia' | 'cartaz' | 'cinema' | 'programacao' | 'carnaval';

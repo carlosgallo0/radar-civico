@@ -38,7 +38,8 @@ _CASAS = {
     "Sala Minas Gerais": r"Sala Minas Gerais",
     "Sesc Palladium": r"Sesc Palladium",
     "Cine Theatro Brasil": r"Cine The?atro Brasil",
-    "Centro Cultural Unimed-BH Minas": r"Unimed-BH Minas|Minas Tênis Clube",
+    "Centro Cultural Unimed-BH Minas": r"Unimed[- ]BH Minas|Minas Tênis Clube",
+    "Funarte MG": r"\bFunarte\b",
     "Casa Fiat de Cultura": r"Casa Fiat",
     "MM Gerdau": r"MM Gerdau",
     "Cine Santa Tereza": r"Cine Santa Tereza",
@@ -62,6 +63,10 @@ _GRUPOS = {
     "centros": r"Centro|CCBB|Casa Fiat|Casa do Baile|Plug Minas|^Sesc\b|Viaduto das Artes|Cultura",
 }
 _ENDERECO = re.compile(r"^(?:Rua|Av\.?|Avenida|Alameda)\b", re.I)
+# O endereço dentro do texto do lugar: do tipo da rua até o fim da linha.
+_ENDERECO_NO_TEXTO = re.compile(
+    r"\b(?:Rua|R\.|Avenida|Av\.|Alameda|Al\.|Praça|Rodovia|Travessa)\s[^\n|]+", re.I
+)
 
 _PREFIXO = re.compile(
     r"^(?:Shows?|Espetáculos?|Exposição|Teatro|Concerto|Cinema|Apresentação|Evento|Encontro|Musical"
@@ -89,8 +94,14 @@ def casa(local: str, titulo: str = "") -> str | None:
         for nome, padrao in _CASAS.items():
             if re.search(padrao, texto, re.I):
                 return nome
-    nome = re.split(r"\n|\s[-–|]\s|: |, | fica na ", local.strip())[0].strip(" -–|,")
+    nome = re.split(r"\n|\s[-–—|]\s|: |, | fica na ", local.strip())[0].strip(" -–—|,")
     return nome or None
+
+
+def endereco(local: str) -> str | None:
+    """O endereço do primeiro lugar, para o mapa: "Rua da Bahia, 1201 - Centro"."""
+    achado = _ENDERECO_NO_TEXTO.search(local)
+    return achado.group(0).strip(" -–—|,.") if achado else None
 
 
 def grupo_do_lugar(nome: str | None) -> str:
@@ -147,6 +158,7 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             "hora": e["hora"],
             "dias": e.get("dias") or [],
             "casa": casa(e["local"], titulo),
+            "endereco": endereco(e["local"]),
             "gratis": e["gratis"] or diz_que_e_gratis(e["descricao"]),
             "atencao": linha["sumiu"] or bool(_CANCELADO.search(e["titulo"])),
             "url": linha["url"],
