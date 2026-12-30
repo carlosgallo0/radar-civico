@@ -5,7 +5,7 @@
 // da Câmara, cuja busca de proposições recusa robôs (ADR 0007).
 import PlenarioCamara from './PlenarioCamara.astro';
 import TextoDaCamara from './TextoDaCamara.astro';
-import { blocoDe, partidoDe, porVotos } from '../lib/camara';
+import { blocoDe, cargoDe, partidoDe, porVotos } from '../lib/camara';
 import { plural, radar, type Vereador } from '../lib/dados';
 import { CAMPOS, NOMES_DOS_CAMPOS, TINTA_DO_CAMPO, campoDe } from '../lib/ideologia';
 import { corDe } from '../lib/partidos';
@@ -28,15 +28,17 @@ const colunas = [
 const fotoDe = (v: Vereador) =>
   v.foto && /^[0-9a-f]{16}$/.test(v.foto) ? `/fotos/itens/${v.foto}.webp` : null;
 
+/** As linhas de números do cartão, como no cartão do plenário: o nome à esquerda, o valor à direita. */
 function contas(v: Vereador) {
   const { projetos, requerimentos, leis, relatorias } = v.conta;
+  const n = (x: number) => x.toLocaleString('pt-BR');
   return [
-    v.votos_2024 && `${v.votos_2024.toLocaleString('pt-BR')} votos`,
-    plural(projetos, 'projeto', 'projetos'),
-    requerimentos && plural(requerimentos, 'requerimento', 'requerimentos'),
-    leis && plural(leis, 'lei', 'leis'),
-    relatorias && plural(relatorias, 'relatoria', 'relatorias'),
-  ].filter(Boolean);
+    v.votos_2024 !== null && { nome: 'Votos em 2024', valor: n(v.votos_2024) },
+    { nome: 'Projetos assinados', valor: n(projetos) },
+    requerimentos > 0 && { nome: 'Requerimentos', valor: n(requerimentos) },
+    leis > 0 && { nome: 'Leis', valor: n(leis) },
+    relatorias > 0 && { nome: 'Relatorias', valor: n(relatorias) },
+  ].filter((x): x is { nome: string; valor: string } => !!x);
 }
 const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
 ---
@@ -64,55 +66,68 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
                 const cor = corDe(v.partido);
                 return (
                   <li
-                    class:list={['vereador', { 'com-recentes': v.recentes.length > 0 }]}
+                    class="vereador"
                     id={`ver-${v.id}`}
                     data-filtro-partido={partidoDe(v)}
                     data-filtro-bloco={blocoDe(v)}
                     data-filtro-genero={v.genero === 'feminino' ? 'mulher' : 'homem'}
                     data-filtro-vereador={v.id}
                   >
-                    <span class="rosto" title={foto ? `Foto: ${v.credito}` : undefined}>
-                      {foto ? (
-                        <img src={foto} alt="" width="72" height="96" loading="lazy" />
-                      ) : (
-                        <span class="iniciais" aria-hidden="true">
-                          {iniciais(v.nome)}
-                        </span>
-                      )}
-                    </span>
-                    <div class="ficha">
-                      <h5>
-                        <a href={v.url} target="_blank" rel="noopener">
-                          {v.nome}
-                        </a>
-                      </h5>
-                      <p class="partido">
-                        <span class="sigla" style={`--cor:${cor.cor};--cor-texto:${cor.cor_texto}`}>
-                          {v.partido ?? 'Sem partido'}
-                        </span>
-                        {v.bloco && <span class="do-bloco">Bloco {v.bloco}</span>}
+                    <header class="cabeca-da-ficha">
+                      <div>
+                        <h5>
+                          <a href={v.url} target="_blank" rel="noopener">
+                            {v.nome}
+                          </a>
+                        </h5>
+                        <p class="cargo">{cargoDe(v)}</p>
+                      </div>
+                      <span class="rosto" style={`--cor:${cor.cor}`} title={foto ? `Foto: ${v.credito}` : undefined}>
+                        {foto ? (
+                          <img src={foto} alt="" width="48" height="48" loading="lazy" />
+                        ) : (
+                          <span class="iniciais" aria-hidden="true">
+                            {iniciais(v.nome)}
+                          </span>
+                        )}
+                      </span>
+                    </header>
+                    <p class="partido">
+                      <span class="sigla" style={`--cor:${cor.cor};--cor-texto:${cor.cor_texto}`}>
+                        {v.partido ?? 'Sem partido'}
+                      </span>
+                      <span>{v.bloco ? `Bloco ${v.bloco}` : 'Sem bloco'}</span>
+                    </p>
+                    {v.liderancas.length > 0 && <p class="liderancas">{v.liderancas.join(' · ')}</p>}
+                    <ul class="contas-da-ficha">
+                      {contas(v).map((c) => (
+                        <li>
+                          <span>{c.nome}</span>
+                          <b>{c.valor}</b>
+                        </li>
+                      ))}
+                    </ul>
+                    {efetivo.length > 0 && (
+                      <p class="nas-comissoes">
+                        <span class="rotulo">Comissões</span>{' '}
+                        {efetivo.map((c, i) => (
+                          <Fragment>
+                            {i > 0 && ', '}
+                            <a href={`#com-${c.id}`} data-ir>
+                              {c.nome}
+                            </a>
+                            {cargo(c) && ` (${cargo(c)})`}
+                          </Fragment>
+                        ))}
+                        {suplente.length > 0 && `; suplente em ${plural(suplente.length, 'outra', 'outras')}`}
                       </p>
-                      <p class="conta">{contas(v).join(' · ')}</p>
-                      {v.liderancas.length > 0 && <p class="liderancas">{v.liderancas.join(' · ')}</p>}
-                      {efetivo.length > 0 && (
-                        <p class="nas-comissoes">
-                          {efetivo.map((c, i) => (
-                            <Fragment>
-                              {i > 0 && ', '}
-                              <a href={`#com-${c.id}`} data-ir>
-                                {c.nome}
-                              </a>
-                              {cargo(c) && ` (${cargo(c)})`}
-                            </Fragment>
-                          ))}
-                          {suplente.length > 0 && `; suplente em ${plural(suplente.length, 'outra', 'outras')}`}
-                        </p>
-                      )}
-                    </div>
+                    )}
                     {v.recentes.length > 0 && (
                       <details class="assinou">
-                        <summary aria-label="O que assinou por último" title="O que assinou por último" />
-                        <p class="assinou-titulo">O que assinou por último</p>
+                        <summary>
+                          <span class="sinal" aria-hidden="true" />
+                          O que assinou por último
+                        </summary>
                         <ul>
                           {v.recentes.map((t) => (
                             <TextoDaCamara texto={t} doVereador />
@@ -191,26 +206,57 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
 </script>
 
 <style>
-  /* Duas metades quando a gaveta é larga; uma embaixo da outra quando não é. */
+  /* Duas metades quando a gaveta é larga; uma embaixo da outra quando não é. Lado a lado, as
+     fichas param na altura do plenário e da tabela e rolam por dentro: a lista não desce sem fim. */
   .vereadores {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
     gap: 24px 32px;
     align-items: start;
+    container-type: inline-size;
+  }
+  .vereadores-fichas {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
   .campos {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 12px;
-    align-items: start;
+    flex: 1;
+    min-height: 0;
+    max-height: 75dvh;
+    padding-right: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  /* 2 × 500 + 32: as duas metades cabem. O contain tira a altura das fichas da conta da linha,
+     que fica com a do plenário; as fichas esticam até ela. */
+  @container (min-width: 1032px) {
+    .vereadores {
+      align-items: stretch;
+    }
+    .vereadores-fichas {
+      contain: size;
+    }
+    .campos {
+      max-height: none;
+    }
   }
   .campo[hidden] {
     display: none;
   }
+  /* O nome do campo fica preso no alto enquanto as fichas rolam. */
   .campo-nome {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     margin: 0 0 8px;
     padding-bottom: 4px;
     border-bottom: 3px solid currentColor;
+    background: var(--degrau-2, var(--papel));
     font: 600 18px/1.2 var(--titulos);
   }
   .campo-nome b {
@@ -229,34 +275,59 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
     margin: 0;
     padding: 0;
   }
-  /* Foto e ficha lado a lado; o que assinou, quando aberto, ocupa a largura toda do cartão. */
+  /* A mesma anatomia do cartão do plenário (CartaoDado): nome e cargo com a foto ao lado, o
+     partido e o bloco, e os números em linhas, valor à direita. */
   .vereador {
-    position: relative;
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 10px;
-    padding: 10px;
+    padding: 10px 12px;
     border: 1px solid var(--linha);
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--papel);
+    font-size: 13px;
+    line-height: 1.35;
     list-style: none;
-    scroll-margin-top: calc(var(--fixo) + 16px);
-  }
-  .com-recentes .ficha {
-    padding-right: 22px;
+    scroll-margin-top: 48px;
   }
   .vereador[hidden] {
     display: none;
   }
+  .vereador p {
+    margin: 0;
+  }
+  .cabeca-da-ficha {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .cabeca-da-ficha h5 {
+    margin: 0;
+    font: 600 16px/1.2 var(--titulos);
+    text-wrap: balance;
+  }
+  .cabeca-da-ficha h5 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .cabeca-da-ficha h5 a:hover {
+    text-decoration: underline;
+  }
+  .cargo {
+    margin-top: 1px !important;
+    color: var(--fraca);
+    font-size: 12px;
+  }
+  /* A foto em preto e branco; o anel é a cor do partido. */
   .rosto {
-    position: relative;
-    isolation: isolate;
+    display: grid;
+    place-items: center;
     flex: none;
+    box-sizing: border-box;
     width: 44px;
     height: 44px;
     overflow: hidden;
+    border: 3px solid var(--cor);
     border-radius: 50%;
-    background: var(--foto-clara);
+    background: var(--linha);
   }
   .rosto img {
     display: block;
@@ -264,40 +335,18 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
     height: 100%;
     object-fit: cover;
     object-position: 50% 20%;
-    mix-blend-mode: multiply;
-  }
-  .rosto:has(img)::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--foto-escura);
-    mix-blend-mode: screen;
+    filter: grayscale(1);
   }
   .iniciais {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    font-family: var(--titulos);
-    font-weight: 600;
-    color: var(--tom);
-  }
-  .ficha {
-    min-width: 0;
-  }
-  .ficha h5 {
-    margin: 0;
-    font: 600 16px/1.25 var(--titulos);
-  }
-  .ficha p {
-    margin: 2px 0 0;
-    font-size: 13px;
+    font: 600 14px/1 var(--titulos);
   }
   .partido {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 6px;
+    gap: 2px 8px;
     align-items: center;
-    margin-top: 3px !important;
+    margin-top: 6px !important;
+    color: var(--fraca);
   }
   .sigla {
     padding: 1px 6px;
@@ -307,45 +356,73 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
     font-weight: 600;
     font-size: 12px;
   }
-  .do-bloco {
+  .liderancas {
+    margin-top: 3px !important;
     color: var(--fraca);
   }
-  .liderancas,
-  .nas-comissoes {
-    color: var(--fraca);
+  .contas-da-ficha {
+    margin: 6px 0 0;
+    padding: 5px 0 0;
+    border-top: 1px solid var(--linha);
+    list-style: none;
   }
-  .conta {
+  .contas-da-ficha li {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 1px 0;
+  }
+  .contas-da-ficha b {
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  /* O + no canto do cartão abre o que o vereador assinou por último. */
-  .assinou {
-    grid-column: 1 / -1;
-    font-size: 13px;
+  .nas-comissoes {
+    margin-top: 5px !important;
+    padding-top: 5px;
+    border-top: 1px solid var(--linha);
+    color: var(--fraca);
   }
-  .assinou:not([open]) {
-    display: contents;
+  .nas-comissoes .rotulo {
+    color: var(--tinta);
+    font-weight: 600;
+  }
+  /* Embaixo do cartão, o + abre o que o vereador assinou por último. */
+  .assinou {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--linha);
   }
   .assinou summary {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border: 1px solid var(--linha);
-    border-radius: 50%;
-    color: var(--fraca);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    width: fit-content;
+    min-height: 0;
+    margin: 0;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+    font-size: 12px;
+    font-weight: 600;
     list-style: none;
     cursor: pointer;
   }
   .assinou summary::-webkit-details-marker {
     display: none;
   }
-  .assinou summary::before,
-  .assinou summary::after {
+  .sinal {
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+  .sinal::before,
+  .sinal::after {
     content: '';
     grid-area: 1 / 1;
     width: 8px;
@@ -353,27 +430,15 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
     border-radius: 1px;
     background: currentColor;
   }
-  .assinou summary::after {
+  .sinal::after {
     rotate: 90deg;
     transition: rotate 0.15s;
   }
-  .assinou[open] summary::after {
+  .assinou[open] .sinal::after {
     rotate: 0deg;
   }
-  .assinou summary:hover,
-  .assinou[open] summary {
-    border-color: var(--tom);
+  .assinou summary:hover {
     color: var(--tom);
-  }
-  .assinou-titulo {
-    margin: 2px 0 0;
-    padding-top: 8px;
-    border-top: 1px solid var(--linha);
-    color: var(--fraca);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
   .assinou ul {
     margin: 0;

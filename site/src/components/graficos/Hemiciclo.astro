@@ -6,8 +6,8 @@
 // - "Agrupar por" troca a ordem das cadeiras; elas andam até o novo lugar (até 600 ms, e nada
 //   com prefers-reduced-motion). As posições de cada agrupamento saem prontas da montagem.
 // - Um agrupamento pode ter faixas: arcos por fora do semicírculo com o nome de cada trecho
-//   (Esquerda, Centro, Direita) e uma linha tracejada entre eles, em degraus, que passa entre
-//   as cadeiras de cada fileira.
+//   (Esquerda, Centro, Direita) e uma linha tracejada entre eles, numa curva suave que passa
+//   entre as cadeiras de cada fileira.
 // - As pilhas são outro desenho: colunas lado a lado, umas cadeiras em cima da linha e outras
 //   embaixo (mulheres e homens, por partido). Embaixo, duas pílulas com o total de cada lado (o
 //   da coluna, com o mouse nela); clicar numa filtra, como a legenda.
@@ -146,18 +146,40 @@ const corteNaFila = (fila: number, c: number) => {
 const arcos = (a: Agrupamento) => {
   const faixas = a.faixas ?? [];
   const p = (ang: number, raio_: number) => `${n2(raio_ * Math.cos(ang))},${n2(-raio_ * Math.sin(ang))}`;
-  // A divisa desce em degraus: em cada fileira, passa entre a última cadeira de um trecho e a
-  // primeira do seguinte; entre duas fileiras, anda pelo arco do meio.
+  // A divisa é uma curva suave: em cada fileira, passa entre a última cadeira de um trecho e a
+  // primeira do seguinte, e o ângulo vai de um corte ao outro numa cúbica monótona do raio
+  // (Fritsch–Carlson), que não passa do ponto e não faz barriga entre duas fileiras.
   const degraus = (c: number) => {
     const b = raios.map((f) => corteNaFila(f.fila, c));
-    let d = `M${p(b[0], raios[0].r - raio - 6)}`;
-    for (let k = 0; k < raios.length - 1; k++) {
-      const m = (raios[k].r + raios[k + 1].r) / 2;
-      d += `L${p(b[k], m)}`;
-      if (Math.abs(b[k + 1] - b[k]) > 1e-4) d += `A${n2(m)},${n2(m)} 0 0 ${b[k + 1] < b[k] ? 1 : 0} ${p(b[k + 1], m)}`;
+    const nos = [
+      { r: raios[0].r - raio - 6, a: b[0] },
+      ...raios.map((f, k) => ({ r: f.r, a: b[k] })),
+      { r: R, a: b[b.length - 1] },
+    ];
+    const n = nos.length;
+    const h = nos.slice(1).map((q, k) => q.r - nos[k].r);
+    const inc = nos.slice(1).map((q, k) => (q.a - nos[k].a) / h[k]);
+    const m = nos.map((_, k) => {
+      if (k === 0) return inc[0];
+      if (k === n - 1) return inc[n - 2];
+      if (inc[k - 1] * inc[k] <= 0) return 0;
+      const w1 = 2 * h[k] + h[k - 1];
+      const w2 = h[k] + 2 * h[k - 1];
+      return (w1 + w2) / (w1 / inc[k - 1] + w2 / inc[k]);
+    });
+    const pontos = [p(nos[0].a, nos[0].r)];
+    for (let k = 0; k < n - 1; k++) {
+      for (let s = 1; s <= 12; s++) {
+        const u = s / 12;
+        const h00 = 2 * u ** 3 - 3 * u ** 2 + 1;
+        const h10 = u ** 3 - 2 * u ** 2 + u;
+        const h01 = -2 * u ** 3 + 3 * u ** 2;
+        const h11 = u ** 3 - u ** 2;
+        const a = h00 * nos[k].a + h10 * h[k] * m[k] + h01 * nos[k + 1].a + h11 * h[k] * m[k + 1];
+        pontos.push(p(a, nos[k].r + u * h[k]));
+      }
     }
-    d += `L${p(b[b.length - 1], R)}`;
-    return { d, fora: b[b.length - 1] };
+    return { d: `M${pontos.join('L')}`, fora: b[b.length - 1] };
   };
   const cortes: number[] = [Math.PI + 0.03];
   const divisas: (string | null)[] = [null];
@@ -518,6 +540,7 @@ const translate = (xy: string) => {
   }
   .faixa-divisa {
     fill: none;
+    stroke-linejoin: round;
     stroke: var(--fraca);
     stroke-width: 1;
     stroke-dasharray: 3 4;
