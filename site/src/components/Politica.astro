@@ -20,7 +20,6 @@ import { FONTE_DA_IDEOLOGIA } from '../lib/ideologia';
 import { estiloDe } from '../lib/partidos';
 import {
   casaDe,
-  iniciais,
   lugares,
   pistaDaCasa,
   pistaDaPrefeitura,
@@ -37,7 +36,6 @@ const dinheiros = comContas.map((onde) => ({ onde, pista: pistaDoDinheiro(onde)!
 
 const vereadores = pistaDosVereadores();
 const comissoes = pistaDasComissoes();
-const fotoDe = (foto: string | null) => (foto && /^[0-9a-f]{16}$/.test(foto) ? `/fotos/itens/${foto}.webp` : null);
 // Os temas de uma espécie (leis ou projetos) numa barra: os cinco que mais aparecem.
 const cincoTemas = (temas: { nome: string; n: number }[]) =>
   temas
@@ -162,15 +160,9 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
                   )}
                 </span>
                 <span class="campo-corpo">
-                  <span class="rostos" aria-hidden="true">
+                  <span class="bolinhas" aria-hidden="true">
                     {c.membros.map((v) => (
-                      <span class="anel" style={estiloDe(v.partido)} title={`${v.nome} (${v.partido})`}>
-                        {fotoDe(v.foto) ? (
-                          <img src={fotoDe(v.foto)} alt="" width="22" height="22" loading="lazy" />
-                        ) : (
-                          <i>{iniciais(v.nome)}</i>
-                        )}
-                      </span>
+                      <span class="bolinha" data-bolinha={v.id} style={estiloDe(v.partido)} title={`${v.nome} (${v.partido})`} />
                     ))}
                   </span>
                   <span
@@ -331,6 +323,7 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
 </div>
 
 <script src="../scripts/gavetas.ts"></script>
+<script src="../scripts/vooDasBolinhas.ts"></script>
 
 <script>
   // Os botões + e ? dentro do nome da gaveta abrem e fecham um trecho sem abrir a gaveta.
@@ -450,7 +443,8 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
   }
 
   /* Os vereadores na pista (.lado, porque .campo é o da busca): três campos, da esquerda para a direita, cada um do tamanho da sua
-     bancada. O rosto fica em cinza; o anel é a cor do partido. */
+     bancada. Cada bolinha é um vereador, na cor do partido; ao abrir a gaveta, ela voa até a
+     cadeira dele no plenário (scripts/vooDasBolinhas.ts). */
   /* Sem espaço para os três lado a lado, o campo que não cabe desce para a linha de baixo: nada
      passa da borda da gaveta. */
   .campos {
@@ -462,7 +456,7 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     display: grid;
     align-content: start;
     gap: 6px;
-    /* Cada campo tem a largura do que mostra: os rostos e, aberta, a lista de partidos. Sem
+    /* Cada campo tem a largura do que mostra: as bolinhas e, aberta, a lista de partidos. Sem
        linha entre eles: quando um desce para a linha de baixo, a linha ficaria solta. */
     flex: none;
     max-width: 100%;
@@ -534,18 +528,18 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
   }
   /* Duas fileiras por campo, preenchidas coluna a coluna: da esquerda para a direita, os
      partidos ficam juntos, e cada campo tem a largura da metade da sua bancada. */
-  .rostos {
+  .bolinhas {
     display: grid;
     /* Colunas explícitas: com colunas implícitas, o navegador erra a largura do campo. */
-    grid-template-columns: repeat(var(--colunas), 34px);
-    grid-template-rows: repeat(2, 34px);
+    grid-template-columns: repeat(var(--colunas), 22px);
+    grid-template-rows: repeat(2, 22px);
     grid-auto-flow: column;
     flex: none;
-    gap: 3px;
+    gap: 5px;
   }
-  /* No celular, os rostos quebram em quantas fileiras precisarem, e os partidos descem. */
+  /* No celular, as bolinhas quebram em quantas fileiras precisarem, e os partidos descem. */
   @media (max-width: 700px) {
-    .rostos {
+    .bolinhas {
       display: flex;
       flex: 1 1 100%;
       flex-wrap: wrap;
@@ -555,49 +549,11 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
       flex-wrap: wrap;
     }
   }
-  /* O anel fica fora da foto: o filtro da foto não pode apagar a cor do partido. */
-  .anel {
-    position: relative;
-    display: grid;
-    box-sizing: border-box;
-    width: 34px;
-    height: 34px;
-    padding: 1px;
-    border: 2.5px solid var(--cor);
+  .bolinha {
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    background-clip: content-box;
-    isolation: isolate;
-  }
-  .rostos img,
-  .rostos i {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: var(--foto-clara);
-  }
-  .rostos img {
-    object-fit: cover;
-    object-position: 50% 20%;
-    filter: grayscale(1) contrast(1.1);
-  }
-  /* A foto em cinza, com um véu do tom da faixa por cima: rosa, mas sem saturar. */
-  .anel::after {
-    content: '';
-    position: absolute;
-    inset: 1px;
-    border-radius: 50%;
-    background: var(--tom);
-    mix-blend-mode: color;
-    opacity: 0.4;
-    pointer-events: none;
-  }
-  .rostos i {
-    display: grid;
-    place-items: center;
-    font-style: normal;
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--tom);
+    background: var(--cor);
   }
   .campo-partidos,
   .pista-fonte {
