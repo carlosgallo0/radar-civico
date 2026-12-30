@@ -1559,13 +1559,180 @@ input[type='checkbox'] {
 }
 
 /* Política -------------------------------------------------------------- */
+/* A lista enxuta: o título curto, a ementa miúda embaixo, as pílulas dos épicos e quem assina. */
+.leis .lista li[data-item] {
+  min-height: 0;
+  padding-left: 0;
+}
 .leis .lista li > a {
   font-weight: 500;
+  font-size: 17px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
+}
+.leis .lista li > p {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+/* Rola dentro da coluna, no lugar do "mostrar mais": cerca de seis textos à vista. */
+.leis .lista ul {
+  max-height: clamp(420px, 70vh, 760px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--tinta) 25%, transparent) transparent;
+  padding-right: 6px;
+}
+.lei-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  margin-bottom: 6px;
+}
+.lei-topo .selo {
+  margin-bottom: 0;
+}
+.pilula-epico {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 9px 1px 5px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--cor-epico) 13%, transparent);
+  color: color-mix(in oklab, var(--cor-epico) 80%, var(--tinta));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.pilula-epico svg {
+  width: 17px;
+  height: 17px;
+}
+.leis .quem {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rostos-lei {
+  display: inline-flex;
+}
+.rostos-lei .anel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 1px;
+  border: 2px solid var(--cor);
+  border-radius: 50%;
+  background: var(--papel);
+  overflow: hidden;
+}
+.rostos-lei .anel + .anel {
+  margin-left: -7px;
+}
+.rostos-lei img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  filter: grayscale(1) contrast(1.1);
+}
+/* A foto em cinza com um véu do tom da faixa, como nos rostos da Câmara. */
+.rostos-lei .anel:has(img)::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  background: var(--tom);
+  mix-blend-mode: color;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.rostos-lei i {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--tinta);
+}
+/* O interruptor da visão por épico. */
+.visao-epico {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.visao-epico input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.visao-epico .trilho {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--tinta) 22%, transparent);
+  transition: background-color 0.2s;
+}
+.visao-epico .trilho::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--papel);
+  box-shadow: 0 1px 2px #0004;
+  transition: transform 0.2s;
+}
+.visao-epico input:checked + .trilho {
+  background: var(--tom);
+}
+.visao-epico input:checked + .trilho::after {
+  transform: translateX(16px);
+}
+.visao-epico:has(:focus-visible) .trilho {
+  outline: 3px solid var(--tom);
+  outline-offset: 2px;
+}
+/* Na visão por épico, a lista vira grade para a ordem valer; cada bloco abre com uma cabeça. */
+.leis .lista ul.por-epico {
+  display: grid;
+  align-content: start;
+}
+.leis .lista li.grupo-epico {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 2px;
+  padding: 6px 10px;
+  border: 0;
+  border-left: 4px solid var(--cor-epico, var(--linha));
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in oklab, var(--cor-epico, var(--tinta)) 10%, transparent);
+  color: color-mix(in oklab, var(--cor-epico, var(--tinta)) 80%, var(--tinta));
+  font-weight: 700;
+}
+.leis .lista li.grupo-epico b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.leis .lista li.grupo-epico[hidden] {
+  display: none;
 }
 .leis [data-autor] {
   width: min(280px, 100%);

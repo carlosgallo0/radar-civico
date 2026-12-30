@@ -115,7 +115,7 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
                   <span class="casa-leis-titulo">Virou lei</span>
                   {p.ultimas.map((l) => (
                     <span class="lei-curta">
-                      <span>{l.resumo ?? l.ementa}</span>
+                      <span>{l.titulo ?? l.resumo ?? l.ementa}</span>
                       <small>
                         {l.rotulo}, {diaEAno(l.data)}
                       </small>

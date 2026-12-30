@@ -4,6 +4,7 @@ import {
 } from './calendario';
 import type { Imagem } from '../lib/fotos';
 import { comTransicao, escala, marcar, naPagina, pegar, todos } from './dom';
+import { agruparLeis } from './leis';
 
 const normalizar = (texto: string) =>
   texto
@@ -201,7 +202,9 @@ export function aplicar() {
     );
     // O que já começou hoje sai da lista.
     const visiveis = achados.filter((i) => !i.el.classList.contains('comecou'));
-    const rola = cabeRolagem.matches && lista.el.dataset.rolagem !== undefined;
+    // "sempre": rola até no celular (as leis), em vez dos botões de mostrar mais.
+    const rola =
+      lista.el.dataset.rolagem === 'sempre' || (cabeRolagem.matches && lista.el.dataset.rolagem !== undefined);
     const limite = rola ? Infinity : lista.limite;
     const mostrados = new Set(visiveis.slice(0, limite));
     for (const i of lista.itens) {
@@ -217,6 +220,7 @@ export function aplicar() {
     for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(achados.length);
     achadosPorLista[lista.el.id] = achados.length;
   }
+  agruparLeis();
   // Sem nada para mostrar, o bloco inteiro sai de cena, com o título.
   for (const bloco of todos('[data-some-vazio]')) {
     bloco.hidden = !bloco.querySelector('[data-item]:not([hidden])');
