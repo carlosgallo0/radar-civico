@@ -1,0 +1,161 @@
+---
+// O placar acima do gráfico: uma barra com as partes em ordem, o total de cada ponta escrito
+// nas pontas e as marcas (maioria, dois terços) com um triângulo apontando para a cadeira que
+// decide. Serve à Câmara (blocos, partidos) e às votações (sim, abstenção, não).
+//
+// Com `chave`, cada parte ganha data-{chave}={id} e conversa com a LegendaAtiva da mesma área.
+
+export interface ParteDoPlacar {
+  id: string;
+  rotulo: string;
+  n: number;
+  cor: string;
+  cor_texto: string;
+}
+
+interface Props {
+  partes: ParteDoPlacar[];
+  total: number;
+  marcas?: { n: number; rotulo: string }[];
+  chave?: string;
+  /** A frase que resume o placar, para leitor de tela. */
+  resumo: string;
+}
+const { partes, total, marcas = [], chave, resumo } = Astro.props;
+const primeira = partes[0];
+const ultima = partes.length > 1 ? partes[partes.length - 1] : undefined;
+const pct = (n: number) => `${((n / total) * 100).toFixed(3)}%`;
+// A marca fica no meio da cadeira que decide: a 21ª de 41 ocupa de 20/41 a 21/41.
+const naCadeira = (n: number) => pct(n - 0.5);
+---
+
+<figure class="placar" aria-label={resumo}>
+  <div class="placar-pontas" aria-hidden="true">
+    {
+      primeira && (
+        <span class="placar-ponta">
+          <i style={`background:${primeira.cor}`} /> <b>{primeira.n}</b> {primeira.rotulo}
+        </span>
+      )
+    }
+    {
+      ultima && (
+        <span class="placar-ponta direita">
+          {ultima.rotulo} <b>{ultima.n}</b> <i style={`background:${ultima.cor}`} />
+        </span>
+      )
+    }
+  </div>
+  <div class="placar-trilho" aria-hidden="true">
+    <div class="placar-barra">
+      {
+        partes.map((p) => (
+          <span
+            class="placar-parte"
+            style={`width:${pct(p.n)};background:${p.cor}`}
+            title={`${p.rotulo}: ${p.n}`}
+            {...(chave ? { [`data-${chave}`]: p.id } : {})}
+          />
+        ))
+      }
+    </div>
+    {
+      marcas.map((m) => (
+        <span class="placar-marca" style={`left:${naCadeira(m.n)}`}>
+          <span class="placar-marca-texto">
+            <b>{m.n}</b> {m.rotulo}
+          </span>
+        </span>
+      ))
+    }
+  </div>
+  <figcaption class="placar-resumo">{resumo}</figcaption>
+</figure>
+
+<style is:global>
+  .placar {
+    margin: 16px 0 8px;
+  }
+  .placar-pontas {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--fraca);
+  }
+  .placar-ponta b {
+    color: var(--tinta);
+    font: 600 24px/1 var(--titulos);
+    font-variant-numeric: tabular-nums;
+  }
+  /* A cor da ponta num quadradinho: o número fica sempre na cor do texto, legível. */
+  .placar-ponta i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+  }
+  .placar-trilho {
+    position: relative;
+    margin-top: 30px;
+  }
+  .placar-trilho:has(.placar-marca + .placar-marca) {
+    margin-bottom: 26px;
+  }
+  .placar-barra {
+    display: flex;
+    height: 14px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--linha);
+  }
+  .placar-parte {
+    flex: none;
+    height: 100%;
+    box-shadow: inset -1px 0 0 var(--papel);
+    transition: opacity 0.15s;
+  }
+  .placar-marca {
+    position: absolute;
+    top: -8px;
+    bottom: -4px;
+    border-left: 2px solid var(--tinta);
+  }
+  /* O triângulo aponta para a cadeira que decide. */
+  .placar-marca::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: -7px;
+    border: 6px solid transparent;
+    border-top: 7px solid var(--tinta);
+  }
+  .placar-marca-texto {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fraca);
+  }
+  .placar-marca-texto b {
+    color: var(--tinta);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Duas marcas perto uma da outra: a segunda escreve embaixo. */
+  .placar-marca + .placar-marca .placar-marca-texto {
+    bottom: auto;
+    top: calc(100% + 4px);
+  }
+  .placar-resumo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>

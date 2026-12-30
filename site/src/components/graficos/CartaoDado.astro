@@ -1,0 +1,206 @@
+---
+// O cartão que aparece ao passar o mouse (ou o dedo) num dado: o título com uma miniatura ao
+// lado, uma linha cinza, um destaque, uma lista e um rodapé, nessa ordem (como o do Nexo; ver
+// docs/modulo_camara_votos.md, seção 2.2). Fica guardado num <template>; quem mostra é
+// scripts/cartao.ts, para todo elemento com data-cartao={id}.
+//
+// Hover mostra, clique fixa, Esc limpa. No celular, vira um painel fixo embaixo, aberto por toque.
+
+export interface LinhaDoCartao {
+  /** A cor do quadradinho; sem ela, a linha não tem quadradinho. */
+  cor?: string;
+  nome: string;
+  /** Em cinza, depois do nome (o partido, por exemplo). */
+  detalhe?: string;
+  /** À direita, com algarismos de mesma largura. */
+  valor?: string;
+}
+
+interface Props {
+  id: string;
+  titulo: string;
+  /** A linha cinza logo abaixo do título. */
+  linha?: string;
+  linhas?: LinhaDoCartao[];
+  rodape?: string;
+  link?: { href: string; texto: string };
+}
+const { id, titulo, linha, linhas = [], rodape, link } = Astro.props;
+---
+
+<template id={id} data-cartao-modelo>
+  <article class="cartao-dado">
+    <header class="cartao-dado-topo">
+      <div>
+        <h3 class="cartao-dado-titulo">{titulo}</h3>
+        {linha && <p class="cartao-dado-linha">{linha}</p>}
+      </div>
+      {Astro.slots.has('miniatura') && <div class="cartao-dado-miniatura"><slot name="miniatura" /></div>}
+    </header>
+    {Astro.slots.has('destaque') && <div class="cartao-dado-destaque"><slot name="destaque" /></div>}
+    {
+      linhas.length > 0 && (
+        <ul class="cartao-dado-lista">
+          {linhas.map((l) => (
+            <li>
+              {l.cor && <i style={`background:${l.cor}`} aria-hidden="true" />}
+              <span>
+                {l.nome}
+                {l.detalhe && <small> {l.detalhe}</small>}
+              </span>
+              {l.valor && <b>{l.valor}</b>}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {rodape && <p class="cartao-dado-rodape">{rodape}</p>}
+    {
+      link && (
+        <a class="cartao-dado-link" href={link.href}>
+          {link.texto}
+        </a>
+      )
+    }
+  </article>
+</template>
+
+<script>
+  import '../../scripts/cartao';
+</script>
+
+<style is:global>
+  .cartao-flutuante {
+    position: fixed;
+    z-index: 40;
+    width: min(320px, calc(100vw - 16px));
+    padding: 14px 16px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 10px;
+    background: var(--papel);
+    color: var(--tinta);
+    box-shadow: 0 8px 28px rgb(15 31 61 / 18%);
+    font-size: 14px;
+    line-height: 1.35;
+    pointer-events: none;
+  }
+  .cartao-flutuante.fixado {
+    pointer-events: auto;
+  }
+  .cartao-flutuante .cartao-fechar {
+    display: none;
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--fraca);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .cartao-flutuante.fixado .cartao-fechar {
+    display: block;
+  }
+  /* No celular, um painel preso embaixo: o dedo não tem "passar por cima". */
+  .cartao-flutuante.painel {
+    left: 0 !important;
+    right: 0;
+    top: auto !important;
+    bottom: 0;
+    width: auto;
+    max-height: 60vh;
+    overflow-y: auto;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .cartao-dado-topo {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-right: 24px;
+  }
+  .cartao-flutuante:not(.fixado) .cartao-dado-topo {
+    padding-right: 0;
+  }
+  .cartao-dado-titulo {
+    font-size: 20px;
+    line-height: 1.15;
+    text-wrap: balance;
+    hyphens: none;
+  }
+  .cartao-dado-linha {
+    margin: 2px 0 0;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  .cartao-dado-miniatura {
+    flex: none;
+  }
+  .cartao-dado-destaque {
+    margin-top: 10px;
+  }
+  .cartao-dado-lista {
+    margin: 10px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--linha);
+    list-style: none;
+  }
+  .cartao-dado-lista li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 2px 0;
+  }
+  .cartao-dado-lista i {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    align-self: center;
+  }
+  .cartao-dado-lista span {
+    flex: 1;
+  }
+  .cartao-dado-lista small {
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  .cartao-dado-lista b {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .cartao-dado-rodape {
+    margin: 10px 0 0;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  .cartao-dado-link {
+    display: none;
+    margin-top: 10px;
+    color: var(--tom);
+    font-weight: 600;
+  }
+  /* O link só serve quando o cartão está fixo: solto, ele some com o mouse. */
+  .cartao-flutuante.fixado .cartao-dado-link {
+    display: inline-block;
+  }
+  /* O elemento ativo ganha contorno grosso; a cor não muda. */
+  [data-cartao] {
+    cursor: pointer;
+  }
+  [data-cartao][data-ativo] {
+    outline: 3px solid var(--tinta);
+    outline-offset: 1px;
+  }
+  svg [data-cartao][data-ativo] {
+    outline: none;
+    stroke: var(--tinta);
+    stroke-width: 3px;
+    paint-order: stroke;
+  }
+</style>
