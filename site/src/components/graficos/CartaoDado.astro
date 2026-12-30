@@ -23,9 +23,10 @@ interface Props {
   linha?: string;
   linhas?: LinhaDoCartao[];
   rodape?: string;
-  link?: { href: string; texto: string };
+  /** Só aparecem com o cartão fixo. `ir`: um link da própria página (abre a gaveta e rola até lá). */
+  links?: { href: string; texto: string; ir?: boolean }[];
 }
-const { id, titulo, linha, linhas = [], rodape, link } = Astro.props;
+const { id, titulo, linha, linhas = [], rodape, links = [] } = Astro.props;
 ---
 
 <template id={id} data-cartao-modelo>
@@ -56,10 +57,14 @@ const { id, titulo, linha, linhas = [], rodape, link } = Astro.props;
     }
     {rodape && <p class="cartao-dado-rodape">{rodape}</p>}
     {
-      link && (
-        <a class="cartao-dado-link" href={link.href}>
-          {link.texto}
-        </a>
+      links.length > 0 && (
+        <p class="cartao-dado-links">
+          {links.map((l) => (
+            <a href={l.href} data-ir={l.ir ? '' : undefined} target={l.ir ? undefined : '_blank'} rel={l.ir ? undefined : 'noopener'}>
+              {l.texto}
+            </a>
+          ))}
+        </p>
       )
     }
   </article>
@@ -179,15 +184,18 @@ const { id, titulo, linha, linhas = [], rodape, link } = Astro.props;
     color: var(--fraca);
     font-size: 13px;
   }
-  .cartao-dado-link {
+  .cartao-dado-links {
     display: none;
-    margin-top: 10px;
+    gap: 16px;
+    margin: 10px 0 0;
+  }
+  .cartao-dado-links a {
     color: var(--tom);
     font-weight: 600;
   }
-  /* O link só serve quando o cartão está fixo: solto, ele some com o mouse. */
-  .cartao-flutuante.fixado .cartao-dado-link {
-    display: inline-block;
+  /* Os links só servem com o cartão fixo: solto, ele some com o mouse. */
+  .cartao-flutuante.fixado .cartao-dado-links {
+    display: flex;
   }
   /* O elemento ativo ganha contorno grosso; a cor não muda. */
   [data-cartao] {

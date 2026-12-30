@@ -7,6 +7,7 @@
 // - Quem está dentro de [data-cartao-param="nome"] guarda o fixo na URL (?nome=valor), para
 //   mandar o link a alguém. O valor é data-cartao-valor (ou o id do cartão).
 // - Ao fixar e soltar, o elemento dispara "cartao:fixado" (detail: { id } ou { id: null }).
+// - Antes de abrir pelo link, dispara "cartao:revelar", para quem esconde partes da página.
 import { escala } from './dom';
 
 const GATILHO = '[data-cartao]';
@@ -153,6 +154,8 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (fixado && caixa && !caixa.contains(e.target as Node)) soltar();
+  // "Ver a ficha" rola a página para outro lugar: o cartão sai junto.
+  else if (fixado && (e.target as Element).closest?.('a[data-ir]')) soltar();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -188,5 +191,13 @@ for (const de of document.querySelectorAll<HTMLElement>('[data-cartao-param]')) 
   const el = [...de.querySelectorAll<HTMLElement | SVGElement>(GATILHO)].find(
     (g) => (g.dataset.cartaoValor ?? g.dataset.cartao) === valor,
   );
-  if (el) requestAnimationFrame(() => fixar(el));
+  if (!el) continue;
+  // O elemento pode estar numa gaveta fechada: abre, rola até ele e só então fixa o cartão.
+  for (let d = el.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+  requestAnimationFrame(() => {
+    // Quem esconde partes da página (as faixas da capa) ouve isto e mostra a parte certa.
+    el.dispatchEvent(new CustomEvent('cartao:revelar', { bubbles: true }));
+    el.scrollIntoView({ block: 'center' });
+    requestAnimationFrame(() => fixar(el));
+  });
 }
