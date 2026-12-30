@@ -15,7 +15,7 @@ import httpx
 import psycopg
 
 from connectors.http import ClienteEducado
-from pipeline import banco, fontes
+from pipeline import banco, composicao, fontes
 
 # Se sumirem mais que isso de uma vez, é a fonte que está com problema, não os eventos.
 MAXIMO_DE_SUMIDOS = 30
@@ -157,6 +157,11 @@ def main(pedidas: list[str]) -> int:
     resultados = coletar_todas(escolhidas, cliente, forcar=bool(pedidas))
 
     apagar_vencidas(catalogo)
+    try:
+        with banco.conectar() as conn:
+            composicao.sincronizar(conn)
+    except psycopg.Error:
+        traceback.print_exc()  # a composição é refeita na próxima coleta
 
     texto = relatorio(resultados)
     print(texto)
