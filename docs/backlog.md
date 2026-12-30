@@ -108,7 +108,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 
 Quatro pedidos separados precisam da mesma base: o contorno de BH, leve e com a cara do site. Vale desenhar uma vez e trocar as camadas.
 
-- [ ] 🔴 **Cultura**, o pedido mais antigo (10/12): só o contorno, fora de escala, com um ícone para cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si. O espaço já está reservado na gaveta Onde; faltam as coordenadas das casas
+- [ ] 🔴 **Cultura**, o pedido mais antigo (10/12): só o contorno, fora de escala, com um ícone para cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si. Decidido em 30/12 ([ADR 0021](decisoes/0021-mapa-das-casas.md)): o Contorno esquemático no palco, ícone híbrido, clique que filtra e casa apagada fora do filtro. Feito: a tabela das casas com endereço e ponto (`docs/casas.yaml`). Faltam o desenho do Contorno com as linhas-guia e o mapa no lugar do espaço reservado
 - [ ] 🟡 **Água, o que falta** ([ideias](ideias/hidrografia.md)): a notícia que acende o rio citado. Os cinco mapas (bacias, rios escondidos, estações, inundação e nascentes), o quadro das capitais no Sinisa e o caminho da água já estão no painel
 - [ ] 🔴 **Edifícios de referência**: prédios históricos, com ano e arquiteto, a partir da base do ITBI e dos catálogos de patrimônio ([ideias](ideias/edificios.md)). Antes, ler o código e os aprendizados do Radar Imobiliário; falta o dono dizer a pasta ou o repositório
 - [ ] 🔴 **Transporte**: os infográficos de Direito à cidade, acima
