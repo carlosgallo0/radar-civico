@@ -1,7 +1,7 @@
 // node --test (Node 24 lê o .ts direto). O arranjo das casas no mapa da gaveta Onde.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arranjar, dentro, distanciaDaAvenida, marcaDa } from '../src/lib/mapaCasas.ts';
+import { arranjar, dentro, distanciaDaAvenida, marcaDa, textoDaAgenda } from '../src/lib/mapaCasas.ts';
 
 const QUADRADO = [
   [180, 130],
@@ -66,4 +66,14 @@ test('ninguém sai do quadro', () => {
   for (const c of arranja(itens)) {
     assert.ok(c.x >= c.r && c.x <= 560 - c.r && c.y >= c.r && c.y <= 460 - c.r, `${c.nome}: ${c.x}, ${c.y}`);
   }
+});
+
+test('o balão conta o que passa pelos filtros e o que é hoje', () => {
+  assert.equal(textoDaAgenda(16, 16, 0), '16 programas');
+  assert.equal(textoDaAgenda(1, 1, 1), '1 programa · 1 hoje');
+  assert.equal(textoDaAgenda(16, 4, 2), '4 de 16 programas com os filtros · 2 hoje');
+  assert.equal(textoDaAgenda(8, 0, 0), 'Nada com os filtros de agora');
+  // Os filmes das salas de rua somam ao que passa: não se diz "50 de 40".
+  assert.equal(textoDaAgenda(40, 52, 3), '40 programas · 3 hoje');
+  assert.equal(textoDaAgenda(0, 1, 0), 'Programação no site da casa');
 });

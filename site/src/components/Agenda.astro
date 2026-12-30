@@ -99,7 +99,7 @@ const soProgramacao = [...programacao]
 const grupoDaCasa = new Map(eventos.map((e) => [e.casa ?? e.titulo, e.grupo]));
 const noMapa = [
   ...casas.map(({ nome, grupo, n }) => ({ nome, grupo, n })),
-  ...soProgramacao.map(([nome]) => ({ nome, grupo: grupoDaCasa.get(nome) ?? ('outros' as Grupo), n: 0 })),
+  ...soProgramacao.map(([nome, url]) => ({ nome, grupo: grupoDaCasa.get(nome) ?? ('outros' as Grupo), n: 0, url })),
 ];
 const quandos = [
   ['', 'Qualquer dia'],
