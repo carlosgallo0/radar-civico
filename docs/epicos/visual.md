@@ -38,5 +38,6 @@ O dono escolheu o chapéu (H1) e pediu para não perder a matriz (H2) nem a idei
 5. **Endereços.** `#epicos-bh` abre o mapa; `#epicos-bh-saneamento_clima`, o rio de um épico. Dá para guardar e mandar.
 
 6. **Abrir para dentro (26/12/2026).** O épico escolhido desliza para o começo da linha e os subtemas entram na mesma linha, em cascata. No computador, os outros épicos viram ícones; no celular, somem, e o escolhido vira o botão de voltar (`‹` e o ícone), preso à esquerda enquanto os subtemas rolam. O nome e a pergunta-guia aparecem embaixo, no lugar do "+".
+7. **Fim da fila e fundo colorido (30/12/2026).** O dono não gostou de o épico aberto ficar no meio dos ícones. Agora ele vai para o fim da fila e abre uma caixa com o fundo da cor dele, que envolve os subtemas; os outros ícones se juntam à esquerda, na ordem de sempre. No celular, a caixa ocupa a largura da tela e os subtemas rolam dentro dela.
 
 **Próximo:** a constelação (V3) no lugar dos botões do chapéu: os épicos como sóis do tamanho do volume, e o escolhido ganha a órbita dos subtemas.

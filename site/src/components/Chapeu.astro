@@ -2,8 +2,9 @@
 // O chapéu: os cinco épicos acima dos eixos (docs/epicos/visual.md). Escolher um filtra as três
 // faixas, e na visão por épicos escolhe qual rio aparece. Os números contam notícias e leis.
 // No fim da linha, a troca de visão: o mesmo radar por eixos ou por épicos.
-// O épico escolhido abre para dentro (26/12/2026): os outros viram ícones (no celular, somem), e os
-// subtemas entram na mesma linha. A pergunta do épico aparece embaixo. Tocar nele de novo volta.
+// O épico escolhido vai para o fim da fila e abre um fundo da cor dele, com os subtemas dentro
+// (30/12/2026); os outros viram ícones (no celular, somem). A pergunta do épico aparece embaixo.
+// Tocar nele de novo volta.
 // Cada épico tem a sua cor (--epico-*, em global.css), na borda de cima do botão; os subtemas
 // usam a mesma cor, mais clara.
 // Com um assunto do Em alta escolhido, ele aparece no fim da linha, numa etiqueta que tira o filtro:
@@ -22,37 +23,30 @@ import { fichaDoEpico } from '../lib/fichas';
             <IconeEpico epico="todos" /> <span class="nome-epico">Todos</span>
           </button>
           {epicos.map((e) => (
-            <button
-              type="button"
-              data-epico-botao={e.id}
-              aria-pressed="false"
-              title={`${e.nome}: ${e.pergunta}`}
-              style={`--cor-epico: var(--epico-${e.id})`}
-            >
-              <svg class="voltar" viewBox="0 0 8 14" width="7" height="12" aria-hidden="true">
-                <path d="M7 1 1 7l6 6" />
-              </svg>
-              <IconeEpico epico={e.id} /> <span class="nome-epico">{e.nome}</span> <b />
-            </button>
+            <div class="epico" data-epico-caixa={e.id} style={`--cor-epico: var(--epico-${e.id})`}>
+              <button type="button" data-epico-botao={e.id} aria-pressed="false" title={`${e.nome}: ${e.pergunta}`}>
+                <svg class="voltar" viewBox="0 0 8 14" width="7" height="12" aria-hidden="true">
+                  <path d="M7 1 1 7l6 6" />
+                </svg>
+                <IconeEpico epico={e.id} /> <span class="nome-epico">{e.nome}</span> <b />
+              </button>
+              <div
+                class="botoes subtemas"
+                role="group"
+                aria-label={`Subtemas de ${e.nome}`}
+                data-chapeu-subtemas
+                data-do-epico={e.id}
+                hidden
+              >
+                {e.subtemas.map((s) => (
+                  <button type="button" data-subtema-botao={s.id} aria-pressed="false">
+                    <IconeEpico epico={e.id} subtema={s.id} /> {s.nome} <b />
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
-        {epicos.map((e) => (
-          <div
-            class="botoes subtemas"
-            role="group"
-            aria-label={`Subtemas de ${e.nome}`}
-            data-chapeu-subtemas
-            data-do-epico={e.id}
-            style={`--cor-epico: var(--epico-${e.id})`}
-            hidden
-          >
-            {e.subtemas.map((s) => (
-              <button type="button" data-subtema-botao={s.id} aria-pressed="false">
-                <IconeEpico epico={e.id} subtema={s.id} /> {s.nome} <b />
-              </button>
-            ))}
-          </div>
-        ))}
         {/* Provisório (15/12/2026): a visão por épicos fica escondida até o desenho novo, com uma
             faixa por épico (backlog). Sem o botão, ninguém chega a ela. */}
         <div class="visoes" role="group" aria-label="Ver o radar por" hidden>
