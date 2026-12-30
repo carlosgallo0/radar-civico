@@ -30,7 +30,7 @@ As coordenadas vêm em SIRGAS 2000 / UTM 23S (EPSG:31983). Os textos de algumas 
 | Base | O que dá | Acesso | Situação |
 |---|---|---|---|
 | IDE-Sisema (Semad/MG), camada `ide_0603_mg_ete_pto` | As ETEs licenciadas de Minas, com município, fase e situação da licença | WFS em `geoserver.meioambiente.mg.gov.br/IDE/ows`, GeoJSON | Funciona. São 416 ETEs, 4 em BH, **sem nome**: o nome e a capacidade precisam vir de outro lugar |
-| SINISA (Ministério das Cidades), sucessor do SNIS | Água, esgoto, perdas e investimento por município e prestador, uma vez por ano | Planilhas `.xlsx` e `.zip` na página do SINISA; permite reproduzir citando a fonte | Funciona. Ano-base 2024 publicado em 2025 |
+| SINISA (Ministério das Cidades), sucessor do SNIS | Água, esgoto, perdas e investimento por município e prestador, uma vez por ano | Planilhas `.xlsx` e `.zip` na página do SINISA; permite reproduzir citando a fonte | **Ligado em 30/12/2026** (`pipeline/sinisa.py`). Dados de 2025, publicados em 18/12/2026 |
 | Igam, "dados primários de qualidade das águas" | IQA e outros índices nos pontos do Projeto Águas de Minas, desde 1997. Pontos trimestrais, e mensais na calha do Rio das Velhas | Serviço em mg.gov.br e Portal InfoHidro | O site abre; falta achar o arquivo dos dados |
 | ANA, SAR (acompanhamento de reservatórios) | Volume dos reservatórios do Sistema Paraopeba (Rio Manso, Serra Azul, Vargem das Flores) | `ana.gov.br/sar`, com planilhas | O site abre; falta ver se há um endereço estável para a série |
 | ANA, telemetria e HidroWeb | Nível e vazão de estações fluviométricas | Webservice | A lista de estações não respondeu no tempo; a API nova do HidroWeb pede cadastro |
@@ -68,7 +68,9 @@ A mesma base de bacias, com camadas que se ligam e desligam:
 
 ### 3. O caminho da água
 
-Um diagrama, não um mapa: a água sai do Rio das Velhas e do Paraopeba, passa pelas ETAs, chega às casas (e se perde no caminho), vira esgoto, vai ou não para a ETE e volta ao Rio das Velhas. Cada seta leva o número do ano e a fonte: atendimento de água, perdas, esgoto coletado e esgoto tratado, do SINISA. É o "rio dos três fluxos" do épico, desenhado de verdade com água.
+**No ar desde 30/12/2026** (`CaminhoDaAgua.astro`), com os volumes de BH no Sinisa 2025, em litros por segundo: 8.509 saem das estações, 3.164 se perdem, 473 têm outros usos, 4.872 são consumidos, 3.966 viram esgoto coletado e 3.741 são tratados. Três cuidados: a "água importada" fica de fora (a Copasa diz ter errado o campo); o volume de esgoto pode ser estimado em 80% do consumo, como o glossário permite; e a divisão de 70% e 30% entre os rios é de 2022.
+
+A ideia original: um diagrama, não um mapa: a água sai do Rio das Velhas e do Paraopeba, passa pelas ETAs, chega às casas (e se perde no caminho), vira esgoto, vai ou não para a ETE e volta ao Rio das Velhas. Cada seta leva o número do ano e a fonte: atendimento de água, perdas, esgoto coletado e esgoto tratado, do SINISA. É o "rio dos três fluxos" do épico, desenhado de verdade com água.
 
 ### 4. Monitor de índices
 
@@ -99,8 +101,8 @@ As reuniões do COMUSA e as plenárias do CBH Rio das Velhas (já ligado) entram
 ## Por onde começar
 
 1. **Placar das bacias e rios escondidos**, num PR só: um conector de WFS, dois GeoJSON e um mapa SVG. Uma base, uma fonte, nenhum cadastro.
-2. **Monitor do SINISA** com as metas de 2033 e a comparação entre capitais.
-3. **O diagrama do caminho da água.** O `estacoes_agua.yaml` já existe; as ETAs entram nele só como texto, porque ficam fora de BH.
+2. ~~**Monitor do SINISA**~~ com as metas de 2033 e a comparação entre capitais: no painel desde 30/12/2026.
+3. ~~**O diagrama do caminho da água**~~: no painel desde 30/12/2026.
 4. **Igam e ANA SAR**, depois de achar o endereço estável dos dados.
 
 ## Cuidados

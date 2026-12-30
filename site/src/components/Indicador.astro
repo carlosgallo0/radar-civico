@@ -1,5 +1,7 @@
 ---
 // Um número do painel dos épicos: o valor, o que ele diz, uma comparação desenhada e a fonte.
+import CaminhoDaAgua from './CaminhoDaAgua.astro';
+import Capitais from './Capitais.astro';
 import MapaBacias from './MapaBacias.astro';
 import { escreverBarra, type Indicador } from '../lib/painel';
 
@@ -38,7 +40,7 @@ const pos = (v: number) => `${Math.min(100, (100 * v) / (i.regua?.ate ?? 100))}%
       <div class:list={['indicador-regua', i.regua.bom]} aria-hidden="true">
         <i style={`--v:${pos(i.regua.valor)}`} />
         {i.regua.marcas.map((m) => (
-          <span style={`--m:${pos(m.valor)}`}>
+          <span class:list={{ fim: m.valor > 0.6 * i.regua!.ate }} style={`--m:${pos(m.valor)}`}>
             {m.rotulo}, {escreverBarra(m.valor, '%')}
           </span>
         ))}
@@ -46,6 +48,8 @@ const pos = (v: number) => `${Math.min(100, (100 * v) / (i.regua?.ate ?? 100))}%
     )
   }
   {i.mapa && <MapaBacias tipo={i.mapa} />}
+  {i.quadro === 'capitais' && <Capitais />}
+  {i.quadro === 'caminho' && <CaminhoDaAgua />}
   {i.compara && <p class="indicador-compara">{i.compara}</p>}
   {i.cuidado && <p class="indicador-cuidado">{i.cuidado}</p>}
   <p class="indicador-fonte">

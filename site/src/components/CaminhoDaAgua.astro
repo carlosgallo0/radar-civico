@@ -1,0 +1,81 @@
+---
+// O caminho da água de BH: do rio à estação, à torneira, ao esgoto e de volta ao rio. Desenhado
+// na hora do build; a largura de cada faixa é o volume (lib/sinisa.json, em litros por segundo).
+import mapa from '../lib/bacias.json';
+import { caminho as c } from '../lib/sinisa';
+
+const X = 4; // a margem esquerda, comum a todas as faixas
+const LARGURA = 150; // a faixa da água que sai das estações
+const FIM = 178; // onde os desvios terminam
+/** 906 → "0,9 mil": tudo na mesma unidade, para comparar de relance. */
+const mil = (v: number) => `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`;
+const px = (v: number) => (LARGURA * v) / c.entra;
+
+/** Um desvio: desce junto da faixa principal e vira para a direita, com ponta de seta. */
+const desvio = (volume: number, de: number, y: number) => {
+  const w = px(volume);
+  const [xa, xb, r] = [X + px(de), X + px(de) + w, 8];
+  const base = y + r;
+  const ponta = Math.max(6, w * 0.3);
+  return [
+    `M${xa} ${y - 30}V${y}`,
+    `A${w + r} ${w + r} 0 0 0 ${xb + r} ${base + w}`,
+    `H${FIM}`,
+    w < 12 ? `v4l${ponta + 4} ${-(w / 2 + 4)}l${-(ponta + 4)} ${-(w / 2 + 4)}v4` : `L${FIM + ponta} ${base + w / 2}L${FIM} ${base}`,
+    `H${xb + r}`,
+    `A${r} ${r} 0 0 1 ${xb} ${y}V${y - 30}Z`,
+  ].join('');
+};
+const naoVolta = c.usada - c.coletado;
+const semTratar = c.coletado - c.tratado;
+const [velhas, outros] = mapa.agua;
+const corte = X + (LARGURA * velhas.parte) / 100;
+const texto = X + LARGURA + 14;
+const descricao =
+  `Saem das estações ${mil(c.entra)} litros por segundo; ${mil(c.perdida)} se perdem na rede; ` +
+  `${mil(c.usada)} são usados; ${mil(c.coletado)} viram esgoto na rede; ${mil(c.tratado)} são tratados e voltam ao rio.`;
+---
+
+<svg class="caminho" viewBox="0 0 340 482" role="img" aria-label={descricao}>
+  <text x={X} y="13" class="forte">{velhas.nome}, {velhas.parte}%</text>
+  <text x={corte + 4} y="32" class="forte">{outros.nome}, {outros.parte}%</text>
+  <rect x={X} y="20" width={corte - X - 1} height="42" class="agua clara"></rect>
+  <rect x={corte + 1} y="38" width={X + LARGURA - corte - 1} height="24" class="agua clara"></rect>
+
+  <rect x={X} y="64" width={LARGURA} height="42" class="agua"></rect>
+  <text x={texto} y="82" class="forte">{mil(c.entra)}</text>
+  <text x={texto} y="98">saem das estações</text>
+
+  <path d={desvio(c.perdida, c.usada + c.outros, 134)} class="perda"></path>
+  <text x="206" y="160" class="forte">{mil(c.perdida)}</text>
+  <text x="206" y="176">se perdem: vaza,</text>
+  <text x="206" y="191">é furtada ou não é</text>
+  <text x="206" y="206">medida direito</text>
+  <path d={desvio(c.outros, c.usada, 206)} class="resto"></path>
+  <rect x={X + px(c.usada)} y="104" width={px(c.outros)} height="74" class="resto"></rect>
+  <text x="206" y="227">{mil(c.outros)}, outros usos</text>
+
+  <rect x={X} y="104" width={px(c.usada)} height="156" class="agua"></rect>
+  <text x={texto - 50} y="256" class="forte">{mil(c.usada)}</text>
+  <text x={texto - 50} y="272">usados em casas e empresas</text>
+
+  <path d={desvio(naoVolta, c.coletado, 288)} class="resto"></path>
+  <text x="206" y="308">{mil(naoVolta)} não chega</text>
+  <text x="206" y="323">à rede de esgoto</text>
+
+  <rect x={X} y="258" width={px(c.coletado)} height="96" class="esgoto"></rect>
+  <text x={texto - 50} y="346" class="forte">{mil(c.coletado)}</text>
+  <text x={texto - 50} y="362">de esgoto coletado</text>
+
+  <path d={desvio(semTratar, c.tratado, 380)} class="perda"></path>
+  <text x="206" y="389">{mil(semTratar)} vai sem</text>
+  <text x="206" y="404">tratamento ao córrego</text>
+
+  <path
+    d={`M${X} 352H${X + px(c.tratado)}V428h7L${X + px(c.tratado) / 2} 452L${X - 4} 428H${X}Z`}
+    class="agua clara"
+  />
+  <text x={texto - 50} y="430" class="forte">{mil(c.tratado)}</text>
+  <text x={texto - 50} y="446">tratados</text>
+  <text x={X} y="474" class="forte">Arrudas e Onça, e de novo o Rio das Velhas</text>
+</svg>

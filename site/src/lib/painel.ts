@@ -4,6 +4,7 @@
 // reservatórios, calor, contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
 // sempre com data e link, até ganharem conector.
 import * as agua from './bacias';
+import * as sinisa from './sinisa';
 import { epicos, radar, type Numero, type SerieDeCrimes } from './dados';
 
 /** Barras de comparação; a marcada é a de BH. */
@@ -42,6 +43,8 @@ export interface Indicador {
   cuidado?: string;
   /** Um dos mapas da água (MapaBacias.astro). */
   mapa?: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes';
+  /** Os quadros do Sinisa: as capitais (Capitais.astro) e o caminho da água (CaminhoDaAgua.astro). */
+  quadro?: 'capitais' | 'caminho';
 }
 export interface PainelDoEpico {
   epico: string;
@@ -540,23 +543,51 @@ const fixos: Record<string, Indicador> = {
   esgoto: {
     id: 'esgoto',
     nome: 'Esgoto tratado',
-    valor: '76%',
-    diz: 'do esgoto de BH é tratado. O resto vai para os córregos',
-    compara: 'Curitiba trata 97,5%. A Copasa diz que trata 95%; não há conta pública que explique a diferença.',
-    quando: 'dados de 2024',
-    fonte: 'Trata Brasil',
-    url: 'https://tratabrasil.org.br/wp-content/uploads/2026/03/Tabela-resumo.pdf',
-    regua: { valor: 75.95, ate: 100, bom: 'mais', marcas: [{ rotulo: 'meta de 2033', valor: 90 }] },
+    valor: `${br(sinisa.bh.esgoto as number)}%`,
+    diz: 'das casas de BH têm o esgoto coletado e tratado',
+    compara: `A lei pede 90% até 2033. BH já passa, mas caiu: eram ${br(sinisa.bhAntes.esgoto as number)}% em ${sinisa.bhAntes.ano}.`,
+    cuidado:
+      'O Trata Brasil usa outra conta oficial, que dá 77%: compara os litros de esgoto tratado com os de água consumida, e não casa por casa.',
+    quando: `dados de ${sinisa.ano}, informados pela Copasa`,
+    fonte: 'Sinisa, Ministério das Cidades',
+    url: sinisa.url,
+    regua: { valor: sinisa.bh.esgoto as number, ate: 100, bom: 'mais', marcas: [{ rotulo: 'meta de 2033', valor: 90 }] },
+  },
+  capitais: {
+    id: 'capitais',
+    nome: 'BH e as capitais',
+    valor: '1 de 3',
+    diz: 'metas de saneamento de 2033 já está cumprida em BH: a do esgoto',
+    compara: 'Cada ponto é uma capital. Falta levar água a mais casas e perder menos água no caminho.',
+    cuidado: 'Cada empresa preenche os próprios números, e alguns têm erro evidente.',
+    quando: `dados de ${sinisa.ano}, publicados em ${sinisa.publicado}`,
+    fonte: 'Sinisa, Ministério das Cidades',
+    url: sinisa.url,
+    quadro: 'capitais',
+  },
+  'caminho-da-agua': {
+    id: 'caminho-da-agua',
+    nome: 'O caminho da água',
+    valor: `${agua.mil(sinisa.caminho.entra)} litros`,
+    diz: 'de água tratada por segundo saem das estações para BH. A largura de cada faixa mostra o quanto segue adiante',
+    compara: `De cada 100 litros, ${br((100 * sinisa.caminho.usada) / sinisa.caminho.entra)} são usados e ${br((100 * sinisa.caminho.perdida) / sinisa.caminho.entra)} se perdem antes.`,
+    cuidado:
+      'É uma aproximação: o Sinisa aceita volume de esgoto estimado, e a conta deixa de fora a "água importada", que a Copasa diz ter preenchido errado. A divisão entre os rios é de 2022.',
+    quando: `dados de ${sinisa.ano}, em conta do Democa`,
+    fonte: 'Sinisa, Ministério das Cidades',
+    url: sinisa.url,
+    quadro: 'caminho',
   },
   'agua-perdida': {
     id: 'agua-perdida',
     nome: 'Água perdida no caminho',
-    valor: '68% ou 38%',
-    diz: 'da água tratada não chega à torneira, conforme a fonte',
-    compara: '68%, pelo sistema nacional; 38%, pela Copasa, que diz ter preenchido errado. Curitiba: 34%.',
-    quando: 'dados de 2024',
-    fonte: 'Trata Brasil e Copasa',
-    url: 'https://www.metropoles.com/minas-gerais/bh-ocupa-um-dos-ultimos-lugares-em-ranking-nacional-de-perda-de-agua',
+    valor: `${br(sinisa.bh.perdas as number)}% ou ${br(sinisa.bh.perdas_sem_importada)}%`,
+    diz: 'da água tratada não chega à torneira, conforme a conta',
+    compara: `${br(sinisa.bh.perdas as number)}% é o número oficial. A Copasa diz que preencheu errado a "água importada"; sem esse campo, a mesma conta dá ${br(sinisa.bh.perdas_sem_importada)}%. A meta é 25% em 2033.`,
+    cuidado: `O número oficial supõe ${br(sinisa.bh.agua_ls / 1000)} mil litros por segundo só para BH. A Grande BH inteira usa uns 15 mil.`,
+    quando: `dados de ${sinisa.ano}; o segundo número é conta do Democa`,
+    fonte: 'Sinisa, Ministério das Cidades',
+    url: sinisa.url,
   },
   reciclagem: {
     id: 'reciclagem',
@@ -1009,7 +1040,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
   saneamento_clima: {
     principal: 'esgoto',
     subtemas: {
-      saneamento: ['esgoto-bacia', 'estacoes', 'agua-perdida', 'reciclagem'],
+      saneamento: ['capitais', 'caminho-da-agua', 'agua-perdida', 'esgoto-bacia', 'estacoes', 'reciclagem'],
       clima: [aguaGuardada, 'inundacao', 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
     },
   },
