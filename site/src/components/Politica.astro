@@ -342,9 +342,6 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
       if (!b.classList.contains('ajuda')) b.textContent = alvo.hidden ? '+' : '−';
     });
   }
-  // Teste A/B do tratamento das fotos: ?rostos=rosa pinta as fotos no tom da faixa.
-  const rostos = new URLSearchParams(location.search).get('rostos');
-  if (rostos) document.documentElement.dataset.rostos = rostos;
 </script>
 
 <style>
@@ -454,7 +451,7 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     align-content: start;
     gap: 6px;
     flex: 1 1 0;
-    min-width: calc(var(--colunas) * 31px - 3px);
+    min-width: calc(var(--colunas) * 37px - 3px);
   }
   .campo + .campo {
     padding-left: 18px;
@@ -514,8 +511,8 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
      partidos ficam juntos, e cada campo tem a largura da metade da sua bancada. */
   .rostos {
     display: grid;
-    grid-template-rows: repeat(2, 28px);
-    grid-auto-columns: 28px;
+    grid-template-rows: repeat(2, 34px);
+    grid-auto-columns: 34px;
     grid-auto-flow: column;
     gap: 3px;
   }
@@ -527,10 +524,11 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
   }
   /* O anel fica fora da foto: o filtro da foto não pode apagar a cor do partido. */
   .anel {
+    position: relative;
     display: grid;
     box-sizing: border-box;
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
     padding: 1px;
     border: 2.5px solid var(--cor);
     border-radius: 50%;
@@ -549,13 +547,16 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     object-position: 50% 20%;
     filter: grayscale(1) contrast(1.1);
   }
-  /* B: a foto no tom da faixa. O cinza dá a luz; o fundo, a cor. */
-  :global([data-rostos='rosa']) .anel {
-    background-color: var(--tom);
-  }
-  :global([data-rostos='rosa']) .rostos img {
-    filter: grayscale(1) contrast(1.05) brightness(1.2);
-    mix-blend-mode: luminosity;
+  /* A foto em cinza, com um véu do tom da faixa por cima: rosa, mas sem saturar. */
+  .anel::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: 50%;
+    background: var(--tom);
+    mix-blend-mode: color;
+    opacity: 0.4;
+    pointer-events: none;
   }
   .rostos i {
     display: grid;
