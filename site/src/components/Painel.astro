@@ -3,8 +3,10 @@
 // destaque e os outros por subtema. A aba acompanha o épico escolhido no chapéu (painel.ts).
 import IconeEpico from './IconeEpico.astro';
 import Indicador from './Indicador.astro';
+import Quadros from './quadros/Quadros.astro';
 import { fichaDoEpico } from '../lib/fichas';
 import { comoEscolhemos, painel } from '../lib/painel';
+import { quadrosDe } from '../lib/quadros';
 ---
 
 <div class="painel" data-painel data-onde="bh">
@@ -51,6 +53,12 @@ import { comoEscolhemos, painel } from '../lib/painel';
             </div>
           ))}
         </div>
+        {quadrosDe(p.epico).length > 0 && (
+          <div class="quadros">
+            <h4>Para ver melhor</h4>
+            <Quadros epico={p.epico} />
+          </div>
+        )}
         <p class="painel-rodape">
           <a href={fichaDoEpico(p.epico)}>Ver a ficha de {p.nome}</a>: notícias, casos de outras cidades e leis do
           épico.

@@ -5,9 +5,11 @@
 import Pagina from '../../layouts/Pagina.astro';
 import IconeEpico from '../../components/IconeEpico.astro';
 import Indicador from '../../components/Indicador.astro';
+import Quadros from '../../components/quadros/Quadros.astro';
 import { diaEAno, instancias, nomeDaFonte, quando } from '../../lib/dados';
 import { fichas, LEIS, POR_SUBTEMA, type Ficha } from '../../lib/fichas';
 import { comoEscolhemos } from '../../lib/painel';
+import { quadrosDe } from '../../lib/quadros';
 
 export function getStaticPaths() {
   return fichas.map((f) => ({ params: { id: f.epico.id.replaceAll('_', '-') }, props: { f } }));
@@ -54,6 +56,17 @@ const notas: Record<string, string> = {
       <section class="ficha-bloco ficha-principal" aria-labelledby="principal">
         <h2 id="principal">O número que resume</h2>
         <Indicador i={f.principal} grande />
+      </section>
+    )
+  }
+
+  {
+    quadrosDe(epico.id).length > 0 && (
+      <section class="ficha-bloco" aria-labelledby="ver-melhor">
+        <h2 id="ver-melhor">Para ver melhor</h2>
+        <div class="quadros">
+          <Quadros epico={epico.id} />
+        </div>
       </section>
     )
   }

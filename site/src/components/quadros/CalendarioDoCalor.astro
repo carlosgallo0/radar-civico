@@ -1,0 +1,270 @@
+---
+// O calendário do calor: um quadradinho por dia, a Pampulha e o Cercadinho lado a lado. Os dias
+// do mesmo grau formam um traço só (os dois calendários pesam uns 60 KB, e não 2 mil elementos).
+// O limite de "dia quente" é de quem lê: scripts/quadros/calor.ts apaga os dias abaixo dele.
+import { anosDeCalor, diasDeCalor } from '../../lib/quadros';
+
+const PADRAO = 32;
+const [MENOR, MAIOR] = [28, 36];
+const PASSO = 12;
+const LADO = 10;
+const ESTACOES = [
+  { id: 'pampulha', nome: 'Pampulha', onde: 'a 854 metros de altitude' },
+  { id: 'cercadinho', nome: 'Cercadinho', onde: 'a 1.200 metros, perto do Buritis' },
+];
+const FAIXAS = [
+  { ate: 24, nome: 'até 24 °C' },
+  { ate: 28, nome: '24 a 28' },
+  { ate: 32, nome: '28 a 32' },
+  { ate: 34, nome: '32 a 34' },
+  { ate: 99, nome: '34 ou mais' },
+];
+const faixa = (t: number) => FAIXAS.findIndex((f) => t < f.ate);
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+const um = (estacao: string, ano: string) => {
+  const dias = diasDeCalor[ano]?.[estacao] ?? {};
+  const inicio = new Date(Date.UTC(Number(ano), 0, 1));
+  const folga = inicio.getUTCDay();
+  const total = Number(ano) % 4 === 0 ? 366 : 365;
+  const ultimo = Object.keys(dias).sort().at(-1) ?? '';
+  const graus = new Map<number, string[]>();
+  const vazios: string[] = [];
+  const lista: string[] = [];
+  const porMes = Array.from({ length: 12 }, () => 0);
+  for (let i = 0; i < total; i++) {
+    const data = new Date(Date.UTC(Number(ano), 0, 1 + i)).toISOString().slice(5, 10);
+    if (data > ultimo) break;
+    const t = dias[data];
+    const x = Math.floor((folga + i) / 7) * PASSO;
+    const y = ((folga + i) % 7) * PASSO;
+    const d = `M${x} ${y}h${LADO}v${LADO}h-${LADO}z`;
+    lista.push(t === undefined ? '' : String(Math.round(t * 10)));
+    if (t === undefined) vazios.push(d);
+    else {
+      const g = Math.floor(t);
+      graus.set(g, [...(graus.get(g) ?? []), d]);
+      if (t >= PADRAO) porMes[Number(data.slice(0, 2)) - 1]++;
+    }
+  }
+  return {
+    ano,
+    folga,
+    graus: [...graus].sort((a, b) => a[0] - b[0]).map(([g, ds]) => ({ g, n: ds.length, d: ds.join('') })),
+    vazios: vazios.join(''),
+    lista: lista.join(','),
+    porMes,
+    quentes: porMes.reduce((a, b) => a + b, 0),
+    ate: ultimo,
+  };
+};
+const calendarios = ESTACOES.map((e) => ({ ...e, anos: anosDeCalor.map((a) => um(e.id, a)) }));
+const ateQuando = (ate: string) => (ate === '12-31' ? '' : `, até ${Number(ate.slice(3))}/${Number(ate.slice(0, 2))}`);
+---
+
+<div class="calor" data-calor>
+  <div class="quadro-controle">
+    <label for="calor-limite">Para você, dia quente é a partir de</label>
+    <input id="calor-limite" type="range" min={MENOR} max={MAIOR} step="1" value={PADRAO} data-calor-limite />
+    <output for="calor-limite" data-calor-graus>{PADRAO} °C</output>
+  </div>
+  <div class="calor-estacoes">
+    {
+      calendarios.map((e) => (
+        <section aria-label={`${e.nome}, ${e.onde}`}>
+          <h6>
+            {e.nome} <span>{e.onde}</span>
+          </h6>
+          <div class="calor-meses" aria-hidden="true">
+            {MESES.map((m) => (
+              <span>{m}</span>
+            ))}
+          </div>
+          {e.anos.map((a) => (
+            <div class="calor-ano" data-calor-ano={a.ano}>
+              <p>
+                <span>
+                  {a.ano}
+                  {ateQuando(a.ate)}
+                </span>
+                <b data-calor-conta>{a.quentes} dias quentes</b>
+              </p>
+              <svg
+                viewBox={`0 0 ${53 * PASSO} ${7 * PASSO}`}
+                role="img"
+                aria-label={`${e.nome}, ${a.ano}: ${a.quentes} dias com ${PADRAO} °C ou mais`}
+                data-folga={a.folga}
+                data-dias={a.lista}
+              >
+                {a.vazios && <path d={a.vazios} class="sem-medida" />}
+                {a.graus.map((g) => (
+                  <path d={g.d} class:list={[`f${faixa(g.g)}`, { frio: g.g < PADRAO }]} data-grau={g.g} data-n={g.n} />
+                ))}
+              </svg>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+  <p class="calor-pe">
+    <span class="calor-legenda">
+      {
+        FAIXAS.map((f, i) => (
+          <span>
+            <i class={`f${i}`} aria-hidden="true" />
+            {f.nome}
+          </span>
+        ))
+      }
+    </span>
+    <span class="calor-dia" data-calor-dia aria-live="polite">Passe o mouse ou toque num dia.</span>
+  </p>
+  <details>
+    <summary>Ver em tabela: dias com {PADRAO} °C ou mais, por mês</summary>
+    <div class="quadro-rola">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Estação e ano</th>
+            {
+              MESES.map((m) => (
+                <th scope="col">{m}</th>
+              ))
+            }
+            <th scope="col">total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            calendarios.flatMap((e) =>
+              e.anos.map((a) => (
+                <tr>
+                  <th scope="row">
+                    {e.nome}, {a.ano}
+                  </th>
+                  {a.porMes.map((n, m) => (
+                    <td>{m + 1 > Number(a.ate.slice(0, 2)) ? '' : n}</td>
+                  ))}
+                  <td>{a.quentes}</td>
+                </tr>
+              )),
+            )
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<script src="../../scripts/quadros/calor.ts"></script>
+
+<style>
+  .calor {
+    --f0: light-dark(#e5a45f, #6e3f2a);
+    --f1: light-dark(#d17c30, #9a5430);
+    --f2: light-dark(#b35519, #c9713a);
+    --f3: light-dark(#8a3514, #eb9a5c);
+    --f4: light-dark(#5b1b10, #ffd2a3);
+  }
+  output {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .calor-estacoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 18px 28px;
+  }
+  h6 {
+    margin: 0 0 6px;
+    font: 600 17px/1.2 var(--titulos);
+  }
+  h6 span {
+    color: var(--fraca);
+    font: 400 13.5px/1.2 'Instrument Sans', sans-serif;
+  }
+  .calor-meses {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    color: var(--fraca);
+    font-size: 12px;
+  }
+  .calor-ano {
+    margin-bottom: 12px;
+  }
+  .calor-ano p {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    touch-action: pan-y;
+  }
+  path {
+    transition: opacity 200ms;
+  }
+  path.frio {
+    opacity: 0.3;
+  }
+  path.sem-medida {
+    fill: none;
+    stroke: var(--linha);
+  }
+  .f0 {
+    fill: var(--f0);
+    background: var(--f0);
+  }
+  .f1 {
+    fill: var(--f1);
+    background: var(--f1);
+  }
+  .f2 {
+    fill: var(--f2);
+    background: var(--f2);
+  }
+  .f3 {
+    fill: var(--f3);
+    background: var(--f3);
+  }
+  .f4 {
+    fill: var(--f4);
+    background: var(--f4);
+  }
+  .calor-pe {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 20px;
+    margin: 0;
+    font-size: 13.5px;
+  }
+  .calor-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    color: var(--fraca);
+  }
+  .calor-legenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .calor-legenda i {
+    width: 11px;
+    height: 11px;
+  }
+  .calor-dia {
+    min-width: 15em;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    path {
+      transition: none;
+    }
+  }
+</style>
