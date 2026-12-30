@@ -67,11 +67,14 @@ def finalizar_run(
     )
 
 
-def eventos_sumidos(conn: psycopg.Connection, source_id: str, run_id: int) -> list[str]:
-    """Páginas de eventos que ainda não acabaram e que esta execução não viu."""
-    linhas = conn.execute(
+def eventos_sumidos(
+    conn: psycopg.Connection, source_id: str, run_id: int
+) -> list[tuple[str, bool]]:
+    """Páginas de eventos que ainda não acabaram e que esta execução não viu, e se o site já
+    avisa que sumiram. Na frente, os sem aviso que esperam há mais tempo."""
+    return conn.execute(
         """
-        select i.url
+        select i.url, coalesce(i.atualizado_em < boa.inicio, false) as avisado
         from civico.item i
         join civico.run r on r.id = %s
         join lateral (
@@ -79,19 +82,30 @@ def eventos_sumidos(conn: psycopg.Connection, source_id: str, run_id: int) -> li
           where source_id = i.source_id and url = i.url
           order by coletado_em desc, id desc limit 1
         ) ultimo on true
+        cross join (
+          select max(inicio) as inicio from civico.run where source_id = %s and status = 'ok'
+        ) boa
         where i.source_id = %s and i.tipo = 'evento' and i.atualizado_em < r.inicio
           and ultimo.payload ->> 'fim' >= (now() at time zone 'America/Sao_Paulo')::date::text
-        order by ultimo.payload ->> 'fim'
+        order by avisado, i.atualizado_em, ultimo.payload ->> 'fim'
         """,
-        (run_id, source_id),
+        (run_id, source_id, source_id),
     ).fetchall()
-    return [url for (url,) in linhas]
 
 
 def confirmar_evento(conn: psycopg.Connection, source_id: str, url: str) -> None:
     conn.execute(
         "update civico.item set atualizado_em = now() where source_id = %s and url = %s",
         (source_id, url),
+    )
+
+
+def adiar_evento(conn: psycopg.Connection, source_id: str, url: str, run_id: int) -> None:
+    """Sem conferir, vale como visto no começo da execução: nem aviso, nem fim da fila."""
+    conn.execute(
+        """update civico.item set atualizado_em = (select inicio from civico.run where id = %s)
+           where source_id = %s and url = %s""",
+        (run_id, source_id, url),
     )
 
 

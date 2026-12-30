@@ -7,6 +7,7 @@ uv run python -m pipeline.coletar o_fator      # só uma
 import os
 import signal
 import sys
+import time
 import traceback
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -19,8 +20,11 @@ from pipeline import banco, composicao, fontes, regioes
 
 # Se sumirem mais que isso de uma vez, é a fonte que está com problema, não os eventos.
 MAXIMO_DE_SUMIDOS = 30
-# A fonte mais lenta leva uns 4 minutos. Quem passa disso não pode segurar as outras.
+# A fonte mais lenta leva uns 5 minutos. Quem passa disso não pode segurar as outras.
 LIMITE_POR_FONTE = 6 * 60  # segundos
+# A conferência dos sumidos tem tempo próprio: o que não couber fica para a próxima coleta.
+TEMPO_DA_CONFERENCIA = 90  # segundos
+LIMITE_POR_PAGINA = 30  # segundos
 # Banco fora do ar: depois de tantas fontes seguidas sem conexão, não adianta insistir.
 QUEDAS_SEGUIDAS = 3
 
@@ -59,8 +63,8 @@ def coletar_fonte(conn: psycopg.Connection, fonte: fontes.Fonte, cliente: Client
             itens = [item for raw in raws for item in conector.parse(raw)]
             resultado["lidos"] = len(itens)
             resultado["novos"] = banco.gravar(conn, raws, itens)
-            if getattr(conector, "reverifica", False):
-                reverificar(conn, fonte.id, run_id, cliente)
+        if getattr(conector, "reverifica", False):
+            reverificar(conn, fonte.id, run_id, cliente)
     except psycopg.OperationalError:
         raise  # a conexão caiu: quem chamou abre outra para a próxima fonte
     except (Exception, TempoEsgotado) as erro:
@@ -78,23 +82,34 @@ def reverificar(
     """Confere, um a um, os eventos que saíram da lista da fonte.
 
     Os que ainda têm página são dados como vistos. Os outros ficam para trás na data em que
-    foram vistos, e o site avisa que podem ter sido cancelados.
+    foram vistos, e o site avisa que podem ter sido cancelados. Quando o tempo acaba, os que
+    faltam continuam como estavam, com aviso ou sem, e são os primeiros da próxima vez.
     """
     sumidos = banco.eventos_sumidos(conn, source_id, run_id)
     muitos = len(sumidos) > MAXIMO_DE_SUMIDOS
-    for url in sumidos:
-        if muitos or _pagina_existe(cliente, url):
+    comeco, adiados = time.monotonic(), 0
+    for url, avisado in sumidos:
+        if muitos:
+            banco.confirmar_evento(conn, source_id, url)
+        elif time.monotonic() - comeco >= TEMPO_DA_CONFERENCIA:
+            adiados += 1
+            if not avisado:
+                banco.adiar_evento(conn, source_id, url, run_id)
+        elif _pagina_existe(cliente, url):
             banco.confirmar_evento(conn, source_id, url)
         else:
             print(f"{source_id}: saiu do ar: {url}")
+    if adiados:
+        print(f"{source_id}: {adiados} de {len(sumidos)} sumidos ficaram para a próxima coleta")
 
 
 def _pagina_existe(cliente: ClienteEducado, url: str) -> bool:
     try:
-        cliente.obter(url)
+        with limite_de_tempo(LIMITE_POR_PAGINA):
+            cliente.obter(url)
     except httpx.HTTPStatusError as erro:
         return erro.response.status_code not in (403, 404, 410)
-    except Exception:
+    except (Exception, TempoEsgotado):
         traceback.print_exc()  # na dúvida, não assusta ninguém à toa
     return True
 

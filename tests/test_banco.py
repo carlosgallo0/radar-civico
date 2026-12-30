@@ -171,6 +171,27 @@ def test_evento_que_sai_da_agenda(civico, monkeypatch):
     assert coletar_agenda(civico, monkeypatch, list(tudo)) == tudo
 
 
+def test_conferencia_sem_tempo_continua_na_proxima(civico, monkeypatch):
+    coletar_agenda(civico, monkeypatch, ["fica", "mudou", "caiu", "antigo"])
+    coletar_agenda(civico, monkeypatch, ["fica", "mudou", "caiu"])  # "antigo" saiu do ar
+
+    # Sem tempo para conferir ninguém, não há aviso novo, e o antigo não se perde.
+    monkeypatch.setattr(coletar, "TEMPO_DA_CONFERENCIA", 0)
+    assert coletar_agenda(civico, monkeypatch, ["fica", "novo"]) == {
+        "fica": False, "novo": False, "mudou": False, "caiu": False, "antigo": True,
+    }  # fmt: skip
+
+    # Na próxima, quem ficou para trás vem antes de quem acabou de sumir.
+    run_id = banco.iniciar_run(civico, "agenda_bh")
+    fila = [
+        (url.rsplit("/", 1)[1], avisado)
+        for url, avisado in banco.eventos_sumidos(civico, "agenda_bh", run_id)
+    ]
+    assert set(fila[:2]) == {("mudou", False), ("caiu", False)}
+    assert set(fila[2:4]) == {("fica", False), ("novo", False)}
+    assert fila[4:] == [("antigo", True)]
+
+
 def test_sumico_em_massa_nao_gera_alarme(civico, monkeypatch):
     muitos = [f"e{i}" for i in range(coletar.MAXIMO_DE_SUMIDOS + 2)]
     coletar_agenda(civico, monkeypatch, muitos)
