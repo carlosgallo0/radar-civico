@@ -1077,7 +1077,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
       financas_publicas: ['resultado', folha, dividaNaReceita, 'capag'],
       financas_privadas: [inflacao, 'cesta', 'atraso'],
       maquina_publica: [obra, 'ranking'],
-      conjuntura: [juros, dolar],
+      macroeconomia: [juros, dolar],
     },
   },
   redes_humanas: {
@@ -1085,8 +1085,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     subtemas: {
       aprendizado_atencao: ['leitura', 'ideb'],
       vida_longa: ['bebes', 'cedo', 'espera', 'idosos'],
-      convivencia: ['abstencao', 'sozinho', 'solidao'],
-      ocupar_cidade: ['cultura'],
+      conviver_cidade: ['cultura', 'sozinho', 'solidao', 'abstencao'],
     },
   },
 };
