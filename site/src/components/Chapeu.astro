@@ -3,8 +3,8 @@
 // faixas, e na visão por épicos escolhe qual rio aparece. Os números contam notícias e leis.
 // No fim da linha, a troca de visão: o mesmo radar por eixos ou por épicos.
 // O épico escolhido vai para o fim da fila e abre um fundo da cor dele, com os subtemas dentro
-// (30/12/2026); os outros viram ícones (no celular, somem). A pergunta do épico aparece embaixo.
-// Tocar nele de novo volta.
+// (30/12/2026); os outros viram ícones (no celular, somem). A pergunta do épico e o link da ficha
+// ficam atrás de um "?", entre o épico e os subtemas. Tocar no épico de novo volta.
 // Cada épico tem a sua cor (--epico-*, em global.css), na borda de cima do botão; os subtemas
 // usam a mesma cor, mais clara.
 // Com um assunto do Em alta escolhido, ele aparece no fim da linha, numa etiqueta que tira o filtro:
@@ -38,6 +38,15 @@ import { fichaDoEpico } from '../lib/fichas';
                 data-do-epico={e.id}
                 hidden
               >
+                <button
+                  type="button"
+                  class="sobre"
+                  popovertarget={`sobre-${e.id}`}
+                  aria-label={`O que é ${e.nome}`}
+                  title="O que é este épico"
+                >
+                  ?
+                </button>
                 {e.subtemas.map((s) => (
                   <button type="button" data-subtema-botao={s.id} aria-pressed="false">
                     <IconeEpico epico={e.id} subtema={s.id} /> {s.nome} <b />
@@ -69,10 +78,11 @@ import { fichaDoEpico } from '../lib/fichas';
         </button>
       </div>
       {epicos.map((e) => (
-        <p class="pergunta" data-pergunta-do-epico={e.id} hidden>
-          <strong>{e.nome}.</strong> {e.pergunta}{' '}
+        <div class="sobre-epico" id={`sobre-${e.id}`} popover data-sobre style={`--cor-epico: var(--epico-${e.id})`}>
+          <strong>{e.nome}</strong>
+          <p>{e.pergunta}</p>
           <a class="ficha-link" href={fichaDoEpico(e.id)}>Ver a ficha do épico</a>
-        </p>
+        </div>
       ))}
     </div>
   )

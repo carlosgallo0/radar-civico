@@ -38,7 +38,7 @@
   --sobre-tom: light-dark(#fff, #0b1d40);
   --titulos: Jost, 'Century Gothic', sans-serif;
   --topo: 56px;
-  --barra: 69px;
+  --barra: 53px;
   /* O que fica preso no alto da tela. */
   --fixo: calc(var(--topo) + var(--barra));
   --tira: 76px;
@@ -150,13 +150,27 @@ a {
   letter-spacing: -0.01em;
   text-decoration: none;
 }
-/* O subtítulo da marca: miúdo, em itálico, colado ao nome. */
+/* O subtítulo da marca: na mesma linha de base do nome, depois de um fio. */
+.marca .nome,
 .lema {
-  align-self: last baseline;
-  margin-left: 2px;
-  font: italic 400 15px/1 'Instrument Sans', system-ui, sans-serif;
+  align-self: baseline;
+}
+.lema {
+  position: relative;
+  margin-left: 10px;
+  padding-left: 21px;
+  font: 400 17px/1 'Instrument Sans', system-ui, sans-serif;
   letter-spacing: 0;
-  opacity: 0.8;
+  opacity: 0.85;
+}
+.lema::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 23px;
+  border-left: 1px solid currentColor;
+  opacity: 0.5;
 }
 /* Entre o celular e a tela larga, o menu precisa do lugar; no celular, ele cabe menor. */
 @media (max-width: 1000px) {
@@ -175,7 +189,12 @@ a {
   }
   .lema {
     display: inline;
-    font-size: 12px;
+    margin-left: 2px;
+    padding-left: 11px;
+    font-size: 13px;
+  }
+  .lema::before {
+    height: 18px;
   }
 }
 @media (max-width: 359px) {
@@ -653,12 +672,11 @@ h1 {
   }
 }
 
-/* Barra: instâncias e busca --------------------------------------------- */
+/* Barra: épicos, busca e instâncias --------------------------------------------- */
 .barra {
   position: sticky;
   top: var(--topo);
   z-index: 4;
-  min-height: var(--barra);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -692,8 +710,94 @@ h1 {
 .busca > * {
   flex: none;
 }
-.busca input {
-  flex: 1 1 120px;
+/* A lupa fica dentro do campo. Sem espaço (épico aberto em tela menor), sobra só ela, e o campo se
+   abre por cima dos vizinhos quando se clica. */
+.campo {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 40px;
+  container-type: inline-size;
+}
+.campo svg {
+  position: absolute;
+  z-index: 3;
+  left: 11px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.campo svg,
+.mais-filtros summary svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.barra .campo input[type='search'] {
+  display: block;
+  width: 100%;
+  padding-left: 36px;
+  background: var(--papel);
+}
+@container (max-width: 130px) {
+  .barra .campo input:not(:focus) {
+    padding-right: 0;
+    color: transparent;
+  }
+  .campo input:not(:focus)::placeholder {
+    color: transparent;
+  }
+  .barra .campo input:focus {
+    position: relative;
+    z-index: 2;
+    width: 300px;
+    margin-left: calc(100cqw - 300px);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  }
+  .campo:focus-within svg {
+    left: calc(100cqw - 289px);
+  }
+}
+/* Limpar: só aparece com filtro, e aí é a coisa mais viva da barra. */
+.limpar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-color: #f5b820;
+  background: #f5b820;
+  color: #1b1505;
+  white-space: nowrap;
+  animation: limpar-surge 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.limpar:hover {
+  border-color: #1b1505;
+  background: #ffc93f;
+}
+.limpar-x {
+  font-size: 13px;
+}
+.limpar b {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #1b1505;
+  color: #ffe08a;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.instancias .limpar {
+  display: none;
+}
+@keyframes limpar-surge {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
 }
 input[type='search'],
 select,
@@ -724,15 +828,12 @@ button:hover,
 summary:hover {
   border-color: currentColor;
 }
-.busca .so-portugues {
-  flex: none;
+.mais-filtros .so-portugues {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.85rem;
-  white-space: nowrap;
+  gap: 8px;
 }
-.busca .so-portugues input {
+.mais-filtros .so-portugues input {
   min-width: 0;
   padding: 0;
   margin: 0;
@@ -742,6 +843,29 @@ summary:hover {
 .mais-filtros {
   position: relative;
 }
+.mais-filtros summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.mais-filtros summary svg {
+  width: 18px;
+  height: 18px;
+}
+/* Fonte ou idioma escolhido: um ponto no canto. */
+.mais-filtros[data-ativo] summary::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--papel);
+  border-radius: 50%;
+  background: #f5b820;
+}
 summary {
   list-style: none;
 }
@@ -749,6 +873,9 @@ summary::-webkit-details-marker {
   display: none;
 }
 .mais-filtros > div {
+  display: grid;
+  gap: 14px;
+  z-index: 3;
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
@@ -770,7 +897,7 @@ summary::-webkit-details-marker {
   --eixo-politica: light-dark(#c01562, #e0669b);
   --eixo-economia: light-dark(#1d5bbf, #6f9de8);
   --eixo-cultura: light-dark(#f5b820, #d79a12);
-  padding: clamp(22px, 3vw, 36px) max(3vw, 16px) 18px;
+  padding: 14px max(3vw, 16px) 10px;
   border-bottom: 1px solid var(--linha);
 }
 .em-alta-topo {
@@ -778,10 +905,36 @@ summary::-webkit-details-marker {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 32px;
+  gap: 0 24px;
 }
 .em-alta h2 {
-  font-size: 26px;
+  font-size: 24px;
+}
+/* Com espaço, o título e as janelas ficam à esquerda, e os assuntos, na mesma linha deles. */
+@media (min-width: 1001px) {
+  .em-alta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 36px;
+  }
+  .em-alta-topo {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 10px;
+  }
+  .em-alta .abas {
+    grid-area: 2 / 1 / auto / span 2;
+    gap: 14px;
+    font-size: 15px;
+  }
+  .em-alta .abas button {
+    min-height: 0;
+    padding: 2px 0;
+  }
+  .em-alta .escolhido {
+    grid-column: 1 / -1;
+  }
 }
 .abas {
   display: flex;
@@ -814,10 +967,10 @@ summary::-webkit-details-marker {
 .em-alta ol {
   display: flex;
   align-items: flex-end;
-  gap: 0 clamp(14px, 2vw, 30px);
-  margin: 14px -8px 0;
+  gap: 0 clamp(6px, 0.8vw, 14px);
+  margin: 0 -8px;
   /* Sobra no fim para o último assunto sair de baixo do esmaecido. */
-  padding: 4px 96px 10px 0;
+  padding: 0 96px 4px 0;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -837,11 +990,13 @@ summary::-webkit-details-marker {
 }
 .em-alta li button {
   display: grid;
-  justify-items: start;
-  gap: 5px;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: baseline;
+  gap: 5px 7px;
   min-height: 0;
   border: 0;
-  padding: 6px 8px 8px;
+  padding: 5px 8px 6px;
   border-radius: 8px;
   text-align: left;
   font-weight: 400;
@@ -861,15 +1016,15 @@ summary::-webkit-details-marker {
   color: var(--papel);
 }
 .em-alta .termo {
-  font: 500 calc(14px + 22px * var(--s)) / 1.05 var(--titulos);
+  font: 500 calc(15px + 12px * var(--s)) / 1.05 var(--titulos);
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .em-alta .vezes {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  font-size: 15px;
+  gap: 4px;
+  font-size: 13.5px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -883,9 +1038,9 @@ summary::-webkit-details-marker {
 }
 /* Em que faixa estão as notícias do assunto, na proporção de cada uma. */
 .em-alta .faixa-do-assunto {
+  grid-column: 1 / -1;
   justify-self: stretch;
   height: 3px;
-  margin-top: -2px;
   border-radius: 2px;
   opacity: calc(0.45 + var(--g) * 0.55);
 }
@@ -908,12 +1063,13 @@ summary::-webkit-details-marker {
 }
 /* O mapa de calor de cada assunto: um quadradinho por pedaço da janela. */
 .em-alta .calor {
+  grid-column: 1 / -1;
   display: flex;
   gap: 2px;
 }
 .em-alta .calor i {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 1.5px;
   background: color-mix(in oklab, currentColor calc(10% + var(--c) * 85%), transparent);
 }
@@ -967,7 +1123,7 @@ summary::-webkit-details-marker {
 /* Com um assunto escolhido: quantas notícias ele tem no radar, e onde. */
 .em-alta .escolhido {
   max-width: 88ch;
-  margin: 12px 0 0;
+  margin: 6px 0 0;
   font-size: 15px;
   line-height: 1.45;
 }
@@ -2980,15 +3136,14 @@ i.rotina {
   color: light-dark(#fff, #1b1505);
 }
 /* O tipo escolhido se expande: a cor se espalha de onde se clicou (--x e --y, em filtros.ts), e o
-   ícone e a conta abrem espaço dos dois lados do nome. O leve quique também está em filtros.ts. */
+   ícone e a conta abrem espaço dos dois lados do nome. */
 .tipos [data-categoria-botao] {
-  --quique: cubic-bezier(0.3, 1.5, 0.5, 1);
   position: relative;
   isolation: isolate;
   gap: 0;
   transition:
     color 0.25s,
-    scale 0.3s var(--quique);
+    scale 0.2s;
 }
 .tipos [data-categoria-botao='']:not(:hover) {
   border-color: var(--linha);
@@ -3001,7 +3156,7 @@ i.rotina {
   border-color: var(--tom);
 }
 .tipos [data-categoria-botao]:active {
-  scale: 0.95;
+  scale: 0.97;
 }
 .tipos [data-categoria-botao]::before {
   content: '';
@@ -3022,7 +3177,7 @@ i.rotina {
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-columns 0.45s cubic-bezier(0.3, 0.7, 0.2, 1),
+    grid-template-columns 0.46s cubic-bezier(0.25, 0.8, 0.25, 1),
     opacity 0.25s,
     visibility 0.45s;
 }
@@ -3745,15 +3900,13 @@ i.rotina {
   }
 }
 
-@media (max-width: 1080px) {
-  .barra {
-    --busca: 100%;
-  }
-  .busca {
-    flex-basis: var(--busca);
+/* Sem largura para uma linha só, os épicos ficam em cima, e a busca e o lugar embaixo. */
+@media (max-width: 1279px) {
+  .barra > .chapeu {
+    flex-basis: 100%;
   }
   :root {
-    --barra: 121px;
+    --barra: 90px;
   }
 }
 
@@ -3844,7 +3997,6 @@ i.rotina {
     position: sticky;
     top: 0;
     z-index: 4;
-    order: 2;
     border: 0;
     border-bottom: 1px solid var(--linha);
     border-radius: 0;
@@ -3855,22 +4007,36 @@ i.rotina {
     flex: 1 0 auto;
     padding-inline: 10px;
   }
-  .busca {
-    flex-wrap: wrap;
-    padding: 12px 16px;
-    background: var(--papel);
+  /* O título, as janelas e o "?" numa linha só. */
+  .em-alta-topo {
+    gap: 0 14px;
+    margin-bottom: 4px;
   }
-  .busca input {
-    flex-basis: 100%;
+  .em-alta .abas {
+    gap: 12px;
+    font-size: 15px;
+  }
+  .instancias .limpar {
+    display: inline-flex;
+    flex: none;
+    margin-left: 4px;
+  }
+  .instancias .limpar[hidden],
+  .busca .limpar {
+    display: none;
+  }
+  .busca {
+    padding: 0 16px 10px;
+    background: var(--papel);
   }
   /* No celular o chapéu não fica preso, e os épicos rolam de lado numa linha só: tomariam a tela. */
   .chapeu {
-    padding: 0 16px 12px;
-    border-bottom: 1px solid var(--linha);
+    padding: 12px 16px 10px;
   }
   .chapeu-linha {
     margin-inline: -16px;
     padding-inline: 16px;
+    padding-block: 5px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -3886,17 +4052,7 @@ i.rotina {
     display: none;
   }
   .chapeu .epico:has(> [aria-pressed='true']) {
-    max-width: calc(100vw - 32px);
-  }
-  .chapeu .botoes.subtemas {
-    flex-wrap: nowrap;
-    min-width: 0;
-    overflow-x: auto;
-    border-radius: 8px;
-    scrollbar-width: none;
-  }
-  .chapeu .subtemas > * {
-    flex: none;
+    max-width: calc(100vw - 40px);
   }
   .chapeu.dentro .voltar {
     display: block;
@@ -4469,11 +4625,12 @@ i.rotina {
   font-style: italic;
 }
 
-/* O chapéu: os épicos, na barra fixa, embaixo das instâncias e da busca. */
+/* O chapéu: os épicos, no começo da barra fixa. */
 .chapeu {
-  flex-basis: 100%;
+  flex: 0 1 auto;
 }
 .chapeu .botoes {
+  flex-wrap: nowrap;
   margin-top: 0;
 }
 .chapeu .botoes.subtemas {
@@ -4481,7 +4638,6 @@ i.rotina {
   padding-left: 0;
   border-left: 0;
 }
-/* Os épicos e, logo depois, a troca de visão. */
 .chapeu-linha {
   display: flex;
   align-items: center;
@@ -4493,6 +4649,16 @@ i.rotina {
   padding: 5px 12px;
   border-top: 4px solid var(--cor-epico, var(--linha));
   font-size: 15px;
+  white-space: nowrap;
+}
+.chapeu [data-epico-botao] {
+  overflow: hidden;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.chapeu [data-epico-botao] :is(.nome-epico, b) {
+  transition: opacity 0.25s 0.08s;
 }
 .chapeu .botoes.subtemas button {
   border-top-color: color-mix(in oklab, var(--cor-epico) 50%, var(--papel));
@@ -4503,25 +4669,40 @@ i.rotina {
   color: var(--papel);
 }
 /* O épico escolhido vai para o fim da fila e abre uma caixa com o fundo da cor dele, com os subtemas
-   dentro, em cascata; os outros viram ícones. O caminho e o tamanho são animados em filtros.ts. */
+   dentro; os outros viram ícones. O caminho e o tamanho são animados em filtros.ts. A folga do fundo é
+   sombra, e não padding: assim o botão não pula quando ele aparece. */
 .chapeu .epico {
+  --fundo: color-mix(in oklab, var(--cor-epico) 24%, var(--papel));
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
   max-width: 100%;
+  border-radius: 8px;
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
 }
 .chapeu .epico:has(> [aria-pressed='true']) {
-  position: relative;
   z-index: 1;
   order: 1;
-  padding: 4px;
-  border-radius: 11px;
-  background: color-mix(in oklab, var(--cor-epico) 24%, var(--papel));
+  margin-inline: 4px;
+  background: var(--fundo);
+  box-shadow: 0 0 0 4px var(--fundo);
 }
+/* O botão encolhe com a caixa (o nome é cortado), mas não cresce com ela. */
 .chapeu .epico > button {
-  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.chapeu .epico > button[aria-pressed='true'] {
   flex: none;
+}
+.em-movimento {
+  flex: none !important;
+  max-width: none !important;
+  overflow: clip;
 }
 .chapeu .subtemas button:not([aria-pressed='true']) {
   background: var(--papel);
@@ -4539,40 +4720,80 @@ i.rotina {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Os que ficaram para trás: só o ícone. O nome continua lá, cortado, para apagar aos poucos. */
+.chapeu.dentro .epico:not(:has(> [aria-pressed='true'])),
+.chapeu.dentro .epicos > [data-epico-botao]:not([aria-pressed='true']) {
+  width: 42px;
+}
 .chapeu.dentro [data-epico-botao]:not([aria-pressed='true']) :is(.nome-epico, b) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  opacity: 0;
+  transition: opacity 0.15s;
 }
-.chapeu .subtemas button {
-  animation: sair-do-epico 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+/* Os subtemas chegam um pouco depois da caixa. */
+.chapeu .botoes.subtemas {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  border-radius: 8px;
+  scrollbar-width: none;
 }
-.chapeu .subtemas button:nth-child(2) {
-  animation-delay: 0.05s;
+.chapeu .subtemas > * {
+  flex: none;
+  animation: sair-do-epico 0.34s cubic-bezier(0.25, 0.8, 0.25, 1) 0.1s backwards;
 }
-.chapeu .subtemas button:nth-child(3) {
-  animation-delay: 0.1s;
+.chapeu .subtemas > :nth-child(3) {
+  animation-delay: 0.14s;
 }
-.chapeu .subtemas button:nth-child(n + 4) {
-  animation-delay: 0.15s;
+.chapeu .subtemas > :nth-child(4) {
+  animation-delay: 0.18s;
+}
+.chapeu .subtemas > :nth-child(n + 5) {
+  animation-delay: 0.22s;
 }
 @keyframes sair-do-epico {
   from {
     opacity: 0;
-    translate: -28px 0;
+    translate: -14px 0;
   }
 }
-.chapeu .pergunta {
-  margin: 8px 0 0;
-  color: var(--fraca);
-  font-size: 13.5px;
-  line-height: 1.4;
+.chapeu .subtemas.saindo[hidden] {
+  position: absolute;
+  display: flex !important;
+  pointer-events: none;
 }
-.chapeu .pergunta strong {
+.chapeu .subtemas.saindo > * {
+  animation: none;
+}
+/* O "?" entre o épico e os subtemas: a pergunta e a ficha, para quem quiser. */
+.chapeu .botoes.subtemas .sobre {
+  justify-content: center;
+  align-self: center;
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--cor-epico) 60%, var(--tinta));
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+}
+.sobre-epico {
+  position: fixed;
+  inset: auto;
+  width: min(340px, calc(100vw - 32px));
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--linha);
+  border-top: 4px solid var(--cor-epico);
+  border-radius: 10px;
+  background: var(--papel);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.18);
   color: var(--tinta);
-  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.sobre-epico p {
+  margin: 4px 0 10px;
+  color: var(--fraca);
 }
 
 /* O assunto do Em alta, no fim da linha dos épicos: entra empurrado para o lado deles. */
@@ -4588,6 +4809,11 @@ i.rotina {
   color: var(--papel);
   font-size: 14px;
   white-space: nowrap;
+}
+.assunto-etiqueta-nome {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .chapeu .assunto-etiqueta[hidden] {
   display: none;
@@ -4614,11 +4840,11 @@ i.rotina {
   }
 }
 
-/* No computador, a barra fixa espremida: duas linhas baixas, para sobrar tela para o radar. */
+/* No computador, a barra fixa espremida, para sobrar tela para o radar. */
 @media (min-width: 761px) {
   .barra {
-    gap: 6px 16px;
-    padding-block: 6px;
+    gap: 8px 16px;
+    padding-block: 8px;
   }
   .instancias {
     padding: 2px;
@@ -4632,20 +4858,20 @@ i.rotina {
   .barra summary,
   .busca > button {
     min-height: 34px;
-    padding: 4px 12px;
+    padding-block: 4px;
+    padding-inline: 12px;
+  }
+  .barra .campo input[type='search'] {
+    padding-left: 36px;
   }
   .chapeu-linha {
-    flex-wrap: wrap;
     gap: 6px 12px;
   }
   .chapeu .botoes button {
-    min-height: 30px;
+    min-height: 34px;
     padding: 2px 10px;
     border-top-width: 3px;
     font-size: 14px;
-  }
-  .chapeu .pergunta {
-    margin-top: 5px;
   }
   .visoes {
     padding: 2px;
@@ -4653,6 +4879,33 @@ i.rotina {
   .visoes button {
     min-height: 26px;
     font-size: 14px;
+  }
+}
+
+/* Uma linha só. Em notebook, as contas dos épicos e os ícones dos subtemas saem para caber tudo. */
+@media (min-width: 1280px) {
+  .barra {
+    flex-wrap: nowrap;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1559px) {
+  .chapeu .epico b,
+  .chapeu .subtemas .icone-epico {
+    display: none;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1399px) {
+  .barra {
+    column-gap: 12px;
+  }
+  .busca .limpar-nome {
+    display: none;
+  }
+}
+/* Tablet: fechados, os épicos quebram a linha. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .chapeu:not(.dentro) .botoes.epicos {
+    flex-wrap: wrap;
   }
 }
 
