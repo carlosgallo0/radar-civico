@@ -1,8 +1,10 @@
 ---
-import Faixa from './Faixa.astro';
+import IconeEpico from './IconeEpico.astro';
 import MaisMenos from './MaisMenos.astro';
-import { imagemDaLei } from '../lib/fotos';
-import { diaEAno, idsDosEpicos, idsDosSubtemas, plural, radar, type Lei } from '../lib/dados';
+import { fotoDe, vereadores } from '../lib/camara';
+import { diaEAno, epicos, idsDosEpicos, idsDosSubtemas, plural, radar, type Lei } from '../lib/dados';
+import { corDe } from '../lib/partidos';
+import { TEMAS } from '../lib/politica';
 
 const { leis } = radar;
 const naturezas = [
@@ -66,6 +68,44 @@ function sigla(partido: string | null) {
   return partido?.split('/')[0] ?? null;
 }
 const semCargo = (nome: string) => nome.replace(/^(?:Deputad[oa]|Senadora?) /, '');
+
+/** Os dez temas em palavras curtas (os mesmos da pista da casa): cada casa escreve os seus de um jeito. */
+const temasCurtos = (l: Lei) => TEMAS.filter((t) => l.temas.some((x) => t.re.test(x))).map((t) => t.nome);
+
+/** A pílula de cada épico: o subtema, quando é um só; senão, o épico. */
+const nomeDoSubtema = new Map(epicos.flatMap((e) => e.subtemas.map((s) => [s.id, s.nome])));
+const nomeDoEpico = new Map(epicos.map((e) => [e.id, e.nome]));
+const pilulas = (l: Lei) =>
+  (l.epicos ?? []).map((m) => {
+    const subtemas = Object.keys(m.subtemas);
+    const subtema = subtemas.length === 1 ? subtemas[0] : undefined;
+    return {
+      epico: m.epico,
+      subtema,
+      nome: (subtema && nomeDoSubtema.get(subtema)) ?? nomeDoEpico.get(m.epico) ?? m.epico,
+    };
+  });
+/** Na visão por épico, cada texto entra no primeiro épico dele, o principal. */
+const grupos = [...epicos.map((e) => ({ id: e.id, nome: e.nome })), { id: '', nome: 'Sem épico' }];
+
+/** Quem assina: a foto do vereador, quando há; senão, as iniciais. O anel é a cor do partido. */
+const vereadorPorNome = new Map(vereadores.map((v) => [v.nome, v]));
+function rostoDe(a: Lei['autores'][number], lugar: string) {
+  const v = lugar === 'bh' ? vereadorPorNome.get(a.nome) : undefined;
+  const partido = v?.partido ?? sigla(a.partido);
+  const nome = semCargo(a.nome);
+  const palavras = nome.split(/\s+/).filter((p) => /^\p{Lu}/u.test(p) && !p.endsWith('.'));
+  const iniciais = (palavras.length > 1 ? [palavras[0], palavras.at(-1)!] : palavras)
+    .map((p) => p[0])
+    .join('');
+  return {
+    nome,
+    partido,
+    foto: v ? fotoDe(v) : null,
+    iniciais: iniciais || nome[0],
+    cor: a.parlamentar ? corDe(partido).cor : 'var(--linha)',
+  };
+}
 
 /** A situação; onde há mais de uma casa e ela não diz mais que "Apresentado", só onde chegou. */
 const situacao = ({ casa, situacao }: Lei) =>
@@ -133,7 +173,7 @@ const situacao = ({ casa, situacao }: Lei) =>
 
   <details class="capitulo painel-temas">
     <summary>
-      <h4>Sobre o que são</h4>
+      <h4>Temas</h4>
       <span class="pista-curta" id="temas-pista"></span>
     </summary>
     <p class="legenda">
@@ -142,6 +182,12 @@ const situacao = ({ casa, situacao }: Lei) =>
     <div id="temas"></div>
   </details>
 
+  <label class="visao-epico">
+    <input type="checkbox" id="visao-epico" role="switch" />
+    <span class="trilho" aria-hidden="true"></span>
+    Visão por épico
+  </label>
+
   <div class="duas iguais">
     {
       colunas.map((c) => (
@@ -149,6 +195,7 @@ const situacao = ({ casa, situacao }: Lei) =>
           class="lista"
           data-lista
           data-mostrar="6"
+          data-rolagem="sempre"
           id={c.id}
           data-onde={c.onde}
           hidden={c.onde !== undefined && !c.onde.split(' ').includes('bh')}
@@ -157,11 +204,17 @@ const situacao = ({ casa, situacao }: Lei) =>
             {c.nome} <span class="conta" data-conta={c.id} />
           </h4>
           <ul>
+            {grupos.map((g) => (
+              <li class="grupo-epico" data-grupo-epico={g.id} hidden style={g.id && `--cor-epico:var(--epico-${g.id})`}>
+                {g.id && <IconeEpico epico={g.id} />}
+                <span>{g.nome}</span> <b />
+              </li>
+            ))}
             {c.leis.map((l) => (
               <li
                 data-item="lei"
                 data-especie={l.especie === 'projeto' ? 'projeto' : 'lei'}
-                data-temas={l.temas.join('|')}
+                data-temas={temasCurtos(l).join('|')}
                 data-natureza={l.natureza}
                 data-epicos={idsDosEpicos(l)}
                 data-subtemas={idsDosSubtemas(l)}
@@ -170,21 +223,38 @@ const situacao = ({ casa, situacao }: Lei) =>
                 data-autores={l.autores.map((a) => a.nome).join('|')}
                 hidden={l.natureza !== 'regra' || l.lugar !== 'bh'}
               >
-                <Faixa imagem={imagemDaLei(l)} />
-                <span class={`selo ${l.especie}`}>{l.rotulo}</span>
+                <div class="lei-topo">
+                  <span class={`selo ${l.especie}`}>{l.rotulo}</span>
+                  {pilulas(l).map((p) => (
+                    <span class="pilula-epico" style={`--cor-epico:var(--epico-${p.epico})`}>
+                      <IconeEpico epico={p.epico} subtema={p.subtema} />
+                      {p.nome}
+                    </span>
+                  ))}
+                </div>
                 <a href={l.url} target="_blank" rel="noopener">
-                  {l.resumo ?? l.ementa}
+                  {l.titulo ?? l.resumo ?? l.ementa}
                 </a>
+                {l.titulo && <p>{l.resumo ?? l.ementa}</p>}
                 <small>
-                  <time datetime={l.data}>{diaEAno(l.data)}</time>
-                  {l.situacao && <b>{situacao(l)}</b>}
                   {l.autores.length > 0 && (
-                    <span>
-                      {l.autores[0].nome}
-                      {l.autores[0].partido && ` (${l.autores[0].partido})`}
-                      {l.autores.length > 1 && ` e mais ${l.autores.length - 1}`}
+                    <span class="quem">
+                      <span class="rostos-lei" aria-hidden="true">
+                        {l.autores.slice(0, 3).map((a) => rostoDe(a, l.lugar)).map((r) => (
+                          <span class="anel" style={`--cor:${r.cor}`} title={r.partido ? `${r.nome} (${r.partido})` : r.nome}>
+                            {r.foto ? <img src={r.foto} alt="" loading="lazy" decoding="async" /> : <i>{r.iniciais}</i>}
+                          </span>
+                        ))}
+                      </span>
+                      <span>
+                        {semCargo(l.autores[0].nome)}
+                        {rostoDe(l.autores[0], l.lugar).partido && ` (${rostoDe(l.autores[0], l.lugar).partido})`}
+                        {l.autores.length > 1 && ` e mais ${l.autores.length - 1}`}
+                      </span>
                     </span>
                   )}
+                  <time datetime={l.data}>{diaEAno(l.data)}</time>
+                  {l.situacao && <b>{situacao(l)}</b>}
                 </small>
               </li>
             ))}
@@ -192,7 +262,7 @@ const situacao = ({ casa, situacao }: Lei) =>
           <p class="vazio" data-vazio hidden>
             Nada por aqui com esses filtros.
           </p>
-          <MaisMenos />
+          <MaisMenos escondido />
         </div>
       ))
     }

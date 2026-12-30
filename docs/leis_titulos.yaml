@@ -1,0 +1,319 @@
+# O título curto e os épicos de cada lei, decreto e projeto, escritos à mão em 30/12/2026, até o
+# Haiku assumir. Só os textos que mudam regras; homenagens e rotina ficam com a ementa.
+#
+# Chave: o lugar e o rótulo, como o site mostra. `titulo` diz em poucas palavras o que o texto faz;
+# quando a ementa não diz o assunto, o título diz só isso, sem adivinhar. `epicos` substitui os
+# que as palavras-chave acharam; "epico/subtema" marca o subtema, e [] quer dizer nenhum épico.
+# Texto que não está aqui fica com a ementa e com os épicos das palavras-chave.
+
+bh:
+  Decreto 19.883/2026: {titulo: "Comitê da rede de proteção a crianças vítimas de violência", epicos: [direito_a_cidade/seguranca, redes_humanas]}
+  Decreto 19.884/2026: {titulo: "Prova de vida de aposentados da Prefeitura", epicos: [orcamento_gestao/maquina_publica, redes_humanas/vida_longa]}
+  Lei 12.192/2026: {titulo: "Leite humano para bebês em emergências", epicos: [redes_humanas/vida_longa]}
+  Lei 12.193/2026: {titulo: "Escolas preparadas para desastres", epicos: [saneamento_clima/clima, redes_humanas/aprendizado_atencao]}
+  Lei 12.194/2026: {titulo: "Coleta de lixo acompanhada pelo app BH SIM", epicos: [saneamento_clima/saneamento]}
+  Lei 12.195/2026: {titulo: "Acrescenta artigo ao programa que tira as carroças das ruas", epicos: [direito_a_cidade/mobilidade]}
+  Projeto de lei 753/2026: {titulo: "Ficha criminal para quem trabalha com crianças", epicos: [direito_a_cidade/seguranca, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 900/2026: {titulo: "Ônibus só recebe o extra por km se cumprir regras trabalhistas", epicos: [direito_a_cidade/mobilidade, ia_trabalho/emprego_renda]}
+  Projeto de lei 444/2025: {titulo: "Revoga um trecho da Lei 9.063/2005", epicos: []}
+  Projeto de lei 551/2025: {titulo: "Muda o Código de Posturas", epicos: [direito_a_cidade]}
+  Projeto de lei 633/2025: {titulo: "Programa de combate à cristofobia", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 795/2026: {titulo: "Observatório do calor de BH", epicos: [saneamento_clima/clima]}
+  Projeto de lei 874/2026: {titulo: "Ajuste nos instrumentos do Plano Diretor", epicos: [direito_a_cidade/moradia]}
+  Projeto de lei 716/2026: {titulo: "Parque municipal no Conjunto IAPI", epicos: [redes_humanas/conviver_cidade, saneamento_clima/clima]}
+  Decreto 19.866/2026: {titulo: "Reorganiza a Procuradoria-Geral do Município", epicos: [orcamento_gestao/maquina_publica]}
+  Decreto 19.867/2026: {titulo: "Reorganiza a Secretaria de Planejamento e Orçamento", epicos: [orcamento_gestao/maquina_publica]}
+  Decreto 19.868/2026: {titulo: "Muda o Prêmio Pró-Família do BH Vida", epicos: [redes_humanas/vida_longa]}
+  Decreto 19.872/2026: {titulo: "Controle dos móveis e equipamentos da Prefeitura", epicos: [orcamento_gestao/maquina_publica]}
+  Projeto de lei 414/2025: {titulo: "Agressor paga o atendimento da vítima no SUS", epicos: [direito_a_cidade/seguranca, redes_humanas/vida_longa]}
+  Projeto de lei 825/2026: {titulo: "Regras para nomes de ruas, bairros e prédios públicos", epicos: [direito_a_cidade]}
+  Projeto de lei 1.021/2024: {titulo: "Muda o Sistema Municipal de Cultura", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 11/2025: {titulo: "Proíbe crianças em eventos com nudez", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 41/2025: {titulo: "Proíbe sátira a símbolos cristãos em eventos", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 426/2025: {titulo: "Prevenção do câncer colorretal", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 465/2025: {titulo: "Contra a adultização e a sexualização infantil", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 673/2026: {titulo: "Cadastro escolar com autismo, deficiência e doenças raras", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 703/2026: {titulo: "Assistência religiosa em hospitais e internações", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 785/2026: {titulo: "Muda a lei da limpeza urbana", epicos: [saneamento_clima/saneamento]}
+  Projeto de lei 967/2026: {titulo: "Prefeitura pode fazer acordo com donos de lotes", epicos: [direito_a_cidade/moradia]}
+  Projeto de lei 1.025/2024: {titulo: "Política para povos e comunidades tradicionais", epicos: [redes_humanas/conviver_cidade, saneamento_clima]}
+  Projeto de lei 289/2025: {titulo: "Selo para empresas que contratam mães", epicos: [ia_trabalho/emprego_renda]}
+  Projeto de lei 69/2025: {titulo: "Hino Nacional obrigatório nas escolas", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 779/2026: {titulo: "Tratamento dentário para mulheres vítimas de violência", epicos: [direito_a_cidade/seguranca, redes_humanas/vida_longa]}
+  Projeto de lei 89/2025: {titulo: "Regras para músicas nas escolas", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 898/2026: {titulo: "Junta três ruas no bairro Montes Claros", epicos: [direito_a_cidade]}
+  Decreto 19.855/2026: {titulo: "Mais prazo para a declaração de serviços (DES)", epicos: [orcamento_gestao/financas_publicas]}
+  Lei 12.188/2026: {titulo: "Diretrizes para a saúde mental", epicos: [redes_humanas/vida_longa]}
+  Lei 12.189/2026: {titulo: "Junta as leis sobre áreas de valor ecológico e cultural", epicos: [saneamento_clima/clima, direito_a_cidade]}
+  Lei 12.183/2026: {titulo: "Contra o abandono de idosos em hospitais", epicos: [redes_humanas/vida_longa]}
+  Lei 12.184/2026: {titulo: "Muda o programa que tira as carroças das ruas", epicos: [direito_a_cidade/mobilidade]}
+  Lei 12.185/2026: {titulo: "Cria o Programa Guardião da Cidadania", epicos: []}
+  Lei 12.182/2026: {titulo: "Carteira de identificação da pessoa com deficiência", epicos: [redes_humanas/conviver_cidade]}
+  Lei 12.181/2026: {titulo: "Segurança nas escolas municipais", epicos: [direito_a_cidade/seguranca, redes_humanas/aprendizado_atencao]}
+  Emenda à Lei Orgânica 45/2026: {titulo: "Muda o artigo 159 da Lei Orgânica", epicos: []}
+  Emenda à Lei Orgânica 44/2026: {titulo: "Muda o artigo 4º da Lei Orgânica", epicos: []}
+
+mg:
+  Decreto 49.339/2026: {titulo: "Incentivo a baterias que guardam energia elétrica", epicos: [saneamento_clima/clima, ia_trabalho/empresas_investimentos]}
+  Decreto 49.340/2026: {titulo: "Fim do adiamento do ICMS na importação de tilápia", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 49.341/2026: {titulo: "Crédito de ICMS para quem fabrica máquinas", epicos: [orcamento_gestao/financas_publicas, ia_trabalho/empresas_investimentos]}
+  Decreto 49.342/2026: {titulo: "Regulamenta a defesa sanitária animal", epicos: []}
+  Decreto 49.343/2026: {titulo: "Incentivo à cadeia dos minerais críticos", epicos: [ia_trabalho/empresas_investimentos, orcamento_gestao/macroeconomia]}
+  Decreto 49.344/2026: {titulo: "Altera quatro decretos estaduais", epicos: []}
+  Decreto 49.345/2026: {titulo: "Regras para as terras públicas do Estado", epicos: [direito_a_cidade/moradia]}
+  Decreto 49.346/2026: {titulo: "Licenciamento ambiental digital", epicos: [saneamento_clima]}
+  Decreto 49.347/2026: {titulo: "Muda regras da segurança de barragens", epicos: [saneamento_clima]}
+  Decreto 49.348/2026: {titulo: "Novas regras de fiscalização e multas ambientais", epicos: [saneamento_clima]}
+  Lei complementar 190/2026: {titulo: "Desviar verba da saúde vira infração para o TCE", epicos: [orcamento_gestao/financas_publicas, redes_humanas/vida_longa]}
+  Lei 26.123/2026: {titulo: "Subsídio estadual ao transporte público", epicos: [direito_a_cidade/mobilidade, orcamento_gestao/financas_publicas]}
+  Lei 26.126/2026: {titulo: "Muda uma regra do IPVA", epicos: [orcamento_gestao/financas_publicas]}
+  Lei 26.128/2026: {titulo: "Lojas divulgam o destino do troco solidário", epicos: [redes_humanas/conviver_cidade]}
+  Lei 26.129/2026: {titulo: "Polo das Frutas Vermelhas do Sul de Minas", epicos: [ia_trabalho/empresas_investimentos]}
+  Lei 26.131/2026: {titulo: "TDAH com os direitos da pessoa com deficiência", epicos: [redes_humanas/aprendizado_atencao]}
+  Lei 26.133/2026: {titulo: "Selo UAI Wine para o vinho mineiro", epicos: [ia_trabalho/empresas_investimentos]}
+  Lei 26.135/2026: {titulo: "Ajuste na política para mulheres vítimas de violência", epicos: [direito_a_cidade/seguranca]}
+  Lei 26.137/2026: {titulo: "Validade do laudo de Parkinson", epicos: [redes_humanas/vida_longa]}
+  Lei 26.138/2026: {titulo: "Ajuste na saúde de mães e bebês", epicos: [redes_humanas/vida_longa]}
+  Lei 26.140/2026: {titulo: "Ajuste no Plano Estadual de Cultura", epicos: [redes_humanas/conviver_cidade]}
+  Decreto 49.336/2026: {titulo: "Pagamento por serviços ambientais", epicos: [saneamento_clima]}
+  Decreto 49.334/2026: {titulo: "São Paulo sai da substituição tributária do ICMS", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 49.335/2026: {titulo: "Crédito de ICMS para levar internet e celular ao campo", epicos: [orcamento_gestao/financas_publicas, ia_trabalho/empresas_investimentos]}
+  Decreto 49.333/2026: {titulo: "Remaneja cargos para a Secretaria de Planejamento", epicos: [orcamento_gestao/maquina_publica]}
+  Projeto de lei 6.378/2026: {titulo: "Filas do SUS abertas na internet", epicos: [redes_humanas/vida_longa, orcamento_gestao/maquina_publica]}
+  Projeto de lei 6.379/2026: {titulo: "Quadras das escolas abertas no fim de semana", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.380/2026: {titulo: "Protocolo contra nudez falsa feita por IA nas escolas", epicos: [ia_trabalho/ia_disrupcao, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.381/2026: {titulo: "Animais de estimação no jazigo da família", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.382/2026: {titulo: "Programa de segurança do motorista de aplicativo", epicos: [ia_trabalho/emprego_renda, direito_a_cidade/seguranca]}
+  Projeto de lei 6.383/2026: {titulo: "Agressor paga o atendimento da vítima", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.390/2026: {titulo: "Fim de exigências extras nas emendas parlamentares", epicos: [orcamento_gestao/financas_publicas]}
+  Projeto de lei 6.394/2026: {titulo: "Prevenção do feminicídio e da revitimização na mídia", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.395/2026: {titulo: "Captação de água da chuva nos prédios do Estado", epicos: [saneamento_clima/saneamento]}
+  Projeto de lei 6.396/2026: {titulo: "Manejo da água da chuva contra enchentes", epicos: [saneamento_clima/clima]}
+  Projeto de lei 6.398/2026: {titulo: "Estatuto dos direitos do paciente", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.403/2026: {titulo: "Volta ao trabalho depois do câncer", epicos: [ia_trabalho/emprego_renda, redes_humanas/vida_longa]}
+  Projeto de lei 6.405/2026: {titulo: "Apps de transporte mostram para onde vai o preço", epicos: [ia_trabalho/ia_disrupcao, direito_a_cidade/mobilidade]}
+  Projeto de lei 6.409/2026: {titulo: "Data centers com economia de água e energia", epicos: [ia_trabalho/ia_disrupcao, saneamento_clima]}
+  Projeto de lei 6.411/2026: {titulo: "Abordagem policial de pessoas com deficiência e autismo", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.412/2026: {titulo: "Sem multa para produtor que atualizar o cadastro do rebanho", epicos: [ia_trabalho/empresas_investimentos]}
+  Projeto de lei 6.413/2026: {titulo: "Regras para os concursos públicos estaduais", epicos: [orcamento_gestao/maquina_publica]}
+  Projeto de lei 6.416/2026: {titulo: "Selo Hora Silenciosa para pessoas autistas", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.417/2026: {titulo: "Ambiente de teste para inovações (sandbox)", epicos: [ia_trabalho/empresas_investimentos]}
+  Projeto de lei 6.418/2026: {titulo: "Pulseira que identifica autismo nos hospitais", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.419/2026: {titulo: "Vagas para vítimas de violência nas terceirizadas do Estado", epicos: [direito_a_cidade/seguranca, ia_trabalho/emprego_renda]}
+  Projeto de lei 6.420/2026: {titulo: "Programa Família Acolhedora Mineira", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.421/2026: {titulo: "Ronda Escolar nas escolas rurais", epicos: [direito_a_cidade/seguranca, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.423/2026: {titulo: "Serra do Elefante como sujeito de direitos", epicos: [saneamento_clima]}
+  Projeto de lei 6.424/2026: {titulo: "Acompanhamento de alunos neurodivergentes", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.426/2026: {titulo: "Punição para quem vende celular roubado", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.436/2026: {titulo: "Teste do pezinho com mais uma doença", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.437/2026: {titulo: "Contratação de urgência e emergência privadas", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.438/2026: {titulo: "Incentivo a conselhos municipais de direitos humanos", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.439/2026: {titulo: "Critério climático no repasse do IBS aos municípios", epicos: [saneamento_clima/clima, orcamento_gestao/financas_publicas]}
+  Projeto de lei complementar 127/2026: {titulo: "Mantém a pensão por morte de servidores", epicos: [orcamento_gestao/maquina_publica, redes_humanas/vida_longa]}
+  Projeto de lei complementar 128/2026: {titulo: "Prioridade a professor com deficiência que tem dois cargos", epicos: [orcamento_gestao/maquina_publica]}
+  Decreto 49.332/2026: {titulo: "Funções gratificadas na Funed", epicos: [orcamento_gestao/maquina_publica]}
+  Decreto 49.330/2026: {titulo: "Muda a escolha de um cargo da Advocacia-Geral", epicos: [orcamento_gestao/maquina_publica]}
+  Lei 26.112/2026: {titulo: "Crédito extra para a Procuradoria-Geral de Justiça", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 49.329/2026: {titulo: "Muda a presidência do comitê da Previdência", epicos: [orcamento_gestao/maquina_publica]}
+  Decreto 49.328/2026: {titulo: "Folga para servidores no fim do ano", epicos: [orcamento_gestao/maquina_publica]}
+  Projeto de lei 6.338/2026: {titulo: "Meia-entrada para policiais e agentes públicos", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.345/2026: {titulo: "Equidade racial nas compras do Estado", epicos: [ia_trabalho/empresas_investimentos, redes_humanas/conviver_cidade]}
+  Projeto de lei 6.346/2026: {titulo: "Prêmio a práticas antirracistas nas escolas", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.347/2026: {titulo: "Renda e oportunidades para a população negra", epicos: [ia_trabalho/emprego_renda]}
+  Projeto de lei 6.348/2026: {titulo: "Divisão do IBS entre os municípios", epicos: [orcamento_gestao/financas_publicas]}
+  Projeto de lei 6.353/2026: {titulo: "Protetores de animais como utilidade pública", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.357/2026: {titulo: "Apps de entrega dão a bolsa térmica", epicos: [ia_trabalho/emprego_renda]}
+  Projeto de lei complementar 126/2026: {titulo: "Jornada dos plantonistas da Funed", epicos: [orcamento_gestao/maquina_publica]}
+  Decreto 49.327/2026: {titulo: "Regras do cerimonial do governador", epicos: [orcamento_gestao/maquina_publica]}
+  Lei 26.110/2026: {titulo: "Crédito extra no orçamento do Estado", epicos: [orcamento_gestao/financas_publicas]}
+  Lei 26.108/2026: {titulo: "Atenção à saúde da mulher com endometriose", epicos: [redes_humanas/vida_longa]}
+  Lei 26.109/2026: {titulo: "Educação ambiental desde a infância", epicos: [saneamento_clima, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.331/2026: {titulo: "Campanha sobre os conselhos tutelares", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.332/2026: {titulo: "Atendimento prioritário a conselheiros tutelares", epicos: [orcamento_gestao/maquina_publica]}
+  Projeto de lei 6.333/2026: {titulo: "Saúde mental dos conselheiros tutelares", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.339/2026: {titulo: "Título de veterano a policiais civis aposentados", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.344/2026: {titulo: "Transparência das políticas de igualdade racial", epicos: [orcamento_gestao/maquina_publica, redes_humanas/conviver_cidade]}
+  Projeto de lei 6.297/2026: {titulo: "Cardápio com informação nutricional e alérgenos", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.298/2026: {titulo: "Regras para promoções no varejo", epicos: [orcamento_gestao/financas_privadas]}
+  Projeto de lei 6.299/2026: {titulo: "Empresas colaboram com investigações criminais", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.300/2026: {titulo: "Venda de antibióticos segue a regra federal", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.301/2026: {titulo: "Direitos do consumidor no turismo", epicos: [orcamento_gestao/financas_privadas]}
+  Projeto de lei 6.302/2026: {titulo: "Alerta de fraudes contra o consumidor", epicos: [orcamento_gestao/financas_privadas, direito_a_cidade/seguranca]}
+  Projeto de lei 6.303/2026: {titulo: "Quem paga o eliminador de ar na tubulação de água", epicos: [saneamento_clima/saneamento]}
+  Projeto de lei 6.304/2026: {titulo: "Combate ao superendividamento", epicos: [orcamento_gestao/financas_privadas]}
+  Projeto de lei 6.305/2026: {titulo: "Ônibus intermunicipais divulgam os direitos do passageiro", epicos: [direito_a_cidade/mobilidade]}
+  Projeto de lei 6.307/2026: {titulo: "Psicólogos e assistentes sociais nas escolas", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.308/2026: {titulo: "Passe livre para estudantes de baixa renda", epicos: [direito_a_cidade/mobilidade, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.311/2026: {titulo: "Sem verba pública para obra que faça apologia ao crime", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.312/2026: {titulo: "Menos agrotóxico, com controle biológico de pragas", epicos: [saneamento_clima]}
+  Decreto 49.326/2026: {titulo: "Muda o regulamento do ICMS", epicos: [orcamento_gestao/financas_publicas]}
+  Lei 26.104/2026: {titulo: "Estado garante as dívidas da Cohab-MG", epicos: [direito_a_cidade/moradia, orcamento_gestao/financas_publicas]}
+  Decreto 49.325/2026: {titulo: "Muda o regulamento do ICMS", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 49.324/2026: {titulo: "Muda o regulamento do ICMS", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 49.322/2026: {titulo: "Perdão de ICMS no milho e na silagem", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 49.323/2026: {titulo: "Fim do prazo para aderir às regionais de saneamento", epicos: [saneamento_clima/saneamento]}
+  Lei 26.086/2026: {titulo: "Prevenção de acidentes com animais nas rodovias", epicos: [direito_a_cidade/mobilidade]}
+  Decreto 49.321/2026: {titulo: "Ajuste no programa de fomento ao café", epicos: [ia_trabalho/empresas_investimentos, orcamento_gestao/financas_publicas]}
+  Lei 26.076/2026: {titulo: "Exames garantidos na saúde do homem", epicos: [redes_humanas/vida_longa]}
+  Lei 26.077/2026: {titulo: "Festas nas escolas sem conteúdo impróprio", epicos: [redes_humanas/aprendizado_atencao]}
+  Lei 26.079/2026: {titulo: "Mais mulheres na ciência e na tecnologia", epicos: [ia_trabalho/emprego_renda]}
+  Lei 26.081/2026: {titulo: "Municípios não podem exigir mais nas emendas", epicos: [orcamento_gestao/financas_publicas]}
+  Lei 26.083/2026: {titulo: "Atendimento psicológico remoto para vítimas de violência", epicos: [direito_a_cidade/seguranca, redes_humanas/vida_longa]}
+  Lei 26.067/2026: {titulo: "Ajuste no atendimento a alunos com deficiência e autismo", epicos: [redes_humanas/aprendizado_atencao]}
+  Lei 26.070/2026: {titulo: "Direitos e deveres dos pais na escola", epicos: [redes_humanas/aprendizado_atencao]}
+  Lei 26.071/2026: {titulo: "Saúde para quem cuida de pessoa com deficiência", epicos: [redes_humanas/vida_longa]}
+
+br:
+  Lei 15.599/2026: {titulo: "Prorroga a isenção do adicional de frete da Marinha Mercante", epicos: [orcamento_gestao/financas_publicas]}
+  Lei 15.600/2026: {titulo: "Renda da safra fora do cálculo dos benefícios sociais", epicos: [ia_trabalho/emprego_renda]}
+  Lei 15.601/2026: {titulo: "Contrato de primeiro emprego", epicos: [ia_trabalho/emprego_renda]}
+  Lei 15.602/2026: {titulo: "SUS distribui o cordão de girassol", epicos: [redes_humanas/vida_longa]}
+  Lei 15.605/2026: {titulo: "Sustentação oral no julgamento de habeas corpus", epicos: []}
+  Lei 15.606/2026: {titulo: "Prêmio às jogadoras da Copa de 1995", epicos: []}
+  Lei 15.607/2026: {titulo: "Educação financeira nas escolas", epicos: [redes_humanas/aprendizado_atencao, orcamento_gestao/financas_privadas]}
+  Lei 15.611/2026: {titulo: "Mais prazo para usar a verba de internet nas escolas", epicos: [redes_humanas/aprendizado_atencao]}
+  Lei 15.613/2026: {titulo: "Rota turística religiosa do Cariri", epicos: []}
+  Lei 15.615/2026: {titulo: "Direitos de quem sofreu queimaduras", epicos: [redes_humanas/vida_longa]}
+  Decreto 13.212/2026: {titulo: "Plano de gastos das estatais para 2027", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 13.213/2026: {titulo: "Regulamenta o salário e a licença-paternidade", epicos: [ia_trabalho/emprego_renda]}
+  Decreto 13.214/2026: {titulo: "Cota de filmes brasileiros nos cinemas", epicos: [redes_humanas/conviver_cidade]}
+  Decreto 13.215/2026: {titulo: "Imóveis do metrô passam à CBTU", epicos: [direito_a_cidade/mobilidade]}
+  Decreto 13.216/2026: {titulo: "Acordo com o Paraguai sobre transporte de cargas", epicos: []}
+  Decreto 13.217/2026: {titulo: "Regras para aeronaves suspeitas", epicos: []}
+  Decreto 13.218/2026: {titulo: "Indulto de Natal", epicos: []}
+  Decreto 13.219/2026: {titulo: "Salário mínimo de 2027", epicos: [ia_trabalho/emprego_renda, orcamento_gestao/macroeconomia]}
+  Decreto 13.220/2026: {titulo: "Conselho de riscos fiscais e precatórios", epicos: [orcamento_gestao/financas_publicas]}
+  Lei 15.597/2026: {titulo: "Símbolo nacional da visão monocular", epicos: [redes_humanas/conviver_cidade]}
+  Lei 15.598/2026: {titulo: "Idade máxima para entrar na PM e nos bombeiros", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.814/2026: {titulo: "Fim gradual das notas de maior valor", epicos: [orcamento_gestao/macroeconomia]}
+  Projeto de lei complementar 374/2026: {titulo: "Atuação conjunta do Ministério Público Militar", epicos: []}
+  Projeto de lei 6.815/2026: {titulo: "Imposto mínimo maior para quem ganha mais de R$ 1,2 milhão", epicos: [orcamento_gestao/financas_publicas]}
+  Projeto de lei 6.816/2026: {titulo: "Notificação de acidentes de crianças com estruturas esportivas", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.817/2026: {titulo: "Proíbe vender bolsas de nicotina a menores", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.818/2026: {titulo: "Chapada do Araripe vira refúgio de vida silvestre", epicos: [saneamento_clima]}
+  Projeto de lei complementar 375/2026: {titulo: "Forças Armadas na proteção dos quartéis", epicos: []}
+  Projeto de lei 6.819/2026: {titulo: "Residência sem prazo para o imigrante investidor", epicos: [ia_trabalho/empresas_investimentos]}
+  Projeto de lei 6.820/2026: {titulo: "Mais assistência à fibromialgia no SUS", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei complementar 376/2026: {titulo: "Muda o recolhimento de tributos na liquidação dos pagamentos", epicos: [orcamento_gestao/financas_publicas]}
+  Projeto de lei 6.821/2026: {titulo: "Contra a pejotização que disfarça emprego", epicos: [ia_trabalho/emprego_renda]}
+  Projeto de lei 6.822/2026: {titulo: "Contra a manipulação de conteúdo eleitoral nas redes", epicos: [ia_trabalho/ia_disrupcao]}
+  Projeto de lei 6.823/2026: {titulo: "Autonomia dos médicos diante dos planos de saúde", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.824/2026: {titulo: "Identificar quem deposita dinheiro em lotérica", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.825/2026: {titulo: "Pensão a avós que criam netos órfãos de feminicídio", epicos: [direito_a_cidade/seguranca, redes_humanas/vida_longa]}
+  Projeto de lei 6.826/2026: {titulo: "Isenção de IR para quem doa órgão em vida", epicos: [orcamento_gestao/financas_publicas, redes_humanas/vida_longa]}
+  Projeto de lei 6.827/2026: {titulo: "Serviços públicos digitais sem gastar a franquia", epicos: [ia_trabalho/ia_disrupcao, orcamento_gestao/maquina_publica]}
+  Projeto de lei 6.828/2026: {titulo: "Adaptações para alunos com dislexia e TDAH", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.829/2026: {titulo: "Dentistas podem pedir exames", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.830/2026: {titulo: "Combustível sustentável para navios", epicos: [saneamento_clima/clima]}
+  Projeto de lei 6.831/2026: {titulo: "Apoio a famílias que adotam crianças com deficiência", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.832/2026: {titulo: "Prevenção de ataques de cães", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.837/2026: {titulo: "Desconto na conta quando falta água", epicos: [saneamento_clima/saneamento]}
+  Projeto de lei 6.840/2026: {titulo: "Segurança das traves esportivas", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.841/2026: {titulo: "Crime de invasão coletiva de loja", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.842/2026: {titulo: "Imóveis tomados em execuções vão para políticas públicas", epicos: [orcamento_gestao/financas_publicas, direito_a_cidade/moradia]}
+  Projeto de lei 6.843/2026: {titulo: "Adicional para porteiros que recebem encomendas", epicos: [ia_trabalho/emprego_renda]}
+  Proposta de emenda à Constituição 30/2026: {titulo: "Dignidade dos animais na Constituição", epicos: [saneamento_clima]}
+  Projeto de lei complementar 377/2026: {titulo: "Mantém PIS/Cofins zero fora do corte de benefícios", epicos: [orcamento_gestao/financas_publicas]}
+  Projeto de lei 6.905/2026: {titulo: "Segurança por padrão em apps usados por crianças", epicos: [ia_trabalho/ia_disrupcao, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.906/2026: {titulo: "Redes sociais para menores de 16 só com os pais", epicos: [ia_trabalho/ia_disrupcao, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.907/2026: {titulo: "Deveres das redes sociais com crianças", epicos: [ia_trabalho/ia_disrupcao, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.908/2026: {titulo: "Critérios para estrangeiros no SUS", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.909/2026: {titulo: "Sistema nacional de proteção precoce de crianças", epicos: [direito_a_cidade/seguranca, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.910/2026: {titulo: "Bolsa permanência universitária", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.911/2026: {titulo: "Justiça climática na política do clima", epicos: [saneamento_clima/clima]}
+  Projeto de lei 6.912/2026: {titulo: "Programa nacional de aluguel social", epicos: [direito_a_cidade/moradia]}
+  Projeto de lei 6.913/2026: {titulo: "Transporte, água e comida para eleitores indígenas", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.914/2026: {titulo: "Compensação social para o trabalho da pessoa com deficiência", epicos: [ia_trabalho/emprego_renda]}
+  Projeto de lei 6.915/2026: {titulo: "Aviso de risco à saúde mental nas redes", epicos: [ia_trabalho/ia_disrupcao, redes_humanas/vida_longa]}
+  Projeto de lei 6.916/2026: {titulo: "Avaliação periódica de gastos e benefícios fiscais", epicos: [orcamento_gestao/financas_publicas]}
+  Projeto de lei 6.917/2026: {titulo: "Aviso sobre o uso prolongado de apps viciantes", epicos: [ia_trabalho/ia_disrupcao, redes_humanas/vida_longa]}
+  Projeto de lei 6.918/2026: {titulo: "Controle parental nas redes sociais", epicos: [ia_trabalho/ia_disrupcao, redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.919/2026: {titulo: "Transparência da informação em saúde pública", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.920/2026: {titulo: "Política nacional de inteligência artificial", epicos: [ia_trabalho/ia_disrupcao]}
+  Projeto de lei 6.921/2026: {titulo: "Identificação nacional da pessoa com deficiência", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei complementar 378/2026: {titulo: "Mantém PIS/Cofins zero fora do corte de benefícios", epicos: [orcamento_gestao/financas_publicas]}
+  Projeto de lei 6.922/2026: {titulo: "Mais proteção a vítimas de violência doméstica", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.923/2026: {titulo: "Proteção dos grafismos indígenas", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei complementar 379/2026: {titulo: "Aposentadoria da pessoa com deficiência sem graus", epicos: [redes_humanas/vida_longa, ia_trabalho/emprego_renda]}
+  Projeto de lei 6.924/2026: {titulo: "Mais vagas gratuitas de formação industrial", epicos: [ia_trabalho/emprego_renda]}
+  Projeto de lei 6.925/2026: {titulo: "Transparência sobre convites a debates eleitorais", epicos: []}
+  Projeto de lei 6.926/2026: {titulo: "Aposentadoria por incapacidade da pessoa com deficiência", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.927/2026: {titulo: "Fundo de Inovação Florestal", epicos: [saneamento_clima, ia_trabalho/empresas_investimentos]}
+  Projeto de lei 6.928/2026: {titulo: "Deveres das plataformas com consumidores e dados", epicos: [ia_trabalho/ia_disrupcao]}
+  Projeto de lei 6.929/2026: {titulo: "Apoio a tecnologias no esporte", epicos: []}
+  Projeto de lei 6.930/2026: {titulo: "Mais vacinação contra mpox", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.931/2026: {titulo: "Apoio ao empreendedorismo feminino", epicos: [ia_trabalho/empresas_investimentos]}
+  Projeto de lei 6.932/2026: {titulo: "Denúncia anônima de falsos especialistas médicos", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.933/2026: {titulo: "Delação premiada para quem ajuda a achar bens do crime", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.934/2026: {titulo: "Imposto do cigarro para saúde e educação", epicos: [orcamento_gestao/financas_publicas, redes_humanas/vida_longa]}
+  Projeto de lei 6.935/2026: {titulo: "Reparação automática a passageiros do transporte público", epicos: [direito_a_cidade/mobilidade]}
+  Projeto de lei 6.936/2026: {titulo: "Contra a violência política de gênero e raça nos partidos", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.937/2026: {titulo: "Crime ambiental pesa nas licitações", epicos: [saneamento_clima, orcamento_gestao/maquina_publica]}
+  Projeto de lei 6.938/2026: {titulo: "Transição para embalagens sustentáveis", epicos: [saneamento_clima/saneamento]}
+  Projeto de lei 6.939/2026: {titulo: "Aprendiz Verde, para empregos da transição ecológica", epicos: [ia_trabalho/emprego_renda, saneamento_clima/clima]}
+  Projeto de lei complementar 354/2026: {titulo: "Conselho Nacional da Defensoria Pública", epicos: [orcamento_gestao/maquina_publica]}
+  Projeto de lei 6.343/2026: {titulo: "Muda as eleições da OAB", epicos: []}
+  Projeto de lei 6.839/2026: {titulo: "Contra a violência política de gênero e raça nos partidos", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 4.754/2024: {titulo: "Condenado por estupro perde cargo e mandato", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.845/2026: {titulo: "Quem são os donos das SAFs do futebol", epicos: []}
+  Projeto de lei 6.846/2026: {titulo: "Crime ambiental pesa nas licitações", epicos: [saneamento_clima, orcamento_gestao/maquina_publica]}
+  Projeto de lei 2.493/2026: {titulo: "Crime de induzir suicídio na violência doméstica", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.147/2026: {titulo: "Pena maior para crimes violentos", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 1.183/2019: {titulo: "Profissão de conservador-restaurador", epicos: [ia_trabalho/emprego_renda]}
+  Proposta de emenda à Constituição 29/2026: {titulo: "Proteção aos idosos como direito social", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei complementar 365/2026: {titulo: "Água mineral na cesta básica, sem imposto", epicos: [orcamento_gestao/financas_publicas]}
+  Projeto de lei complementar 366/2026: {titulo: "Arte e cultura na reabilitação de pessoas com deficiência", epicos: [redes_humanas/conviver_cidade]}
+  Projeto de lei 6.576/2026: {titulo: "Plano de retorno seguro para presos", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.577/2026: {titulo: "Permanência na faculdade para estudantes com filhos", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.578/2026: {titulo: "Espaços infantis nas universidades federais", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.579/2026: {titulo: "Surdez de um ouvido vira deficiência", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.580/2026: {titulo: "Surdez parcial de um ouvido vira deficiência", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.581/2026: {titulo: "Plano de manejo do solo em grandes fazendas", epicos: [saneamento_clima]}
+  Projeto de lei 6.582/2026: {titulo: "Apps de transporte não podem recusar por preconceito", epicos: [direito_a_cidade/mobilidade, redes_humanas/conviver_cidade]}
+  Projeto de lei 6.583/2026: {titulo: "Identificação de ossadas de vítimas da violência do Estado", epicos: [direito_a_cidade/seguranca]}
+  Projeto de lei 6.585/2026: {titulo: "Regras para enriquecimento ilícito de agente público", epicos: [orcamento_gestao/maquina_publica]}
+  Projeto de lei 6.586/2026: {titulo: "Mais proteção a crianças no ambiente digital", epicos: [direito_a_cidade/seguranca, ia_trabalho/ia_disrupcao]}
+  Projeto de lei 6.587/2026: {titulo: "Dedução no IR dos gastos com saúde de pets", epicos: [orcamento_gestao/financas_publicas]}
+  Projeto de lei 6.588/2026: {titulo: "Proteção psicossocial a quem trabalha sob metas", epicos: [ia_trabalho/emprego_renda]}
+  Projeto de lei 6.589/2026: {titulo: "Mais cotas nas universidades", epicos: [redes_humanas/aprendizado_atencao]}
+  Projeto de lei 6.590/2026: {titulo: "Apoio ao aleitamento materno", epicos: [redes_humanas/vida_longa]}
+  Projeto de lei 6.591/2026: {titulo: "Regras mais duras para a progressão de pena", epicos: [direito_a_cidade/seguranca]}
+  Decreto 13.210/2026: {titulo: "Fim humanizado dos lixões", epicos: [saneamento_clima/saneamento]}
+  Lei complementar 242/2026: {titulo: "Tributos de parcerias do SUS e do fomento cultural", epicos: [orcamento_gestao/financas_publicas]}
+  Lei 15.589/2026: {titulo: "Força Nacional do SUS", epicos: [redes_humanas/vida_longa]}
+  Decreto 13.206/2026: {titulo: "Controle de animais perto de aeroportos", epicos: []}
+  Decreto 13.207/2026: {titulo: "Ajuste na Política Aldir Blanc de cultura", epicos: [redes_humanas/conviver_cidade]}
+  Decreto 13.208/2026: {titulo: "Mais aprovados chamados no concurso do Ibama", epicos: [orcamento_gestao/maquina_publica, saneamento_clima]}
+  Lei 15.587/2026: {titulo: "Crime de tráfico de animais silvestres", epicos: [saneamento_clima]}
+  Lei 15.588/2026: {titulo: "Contribuição das grandes plataformas digitais", epicos: [ia_trabalho/ia_disrupcao, orcamento_gestao/financas_publicas]}
+  Decreto 13.204/2026: {titulo: "Luto oficial por Raoni", epicos: []}
+  Decreto 13.205/2026: {titulo: "Conselho Nacional de Economia Solidária", epicos: [ia_trabalho/emprego_renda]}
+  Decreto 632/2026: {titulo: "Rádio FM do Instituto Federal em Videira (SC)", epicos: []}
+  Lei 15.582/2026: {titulo: "Tecnologias para a saúde mental de idosos", epicos: [redes_humanas/vida_longa]}
+  Lei 15.583/2026: {titulo: "Transforma cargos vagos no TRT de Goiás", epicos: [orcamento_gestao/maquina_publica]}
+  Lei 15.584/2026: {titulo: "Plano Nacional de Cultura", epicos: [redes_humanas/conviver_cidade]}
+  Lei 15.586/2026: {titulo: "Semana do lixo eletrônico", epicos: [saneamento_clima/saneamento]}
+  Emenda à Constituição 143/2026: {titulo: "Transparência de salários e precatórios no Judiciário", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 13.200/2026: {titulo: "Prorroga o PIS/Cofins menor", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 13.201/2026: {titulo: "Governança de dados do governo federal", epicos: [orcamento_gestao/maquina_publica, ia_trabalho/ia_disrupcao]}
+  Lei 15.579/2026: {titulo: "Mais prazo para vítimas de abuso na infância pedirem reparação", epicos: [direito_a_cidade/seguranca]}
+  Decreto 13.199/2026: {titulo: "Ajuste no Observatório da Democracia da AGU", epicos: []}
+  Decreto 13.198/2026: {titulo: "Fomento à borracha natural", epicos: [ia_trabalho/empresas_investimentos]}
+  Lei 15.574/2026: {titulo: "Imposto rural menor em área de calamidade", epicos: [orcamento_gestao/financas_publicas, saneamento_clima/clima]}
+  Lei 15.575/2026: {titulo: "Proteção no trabalho a mulheres com câncer de mama", epicos: [ia_trabalho/emprego_renda, redes_humanas/vida_longa]}
+  Lei 15.576/2026: {titulo: "Amplia o limite de linhas de financiamento", epicos: [orcamento_gestao/financas_publicas]}
+  Lei 15.577/2026: {titulo: "Renegociação de dívidas rurais", epicos: [orcamento_gestao/financas_privadas]}
+  Lei complementar 241/2026: {titulo: "ANP pode ver dados fiscais do setor de petróleo", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 13.197/2026: {titulo: "Regulamenta a Política Nacional de Turismo", epicos: [ia_trabalho/empresas_investimentos]}
+  Lei 15.570/2026: {titulo: "Postes de energia compartilhados com as teles", epicos: [direito_a_cidade]}
+  Lei 15.572/2026: {titulo: "Regras para implantes cirúrgicos", epicos: [redes_humanas/vida_longa]}
+  Lei 15.573/2026: {titulo: "Sistema integrado do estoque de remédios", epicos: [redes_humanas/vida_longa]}
+  Lei complementar 240/2026: {titulo: "Fundo de telecomunicações sem bloqueio de gastos", epicos: [orcamento_gestao/financas_publicas]}
+  Emenda à Constituição 142/2026: {titulo: "Reforma da segurança pública na Constituição", epicos: [direito_a_cidade/seguranca]}
+  Lei 15.565/2026: {titulo: "Calendário escolar na Copa Feminina de 2027", epicos: [redes_humanas/aprendizado_atencao]}
+  Lei 15.566/2026: {titulo: "Proíbe mamadeiras com bisfenol-A", epicos: [redes_humanas/vida_longa]}
+  Decreto 13.194/2026: {titulo: "Ajuste na regulamentação da CBS", epicos: [orcamento_gestao/financas_publicas]}
+  Decreto 13.195/2026: {titulo: "Atribuições dos auditores da Receita", epicos: [orcamento_gestao/maquina_publica]}
+  Decreto 13.196/2026: {titulo: "Regulamenta o programa da indústria química", epicos: [ia_trabalho/empresas_investimentos]}
+  Lei 15.563/2026: {titulo: "Indenização de fronteira para mais carreiras", epicos: [orcamento_gestao/maquina_publica]}
+  Decreto 13.177/2026: {titulo: "Ajuste no cronograma de gastos de 2026", epicos: [orcamento_gestao/financas_publicas]}

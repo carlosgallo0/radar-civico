@@ -36,6 +36,7 @@ from pipeline import (
     regioes,
     repetidas,
     rios,
+    titulos,
 )
 
 BRASILIA = timezone(timedelta(hours=-3))
@@ -97,7 +98,7 @@ def preparar_lei(linha: dict[str, Any]) -> dict[str, Any]:
     dados = linha["payload"]
     lugar, casa = CASAS_LEGISLATIVAS[linha["fonte"]]
     texto = f"{dados['ementa']} {dados.get('palavras_chave', '')}"
-    return {
+    lei = {
         "rotulo": rotulo(dados),
         "especie": especie(dados["sigla"]),
         "lugar": lugar,
@@ -117,6 +118,8 @@ def preparar_lei(linha: dict[str, Any]) -> dict[str, Any]:
         if classificar.natureza(dados["ementa"]) == "homenagem"
         else epicos.marcar(dados["ementa"]),
     }
+    # O título curto e os épicos escritos à mão (docs/leis_titulos.yaml).
+    return titulos.aplicar(lei)
 
 
 def escolher_leis(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:

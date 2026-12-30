@@ -93,6 +93,8 @@ export interface Lei {
   /** Muda uma regra, só homenageia ou vale para um caso (doar um terreno, por exemplo). */
   natureza: 'regra' | 'homenagem' | 'rotina';
   epicos?: MarcaDeEpico[];
+  /** Em poucas palavras, o que o texto faz (docs/leis_titulos.yaml); sem ele, a ementa. */
+  titulo?: string | null;
 }
 
 export const nomeDaCategoria = {
