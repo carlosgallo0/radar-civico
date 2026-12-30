@@ -63,7 +63,7 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 - [ ] Mais adiante: o dono pretende fechar o repositório de novo. Antes disso, deixar a Coleta, o Site e o CI mais leves (abaixo), porque volta o limite de 2.000 minutos por mês
 - [ ] 🟡 **Coleta mais rápida**: entre 5 e 30 minutos por rodada. Ver quais fontes tomam o tempo (esperas do robots.txt, páginas lidas uma a uma, quedas por tempo esgotado) e o que pode correr em paralelo
 - [ ] 🟡 **Site mais rápido**: cache de dependências e das fotos, e não montar quando o radar.json não mudou
-- [ ] 🟢 **Fontes que pararam**: `gasto_bh` sem leitura boa desde 13/12 ([issue 85](https://github.com/carlosgallo0/radar-civico/issues/85)); `almg` e `almg_noticias` desde 18/12 ([127](https://github.com/carlosgallo0/radar-civico/issues/127), [128](https://github.com/carlosgallo0/radar-civico/issues/128)); BHAZ nunca ([55](https://github.com/carlosgallo0/radar-civico/issues/55)). São quedas por tempo esgotado, menos a BHAZ. Tentar de novo alguns minutos depois; hoje, quando só elas estão na vez, a coleta inteira sai em vermelho
+- [ ] 🟢 **Fontes que pararam**: ~~`gasto_bh`~~ (voltou em 21/12, com o portal da Prefeitura); `almg` e `almg_noticias` desde 18/12 ([127](https://github.com/carlosgallo0/radar-civico/issues/127), [128](https://github.com/carlosgallo0/radar-civico/issues/128)); BHAZ nunca ([55](https://github.com/carlosgallo0/radar-civico/issues/55)). São quedas por tempo esgotado, menos a BHAZ. Tentar de novo alguns minutos depois; hoje, quando só elas estão na vez, a coleta inteira sai em vermelho
 - [ ] 🟡 **Fontes que não atendem fora do Brasil** (**novo**, 21/12/2026): o site da Copasa e o da Sejusp derrubam a conexão vinda do GitHub (ConnectTimeout), e daqui funcionam. A Sejusp passou para o portal `dados.mg.gov.br`, que atende; a Copasa ficou desligada, e o cartão "Água guardada" mostra o número conferido à mão. Pode ser a mesma causa das quedas da `almg` e da `almg_noticias`. Saída possível: rodar essas fontes de uma máquina no Brasil, o que pede conta nova (decisão do dono)
 - [ ] 🟢 **Notícias sem hora** (**novo**, 16/12): parte das fontes informa só o dia, e a notícia fica gravada como 0h. Não conferido no banco; distorce a conta de horários e, talvez, a janela de 24 horas
 - [ ] Uma vez por ano: atualizar a população em `pipeline/contas.py`
@@ -91,6 +91,20 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 - [ ] **F22.** "BH comparada com cidades parecidas" (IDSC-BR e CLP)
 - [ ] 🟢 Mostrar por que uma notícia caiu num épico (a palavra que achou), quando o menu do item existir
 
+**Dados da Prefeitura nos épicos** (**novo**, 30/12/2026; [levantamento](epicos/dados-da-prefeitura.md))
+
+Proposta de ordem; cada passo aproveita o anterior.
+
+- [ ] 🟢 **P0. Seis números que não aparecem no painel**: juros, dólar, abstenção, casas com uma pessoa só, solidão e cultura perto de casa. Em `painel.ts`, `conjuntura`, `convivencia` e `ocupar_cidade` ficaram com o nome antigo dos subtemas
+- [ ] 🟡 **P1. Conector dos indicadores ODS** (`ods_bh`): um arquivo por ano, 171 indicadores. Guardar cidade, regional e território, só dos escolhidos. Conector à parte e mensal para as pessoas em situação de rua, só com o total e a regional
+- [ ] 🟢 **P2. Enriquecer o painel de hoje**: trocar os números à mão pelos do P1 e pôr a série de anos nos cartões (rua, bebês, mortes antes da hora, Ideb, reciclagem, água perdida, espera, informalidade de BH, desemprego de jovens)
+- [ ] 🟢 **P3. Números novos**: equipamento cultural a 10 minutos a pé (26,6% das casas), posto de saúde, creche, escola e esporte a 10 minutos (19,1% têm todos), gente em mancha de inundação (51,5 mil), feminicídios (49), fome moderada ou grave (3,9%)
+- [ ] 🟡 **P4. "Meu território"**: mapa dos 40 territórios e do Hipercentro, com nome de bairro. Um clique mostra aquele lugar em todos os épicos, ao lado da cidade. É o filtro que os outros mapas reaproveitam
+- [ ] 🟡 **P5. Prometido × entregue**: as metas do plano plurianual, uma a uma, com a justificativa oficial, e a situação das obras no mapa
+- [ ] 🟡 **P6. Um dia de BH, de ônibus**: a matriz de origem e destino por hora. Somar por hexágono e esconder os que têm pouca gente
+- [ ] 🟡 **P7. Do que BH reclama**: as manifestações da Ouvidoria por serviço, mês e regional
+- [ ] 🟡 **P8. Preço do metro quadrado por bairro**, pelo ITBI, e os bairros que ganharam e perderam moradores de 2010 a 2022. Começa o capítulo de mercado imobiliário ([Economia](#6-economia-espaço-e-vida))
+
 **Referências**
 
 - [ ] **C10.** Conectores das fontes de referência, começando por ONU-Habitat, OCDE, BID, Ipea, FJP e Trata Brasil
@@ -106,10 +120,9 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 
 ## 3. Mapa de BH
 
-Quatro pedidos separados precisam da mesma base: o contorno de BH, leve e com a cara do site. Vale desenhar uma vez e trocar as camadas.
+Três pedidos separados precisam da mesma base: o contorno de BH, leve e com a cara do site. Vale desenhar uma vez e trocar as camadas.
 
 - [ ] 🔴 **Cultura**, o pedido mais antigo (10/12): só o contorno, fora de escala, com um ícone para cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si. Decidido em 30/12 ([ADR 0021](decisoes/0021-mapa-das-casas.md)): o Contorno esquemático no palco, ícone híbrido, clique que filtra e casa apagada fora do filtro. Feito: a tabela das casas com endereço e ponto (`docs/casas.yaml`). Faltam o desenho do Contorno com as linhas-guia e o mapa no lugar do espaço reservado
-- [ ] 🟡 **Água, o que falta** ([ideias](ideias/hidrografia.md)): a notícia que acende o rio citado. Os cinco mapas (bacias, rios escondidos, estações, inundação e nascentes), o quadro das capitais no Sinisa e o caminho da água já estão no painel
 - [ ] 🔴 **Edifícios de referência**: prédios históricos, com ano e arquiteto, a partir da base do ITBI e dos catálogos de patrimônio ([ideias](ideias/edificios.md)). Antes, ler o código e os aprendizados do Radar Imobiliário; falta o dono dizer a pasta ou o repositório
 - [ ] 🔴 **Transporte**: os infográficos de Direito à cidade, acima
 - [ ] **Ícones do mapa e do calendário** com uma identidade visual só
@@ -121,17 +134,17 @@ Quatro pedidos separados precisam da mesma base: o contorno de BH, leve e com a 
 - [x] **Comissões e vereadores de BH** (26/12/2026): duas gavetas novas na Política. **Comissões**: as 9 permanentes e as CPIs e de estudo, com membros e cargos, dia fixo, assuntos, as últimas e as próximas reuniões e a última pauta (cada projeto e requerimento, autor, relator e o que aconteceu). **Vereadores**: os 41, por partido, com foto, bloco, lideranças, comissões e o que cada um assinou e relatou nas pautas lidas. Fontes `cmbh_comissoes` e `cmbh_vereadores`; ver a [ADR 0007](decisoes/0007-casas-legislativas.md). As leis de BH passaram a mostrar o partido de quem assina
 - [ ] 🟡 **Comissões, o que falta em BH** (**novo**, 26/12/2026): ~~carregar o histórico das pautas de 2026~~ (feito em 29/12/2026: `pipeline/carga_comissoes.py`, pelo workflow "Carga das comissões"; a conta de cada vereador cobre 12 meses); presença em cada reunião (o plenário já publica "Vereadores presentes"); as pautas das CPIs, que ainda não se reuniram
 - [ ] 🟡 **Comissões em destaque, outras casas**: a ALMG; depois Câmara dos Deputados e Senado, que têm API aberta
-- [ ] 🔴 **Plenário ilustrado**: uma cabecinha por cadeira (ficha ao passar o mouse), que se reorganiza com animação por partido, por esquerda, centro e direita, ou por homens e mulheres. Começa pelas 41 cadeiras da Câmara de BH; a mesma peça serve à Assembleia, à Câmara, ao Senado e, na ONU, a países e continentes. A posição política de cada um é preenchida pelo dono. Ele vai mandar exemplos. **Exemplos chegaram (30/12/2026)**: o [módulo Câmara e votos](modulo_camara_votos.md) detalha o plenário, as fichas, o mapa de votos de BH e as votações, em 4 entregas
+- [ ] 🔴 **Plenário ilustrado** ([módulo Câmara e votos](modulo_camara_votos.md), F1): ~~as 41 cadeiras de BH, cor por partido, agrupadas por bloco ou partido, cartão ao passar o mouse, anel em suplentes, quem mudou de partido e mulheres~~ (feito em 30/12/2026, na gaveta Vereadores; composição com começo e fim pela [ADR 0020](decisoes/0020-composicao-das-casas-e-tse.md)). Falta: comparar 2024 com hoje e o montador de maioria (Entrega 4); Assembleia, Câmara dos Deputados e Senado com o mesmo componente. Sem eixo esquerda-direita: o dossiê de 30/12/2026 trocou a posição política preenchida à mão pelo agrupamento por bloco oficial
 - [ ] 🔴 **Ficha do político**, nesta ordem: o que propõe (em BH, a primeira versão está no cartão de cada vereador desde 26/12/2026), como vota, o que dizem dele e quanto gasta (verba do gabinete). Abre ao clicar na cabecinha do plenário. O rosto do deputado nas leis entra junto
 - [ ] 🟡 **Leis citadas na imprensa ganham destaque** (**novo**, pedido em 10/12): contar quantas notícias falam de cada lei ou projeto, como indício de relevância, sem depender só da mídia. Conversa com "ligar itens" ([Curadoria](#9-curadoria))
 - [ ] 🟡 **Licitações e contratos pelo PNCP**: API aberta, testada em 15/12 com o nosso robô. Pelo CNPJ da Prefeitura (18.715.383/0001-40), de 1 a 14/12: 17 licitações e compras diretas e 123 contratos, com fornecedor e valor. Faltam os CNPJs da Sudecap, BHTrans, Urbel e dos fundos municipais. Espera a decisão do dono
 - [ ] 🟢 **Agenda do prefeito na página**: espera a chave do Google (PR 68). O mesmo conector serve aos secretários. O link da agenda do vice no site está velho (para em 03/04/2025): o PR 68 já o tira
-- [ ] **Grandes obras**, com valor e andamento, três à vista e o resto recolhido. Os dados abertos da Prefeitura só trazem as 598 já concluídas, sem valor nem data. Procurar outra fonte
+- [ ] **Grandes obras**, com valor e andamento, três à vista e o resto recolhido. O portal da Prefeitura só traz as concluídas, mas o BHMap tem 1.631 empreendimentos com a situação (60 em obra, 56 paralisados em 30/12/2026). Faltam valor e prazo: procurar outra fonte
 - [ ] **Governo de Minas no Executivo**: separar, na Agência Minas, o que é do governo. O portal de dados do Estado agora abre pela API: voos oficiais do governador, viagens e diárias e convênios valem um conector
 - [ ] 🟢 Incluir o Executivo na busca
 - [ ] **Projetos da Câmara de BH** que ainda não chegaram ao plenário (a busca recusa robôs) e o voto de cada vereador, que o resultado não traz
 - [ ] **Situação dos projetos na Câmara dos Deputados** (o Senado já informa)
-- [ ] 🟢 Dados abertos da Prefeitura (`ckan.pbh.gov.br`): estavam fora do ar em 14/12; testar de novo, porque podem ter alvarás
+- [x] Dados abertos da Prefeitura (`ckan.pbh.gov.br`): voltaram ao ar, com 614 conjuntos, alvarás inclusive ([levantamento](epicos/dados-da-prefeitura.md), 30/12/2026)
 - [ ] Mudanças de 2027: nova Mesa Diretora e suplentes que assumem
 
 ## 5. Contas públicas
@@ -168,7 +181,8 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide os 5 programas do "Para sair" e o "imperdível da semana". Hoje o "Para sair" mostra primeiro os de hoje e depois um de cada tipo, com preferência para os grátis e os com foto
 - [ ] **Resumo da cultura**: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
 - [ ] 🟡 **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar
-- [ ] Filtro por regional
+- [ ] 🟡 **Cada rolê na sua regional**: filtro e contagem pelas 9 regionais e o Hipercentro. A Prefeitura publica o contorno das regionais e dos bairros; falta uma tabela das casas (nome, regional, coordenada), a mesma que o mapa da cultura pede
+- [ ] 🟢 **Diversificar a agenda** (**novo**, 30/12/2026): hoje 74% dos eventos fora os cinemas vêm do Portal BH, e Barreiro, Venda Nova, Norte e Nordeste somam 6%. Ordem sugerida: eventos licenciados, programação dos centros culturais, Culturaliza BH, casas com agenda própria ([análise](fontes_ideias.md))
 - [ ] Separar jazz, choro, concerto e MPB dentro de música; trilha de forró e danças
 - [ ] Cultura de Minas e do Brasil: festivais, discos, datas comemorativas; editais
 - [ ] 🔴 **Carrossel semanal por e-mail** (**novo**, 20/12/2026): toda quinta, depois da Coleta das 11h, o robô escolhe os rolês, monta as imagens do Instagram (1080×1350) e os stories (1080×1920) e manda um e-mail ao dono com tudo e a legenda pronta, com os @ das casas. Começa só por Cultura. Envio pelo Resend (grátis), com `RESEND_API_KEY` no GitHub Secrets; disparo por `workflow_run` da Coleta, porque o Worker já usa os 5 crons
@@ -182,7 +196,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 
 - [ ] Cinemas sem agenda fácil de ler: Cine Graciano (Lagoinha) e Cine Cardume
 - [ ] Newsletters Vem Curtir e Culturadoria, só por e-mail. O dono assina; falta decidir como a nuvem lê a caixa (senha de aplicativo do Gmail, de preferência numa conta só para isso)
-- [ ] Cine Theatro Brasil: a página mostra só os 3 próximos eventos e não diz o ano; achar a data na página de cada evento
+- [ ] Cine Theatro Brasil: a página `/programacao/` lista 8 ou mais eventos (a capa, só 3), mas não diz o ano; achar a data na página de cada evento
 - [ ] Teatro da Assembleia: a agenda cultural abre só no dia de hoje; descobrir como pedir um período
 - [ ] Fundação de Educação Artística: a agenda é texto livre na capa, sem marcação de data
 - [ ] SouBH: agenda ampla, com data, casa e preço, mas em forma de notícia; medir a cobertura e os repetidos antes de adotar

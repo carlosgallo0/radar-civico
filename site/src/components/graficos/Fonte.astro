@@ -1,0 +1,44 @@
+---
+// O pé de todo gráfico: de onde veio o dado, de quando é, e a observação de método.
+// Todo número tem fonte, data e link (docs/modulo_camara_votos.md, seção 9).
+import { diaEAno } from '../../lib/dados';
+
+interface Props {
+  fontes: { nome: string; url?: string }[];
+  /** O dia do dado (ISO). */
+  data?: string;
+  /** A observação de método, em uma ou duas frases. */
+  metodo?: string;
+}
+const { fontes, data, metodo } = Astro.props;
+---
+
+<p class="fonte-do-grafico">
+  <span>Fonte{fontes.length > 1 ? 's' : ''}: </span>
+  {
+    fontes.map((f, i) => (
+      <Fragment>
+        {i > 0 && (i === fontes.length - 1 ? ' e ' : ', ')}
+        {f.url ? (
+          <a href={f.url} target="_blank" rel="noopener">
+            {f.nome}
+          </a>
+        ) : (
+          f.nome
+        )}
+      </Fragment>
+    ))
+  }
+  {data && <span>, dados de {diaEAno(data)}</span>}.
+  {metodo && <span class="fonte-metodo"> {metodo}</span>}
+</p>
+
+<style is:global>
+  .fonte-do-grafico {
+    margin: 12px 0 0;
+    max-width: 68ch;
+    color: var(--fraca);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+</style>

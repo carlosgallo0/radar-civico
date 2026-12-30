@@ -1,0 +1,279 @@
+---
+// O plenário em semicírculo, feito por nós em SVG (no espírito do Flourish; ver
+// docs/modulo_camara_votos.md, F1). Serve a qualquer casa: o número de cadeiras não muda nada.
+//
+// - Cada cadeira tem a cor do partido e abre um CartaoDado (data-cartao).
+// - "Agrupar por" troca a ordem das cadeiras; elas andam até o novo lugar (até 600 ms, e nada
+//   com prefers-reduced-motion). As posições de cada agrupamento saem prontas da montagem.
+// - Os anéis marcam uma condição escolhida (suplente, mudou de partido, mulheres).
+// - Os data-* de cada cadeira conversam com a LegendaAtiva da mesma área.
+import { hemiciclo, raioDaCadeira } from '../../lib/hemiciclo';
+
+export interface Cadeira {
+  id: string;
+  /** O que o leitor de tela diz: "Pablo Almeida, PL". */
+  rotulo: string;
+  cor: string;
+  /** O id do <template> do cartão. */
+  cartao?: string;
+  /** Atributos para a legenda e os anéis: { partido: 'PL', bloco: 'Sem bloco' }. */
+  dados?: Record<string, string>;
+  /** Os anéis que a cadeira ganha: ['suplente', 'mulher']. */
+  aneis?: string[];
+  /** Hachura: mudou de partido desde a eleição. */
+  hachura?: boolean;
+}
+
+export interface Agrupamento {
+  id: string;
+  rotulo: string;
+  /** Os ids das cadeiras, da esquerda para a direita. */
+  ordem: string[];
+}
+
+interface Props {
+  cadeiras: Cadeira[];
+  agrupamentos: Agrupamento[];
+  /** Quantas cadeiras a casa tem; as que sobram aparecem vazias. */
+  total?: number;
+  maioria?: number;
+  aneis?: { id: string; rotulo: string; n: number }[];
+  /** O nome do gráfico para leitor de tela. */
+  rotulo: string;
+  id: string;
+}
+const { cadeiras, agrupamentos, total = cadeiras.length, maioria, aneis = [], rotulo, id } = Astro.props;
+
+const posicoes = hemiciclo(total);
+const r = raioDaCadeira(posicoes);
+// Em unidades do SVG: o semicírculo de raio 1 vira 300, com folga para o raio da cadeira.
+const ESCALA = 300;
+const folga = r * ESCALA + 4;
+const largura = 2 * ESCALA + 2 * folga;
+const altura = ESCALA + 2 * folga;
+const ponto = (i: number) => {
+  const p = posicoes[i];
+  return [Number((p.x * ESCALA).toFixed(2)), Number((p.y * ESCALA).toFixed(2))];
+};
+const lugar = (ordem: string[]) => new Map(ordem.map((c, i) => [c, i]));
+const lugares = agrupamentos.map((a) => ({ id: a.id, onde: lugar(a.ordem) }));
+const inicial = lugares[0];
+const vazias = Array.from({ length: Math.max(0, total - cadeiras.length) }, (_, k) => cadeiras.length + k);
+const raio = (r * ESCALA).toFixed(2);
+const posicao = (onde: Map<string, number>, c: string) => ponto(onde.get(c) ?? 0).join(',');
+const translate = (xy: string) => `translate(${xy.replace(',', 'px,')}px)`;
+---
+
+<div class="hemiciclo" data-hemiciclo={id}>
+  {
+    agrupamentos.length > 1 && (
+      <div class="hemiciclo-controles">
+        <div class="hemiciclo-grupo" role="group" aria-label="Agrupar por">
+          <span>Agrupar por</span>
+          {agrupamentos.map((a, i) => (
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-agrupar={a.id}>
+              {a.rotulo}
+            </button>
+          ))}
+        </div>
+        {aneis.length > 0 && (
+          <div class="hemiciclo-grupo" role="group" aria-label="Marcar com anel">
+            <span>Anel em</span>
+            {aneis.map((a) => (
+              <button type="button" aria-pressed="false" data-anel={a.id}>
+                {a.rotulo} <b>{a.n}</b>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+  <svg
+    viewBox={`${-largura / 2} ${-ESCALA - folga} ${largura} ${altura}`}
+    role="group"
+    aria-label={rotulo}
+    class="hemiciclo-svg"
+  >
+    <defs>
+      <pattern id={`listras-${id}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+        <rect width="1.8" height="5" fill="rgb(255 255 255 / 60%)" />
+      </pattern>
+    </defs>
+    {
+      maioria && (
+        <g class="hemiciclo-maioria" aria-hidden="true">
+          <line x1="0" y1={-ESCALA * 0.4} x2="0" y2={-ESCALA - folga + 2} />
+        </g>
+      )
+    }
+    <text class="hemiciclo-centro" x="0" y="-8" text-anchor="middle" aria-hidden="true">{total}</text>
+    <text class="hemiciclo-centro-rotulo" x="0" y="0" dy="-1" text-anchor="middle" aria-hidden="true"
+      >cadeiras{maioria ? ` · maioria ${maioria}` : ''}</text
+    >
+    {
+      cadeiras.map((c) => (
+        <g
+          class:list={['cadeira', { hachura: c.hachura }]}
+          style={`transform:${translate(posicao(inicial.onde, c.id))};--cor:${c.cor}`}
+          data-cartao={c.cartao}
+          data-cartao-valor={c.id}
+          data-aneis={c.aneis?.join(' ')}
+          {...Object.fromEntries(lugares.map((l) => [`data-em-${l.id}`, posicao(l.onde, c.id)]))}
+          {...Object.fromEntries(Object.entries(c.dados ?? {}).map(([k, v]) => [`data-${k}`, v]))}
+          tabindex={c.cartao ? '0' : undefined}
+          role={c.cartao ? 'button' : 'img'}
+          aria-label={c.rotulo}
+        >
+          <circle class="anel" r={(r * ESCALA * 1.18).toFixed(2)} />
+          <circle class="assento" r={raio} />
+          {c.hachura && <circle class="listras" r={raio} fill={`url(#listras-${id})`} />}
+        </g>
+      ))
+    }
+    {
+      vazias.map((i) => {
+        const [x, y] = ponto(i);
+        return <circle class="vaga" cx={x} cy={y} r={raio} aria-hidden="true" />;
+      })
+    }
+  </svg>
+</div>
+
+<script>
+  import { comTransicao } from '../../scripts/dom';
+
+  for (const caixa of document.querySelectorAll<HTMLElement>('[data-hemiciclo]')) {
+    const cadeiras = [...caixa.querySelectorAll<SVGGElement>('.cadeira')];
+    const agrupar = [...caixa.querySelectorAll<HTMLButtonElement>('[data-agrupar]')];
+    const aneis = [...caixa.querySelectorAll<HTMLButtonElement>('[data-anel]')];
+
+    for (const b of agrupar) {
+      b.addEventListener('click', () => {
+        const modo = b.dataset.agrupar!;
+        for (const o of agrupar) o.setAttribute('aria-pressed', String(o === b));
+        for (const c of cadeiras) {
+          const [x, y] = c.getAttribute(`data-em-${modo}`)!.split(',');
+          c.style.transform = `translate(${x}px,${y}px)`;
+        }
+        caixa.dispatchEvent(new CustomEvent('hemiciclo:agrupou', { bubbles: true, detail: { modo } }));
+      });
+    }
+
+    for (const b of aneis) {
+      b.addEventListener('click', () => {
+        const ligar = b.getAttribute('aria-pressed') !== 'true';
+        const qual = b.dataset.anel!;
+        comTransicao(() => {
+          for (const o of aneis) o.setAttribute('aria-pressed', String(ligar && o === b));
+          for (const c of cadeiras) {
+            const tem = (c.dataset.aneis ?? '').split(' ').includes(qual);
+            c.classList.toggle('com-anel', ligar && tem);
+          }
+        });
+      });
+    }
+  }
+</script>
+
+<style is:global>
+  .hemiciclo-controles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 8px 0;
+  }
+  .hemiciclo-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    font-size: 14px;
+  }
+  .hemiciclo-grupo > span {
+    margin-right: 4px;
+    color: var(--fraca);
+  }
+  .hemiciclo-grupo button {
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+  }
+  .hemiciclo-grupo button b {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--fraca);
+  }
+  .hemiciclo-grupo button[aria-pressed='true'] {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: var(--papel);
+  }
+  .hemiciclo-grupo button[aria-pressed='true'] b {
+    color: inherit;
+  }
+  .hemiciclo-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .hemiciclo .cadeira {
+    transition:
+      transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.15s;
+    cursor: pointer;
+    outline: none;
+  }
+  .hemiciclo .assento {
+    fill: var(--cor);
+  }
+  .hemiciclo .listras {
+    pointer-events: none;
+  }
+  .hemiciclo .anel {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 2.5;
+    opacity: 0;
+  }
+  .hemiciclo .com-anel .anel {
+    opacity: 1;
+  }
+  .hemiciclo .cadeira[data-ativo] .assento,
+  .hemiciclo .cadeira:focus-visible .assento {
+    stroke: var(--tinta);
+    stroke-width: 3;
+  }
+  .hemiciclo .vaga {
+    fill: none;
+    stroke: var(--linha);
+    stroke-width: 1.5;
+  }
+  .hemiciclo-maioria line {
+    stroke: var(--fraca);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+  .hemiciclo-centro {
+    fill: var(--tinta);
+    font: 600 44px/1 var(--titulos);
+    font-variant-numeric: tabular-nums;
+  }
+  .hemiciclo-centro-rotulo {
+    fill: var(--fraca);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hemiciclo .cadeira {
+      transition: none;
+    }
+  }
+</style>

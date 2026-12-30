@@ -2314,6 +2314,26 @@ i.rotina {
   stroke: var(--cor);
   stroke-width: 2;
 }
+.mapa-agua .rio.apagado {
+  stroke: color-mix(in oklab, var(--tinta) 25%, var(--papel));
+  stroke-width: 1.2;
+}
+.mapa-agua .rio.aceso {
+  stroke: var(--cor);
+  stroke-width: 3;
+}
+.mapa-agua .lagoa {
+  fill: var(--cor);
+}
+.mapa-agua .numero-do-rio circle {
+  fill: color-mix(in oklab, var(--cor) 60%, var(--tinta));
+  stroke: var(--papel);
+  stroke-width: 1.5;
+}
+.mapa-agua .numero-do-rio text {
+  fill: var(--papel);
+  font: 700 13px var(--titulos);
+}
 .mapa-agua .mancha {
   fill: color-mix(in oklab, var(--cor) 60%, var(--tinta));
   fill-opacity: 0.75;
@@ -2357,6 +2377,22 @@ i.rotina {
   display: grid;
   gap: 4px;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mapa-noticias {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+}
+.mapa-noticias b {
+  color: var(--tinta);
+}
+.mapa-noticias ul {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -3677,32 +3713,34 @@ i.rotina {
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .chapeu .botoes:is(.epicos, .subtemas) {
+  .chapeu .botoes.epicos {
     flex: none;
     flex-wrap: nowrap;
   }
-  .chapeu .botoes:is(.epicos, .subtemas) > * {
+  .chapeu .botoes.epicos > * {
     flex: none;
   }
-  /* Aberto, só o ícone do épico escolhido, preso à esquerda enquanto os subtemas rolam. */
-  .chapeu.dentro .chapeu-linha {
-    gap: 0;
-  }
-  .chapeu.dentro .epicos {
-    position: sticky;
-    left: -16px;
-    z-index: 1;
-    margin-left: -16px;
-    padding: 0 8px 0 16px;
-    background: var(--papel);
-  }
-  .chapeu.dentro .epicos button:not([aria-pressed='true']) {
+  /* Aberta, a caixa ocupa a largura da tela: o ícone do épico fica, e os subtemas rolam dentro dela. */
+  .chapeu.dentro .epicos > :not(:has(> [aria-pressed='true'])) {
     display: none;
+  }
+  .chapeu .epico:has(> [aria-pressed='true']) {
+    max-width: calc(100vw - 32px);
+  }
+  .chapeu .botoes.subtemas {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    border-radius: 8px;
+    scrollbar-width: none;
+  }
+  .chapeu .subtemas > * {
+    flex: none;
   }
   .chapeu.dentro .voltar {
     display: block;
   }
-  .chapeu.dentro .epicos :is(.nome-epico, b) {
+  .chapeu.dentro [data-epico-botao] :is(.nome-epico, b) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -4303,10 +4341,33 @@ i.rotina {
   border-color: var(--tinta);
   color: var(--papel);
 }
-/* Aberto para dentro: o épico escolhido fica, os outros viram ícones, e os subtemas entram na mesma
-   linha, em cascata, saindo de trás dele. A posição do escolhido é animada em filtros.ts. */
-.chapeu .epicos button {
+/* O épico escolhido vai para o fim da fila e abre uma caixa com o fundo da cor dele, com os subtemas
+   dentro, em cascata; os outros viram ícones. O caminho e o tamanho são animados em filtros.ts. */
+.chapeu .epico {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.chapeu .epico:has(> [aria-pressed='true']) {
   position: relative;
+  z-index: 1;
+  order: 1;
+  padding: 4px;
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--cor-epico) 24%, var(--papel));
+}
+.chapeu .epico > button {
+  position: relative;
+  flex: none;
+}
+.chapeu .subtemas button:not([aria-pressed='true']) {
+  background: var(--papel);
+}
+/* Dentro da caixa, o anel do teclado fica por dentro do botão, para não ser cortado. */
+.chapeu .epico :focus-visible {
+  outline-offset: -2px;
 }
 .chapeu .voltar {
   display: none;
@@ -4317,7 +4378,7 @@ i.rotina {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.chapeu.dentro .epicos button:not([aria-pressed='true']) :is(.nome-epico, b) {
+.chapeu.dentro [data-epico-botao]:not([aria-pressed='true']) :is(.nome-epico, b) {
   position: absolute;
   width: 1px;
   height: 1px;

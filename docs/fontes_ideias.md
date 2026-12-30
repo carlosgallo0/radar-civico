@@ -2,6 +2,70 @@
 
 Testadas em 11/12/2026, com o leitor do projeto e respeitando o robots.txt. **O dono escolhe; o que for escolhido vai para `fontes_iniciais.yaml`.** "Pronta" quer dizer que o RSS respondeu: conectar é só cadastrar. O teste foi feito no computador; a nuvem pode ser recusada, como aconteceu com o Substack.
 
+## Cultura além do Portal BH (30/12/2026)
+
+Análise de 284 eventos do Portal Belo Horizonte coletados entre 10 e 30/12/2026. As fontes "prontas" responderam 200 num teste feito na nuvem do GitHub. Nada daqui foi ligado ainda.
+
+### O diagnóstico
+
+- **Peso:** fora os cinemas, o Portal traz 284 de 383 eventos (74%). As casas ligadas direto trazem 99, e todas ficam no Hipercentro ou na Centro-Sul.
+- **Fragilidade:** o Portal falhou nas coletas de 29 e 30/12 (issue 183). Quando ele cai, quase toda a agenda para.
+- **Território:** Hipercentro e Centro-Sul têm 12% dos moradores e 63% dos eventos. Barreiro, Venda Nova, Norte e Nordeste têm 45% dos moradores e 6% dos eventos.
+
+| Região | Eventos do Portal | Moradores (2022) | Eventos por 100 mil | Pontos de cultura e equipamentos |
+|---|---|---|---|---|
+| Hipercentro | 91 | 23.792 | 382 | 21 |
+| Centro-Sul | 78 | 248.224 | 31 | 47 |
+| Pampulha | 24 | 247.578 | 10 | 24 |
+| Leste | 21 | 220.694 | 10 | 41 |
+| Oeste | 24 | 309.118 | 8 | 14 |
+| Noroeste | 16 | 233.656 | 7 | 19 |
+| Barreiro | 6 | 278.144 | 2 | 17 |
+| Venda Nova | 4 | 247.315 | 2 | 16 |
+| Nordeste | 4 | 293.612 | 1 | 24 |
+| Norte | 2 | 213.427 | 1 | 14 |
+
+São 270 eventos: 14 ficaram fora, por não terem lugar definido ou serem de outra cidade. A região veio do bairro, e a Floresta, que se divide, contou como Leste. Dezembro tem Réveillon e ensaios de Carnaval, que puxam para o centro. A última coluna soma duas listas da Prefeitura e pode contar uma biblioteca dentro de um centro cultural.
+
+### Prontas para ligar, na ordem sugerida
+
+| Fonte | O que traz | Resolve | Cuidado |
+|---|---|---|---|
+| **Eventos licenciados** (camada pública do BHMap) | Festa de rua, feira, samba na praça, com data, endereço e ponto no mapa. De 10 a 29/12: 75 eventos, 80% fora do centro | Fonte e território | Nome cru, sem descrição nem link. Mostrar só os autorizados e tirar festa particular, corrida e ato político ou religioso |
+| **Programação dos centros culturais** (já no Portal) | 13 páginas com 64 atividades com data e 94 semanais; hoje cada página conta como um evento só | Território | Continua dependendo do Portal; limpar notas internas que ficaram no texto |
+| **Culturaliza BH**, "Rolês gratuitos" | Lista semanal com quando, onde e entrada. Na de 18 a 20/12, 10 de 14 eram inéditos | Fonte e estilo: rua, samba, rap | Quase tudo no centro; o texto precisa ser fatiado |
+| **A Obra** | Agenda com dia, hora, preço e DJ | Noite | Savassi |
+| **Espaço do Conhecimento UFMG** | Planetário e oficinas, por dia e hora | Crianças | Praça da Liberdade |
+| **Cine Theatro Brasil** | 8 ou mais eventos em `/programacao/` | Shows e teatro | Não diz o ano |
+| **CCBB BH** | Programação com datas completas | Exposições e teatro | O Portal já traz parte |
+
+Depois destas: Museu Minas Gerais Vale, Galpão Cine Horto (Leste), Filarmônica (a temporada volta em 18/02), SESI Cultura, Sesc e Minas Tênis. Falta medir quanto cada uma repete o Portal.
+
+Endereço dos licenciados: `https://geoservicos.pbh.gov.br/geoserver/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=ide_bhgeo:EVENTOS_AUTORIZADOS&maxFeatures=20000&outputFormat=application%2Fjson`
+
+### Curadores, para ler e decidir
+
+Entram pela mão do dono ([ADR 0018](decisoes/0018-eventos-cadastrados-a-mao.md)), não pelo robô. Os perfis do Instagram apareceram na busca e **não foram abertos**: conferir se seguem ativos.
+
+- **Rolês de BH**, da newsletter MALA (Rodrigo James): curadoria semanal. O Substack recusa a nuvem, então só por e-mail, junto com a Vem Curtir e a Culturadoria
+- **Baixa Gastronomia** (Nenel): botecos das nove regionais
+- **@bhmundokids** e o blog da **Kika Castro**: BH com crianças
+- **@bhnorole**: bares e música ao vivo
+- **@movimenta_barreiro** e **@faraoeste**: Barreiro
+- **Centros culturais:** @centroculturalurucuia, @centroculturallindeiaregina, @cc.bairrodasindustrias (Barreiro), @centroculturalvendanova (Venda Nova), @centroculturalzilahsposito, @cc.saobernardo, @centroculturaljardimguanabara (Norte), @usinadecultura (Nordeste)
+
+### Lugares, com selo de qualidade
+
+- **Comida di Buteco 2026:** 128 bares na capital, por regional. Bom para Barreiro, Norte, Nordeste e Venda Nova
+- **Bares com Alma** (Belotur e Sebrae): 50 bares com mais de 30 anos, com endereço e coordenada
+- **Lugares que abrem:** cadernos Degusta (Estado de Minas) e Gastronomia (O Tempo). Misturam receita e notícia geral, e cobrem mais a Centro-Sul: pedem filtro
+
+### De fora
+
+- **Recusam o robô:** A Autêntica, Casa Fiat, Mapa Cultural BH, Conservatório UFMG
+- **Qualidade ou repetição:** Se Liga BH (mistura datas e lugares), Clib, BH Ideias, Live Hoje, ROLÊ, Agenda BH, a página de agenda do Culturaliza
+- **Termos:** Sympla, Metrópoles
+
 ## Imprensa internacional (20/12/2026)
 
 Nove veículos, com robots.txt e termos lidos em 20/12/2026. Só o New York Times foi ligado ([ADR 0017](decisoes/0017-new-york-times.md)).

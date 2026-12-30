@@ -373,33 +373,50 @@ function contarTemasDasNoticias(noticias: Entrada[]) {
 
 // Épicos: o chapéu, os subtemas e os grupos da Economia ---------------------------------------
 
-const chapeu = todos('[data-chapeu] button');
+const chapeu = todos('[data-epico-botao]');
 const linhasDeSubtemas = todos('[data-chapeu-subtemas]');
 const deGrupos = todos('[data-grupos-de]');
+const caixasDosEpicos = todos('[data-epico-caixa]');
 const perguntas = todos('[data-pergunta-do-epico]');
 const blocoDoChapeu = document.querySelector<HTMLElement>('[data-chapeu-bloco]');
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 /** Onde a linha dos épicos estava rolada, para voltar ao mesmo lugar (só no celular ela rola). */
 let rolagemDosEpicos = 0;
 
-/** Abre o épico para dentro da linha, ou volta aos cinco: o botão desliza de onde estava. */
+/** O épico vai para o fim da fila e abre a caixa com os subtemas, ou volta ao lugar dele. */
 function abrirParaDentro(epico: string, anterior: string) {
   const linha = blocoDoChapeu?.querySelector<HTMLElement>('.chapeu-linha');
-  const pivo = chapeu.find((b) => b.dataset.epicoBotao === (epico || anterior));
-  if (!blocoDoChapeu || !linha || !pivo) return;
+  if (!blocoDoChapeu || !linha) return;
   // offsetLeft, e não getBoundingClientRect: o site tem zoom no computador.
-  const lugar = () => pivo.offsetLeft - linha.scrollLeft;
-  const visivel = pivo.offsetParent !== null;
-  const antes = lugar();
+  const lugar = (c: HTMLElement) => ({
+    x: c.offsetLeft - linha.scrollLeft,
+    y: c.offsetTop,
+    largura: c.offsetWidth,
+    visivel: c.offsetParent !== null,
+  });
+  const antes = caixasDosEpicos.map(lugar);
   if (epico && !anterior) rolagemDosEpicos = linha.scrollLeft;
   blocoDoChapeu.classList.toggle('dentro', epico !== '');
   for (const l of linhasDeSubtemas) l.hidden = l.dataset.doEpico !== epico;
   for (const p of perguntas) p.hidden = p.dataset.perguntaDoEpico !== epico;
   linha.scrollLeft = epico ? 0 : rolagemDosEpicos;
   if (menosMovimento.matches) return;
-  const tempo = { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' };
-  if (visivel) pivo.animate({ translate: [`${antes - lugar()}px 0`, '0 0'] }, tempo);
-  if (!epico) for (const b of chapeu) if (b !== pivo) b.animate({ opacity: [0, 1] }, tempo);
+  const tempo = { duration: 380, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' };
+  caixasDosEpicos.forEach((caixa, i) => {
+    const de = antes[i];
+    const para = lugar(caixa);
+    if (!para.visivel) return;
+    if (!de.visivel) {
+      caixa.animate({ opacity: [0, 1] }, tempo);
+      return;
+    }
+    caixa.animate({ translate: [`${de.x - para.x}px ${de.y - para.y}px`, '0 0'] }, tempo);
+    // A caixa cresce do tamanho do botão até caber os subtemas.
+    if (caixa.dataset.epicoCaixa === epico && para.largura > de.largura) {
+      const corte = `inset(0 ${para.largura - de.largura}px 0 0 round 11px)`;
+      caixa.animate({ clipPath: [corte, 'inset(0 round 11px)'] }, tempo);
+    }
+  });
 }
 
 /** O que cada épico tem agora, pelos outros filtros: a visão por épicos desenha com isto. */
