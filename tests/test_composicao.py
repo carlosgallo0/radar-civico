@@ -267,7 +267,7 @@ def test_vereador_do_site_ganha_a_sigla_do_site_e_a_eleicao(hoje, eleitos, parti
 
 
 def _ordenado(montado):
-    return {k: sorted(map(lambda d: sorted(dict(d).items()), v)) for k, v in montado.items()}
+    return {k: sorted((sorted(dict(d).items()) for d in v), key=repr) for k, v in montado.items()}
 
 
 def test_grava_e_le_de_volta(conn, hoje, eleitos, partidos):
