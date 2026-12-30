@@ -1,19 +1,29 @@
 ---
 // As comissões da Câmara de BH, em três níveis:
 // 1. Gaveta fechada: as miniaturas da capa (Politica.astro).
-// 2. Gaveta aberta: um resumo por comissão — dia e hora, presidente e vice com o partido, e as
-//    três primeiras linhas da última pauta, cada uma com o que aconteceu.
+// 2. Gaveta aberta: cada miniatura cresce até virar um resumo — dia e hora, presidente e vice
+//    com o partido, e as três primeiras linhas da última pauta, cada uma com o que aconteceu. Na
+//    mesma ordem e grade das miniaturas (4 colunas de 3, CPI e estudo na última), e elas somem.
 // 3. Comissão aberta: ela ocupa 4/5 da largura com tudo (membros, suplentes, do que trata, a
 //    pauta inteira, as próximas reuniões) e as outras viram uma lista no último quinto. O estado
 //    fica na URL (?comissao=id); Esc ou "Todas as comissões" volta ao resumo.
 //
 // O nome de cada vereador abre o cartão dele (o mesmo do plenário). No resumo, requerimento
 // aparece só pelo tipo de pedido: o texto às vezes traz o nome de um cidadão comum (LGPD).
+import IconeEpico from './IconeEpico.astro';
 import NomeComPartido from './NomeComPartido.astro';
 import TextoDaCamara from './TextoDaCamara.astro';
 import { dia, diaEAno, horaCurta, radar, type Comissao, type TextoDaCamara as Texto } from '../lib/dados';
+import { pistaDasComissoes } from '../lib/politica';
 
 const camara = radar.camara!;
+// A mesma ordem das miniaturas: as fixas pelo épico principal, as temporárias no fim.
+const pista = pistaDasComissoes()?.comissoes ?? [];
+const lugar = new Map(pista.map((c, i) => [c.id, i]));
+const epicosDe = new Map(pista.map((c) => [c.id, c.epicos]));
+const comissoes = [...camara.comissoes].sort((a, b) => (lugar.get(a.id) ?? 99) - (lugar.get(b.id) ?? 99));
+const nomeSemTipo = (c: Comissao) => (c.permanente ? c.nome : c.nome.replace(new RegExp(`^${c.tipo}:\\s*`), ''));
+const linhas = (colunas: number) => Math.ceil(comissoes.length / colunas);
 const NO_RESUMO = 3;
 const VISIVEIS = 8;
 const ORDEM_DOS_CARGOS = ['Presidente', 'Vice-Presidente', 'Relator'];
@@ -46,17 +56,25 @@ const outras = [...porTipo];
 ---
 
 <div class="comissoes" data-comissoes>
-  <div class="grade-comissoes" data-grade>
+  <div class="grade-comissoes" data-grade style={`--linhas-2:${linhas(2)};--linhas-4:${linhas(4)}`}>
     {
-      camara.comissoes.map((c) => {
+      comissoes.map((c) => {
         const pauta = c.pauta;
         const itens = pauta?.itens ?? [];
         const proxima = c.proximas[0];
         return (
           <article class="comissao" id={`com-${c.id}`} data-comissao={c.id}>
             <h4>
-              <button type="button" data-abrir aria-expanded="false" aria-controls={`det-${c.id}`}>
-                {c.nome}
+              <span class="icones" aria-hidden="true">
+                {(epicosDe.get(c.id) ?? []).map((e) => (
+                  <span class="icone-da-comissao" style={`--cor-epico:var(--epico-${e})`}>
+                    <IconeEpico epico={e} />
+                  </span>
+                ))}
+                {!c.permanente && <span class="selo">{c.tipo}</span>}
+              </span>
+              <button type="button" data-abrir aria-expanded="false" aria-controls={`det-${c.id}`} aria-label={c.nome}>
+                {nomeSemTipo(c)}
               </button>
             </h4>
 
@@ -91,7 +109,7 @@ const outras = [...porTipo];
               ) : (
                 <p class="quando">Sem reunião recente.</p>
               )}
-              {!c.permanente && <p class="tipo">{tipo(c)}</p>}
+              {c.prazo && <p class="tipo">Funciona até {diaEAno(c.prazo)}</p>}
             </div>
 
             <div class="aberta-detalhe" id={`det-${c.id}`} hidden>
@@ -239,6 +257,14 @@ const outras = [...porTipo];
 <script>
   const PARAM = 'comissao';
   const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+  const animar = () => 'startViewTransition' in document && !semMovimento.matches;
+
+  /** O nome da transição só existe durante a animação: as outras da página não o veem. */
+  function nomear(el: HTMLElement, nome: string | null) {
+    el.style.viewTransitionName = nome ?? '';
+    if (nome) el.style.setProperty('view-transition-class', 'comissao');
+    else el.style.removeProperty('view-transition-class');
+  }
 
   for (const area of document.querySelectorAll<HTMLElement>('[data-comissoes]')) {
     const grade = area.querySelector<HTMLElement>('[data-grade]')!;
@@ -266,7 +292,7 @@ const outras = [...porTipo];
       aberta = alvo;
     };
 
-    const mudar = (alvo: HTMLElement | null, animar = true) => {
+    const mudar = (alvo: HTMLElement | null, comAnimacao = true) => {
       if (alvo === aberta) return;
       const url = new URL(location.href);
       if (alvo) url.searchParams.set(PARAM, alvo.dataset.comissao!);
@@ -280,11 +306,11 @@ const outras = [...porTipo];
         const foco = alvo ? alvo.querySelector('[data-fechar]') : antes?.querySelector('[data-abrir]');
         (foco as HTMLElement | null | undefined)?.focus({ preventScroll: true });
       };
-      if (animar && 'startViewTransition' in document && !semMovimento.matches) {
+      if (comAnimacao && animar()) {
         // Os nomes só existem durante a animação: assim as outras transições da página não os veem.
-        artigos.forEach((a, i) => (a.style.viewTransitionName = `comissao-${i}`));
+        artigos.forEach((a, i) => nomear(a, `comissao-${i}`));
         const t = document.startViewTransition(trocar);
-        t.finished.finally(() => artigos.forEach((a) => (a.style.viewTransitionName = '')));
+        t.finished.finally(() => artigos.forEach((a) => nomear(a, null)));
       } else {
         trocar();
       }
@@ -322,6 +348,34 @@ const outras = [...porTipo];
       { capture: true },
     );
 
+    // Abrir e fechar a gaveta: cada miniatura cresce até o bloco dela (e volta ao fechar).
+    const gaveta = area.closest<HTMLDetailsElement>('details[data-gaveta]');
+    const minis = new Map(
+      [...(gaveta?.querySelectorAll<HTMLElement>('[data-mini]') ?? [])].map((m) => [m.dataset.mini!, m]),
+    );
+    gaveta?.querySelector('summary')?.addEventListener('click', (e) => {
+      if (!animar() || gaveta.hasAttribute('data-meia')) return;
+      e.preventDefault();
+      const abrir = !gaveta.open;
+      const pares = artigos.flatMap((a) => {
+        const m = minis.get(a.dataset.comissao!);
+        return m ? [[m, a] as const] : [];
+      });
+      pares.forEach(([m, a], i) => nomear(abrir ? m : a, `comissao-${i}`));
+      document.documentElement.classList.add('gaveta-comissoes');
+      const t = document.startViewTransition(() => {
+        pares.forEach(([m, a], i) => {
+          nomear(abrir ? m : a, null);
+          nomear(abrir ? a : m, `comissao-${i}`);
+        });
+        gaveta.open = abrir;
+      });
+      t.finished.finally(() => {
+        pares.forEach(([m, a]) => (nomear(m, null), nomear(a, null)));
+        document.documentElement.classList.remove('gaveta-comissoes');
+      });
+    });
+
     const pedida = new URLSearchParams(location.search).get(PARAM);
     const alvo = pedida && artigos.find((a) => a.dataset.comissao === pedida);
     if (alvo) {
@@ -336,9 +390,12 @@ const outras = [...porTipo];
 </script>
 
 <style>
+  .comissoes {
+    container-type: inline-size;
+  }
   .grade-comissoes {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     margin-top: 16px;
     scroll-margin-top: calc(var(--fixo) + 16px);
@@ -355,6 +412,18 @@ const outras = [...porTipo];
   }
   .comissao:hover {
     border-color: var(--tom);
+  }
+  /* Bloco estreito (4 colunas em tela menor): a linha da pauta fica com o número e o resultado. */
+  .resumo {
+    container-type: inline-size;
+  }
+  @container (max-width: 300px) {
+    .itens .o-que {
+      display: none;
+    }
+    .status {
+      max-width: 55%;
+    }
   }
   .comissao h4 {
     margin: 0;
@@ -424,6 +493,50 @@ const outras = [...porTipo];
     font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Como as miniaturas: preenche coluna por coluna, e as temporárias ficam na última. */
+  @container (min-width: 640px) {
+    .grade-comissoes:not(.com-aberta) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--linhas-2), auto);
+      grid-auto-flow: column;
+    }
+  }
+  @container (min-width: 960px) {
+    .grade-comissoes:not(.com-aberta) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--linhas-4), auto);
+    }
+  }
+  .comissao h4 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    align-items: center;
+  }
+  .icones {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .icones:empty {
+    display: none;
+  }
+  .icone-da-comissao {
+    display: grid;
+    color: var(--cor-epico);
+  }
+  .icone-da-comissao :global(.icone-epico) {
+    width: 18px;
+    height: 18px;
+  }
+  .icones .selo {
+    margin: 0;
+    font-size: 12px;
+  }
+  .comissao.na-lista .icones {
+    display: none;
   }
 
   /* Nível 3: a comissão aberta em 4/5 e a lista das outras no último quinto. */
@@ -569,5 +682,31 @@ const outras = [...porTipo];
       color: var(--fraca);
       font-size: 13px;
     }
+  }
+</style>
+
+<style is:global>
+  /* A miniatura cresce até o bloco (e o bloco até a comissão aberta): a caixa anima, e o
+     conteúdo fica preso no canto, sem esticar o texto. Até 600 ms, como pede o dossiê. */
+  ::view-transition-group(.comissao) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  ::view-transition-image-pair(.comissao) {
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  ::view-transition-old(.comissao),
+  ::view-transition-new(.comissao) {
+    width: 100%;
+    height: 100%;
+    object-fit: none;
+    object-position: left top;
+    animation-duration: 0.45s;
+  }
+  /* Abrindo a gaveta, só os blocos se mexem: o resto da página troca de uma vez. */
+  html.gaveta-comissoes::view-transition-old(root),
+  html.gaveta-comissoes::view-transition-new(root) {
+    animation: none;
   }
 </style>

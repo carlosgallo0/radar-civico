@@ -205,9 +205,9 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
       <Gaveta id="comissoes" tipo="Legislativo" onde="bh">
         <Fragment slot="titulo">Comissões</Fragment>
         <Fragment slot="pista">
-          <span class="mini-comissoes">
+          <span class="mini-comissoes so-fechada">
             {comissoes.comissoes.map((c) => (
-              <span class="mini-comissao" title={[c.nome, ...c.epicos.map(nomeDoEpico)].join(' · ')}>
+              <span class="mini-comissao" data-mini={c.id} title={[c.nome, ...c.epicos.map(nomeDoEpico)].join(' · ')}>
                 <span class="mini-nome">
                   {c.epicos.map((e) => (
                     <span class="icone-da-comissao" style={`--cor-epico:var(--epico-${e})`}>
