@@ -4446,42 +4446,84 @@ i.rotina {
 }
 @media (min-width: 1000px) {
   .onde {
-    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(340px, 1fr) minmax(0, 1.3fr);
   }
 }
-.mapa-vaga {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 6px;
-  min-height: 320px;
-  padding: 24px;
-  border: 2px dashed var(--linha);
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--tom) 10%, transparent) 0 18%, transparent 19%),
-    radial-gradient(circle at 65% 60%, color-mix(in srgb, var(--tom) 8%, transparent) 0 14%, transparent 15%),
-    var(--cartao);
-  text-align: center;
-  color: var(--fraca);
-}
-.mapa-vaga > span {
-  font-size: 34px;
-}
-.mapa-vaga b {
-  color: var(--tinta);
-  font: 600 20px/1.2 var(--titulos);
-}
-.mapa-vaga p {
+.mapa-casas {
   margin: 0;
-  max-width: 30ch;
-  font-size: 14px;
+  padding: 10px 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  background: var(--cartao);
+}
+.mapa-casas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mapa-casas .avenida {
+  fill: var(--foto-clara);
+  stroke: var(--tom);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mapa-casas .rotulo {
+  fill: var(--fraca);
+  font-size: 12px;
+}
+.mapa-casas .guia line {
+  stroke: var(--fraca);
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+.mapa-casas .guia circle {
+  fill: var(--fraca);
+}
+.mapa-casas .casa circle {
+  fill: var(--tom);
+}
+.mapa-casas .sigla > circle {
+  fill: var(--lombo);
+  stroke: var(--tom);
+  stroke-width: 1.5;
+}
+.mapa-casas .sigla text {
+  fill: var(--sobre-lombo);
+  font-family: var(--titulos);
+  font-weight: 600;
+  text-anchor: middle;
+}
+.mapa-casas .icone > circle {
+  fill: var(--cartao);
+  stroke: var(--tom);
+  stroke-width: 1.5;
+}
+.mapa-casas .glifo,
+.mapa-casas .glifo circle {
+  fill: var(--tom);
+}
+.mapa-casas .glifo.traco,
+.mapa-casas .glifo .traco {
+  fill: none;
+  stroke: var(--tom);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.mapa-casas .link > circle {
+  fill: var(--cartao);
+  stroke: var(--tom);
+  stroke-width: 1.2;
+}
+.mapa-casas figcaption {
+  margin-top: 6px;
+  color: var(--fraca);
+  font-size: 13px;
+  line-height: 1.4;
 }
 @media (min-width: 1000px) {
-  .mapa-vaga {
+  .mapa-casas {
     position: sticky;
     top: calc(var(--fixo) + 20px);
-    min-height: 460px;
   }
 }
 .casas-grade {
