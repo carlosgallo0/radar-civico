@@ -1,8 +1,9 @@
 // As pistas da faixa de Política: o que cada gaveta fechada conta antes de alguém abrir.
 // Tudo é calculado na montagem do site, a partir do radar.json; nada aqui usa IA.
 import {
-  porcento, radar, type Lei,
+  porcento, radar, type Lei, type Vereador,
 } from './dados';
+import { CAMPOS, campoDe, nomeDoCampo, notaDe, type Campo } from './ideologia';
 
 export type Lugar = 'bh' | 'mg' | 'br';
 export const lugares: Lugar[] = ['bh', 'mg', 'br'];
@@ -21,20 +22,25 @@ const naturezas = [
   { id: 'rotina', nome: 'rotina' },
 ] as const;
 
-/** Quanto do que a casa produziu muda alguma regra, e o que mudou por último. */
+/**
+ * O que a casa produziu: quantas leis e quantos projetos, quanto disso muda alguma regra e a lei
+ * mais recente. Os decretos ficam de fora: são do Executivo, não da casa.
+ */
 export function pistaDaCasa(onde: Lugar) {
-  const daqui = radar.leis.filter((l) => l.lugar === onde);
+  const daqui = radar.leis.filter((l) => l.lugar === onde && l.especie !== 'decreto');
   const partes = naturezas.map((n) => ({ ...n, n: daqui.filter((l) => l.natureza === n.id).length }));
   const regras = daqui.filter((l) => l.natureza === 'regra');
   const contagem = new Map<string, number>();
   for (const l of regras) for (const t of l.temas) contagem.set(t, (contagem.get(t) ?? 0) + 1);
   const [tema] = [...contagem].sort((a, b) => b[1] - a[1]);
-  const ultima = [...regras].sort((a, b) => b.data.localeCompare(a.data))[0] as Lei | undefined;
+  const leis = daqui.filter((l) => l.especie === 'lei');
+  const ultima = [...leis].sort((a, b) => b.data.localeCompare(a.data))[0] as Lei | undefined;
   return {
     total: daqui.length,
     partes,
     regras: regras.length,
-    projetos: regras.filter((l) => l.especie === 'projeto').length,
+    leis: leis.length,
+    projetos: daqui.filter((l) => l.especie === 'projeto').length,
     tema: tema ? { nome: tema[0], n: tema[1] } : null,
     ultima,
   };
@@ -42,27 +48,87 @@ export function pistaDaCasa(onde: Lugar) {
 
 // Vereadores e comissões (só BH) -----------------------------------------------------------------
 
-/** Quantos vereadores, de quantos partidos, e as maiores bancadas. */
-export function pistaDosVereadores() {
-  const vereadores = radar.vereadores ?? [];
-  const partidos = radar.camara?.resumo.partidos ?? [];
-  const governo = vereadores.find((v) => v.liderancas.some((l) => l === 'Líder de Governo'));
+const vereadores: Vereador[] = radar.vereadores ?? [];
+const partidoDoVereador = new Map(vereadores.map((v) => [v.id, v.partido]));
+const daEsquerdaParaDireita = (a: Vereador, b: Vereador) =>
+  notaDe(a.partido) - notaDe(b.partido) ||
+  (a.partido ?? '').localeCompare(b.partido ?? '') ||
+  a.nome.localeCompare(b.nome, 'pt-BR');
+
+/** Os vereadores em três campos, da esquerda para a direita, e quem passa da maioria sozinho. */
+export function pistaDosVereadores(maioria = radar.composicao?.cmbh?.maioria ?? 21) {
+  const siglas = vereadores.map((v) => v.partido ?? '');
+  const campos = CAMPOS.map((campo) => {
+    const membros = vereadores.filter((v) => campoDe(v.partido) === campo).sort(daEsquerdaParaDireita);
+    const n = new Map<string, number>();
+    for (const v of membros) n.set(v.partido!, (n.get(v.partido!) ?? 0) + 1);
+    return {
+      campo,
+      nome: nomeDoCampo(campo, siglas),
+      membros,
+      partidos: [...n].map(([sigla, quantos]) => ({ sigla, n: quantos })),
+    };
+  }).filter((c) => c.membros.length > 0);
+  const semCampo = vereadores.filter((v) => campoDe(v.partido) === null);
+  const maior = [...campos].sort((a, b) => b.membros.length - a.membros.length)[0];
   return {
     total: vereadores.length,
-    partidos: partidos.length,
-    maiores: partidos.slice(0, 4),
-    governo,
+    maioria,
+    campos,
+    semCampo,
+    comMaioria: maior && maior.membros.length >= maioria ? maior : null,
   };
 }
 
-/** Quantas comissões, e o que elas fizeram no último mês. */
+/** "Educação, Ciência, Tecnologia, Cultura…" → "Educação": cabe numa célula pequena. */
+const NOMES_CURTOS: Record<string, string> = {
+  'administracao-publica': 'Administração e Segurança',
+  'direitos-humanos-e-defesa-do-consumidor': 'Direitos Humanos',
+  'educacao-ciencia-tecnologia-cultura-desporto-lazer-e-turismo': 'Educação e Cultura',
+  'legislacao-e-justica': 'Legislação e Justiça',
+  'meio-ambiente-e-politica-urbana': 'Meio Ambiente',
+  'mobilidade-urbana-indústria-comércio-e-serviços': 'Mobilidade e Comércio',
+  'orcamento-e-financas-publicas': 'Orçamento',
+  'saude-e-saneamento': 'Saúde',
+};
+export const nomeCurto = (id: string, nome: string) =>
+  NOMES_CURTOS[id] ?? nome.split(',')[0];
+
+/**
+ * As comissões em miniatura: os titulares de cada uma, da esquerda para a direita, com o
+ * presidente marcado, e quantas cada campo preside.
+ */
 export function pistaDasComissoes() {
   const camara = radar.camara;
   if (!camara || camara.comissoes.length === 0) return null;
-  const comPauta = camara.comissoes
-    .filter((c) => c.pauta?.itens.length)
-    .sort((a, b) => b.pauta!.dia.localeCompare(a.pauta!.dia));
-  return { ...camara.resumo, ultima: comPauta[0] ?? null };
+  const comissoes = camara.comissoes.map((c) => {
+    const titulares = c.membros
+      .filter((m) => !m.suplente)
+      .map((m) => ({ ...m, partido: partidoDoVereador.get(m.id) ?? null, presidente: m.cargo === 'Presidente' }))
+      .sort((a, b) => notaDe(a.partido) - notaDe(b.partido) || a.nome.localeCompare(b.nome, 'pt-BR'));
+    return {
+      id: c.id,
+      nome: c.nome,
+      curto: nomeCurto(c.id, c.nome),
+      tipo: c.tipo,
+      permanente: c.permanente,
+      prazo: c.prazo,
+      titulares,
+      presidente: titulares.find((m) => m.presidente) ?? null,
+    };
+  });
+  const comPresidente = comissoes.filter((c) => c.presidente);
+  const presidem = new Map<Campo, number>();
+  for (const c of comPresidente) {
+    const campo = campoDe(c.presidente!.partido);
+    if (campo) presidem.set(campo, (presidem.get(campo) ?? 0) + 1);
+  }
+  return {
+    ...camara.resumo,
+    comissoes,
+    comPresidente: comPresidente.length,
+    presidem: CAMPOS.map((campo) => ({ campo, n: presidem.get(campo) ?? 0 })),
+  };
 }
 
 /** "Iza Lourença" → "IL", para quem ainda não tem foto. */

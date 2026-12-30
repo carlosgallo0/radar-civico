@@ -1,5 +1,6 @@
 // O que o plenário, as fichas e os cartões da Câmara de BH precisam, calculado na montagem.
 import { diaEAno, radar, type Vereador } from './dados';
+import { campoDe, nomeDoCampo } from './ideologia';
 import { corDe } from './partidos';
 
 export const vereadores: Vereador[] = radar.vereadores ?? [];
@@ -56,3 +57,11 @@ export const blocos = contar(blocoDe).map((b, i) => ({
   cor: b.id === SEM_BLOCO ? '#e3e7ef' : TONS_DE_BLOCO[Math.min(i, TONS_DE_BLOCO.length - 1)],
   cor_texto: b.id === SEM_BLOCO || i >= 3 ? '#1f1f1f' : '#ffffff',
 }));
+
+/** O campo do partido do vereador (Esquerda, Centro-direita, Direita), pela tabela de ideologia. */
+export const SEM_CAMPO = 'Sem classificação';
+const siglasNaCasa = vereadores.map((v) => v.partido ?? '');
+export function campoDoVereador(v: Vereador) {
+  const c = campoDe(v.partido);
+  return c ? nomeDoCampo(c, siglasNaCasa) : SEM_CAMPO;
+}
