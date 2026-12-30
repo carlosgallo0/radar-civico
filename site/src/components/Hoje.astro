@@ -1,0 +1,38 @@
+---
+// O resumo do dia: "Hoje: 14 eventos · 3 votações na Câmara". No cabeçalho, quando a capa some,
+// entram a data e a temperatura no lugar do "Hoje"; em tela pequena, o resumo fica na capa.
+// Aqui vai tudo escondido: scripts/hoje.ts mostra o que é de hoje e o que não é zero.
+import { radar } from '../lib/dados';
+import { votacoesPorDia } from '../lib/hoje';
+import { desenhos } from '../lib/tempo';
+
+interface Props {
+  na: 'topo' | 'capa';
+}
+const { na } = Astro.props;
+---
+
+<div class={`resumo-do-dia na-${na}`} data-hoje data-votacoes={JSON.stringify(votacoesPorDia(radar.leis))} hidden>
+  {na === 'topo' && (
+    <span class="ao-rolar" data-ao-rolar inert>
+      <span>
+        <time data-hoje-data></time>
+        {(radar.previsao ?? []).map((d) => (
+          <span class="temperatura" data-tempo-de={d.dia} title={`${d.resumo}: máxima de ${d.maxima}° e mínima de ${d.minima}° (INMET)`} hidden>
+            <svg viewBox="0 0 24 24" role="img" aria-label={d.resumo}>
+              {desenhos[d.tempo].map((p) => (
+                <path d={p} />
+              ))}
+            </svg>
+            <b>{d.maxima}°</b> <i>{d.minima}°</i>
+          </span>
+        ))}
+      </span>
+    </span>
+  )}
+  <span class="do-dia" data-do-dia hidden>
+    <span class="rotulo"><span>Hoje:</span></span>
+    <a href="#cultura-bh" data-ver-hoje="eventos" hidden></a>
+    <a href="#politica-bh" data-ver-hoje="votacoes" hidden></a>
+  </span>
+</div>
