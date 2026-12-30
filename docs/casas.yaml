@@ -1,0 +1,658 @@
+# As casas da agenda cultural no mapa da gaveta Onde (ADR 0021).
+#
+# Sai de `uv run python -m pipeline.mapa_casas`, que acrescenta as casas novas do radar.json e
+# procura o ponto de quem não tem. O que for corrigido à mão aqui fica: o pipeline só preenche
+# campo vazio.
+#
+# nome: como a agenda chama a casa (o "casa" do radar.json).
+# sigla: a marca no mapa, só para as casas em destaque.
+# endereco: "Rua da Bahia, 1201 - Centro".
+# bairro, regional: como a base de endereços da Prefeitura diz.
+# utm: [leste, norte] em metros (UTM 23S, EPSG:31983), como os mapas da água.
+# ponto: de onde veio o utm. endereco (o número exato na base da Prefeitura), vizinho (o número
+#   mais perto na mesma rua), logradouro (o meio da rua ou praça, quando não há número),
+#   equipamento (o cadastro de equipamentos culturais), bairro (o meio do bairro, quando a rua
+#   não está na base) ou mao (conferido à mão).
+# fora_do_mapa: por que a casa não entra no mapa (outra cidade, não é um lugar).
+
+casas:
+- nome: ABESC
+  endereco: Rua Michel Echenique, 322 - Horto Florestal
+  bairro: Horto Florestal
+  regional: Leste
+  utm: [613639.7, 7800507.6]
+  ponto: endereco
+- nome: Arena Hall
+  endereco: Avenida Nossa Senhora do Carmo, 230 - Savassi
+  bairro: São Pedro
+  regional: Centro-Sul
+  utm: [611555.6, 7794568.3]
+  ponto: endereco
+- nome: Arena MRV
+  endereco: Rua Cristina Maria de Assis, 202 - Califórnia
+  bairro: Califórnia
+  regional: Noroeste
+  utm: [603366.2, 7796312.0]
+  ponto: bairro
+- nome: Auditório da Reitoria da UFMG
+  endereco: Avenida Presidente Antônio Carlos, 6627 - Pampulha
+  bairro: Campus UFMG
+  regional: Pampulha
+  utm: [609179.1, 7803009.1]
+  ponto: endereco
+- nome: Aurora Pub
+  endereco: Rua Doutor Júlio Otaviano Ferreira, 135 - Cidade Nova
+  bairro: Cidade Nova
+  regional: Nordeste
+  utm: [612220.4, 7800791.3]
+  ponto: endereco
+- nome: Bar Da Orla
+  endereco: Avenida Otacílio Negrão de Lima, 2640 - São Luiz
+  bairro: São Luíz
+  regional: Pampulha
+  utm: [607233.6, 7803297.5]
+  ponto: endereco
+- nome: BH Shopping
+  endereco: Rodovia BR-356, 3049 - Belvedere
+  bairro: Belvedere
+  regional: Centro-Sul
+  utm: [610799.5, 7791401.0]
+  ponto: bairro
+- nome: Biblioteca Pública Estadual de Minas Gerais
+  endereco: Praça da Liberdade, 21 - Savassi
+  bairro: Savassi
+  regional: Centro-Sul
+  utm: [611028.0, 7795565.4]
+  ponto: endereco
+- nome: Biblioteca Pública Infantil e Juvenil de Belo Horizonte
+  endereco: Rua Espirito Santo, 593
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611220.3, 7797035.0]
+  ponto: endereco
+- nome: Café com Letras
+  sigla: CL
+  endereco: Rua Antônio de Albuquerque, 781 - Savassi
+  bairro: Savassi
+  regional: Centro-Sul
+  utm: [611155.1, 7795062.2]
+  ponto: endereco
+- nome: Casa Cosme e Damião
+  endereco: Rua Cassiano Campolina, 80 - Dona Clara
+  bairro: Dona Clara
+  regional: Pampulha
+  utm: [610466.5, 7804032.5]
+  ponto: endereco
+- nome: Casa do Baile
+  endereco: Avenida Otacílio Negrão de Lima, 751 - Pampulha
+  bairro: Lagoa da Pampulha
+  regional: Pampulha
+  utm: [607851.7, 7804273.1]
+  ponto: endereco
+- nome: Casa do Carnaval MG
+  endereco: Rua Saturnino de Brito, 17 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [610859.5, 7797665.0]
+  ponto: endereco
+- nome: Casa do Sol Botânico
+  endereco: Rua Jornalista Djalma Andrade, 177 - Belvedere
+  bairro: Belvedere
+  regional: Centro-Sul
+  utm: [610599.6, 7791453.7]
+  ponto: endereco
+- nome: Casa Fiat de Cultura
+  sigla: CF
+  endereco: Praça da Liberdade, 10 - Funcionários
+  bairro: Savassi
+  regional: Centro-Sul
+  utm: [611060.7, 7795541.4]
+  ponto: endereco
+- nome: Casa Pampulha
+  endereco: Avenida Otacílio Negrão de Lima, 4928 - Pampulha
+  bairro: Bandeirantes
+  regional: Pampulha
+  utm: [606321.3, 7804471.3]
+  ponto: endereco
+- nome: CCBB
+  sigla: BB
+  endereco: Praça da Liberdade, 450 - Funcionários
+  bairro: Savassi
+  regional: Centro-Sul
+  utm: [611216.5, 7795683.0]
+  ponto: endereco
+- nome: Centro Cultural Alto Vera Cruz
+  endereco: Rua Padre Julio Maria, 1577
+  bairro: Alto Vera Cruz
+  regional: Leste
+  utm: [616249.7, 7797573.1]
+  ponto: endereco
+- nome: Centro Cultural Bairro das Industrias
+  endereco: Rua Dos Industriarios, 265
+  bairro: Bairro das Indústrias I
+  regional: Barreiro
+  utm: [604578.8, 7792371.4]
+  ponto: endereco
+- nome: Centro Cultural do TRT-MG
+  endereco: Rua da Bahia, 112 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611456.8, 7797464.8]
+  ponto: endereco
+- nome: Centro Cultural Jardim Guanabara
+  endereco: Rua Joao Alvares Cabral, 277
+  bairro: Jardim Guanabara
+  regional: Norte
+  utm: [611669.2, 7807114.5]
+  ponto: endereco
+- nome: Centro Cultural Liberalino Alves de Oliveira
+  endereco: Avenida Presidente Antonio Carlos, 821
+  bairro: Lagoinha
+  regional: Noroeste
+  utm: [610410.9, 7798733.8]
+  ponto: endereco
+- nome: Centro Cultural Lindéia Regina
+  endereco: Rua Aristolino Basilio de Oliveira, 445
+  bairro: Lindéia
+  regional: Barreiro
+  utm: [598886.2, 7790134.6]
+  ponto: endereco
+- nome: Centro Cultural São Geraldo
+  endereco: Rua Silva Alvarenga, 548
+  bairro: São Geraldo
+  regional: Leste
+  utm: [615358.8, 7799302.0]
+  ponto: endereco
+- nome: Centro Cultural UFMG
+  sigla: UF
+  endereco: Avenida Santos Dumont, 174 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611424.7, 7797430.2]
+  ponto: endereco
+- nome: Centro Cultural Unimed-BH Minas
+  sigla: UM
+  endereco: Rua da Bahia, 2244 - Lourdes
+  bairro: Lourdes
+  regional: Centro-Sul
+  utm: [610883.1, 7795310.9]
+  ponto: endereco
+- nome: Centro Cultural Urucuia
+  endereco: Rua W Tres, 500
+  bairro: Pongelupe
+  regional: Barreiro
+  utm: [603610.4, 7787243.9]
+  ponto: endereco
+- nome: Centro Cultural Usina de Cultura
+  endereco: Rua Dom Cabral, 765
+  bairro: Ipiranga
+  regional: Nordeste
+  utm: [611893.2, 7800774.8]
+  ponto: endereco
+- nome: Centro Cultural Venda Nova
+  endereco: Rua Jose Ferreira dos Santos, 184
+  bairro: Jardim dos Comerciários
+  regional: Venda Nova
+  utm: [607578.3, 7810361.5]
+  ponto: endereco
+- nome: Centro Cultural Vila Fátima
+  endereco: Rua Sao Miguel Arcanjo, 215
+  bairro: Nossa Senhora de Fátima
+  regional: Centro-Sul
+  utm: [614791.0, 7795687.9]
+  ponto: endereco
+- nome: Centro Cultural Vila Marçola
+  endereco: Rua Mangabeira da Serra, 320
+  bairro: Marçola
+  regional: Centro-Sul
+  utm: [614138.4, 7794320.4]
+  ponto: endereco
+- nome: Centro Cultural Vila Santa Rita
+  endereco: Rua Ana Rafael dos Santos, 149
+  bairro: Santa Rita
+  regional: Barreiro
+  utm: [601431.9, 7787204.2]
+  ponto: endereco
+- nome: Centro Cultural Zilah Spósito
+  endereco: Rua Carnauba, 928
+  bairro: Zilah Spósito
+  regional: Norte
+  utm: [612821.1, 7810177.9]
+  ponto: endereco
+- nome: Centro de Arte Popular
+  endereco: Rua Gonçalves Dias, 1608 - Lourdes
+  bairro: Lourdes
+  regional: Centro-Sul
+  utm: [610943.1, 7795864.4]
+  ponto: endereco
+- nome: Centro de Referência da Cultura Popular e Tradicional Lagoa do Nado
+  endereco: Rua Ministro Hermenegildo de Barros, 904 - Itapoã
+  bairro: Itapoã
+  regional: Pampulha
+  utm: [608845.6, 7806510.7]
+  ponto: endereco
+- nome: Centro Esportivo e Cultural da ABESC
+  endereco: Rua Michel Echenique, 322 - Horto Florestal
+  bairro: Horto Florestal
+  regional: Leste
+  utm: [613639.7, 7800507.6]
+  ponto: endereco
+- nome: Cine Santa Tereza
+  sigla: ST
+  endereco: Rua Estrela do Sul, 69 - Santa Tereza
+  bairro: Santa Tereza
+  regional: Leste
+  utm: [613354.2, 7797419.6]
+  ponto: endereco
+- nome: Cine Theatro Brasil
+  sigla: TB
+  endereco: Avenida Amazonas, 315 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611156.2, 7797138.8]
+  ponto: endereco
+- nome: Club 415
+  endereco: Rua Star, 415 - Jardim Canadá, Nova Lima
+  fora_do_mapa: Nova Lima
+- nome: Clube de Jazz
+  sigla: CJ
+  endereco: Rua Antônio de Albuquerque, 47 - Savassi
+  bairro: Savassi
+  regional: Centro-Sul
+  utm: [611866.7, 7794873.6]
+  ponto: endereco
+- nome: Clube Granada
+  endereco: Rua Istambul, 345 - Braúnas
+  bairro: Braúnas
+  regional: Pampulha
+  utm: [604059.9, 7805678.8]
+  ponto: endereco
+- nome: Contemporâneo Hall
+  endereco: Avenida Toronto, 200 - Jardim Canadá, Nova Lima
+  fora_do_mapa: Nova Lima
+- nome: Diversos Teatros
+  fora_do_mapa: não é um lugar
+- nome: EMBARÉ
+  fora_do_mapa: não é um lugar
+  nota: Exposição na passarela da Lagoinha
+- nome: Espaço Mariângela
+  endereco: Rua Hudson, 11 - Jardim Canadá, Nova Lima
+  fora_do_mapa: Nova Lima
+- nome: Espaço Meet
+  endereco: Avenida Raja Gabaglia, 2671 - São Bento
+  bairro: São Bento
+  regional: Centro-Sul
+  utm: [609108.7, 7792579.5]
+  ponto: endereco
+- nome: Esplanada do Mineirão
+  endereco: Avenida Antônio Abrahão Caram, 1001 - São José
+  bairro: São Luíz
+  regional: Pampulha
+  utm: [607626.3, 7803274.6]
+  ponto: endereco
+- nome: Estádio Mineirão
+  endereco: Avenida Antônio Abrahão Caram, 1001 - São José
+  bairro: São Luíz
+  regional: Pampulha
+  utm: [607626.3, 7803274.6]
+  ponto: endereco
+- nome: Expominas
+  sigla: EX
+  endereco: Avenida Amazonas, 6200 - Gameleira
+  bairro: Gameleira
+  regional: Oeste
+  utm: [605817.8, 7795729.5]
+  ponto: endereco
+- nome: Funarte MG
+  endereco: Rua Januária, 68 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611534.8, 7797678.2]
+  ponto: endereco
+- nome: Gis Mais
+  endereco: Avenida Barbacena, 33 - Santo Agostinho
+  bairro: Barro Preto
+  regional: Centro-Sul
+  utm: [609273.6, 7797122.8]
+  ponto: endereco
+- nome: Iate Tênis Clube
+  endereco: Avenida Otacílio Negrão de Lima, 1350 - São Luiz
+  bairro: Lagoa da Pampulha
+  regional: Pampulha
+  utm: [607256.9, 7804299.0]
+  ponto: endereco
+- nome: Mallard Recepções
+  endereco: Avenida Otacílio Negrão de Lima, 1200 - São Luiz
+  bairro: São Luíz
+  regional: Pampulha
+  utm: [607442.0, 7804227.6]
+  ponto: endereco
+- nome: Mercado da Lagoinha
+  endereco: Avenida Presidente Antônio Carlos, 821 - Lagoinha
+  bairro: Lagoinha
+  regional: Noroeste
+  utm: [610410.9, 7798733.8]
+  ponto: endereco
+- nome: Mercado Distrital do Cruzeiro
+  endereco: Rua Opala, 55 - Cruzeiro
+  bairro: Cruzeiro
+  regional: Centro-Sul
+  utm: [612331.3, 7794423.5]
+  ponto: endereco
+- nome: Minascentro
+  endereco: Avenida Augusto de Lima, 785 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [610599.7, 7796648.9]
+  ponto: endereco
+- nome: Mirante Acaiaca
+  endereco: Avenida Afonso Pena, 867 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611206.3, 7796956.6]
+  ponto: endereco
+- nome: Mirante Happiness
+  endereco: Rua Flor de Lã, 150 - Jardim Montanhês
+  bairro: Jardim Alvorada
+  regional: Pampulha
+  utm: [606340.7, 7799187.9]
+  ponto: vizinho
+- nome: Mister Rock
+  endereco: Avenida Teresa Cristina, 295 - Prado
+  bairro: Prado
+  regional: Oeste
+  utm: [608904.3, 7797123.7]
+  ponto: endereco
+- nome: MM Gerdau
+  endereco: Praça da Liberdade, 680 - Funcionários
+  bairro: Savassi
+  regional: Centro-Sul
+  utm: [611073.8, 7795724.1]
+  ponto: endereco
+- nome: Museu de Ciências Naturais
+  endereco: Avenida Dom José Gaspar, 290 - Coração Eucarístico
+  bairro: Coração Eucarístico
+  regional: Noroeste
+  utm: [605808.1, 7796839.0]
+  ponto: vizinho
+- nome: Museu de História Natural e Jardim Botânico da UFMG
+  endereco: Rua Gustavo da Silveira, 1035 - Santa Inês
+  bairro: Horto Florestal
+  regional: Leste
+  utm: [613746.3, 7799960.3]
+  ponto: endereco
+- nome: Museu Inimá de Paula
+  sigla: IP
+  endereco: Rua da Bahia, 1201 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611200.4, 7796422.9]
+  ponto: endereco
+- nome: Museu Mineiro
+  endereco: Avenida João Pinheiro, 342 - Lourdes
+  bairro: Lourdes
+  regional: Centro-Sul
+  utm: [611239.4, 7796130.3]
+  ponto: endereco
+- nome: Museus
+  fora_do_mapa: não é um lugar
+- nome: Ninho da Coruja
+  endereco: Avenida Miguel Moysés, 695 - Nova Gameleira
+  bairro: Nova Gameleira
+  regional: Oeste
+  utm: [605471.5, 7794614.8]
+  ponto: endereco
+- nome: Órbi ICT
+  endereco: Avenida Presidente Antônio Carlos, 681 - Lagoinha
+  bairro: Lagoinha
+  regional: Noroeste
+  utm: [610520.0, 7798599.1]
+  ponto: endereco
+- nome: Orla da Lagoa da Pampulha
+  endereco: Avenida Otacílio Negrão de Lima, 2640 - São Luiz
+  bairro: São Luíz
+  regional: Pampulha
+  utm: [607233.6, 7803297.5]
+  ponto: endereco
+- nome: Palácio das Artes
+  sigla: PA
+  endereco: Avenida Afonso Pena, 1537 - Centro
+  bairro: Centro
+  regional: Centro-Sul
+  utm: [611561.9, 7796357.7]
+  ponto: endereco
+- nome: Parque de Exposições da Gameleira
+  endereco: Avenida Amazonas, 6020 - Gameleira
+  bairro: Gameleira
+  regional: Oeste
+  utm: [605860.0, 7795739.1]
+  ponto: endereco
+- nome: Parque do Palácio
+  endereco: Rua Professor Djalma Guimarães, 161 - Mangabeiras
+  bairro: Mangabeiras
+  regional: Centro-Sul
+  utm: [613856.1, 7793108.8]
+  ponto: endereco
+- nome: Parque do Palácio das Mangabeiras
+  endereco: Rua Professor Djalma Guimarães, 161 - Mangabeiras
+  bairro: Mangabeiras
+  regional: Centro-Sul
+  utm: [613856.1, 7793108.8]
+  ponto: endereco
+- nome: Parque Municipal
+  endereco: Avenida Afonso Pena, 1377 - Centro
+  bairro: Centro
+  regional: Centro-Sul
+  utm: [611473.8, 7796503.2]
+  ponto: endereco
+- nome: Parque Municipal Fazenda Lagoa do Nado
+  endereco: Rua Ministro Hermenegildo de Barros, 904 - Itapoã
+  bairro: Itapoã
+  regional: Pampulha
+  utm: [608845.6, 7806510.7]
+  ponto: endereco
+- nome: Parque Municipal Juscelino Kubitschek
+  endereco: Avenida dos Bandeirantes, 240 - Sion
+  bairro: Sion
+  regional: Centro-Sul
+  utm: [611908.8, 7792893.5]
+  ponto: endereco
+- nome: Plug Minas
+  endereco: Rua Santo Agostinho, 1441 - Horto Florestal
+  bairro: Horto Florestal
+  regional: Leste
+  utm: [613732.4, 7799425.5]
+  ponto: endereco
+- nome: Ponteio Lar Shopping
+  endereco: Rodovia BR-356, 2500 - Santa Lúcia
+  bairro: Santa Lúcia
+  regional: Centro-Sul
+  utm: [609956.5, 7792032.5]
+  ponto: bairro
+- nome: Ponto Cultural CDL
+  endereco: Avenida João Pinheiro, 495 - Boa Viagem
+  bairro: Boa Viagem
+  regional: Centro-Sul
+  utm: [611232.6, 7795962.9]
+  ponto: endereco
+- nome: Porcão BH
+  endereco: Avenida Raja Gabaglia, 2671 - São Bento
+  bairro: São Bento
+  regional: Centro-Sul
+  utm: [609108.7, 7792579.5]
+  ponto: endereco
+- nome: Porks Castelo
+  endereco: Rua Castelo de Alenquer, 50 - Castelo
+  bairro: Castelo
+  regional: Pampulha
+  utm: [605238.1, 7801156.5]
+  ponto: vizinho
+- nome: Praça Comunidade
+  endereco: Praça Comunidade, 144 - Dom Cabral
+  bairro: Dom Cabral
+  regional: Noroeste
+  utm: [604817.2, 7796711.6]
+  ponto: vizinho
+- nome: Praça da Estação
+  endereco: Avenida dos Andradas, 337 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611519.1, 7797265.1]
+  ponto: endereco
+- nome: Praça da Liberdade
+  endereco: Praça da Liberdade, s/n - Funcionários
+  bairro: Savassi
+  regional: Centro-Sul
+  utm: [611158.9, 7795615.5]
+  ponto: logradouro
+- nome: Praça de Esportes de Sabará
+  endereco: Rua Mário Machado, 5 - Centro, Sabará
+  fora_do_mapa: Sabará
+- nome: Praça do Ciclista
+  endereco: Avenida Carandaí, 331 - Funcionários
+  bairro: Funcionários
+  regional: Centro-Sul
+  utm: [612449.0, 7796014.2]
+  ponto: vizinho
+- nome: Praça Geralda Damatta Pimentel
+  endereco: Rua Versília, s/n - Pampulha
+  bairro: Bandeirantes
+  regional: Pampulha
+  utm: [606592.5, 7803643.0]
+  ponto: logradouro
+- nome: Praça Jorge da Silveira
+  endereco: Rua Marcos Donato de Lima, 420 - Ribeiro de Abreu
+  bairro: Ribeiro de Abreu
+  regional: Norte
+  utm: [614972.2, 7808241.7]
+  ponto: endereco
+- nome: Praça José de Magalhães
+  endereco: Rua Maria Francisca, 13 - Boa Vista
+  bairro: Boa Vista
+  regional: Leste
+  utm: [614430.8, 7799782.4]
+  ponto: endereco
+- nome: Praça Quatro Elementos
+  endereco: Jardim Canadá, Nova Lima
+  fora_do_mapa: Nova Lima
+- nome: Praça Santuário São Geraldo
+  bairro: São Geraldo
+  regional: Leste
+  utm: [615426.3, 7799300.4]
+  ponto: bairro
+- nome: Praia BH
+  endereco: Rua Moisés Kalil, 209 - Buritis
+  bairro: Buritis
+  regional: Oeste
+  utm: [607176.3, 7789777.4]
+  ponto: endereco
+- nome: Quadra da APAE
+  endereco: Rua Cristal, 78 - Santa Tereza
+  bairro: Santa Tereza
+  regional: Leste
+  utm: [612576.5, 7797362.0]
+  ponto: endereco
+- nome: Quadra Unidos dos Guaranys
+  endereco: Rua Araribá, 285 - São Cristóvão
+  bairro: Aparecida
+  regional: Noroeste
+  utm: [610153.8, 7799132.0]
+  ponto: endereco
+- nome: Quarta Parede Estúdio
+  endereco: Rua Alagoas, 601 - Savassi
+  bairro: Savassi
+  regional: Centro-Sul
+  utm: [611433.6, 7795660.0]
+  ponto: endereco
+- nome: Recanto Buri
+  endereco: Avenida Professor Mário Werneck, 515 - Buritis
+  bairro: Estoril
+  regional: Oeste
+  utm: [609041.2, 7791594.5]
+  ponto: endereco
+- nome: Rosa Miranda Espaço e Buffet
+  endereco: Avenida Heráclito Mourão de Miranda, 2480 - Castelo
+  bairro: Castelo
+  regional: Pampulha
+  utm: [604709.4, 7802044.2]
+  ponto: endereco
+- nome: Sala Minas Gerais
+  endereco: Rua Tenente Brito Melo, 1090 - Barro Preto
+  bairro: Barro Preto
+  regional: Centro-Sul
+  utm: [609248.8, 7796229.9]
+  ponto: endereco
+- nome: Santuário Arquidiocesano São Francisco de Assis
+  endereco: Avenida Otacílio Negrão de Lima, 3000 - Pampulha
+  bairro: Lagoa da Pampulha
+  regional: Pampulha
+  utm: [606895.9, 7803847.9]
+  ponto: endereco
+- nome: Serraria Souza Pinto
+  endereco: Avenida Assis Chateaubriand, 809 - Centro
+  bairro: Centro
+  regional: Centro-Sul
+  utm: [611520.3, 7797006.7]
+  ponto: endereco
+- nome: Sesc CAT
+  endereco: Avenida Afonso Pena, 1055 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611223.5, 7796833.5]
+  ponto: endereco
+- nome: Sesc Floresta
+  endereco: Rua Pouso Alegre, 1647 - Floresta
+  bairro: Floresta
+  regional: Leste
+  utm: [612657.2, 7797858.3]
+  ponto: endereco
+- nome: Sesc Palladium
+  sigla: SP
+  endereco: Rua Rio de Janeiro, 1046 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [610954.6, 7796664.7]
+  ponto: endereco
+- nome: Sesc Tupinambás
+  endereco: Rua dos Tupinambás, 908 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [610655.7, 7797389.0]
+  ponto: endereco
+- nome: Sesiminas
+  sigla: SM
+  endereco: Rua Padre Marinho, 60 - Santa Efigênia
+  bairro: Santa Efigênia
+  regional: Centro-Sul
+  utm: [612969.3, 7796339.4]
+  ponto: endereco
+- nome: Teatro Feluma
+  endereco: Alameda Ezequiel Dias, 275 - Centro
+  bairro: Santa Efigênia
+  regional: Centro-Sul
+  utm: [611812.7, 7796543.6]
+  ponto: endereco
+- nome: Teatro Francisco Nunes
+  endereco: Avenida Afonso Pena, 1321 - Centro
+  bairro: Centro
+  regional: Centro-Sul
+  utm: [611411.4, 7796606.8]
+  ponto: endereco
+- nome: Teatro Marília
+  endereco: Avenida Professor Alfredo Balena, 586 - Santa Efigênia
+  bairro: Santa Efigênia
+  regional: Centro-Sul
+  utm: [611808.9, 7796300.6]
+  ponto: endereco
+- nome: Terraço Niê
+  endereco: Rua Rio de Janeiro, 471 - Centro
+  bairro: Centro
+  regional: Hipercentro
+  utm: [611113.9, 7797183.9]
+  ponto: endereco
+- nome: Viaduto das Artes
+  endereco: Avenida Olinto Meireles, 45 - Barreiro
+  bairro: Bairro das Indústrias I
+  regional: Barreiro
+  utm: [603123.6, 7791265.2]
+  ponto: endereco

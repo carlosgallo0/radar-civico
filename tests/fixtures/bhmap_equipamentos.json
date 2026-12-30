@@ -1,0 +1,53 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     613354.19585961,
+     7797419.55705232
+    ]
+   },
+   "properties": {
+    "NOME": "Cine Santa Tereza",
+    "TIPO": "CINEMA PUBLICO",
+    "TIPO_LOGRADOURO": "RUA",
+    "LOGRADOURO": "ESTRELA DO SUL",
+    "NUMERO": 69,
+    "NOME_BAIRRO_POPULAR": "SANTA TEREZA"
+   },
+   "bbox": [
+    613354.19585961,
+    7797419.55705232,
+    613354.19585961,
+    7797419.55705232
+   ]
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     607578.29734511,
+     7810361.51419925
+    ]
+   },
+   "properties": {
+    "NOME": "Centro Cultural Venda Nova",
+    "TIPO": "CENTRO CULTURAL",
+    "TIPO_LOGRADOURO": "RUA",
+    "LOGRADOURO": "JOSE FERREIRA DOS SANTOS",
+    "NUMERO": 184,
+    "NOME_BAIRRO_POPULAR": "JARDIM DOS COMERCIÁRIOS"
+   },
+   "bbox": [
+    607578.29734511,
+    7810361.51419925,
+    607578.29734511,
+    7810361.51419925
+   ]
+  }
+ ]
+}

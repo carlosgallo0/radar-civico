@@ -221,6 +221,15 @@ export function aplicar() {
   contaGratis.textContent = String(
     doTipo('evento').filter((i) => i.el.dataset.gratis && temPalavras(i) && tipos.evento(i.el)).length,
   );
+  // Só o tipo escolhido mostra a conta; o que se fecha guarda a dele enquanto encolhe.
+  const contaDoTipo = document.querySelector('[data-categoria-botao][aria-pressed="true"] [data-categoria-conta]');
+  if (contaDoTipo) {
+    contaDoTipo.textContent = String(
+      listas
+        .filter((l) => ['evento', 'filme'].includes(l.itens[0]?.el.dataset.item ?? ''))
+        .reduce((soma, l) => soma + achadosPorLista[l.el.id], 0),
+    );
+  }
   for (const el of todos('[data-onde]')) {
     el.hidden = !el.dataset.onde!.split(' ').includes(escolha.onde);
   }
@@ -743,14 +752,46 @@ for (const botao of deNatureza) {
 }
 
 const deCategoria = todos('[data-categoria-botao]');
+/** Os primeiros programas de cada lista da agenda sobem um depois do outro. */
+function entrarEmCascata() {
+  if (menosMovimento.matches) return;
+  for (const lista of listas) {
+    if (lista.itens[0]?.el.dataset.item !== 'evento') continue;
+    const primeiros = lista.itens.filter((i) => !i.el.hidden).slice(0, 8);
+    primeiros.forEach(({ el }, n) =>
+      el.animate({ opacity: [0, 1], translate: ['0 14px', '0 0'] }, {
+        duration: 320, delay: 60 + n * 40, easing: 'ease-out', fill: 'backwards',
+      }),
+    );
+  }
+}
 function escolherCategoria(categoria: string) {
   escolha.categoria = categoria;
   marcar(deCategoria, (b) => b.dataset.categoriaBotao === categoria);
 }
 for (const botao of deCategoria) {
-  botao.addEventListener('click', () => {
+  botao.addEventListener('click', (e) => {
+    // A cor se espalha do ponto do clique; pelo teclado (sem ponto), do meio.
+    const { left, top, width, height } = botao.getBoundingClientRect();
+    const peloMouse = e.detail > 0;
+    botao.style.setProperty('--x', peloMouse ? `${((e.clientX - left) / width) * 100}%` : '50%');
+    botao.style.setProperty('--y', peloMouse ? `${((e.clientY - top) / height) * 100}%` : '50%');
+    if (escolha.categoria === botao.dataset.categoriaBotao) return;
     escolherCategoria(botao.dataset.categoriaBotao!);
-    recomecar();
+    // Sem a transição da página inteira, que congelaria o botão no meio da expansão.
+    recomecar({ animar: false });
+    entrarEmCascata();
+    if (!menosMovimento.matches) {
+      botao.animate({ scale: [0.95, 1.06, 0.99, 1] }, { duration: 480, easing: 'ease-out' });
+    }
+    // No celular a linha rola de lado: o escolhido vai para o meio, para caber aberto.
+    const linha = botao.parentElement!;
+    if (linha.scrollWidth > linha.clientWidth) {
+      linha.scrollTo({
+        left: botao.offsetLeft - linha.offsetLeft - (linha.clientWidth - botao.offsetWidth) / 2,
+        behavior: 'smooth',
+      });
+    }
   });
 }
 

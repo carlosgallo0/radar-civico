@@ -49,6 +49,9 @@ def test_categoria(formato, tipo, titulo, esperada):
         ("Centro Cultural Banco do Brasil - Teatro II\nPraça da Liberdade", "CCBB"),
         ("Museu Inimá de Paula\nRua da Bahia, 1201 - Centro", "Museu Inimá de Paula"),
         ("Minascentro - Avenida Augusto de Lima, 785", "Minascentro"),
+        ("Centro Cultural Unimed BH Minas", "Centro Cultural Unimed-BH Minas"),
+        ("Funarte MG – Galpão 3 – Rua Januária, 68 – Centro", "Funarte MG"),
+        ("Porks Castelo — Rua Castelo de Alenquer, 50 - Castelo", "Porks Castelo"),
         ("", None),
     ],
 )
