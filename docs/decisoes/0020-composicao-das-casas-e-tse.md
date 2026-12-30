@@ -12,6 +12,7 @@ O [módulo Câmara e votos](../modulo_camara_votos.md) pede o plenário de BH co
 - **Cores dos partidos** em `docs/partidos.yaml`, espelhado na tabela `partido`, como `fontes_iniciais.yaml` e `source`. Nenhum componente tem cor de partido própria; um teste confere o contraste do texto.
 - **O TSE entra agora**, só com o que a composição precisa: os eleitos e os 5 primeiros suplentes de cada lista de 2024 (`pipeline/eleitos.py`, à mão, uma vez por eleição). O resultado, pequeno, vai para `docs/eleitos_cmbh_2024.yaml`; os arquivos brutos (125 MB) não entram no repositório. Os totais batem com os números de controle do dossiê.
 - **`pipeline/composicao.py`** cruza a eleição com todos os retratos e refaz a Câmara inteira nas tabelas ao fim de cada coleta. O nome de urna que não bate com o nome parlamentar vai em `docs/composicao_ajustes.yaml`.
+- **O mapa de votos** (Entrega 2, `pipeline/mapa_votos.py`) segue o Anexo A do dossiê: células de Voronoi dos locais de votação, recortadas no limite do IBGE, e os votos de cada uma. Também roda à mão, uma vez por eleição, e grava JSON estático em `site/public/eleicoes/` (cerca de 390 KB compactados). Os números de controle ficam no código e só se grava quando todos batem; um teste confere a saída publicada contra eles. `shapely` e `pyproj` entram só no grupo `dev`: a coleta diária não os instala.
 - **O site lê das tabelas.** Antes de a migração ser aplicada, ou da primeira carga, a exportação monta o mesmo resultado direto dos retratos e avisa.
 
 ## Consequências
