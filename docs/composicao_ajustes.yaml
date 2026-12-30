@@ -1,0 +1,9 @@
+# Ajustes à mão da composição da Câmara de BH (pipeline/composicao.py).
+#
+# nomes: o nome parlamentar que a Câmara usa → o nome de urna no TSE, quando os dois não batem
+# nem sem acento, caixa e pontuação. Um teste acusa vereador em exercício sem par no TSE e sem
+# linha aqui (o suplente que nunca esteve entre os primeiros da lista, por exemplo).
+nomes:
+  Vile Santos: VILE
+  Trópia: MARCELA TRÓPIA
+  José Ferreira: JOSÉ FERREIRA PROJETO AJUDAI

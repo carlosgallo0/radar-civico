@@ -23,6 +23,7 @@ from pipeline import (
     camara,
     casos,
     classificar,
+    composicao,
     contas,
     cultura,
     em_alta,
@@ -299,6 +300,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         do_painel = [n for f in painel.FONTES for n in _versoes_atuais(cur, f)]
         vereadores = _versoes_atuais(cur, "cmbh_vereadores")
         comissoes = _versoes_atuais(cur, "cmbh_comissoes")
+        montado, partidos = ler_composicao(conn)
         diario = cur.execute(
             """
             select distinct on (url) url, payload from civico.raw_item
@@ -333,7 +335,40 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         do_painel,
         vereadores,
         comissoes,
+        composicao_bh=montado,
+        partidos=partidos,
     )
+
+
+def ler_composicao(conn: psycopg.Connection) -> tuple[dict, composicao.Partidos]:
+    """Das tabelas; antes da migração (ou da primeira carga), direto dos retratos."""
+    try:
+        montado, partidos = composicao.ler(conn)
+        if montado["atores"]:
+            return montado, partidos
+    except psycopg.errors.UndefinedTable:
+        print("Composição: sem as tabelas, montada dos retratos", file=sys.stderr)
+    partidos = composicao.Partidos.carregar()
+    retratos = composicao.retratos(conn)
+    eleitos, ajustes = composicao.carregar_eleitos(), composicao.carregar_ajustes()
+    return composicao.montar(retratos, eleitos, partidos, ajustes), partidos
+
+
+def preparar_composicao(
+    vereadores: list[dict], montado: dict | None, partidos: composicao.Partidos | None
+) -> tuple[list[dict], dict[str, Any], dict[str, Any]]:
+    """Os vereadores com a sigla do site e o que a eleição conta, os partidos e a composição."""
+    partidos = partidos or composicao.Partidos.carregar()
+    try:
+        bh = composicao.para_o_site(
+            montado or composicao.montar([], [], partidos), composicao.carregar_eleitos()
+        )
+    except Exception:
+        print("Composição da Câmara ficou de fora", file=sys.stderr)
+        traceback.print_exc()
+        bh = composicao.para_o_site(composicao.montar([], [], partidos), [])
+    pessoas = composicao.com_dados_da_eleicao(vereadores, bh, partidos.sigla)
+    return pessoas, partidos.para_o_site(), {"cmbh": bh}
 
 
 def _versoes_atuais(cur: psycopg.Cursor, fonte: str) -> list[dict[str, Any]]:
@@ -381,6 +416,9 @@ def montar(
     do_painel: list | None = None,
     vereadores: list | None = None,
     comissoes: list | None = None,
+    *,
+    composicao_bh: dict | None = None,
+    partidos: composicao.Partidos | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -388,6 +426,14 @@ def montar(
     ) + legiveis([n for n in noticias if n["source_id"] in EXECUTIVO], preparar_executivo)
     leis = legiveis(leis, preparar_lei)
     da_camara = preparar_camara(vereadores or [], comissoes or [], leis, hoje)
+    pessoas, cores, composicoes = preparar_composicao(
+        da_camara["vereadores"], composicao_bh, partidos
+    )
+    da_camara["vereadores"] = pessoas
+    da_camara["resumo"]["partidos"] = [
+        {"sigla": s, "n": n}
+        for s, n in Counter(p["partido"] for p in pessoas if p["partido"]).most_common()
+    ]
     eventos, casas = (
         legiveis(linhas, lambda x: cultura.preparar_eventos([x], hoje))
         for linhas in (eventos, casas)
@@ -443,6 +489,8 @@ def montar(
         "leis": com_partido_em_bh(escolher_leis(leis), da_camara["vereadores"]),
         "camara": {k: v for k, v in da_camara.items() if k != "vereadores"},
         "vereadores": da_camara["vereadores"],
+        "partidos": cores,
+        "composicao": composicoes,
         "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),
         "previsao": preparar_previsao(previsao, hoje),
         "filmes": cultura.juntar_filmes(

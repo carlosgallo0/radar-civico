@@ -1,0 +1,38 @@
+# Partidos: a cor de cada um mora aqui e em nenhum outro lugar. A tabela `civico.partido` é o
+# espelho, e o site lê do radar.json. Nunca pôr cor de partido direto num componente.
+#
+# - sigla: como o site escreve. apelidos: como o TSE e as casas escrevem (a comparação ignora
+#   acento, caixa e espaço, então "UNIÃO" e "União" já são a mesma coisa).
+# - cor_texto: a cor do texto em cima da cor do partido. Um teste confere o contraste (4,5:1).
+# - Ponto de partida: as cores do Nexo, com ajustes (docs/modulo_camara_votos.md, seção 3). PP,
+#   PSDB e União são três azuis: o PSD saiu do azul-claro para o roxo, como no teste do mapa.
+#   Com 18 partidos na Câmara de BH, a cor nunca é a única pista: a sigla aparece junto.
+# - Partido que não está aqui sai em cinza, como "sem dado".
+
+sem_partido:
+  cor: "#c4c4c4"
+  cor_texto: "#1f1f1f"
+
+partidos:
+  - { sigla: Republicanos, numero: 10, nome: Republicanos, cor: "#44bcb9", cor_texto: "#1f1f1f" }
+  - { sigla: PP, numero: 11, nome: Progressistas, cor: "#00aef2", cor_texto: "#1f1f1f" }
+  - { sigla: PDT, numero: 12, nome: Partido Democrático Trabalhista, cor: "#d35b64", cor_texto: "#000000" }
+  - { sigla: PT, numero: 13, nome: Partido dos Trabalhadores, cor: "#ba1818", cor_texto: "#ffffff" }
+  - { sigla: MDB, numero: 15, nome: Movimento Democrático Brasileiro, cor: "#f7c906", cor_texto: "#1f1f1f" }
+  - { sigla: Rede, numero: 18, nome: Rede Sustentabilidade, cor: "#4c9e8f", cor_texto: "#1f1f1f" }
+  - { sigla: Podemos, numero: 20, nome: Podemos, cor: "#43ac65", cor_texto: "#1f1f1f", apelidos: [PODE] }
+  - { sigla: PL, numero: 22, nome: Partido Liberal, cor: "#234375", cor_texto: "#ffffff" }
+  - { sigla: Cidadania, numero: 23, nome: Cidadania, cor: "#e2739a", cor_texto: "#1f1f1f" }
+  - { sigla: PRD, numero: 25, nome: Partido Renovação Democrática, cor: "#5b6f8f", cor_texto: "#ffffff" }
+  - { sigla: DC, numero: 27, nome: Democracia Cristã, cor: "#b08d3a", cor_texto: "#1f1f1f" }
+  - { sigla: Novo, numero: 30, nome: Partido Novo, cor: "#ea6e1b", cor_texto: "#1f1f1f" }
+  - { sigla: Mobiliza, numero: 33, nome: Mobilização Nacional, cor: "#8a9a2b", cor_texto: "#1f1f1f" }
+  - { sigla: PSB, numero: 40, nome: Partido Socialista Brasileiro, cor: "#f29c3d", cor_texto: "#1f1f1f" }
+  - { sigla: PV, numero: 43, nome: Partido Verde, cor: "#2e7d32", cor_texto: "#ffffff" }
+  - { sigla: União, numero: 44, nome: União Brasil, cor: "#026e9e", cor_texto: "#ffffff" }
+  - { sigla: PSDB, numero: 45, nome: Partido da Social Democracia Brasileira, cor: "#0f92f4", cor_texto: "#1f1f1f" }
+  - { sigla: PSOL, numero: 50, nome: Partido Socialismo e Liberdade, cor: "#a3267a", cor_texto: "#ffffff" }
+  - { sigla: PSD, numero: 55, nome: Partido Social Democrático, cor: "#7262ae", cor_texto: "#ffffff" }
+  - { sigla: PCdoB, numero: 65, nome: Partido Comunista do Brasil, cor: "#7a1212", cor_texto: "#ffffff", apelidos: [PC do B] }
+  - { sigla: Avante, numero: 70, nome: Avante, cor: "#d77fb3", cor_texto: "#1f1f1f" }
+  - { sigla: Solidariedade, numero: 77, nome: Solidariedade, cor: "#8b5a2b", cor_texto: "#ffffff" }

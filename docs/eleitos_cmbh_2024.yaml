@@ -1,0 +1,1101 @@
+# Gerado por `uv run python -m pipeline.eleitos`: não editar à mão.
+# Vereador em BH, 1º turno de 2024 (TSE). Eleitos e os primeiros suplentes de cada
+# lista; `lista` é a federação ou o partido, e `suplencia`, a ordem de quem assume.
+eleicao: '2024-10-06'
+fonte:
+  candidatos: https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip
+  votos: https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2024.zip
+candidatos:
+- sq: '130002172490'
+  nome_urna: PEDRO ROUSSEFF
+  numero: 13000
+  partido: PT
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: eleito
+  votos: 17595
+  genero: masculino
+- sq: '130002172510'
+  nome_urna: WAGNER FERREIRA
+  numero: 43500
+  partido: PV
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: eleito
+  votos: 10963
+  genero: masculino
+- sq: '130002172508'
+  nome_urna: DR BRUNO PEDRALVA
+  numero: 13321
+  partido: PT
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: eleito
+  votos: 10870
+  genero: masculino
+- sq: '130002172496'
+  nome_urna: LUIZA DULCI
+  numero: 13113
+  partido: PT
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: eleito
+  votos: 10169
+  genero: feminino
+- sq: '130002172511'
+  nome_urna: EDMAR BRANCO
+  numero: 65123
+  partido: PCdoB
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: eleito
+  votos: 9813
+  genero: masculino
+- sq: '130002172491'
+  nome_urna: PEDRO PATRUS
+  numero: 13333
+  partido: PT
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: eleito
+  votos: 7675
+  genero: masculino
+- sq: '130001975796'
+  nome_urna: REINALDINHO
+  numero: 45200
+  partido: PSDB
+  lista: 45-PSDB/23-CIDADANIA
+  situacao: eleito
+  votos: 5076
+  genero: masculino
+- sq: '130002222491'
+  nome_urna: IZA LOURENÇA
+  numero: 50099
+  partido: PSOL
+  lista: 50-PSOL/18-REDE
+  situacao: eleito
+  votos: 21485
+  genero: feminino
+- sq: '130002222494'
+  nome_urna: CIDA FALABELLA
+  numero: 50018
+  partido: PSOL
+  lista: 50-PSOL/18-REDE
+  situacao: eleito
+  votos: 9530
+  genero: feminino
+- sq: '130002222471'
+  nome_urna: JUHLIA SANTOS
+  numero: 50111
+  partido: PSOL
+  lista: 50-PSOL/18-REDE
+  situacao: eleito
+  votos: 6703
+  genero: feminino
+- sq: '130002053458'
+  nome_urna: JUNINHO LOS HERMANOS
+  numero: 70200
+  partido: Avante
+  lista: AVANTE
+  situacao: eleito
+  votos: 11435
+  genero: masculino
+- sq: '130002069855'
+  nome_urna: FLÁVIA BORJA
+  numero: 27777
+  partido: DC
+  lista: DC
+  situacao: eleito
+  votos: 16393
+  genero: feminino
+- sq: '130002033549'
+  nome_urna: LOÍDE GONÇALVES
+  numero: 15555
+  partido: MDB
+  lista: MDB
+  situacao: eleito
+  votos: 10313
+  genero: feminino
+- sq: '130002033527'
+  nome_urna: CLEITON XAVIER
+  numero: 15123
+  partido: MDB
+  lista: MDB
+  situacao: eleito
+  votos: 7382
+  genero: masculino
+- sq: '130002020911'
+  nome_urna: NENÉM DA FARMÁCIA
+  numero: 33333
+  partido: Mobiliza
+  lista: MOBILIZA
+  situacao: eleito
+  votos: 4702
+  genero: masculino
+- sq: '130001976032'
+  nome_urna: FERNANDA PEREIRA ALTOÉ
+  numero: 30007
+  partido: Novo
+  lista: NOVO
+  situacao: eleito
+  votos: 18682
+  genero: feminino
+- sq: '130001976053'
+  nome_urna: MARCELA TRÓPIA
+  numero: 30400
+  partido: Novo
+  lista: NOVO
+  situacao: eleito
+  votos: 17878
+  genero: feminino
+- sq: '130001976023'
+  nome_urna: BRAULIO LARA
+  numero: 30123
+  partido: Novo
+  lista: NOVO
+  situacao: eleito
+  votos: 9992
+  genero: masculino
+- sq: '130002115726'
+  nome_urna: BRUNO MIRANDA
+  numero: 12345
+  partido: PDT
+  lista: PDT
+  situacao: eleito
+  votos: 8736
+  genero: masculino
+- sq: '130002172747'
+  nome_urna: PABLO ALMEIDA
+  numero: 22222
+  partido: PL
+  lista: PL
+  situacao: eleito
+  votos: 39960
+  genero: masculino
+- sq: '130002172736'
+  nome_urna: VILE
+  numero: 22000
+  partido: PL
+  lista: PL
+  situacao: eleito
+  votos: 14705
+  genero: masculino
+- sq: '130002172718'
+  nome_urna: UNER AUGUSTO
+  numero: 22123
+  partido: PL
+  lista: PL
+  situacao: eleito
+  votos: 13401
+  genero: masculino
+- sq: '130002172739'
+  nome_urna: CLAUDIO DO MUNDO NOVO
+  numero: 22777
+  partido: PL
+  lista: PL
+  situacao: eleito
+  votos: 8261
+  genero: masculino
+- sq: '130002172742'
+  nome_urna: SARGENTO JALYSON
+  numero: 22190
+  partido: PL
+  lista: PL
+  situacao: eleito
+  votos: 7080
+  genero: masculino
+- sq: '130002172744'
+  nome_urna: MARILDA PORTELA
+  numero: 22333
+  partido: PL
+  lista: PL
+  situacao: eleito
+  votos: 6279
+  genero: feminino
+- sq: '130001997687'
+  nome_urna: JOSÉ FERREIRA PROJETO AJUDAI
+  numero: 20600
+  partido: Podemos
+  lista: PODE
+  situacao: eleito
+  votos: 9946
+  genero: masculino
+- sq: '130001997715'
+  nome_urna: PROFESSOR JULIANO LOPES
+  numero: 20789
+  partido: Podemos
+  lista: PODE
+  situacao: eleito
+  votos: 9328
+  genero: masculino
+- sq: '130001997676'
+  nome_urna: RUBÃO
+  numero: 20220
+  partido: Podemos
+  lista: PODE
+  situacao: eleito
+  votos: 7970
+  genero: masculino
+- sq: '130001998164'
+  nome_urna: PROFESSORA MARLI
+  numero: 11111
+  partido: PP
+  lista: PP
+  situacao: eleito
+  votos: 23773
+  genero: feminino
+- sq: '130001998136'
+  nome_urna: TILELÉO
+  numero: 11222
+  partido: PP
+  lista: PP
+  situacao: eleito
+  votos: 5065
+  genero: masculino
+- sq: '130001902236'
+  nome_urna: WANDERLEY PORTO
+  numero: 25333
+  partido: PRD
+  lista: PRD
+  situacao: eleito
+  votos: 9261
+  genero: masculino
+- sq: '130001902244'
+  nome_urna: DRA MICHELLY SIQUEIRA
+  numero: 25021
+  partido: PRD
+  lista: PRD
+  situacao: eleito
+  votos: 6495
+  genero: feminino
+- sq: '130001997328'
+  nome_urna: HELINHO DA FARMÁCIA
+  numero: 55000
+  partido: PSD
+  lista: PSD
+  situacao: eleito
+  votos: 8121
+  genero: masculino
+- sq: '130001997322'
+  nome_urna: HELTON JUNIOR
+  numero: 55900
+  partido: PSD
+  lista: PSD
+  situacao: eleito
+  votos: 8013
+  genero: masculino
+- sq: '130001997313'
+  nome_urna: MANINHO FÉLIX
+  numero: 55555
+  partido: PSD
+  lista: PSD
+  situacao: eleito
+  votos: 7061
+  genero: masculino
+- sq: '130002076890'
+  nome_urna: IRLAN MELO
+  numero: 10456
+  partido: Republicanos
+  lista: REPUBLICANOS
+  situacao: eleito
+  votos: 11660
+  genero: masculino
+- sq: '130002076857'
+  nome_urna: OSVALDO LOPES
+  numero: 10000
+  partido: Republicanos
+  lista: REPUBLICANOS
+  situacao: eleito
+  votos: 10345
+  genero: masculino
+- sq: '130002076874'
+  nome_urna: ARRUDA
+  numero: 10100
+  partido: Republicanos
+  lista: REPUBLICANOS
+  situacao: eleito
+  votos: 8668
+  genero: masculino
+- sq: '130002033670'
+  nome_urna: RUDSON PAIXÃO
+  numero: 77111
+  partido: Solidariedade
+  lista: SOLIDARIEDADE
+  situacao: eleito
+  votos: 6594
+  genero: masculino
+- sq: '130002033643'
+  nome_urna: DIEGO SANCHES
+  numero: 77777
+  partido: Solidariedade
+  lista: SOLIDARIEDADE
+  situacao: eleito
+  votos: 6278
+  genero: masculino
+- sq: '130002033367'
+  nome_urna: JANAINA CARDOSO
+  numero: 44444
+  partido: União
+  lista: UNIÃO
+  situacao: eleito
+  votos: 7740
+  genero: feminino
+- sq: '130002172495'
+  nome_urna: LUANA
+  numero: 13130
+  partido: PT
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: suplente
+  votos: 6495
+  genero: feminino
+  suplencia: 1
+- sq: '130002172519'
+  nome_urna: DR. CÉLIO FRÓIS
+  numero: 43000
+  partido: PV
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: suplente
+  votos: 5210
+  genero: masculino
+  suplencia: 2
+- sq: '130002172482'
+  nome_urna: ADRIANO VENTURA
+  numero: 13200
+  partido: PT
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: suplente
+  votos: 4684
+  genero: masculino
+  suplencia: 3
+- sq: '130002172487'
+  nome_urna: ROBSON
+  numero: 13123
+  partido: PT
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: suplente
+  votos: 4384
+  genero: masculino
+  suplencia: 4
+- sq: '130002172504'
+  nome_urna: ADRIANA ARAÚJO
+  numero: 13900
+  partido: PT
+  lista: 13-PT/65-PC do B/43-PV
+  situacao: suplente
+  votos: 4044
+  genero: feminino
+  suplencia: 5
+- sq: '130001975775'
+  nome_urna: ORLEI
+  numero: 23700
+  partido: Cidadania
+  lista: 45-PSDB/23-CIDADANIA
+  situacao: suplente
+  votos: 4105
+  genero: masculino
+  suplencia: 1
+- sq: '130001975778'
+  nome_urna: JERUSA DRUMMOND
+  numero: 23888
+  partido: Cidadania
+  lista: 45-PSDB/23-CIDADANIA
+  situacao: suplente
+  votos: 3080
+  genero: feminino
+  suplencia: 2
+- sq: '130001975806'
+  nome_urna: WILLIAN BRAGA
+  numero: 23789
+  partido: Cidadania
+  lista: 45-PSDB/23-CIDADANIA
+  situacao: suplente
+  votos: 2310
+  genero: masculino
+  suplencia: 3
+- sq: '130001975811'
+  nome_urna: DUDU DEODATO
+  numero: 23326
+  partido: Cidadania
+  lista: 45-PSDB/23-CIDADANIA
+  situacao: suplente
+  votos: 2160
+  genero: masculino
+  suplencia: 4
+- sq: '130001975777'
+  nome_urna: SAMUEL FRANCO
+  numero: 23023
+  partido: Cidadania
+  lista: 45-PSDB/23-CIDADANIA
+  situacao: suplente
+  votos: 1770
+  genero: masculino
+  suplencia: 5
+- sq: '130002222507'
+  nome_urna: PROFESSORA NARA
+  numero: 18123
+  partido: Rede
+  lista: 50-PSOL/18-REDE
+  situacao: suplente
+  votos: 5497
+  genero: feminino
+  suplencia: 1
+- sq: '130002222474'
+  nome_urna: MARIA DA CONSOLAÇÃO
+  numero: 50888
+  partido: PSOL
+  lista: 50-PSOL/18-REDE
+  situacao: suplente
+  votos: 5269
+  genero: feminino
+  suplencia: 2
+- sq: '130002222468'
+  nome_urna: DÁRIO
+  numero: 50420
+  partido: PSOL
+  lista: 50-PSOL/18-REDE
+  situacao: suplente
+  votos: 5041
+  genero: masculino
+  suplencia: 3
+- sq: '130002222477'
+  nome_urna: JOZELI ROSA
+  numero: 50180
+  partido: PSOL
+  lista: 50-PSOL/18-REDE
+  situacao: suplente
+  votos: 4642
+  genero: feminino
+  suplencia: 4
+- sq: '130002222488'
+  nome_urna: SARA VITRAL
+  numero: 18018
+  partido: Rede
+  lista: 50-PSOL/18-REDE
+  situacao: suplente
+  votos: 2136
+  genero: feminino
+  suplencia: 5
+- sq: '130002053485'
+  nome_urna: PROFESSOR CLAUDINEY DULIM
+  numero: 70123
+  partido: Avante
+  lista: AVANTE
+  situacao: suplente
+  votos: 5920
+  genero: masculino
+  suplencia: 1
+- sq: '130002053460'
+  nome_urna: MANU BIM
+  numero: 70193
+  partido: Avante
+  lista: AVANTE
+  situacao: suplente
+  votos: 4630
+  genero: feminino
+  suplencia: 2
+- sq: '130002053451'
+  nome_urna: ROGÉRIO ALKIMIM
+  numero: 70300
+  partido: Avante
+  lista: AVANTE
+  situacao: suplente
+  votos: 3657
+  genero: masculino
+  suplencia: 3
+- sq: '130002053471'
+  nome_urna: GARI GATO
+  numero: 70207
+  partido: Avante
+  lista: AVANTE
+  situacao: suplente
+  votos: 2129
+  genero: masculino
+  suplencia: 4
+- sq: '130002053464'
+  nome_urna: JAIR DI GREGÓRIO
+  numero: 70500
+  partido: Avante
+  lista: AVANTE
+  situacao: suplente
+  votos: 1297
+  genero: masculino
+  suplencia: 5
+- sq: '130002069827'
+  nome_urna: MARCOS CRISPIM
+  numero: 27901
+  partido: DC
+  lista: DC
+  situacao: suplente
+  votos: 8727
+  genero: masculino
+  suplencia: 1
+- sq: '130002069815'
+  nome_urna: PRETO DO SACOLÃO
+  numero: 27444
+  partido: DC
+  lista: DC
+  situacao: suplente
+  votos: 4691
+  genero: masculino
+  suplencia: 2
+- sq: '130002069849'
+  nome_urna: INSTRUTOR REINALDO
+  numero: 27323
+  partido: DC
+  lista: DC
+  situacao: suplente
+  votos: 4521
+  genero: masculino
+  suplencia: 3
+- sq: '130002069833'
+  nome_urna: FABRÍCIO RAFAEL
+  numero: 27031
+  partido: DC
+  lista: DC
+  situacao: suplente
+  votos: 1269
+  genero: masculino
+  suplencia: 4
+- sq: '130002069847'
+  nome_urna: INÁCIO DA AUTO PEÇAS
+  numero: 27888
+  partido: DC
+  lista: DC
+  situacao: suplente
+  votos: 589
+  genero: masculino
+  suplencia: 5
+- sq: '130002033555'
+  nome_urna: HENRIQUE BRAGA
+  numero: 15107
+  partido: MDB
+  lista: MDB
+  situacao: suplente
+  votos: 4863
+  genero: masculino
+  suplencia: 1
+- sq: '130002033522'
+  nome_urna: SÉRGIO FERNANDO PINHO TAVARES
+  numero: 15333
+  partido: MDB
+  lista: MDB
+  situacao: suplente
+  votos: 4527
+  genero: masculino
+  suplencia: 2
+- sq: '130002033531'
+  nome_urna: DRA. JOYCE SANTOS
+  numero: 15000
+  partido: MDB
+  lista: MDB
+  situacao: suplente
+  votos: 3183
+  genero: feminino
+  suplencia: 3
+- sq: '130002033517'
+  nome_urna: ALÊ FISCALIZA
+  numero: 15500
+  partido: MDB
+  lista: MDB
+  situacao: suplente
+  votos: 3103
+  genero: masculino
+  suplencia: 4
+- sq: '130002033520'
+  nome_urna: BERNARDO OTOCH
+  numero: 15020
+  partido: MDB
+  lista: MDB
+  situacao: suplente
+  votos: 1394
+  genero: masculino
+  suplencia: 5
+- sq: '130002020902'
+  nome_urna: WESLEY MOREIRA
+  numero: 33777
+  partido: Mobiliza
+  lista: MOBILIZA
+  situacao: suplente
+  votos: 4630
+  genero: masculino
+  suplencia: 1
+- sq: '130002020887'
+  nome_urna: RICARDO DA FARMÁCIA
+  numero: 33123
+  partido: Mobiliza
+  lista: MOBILIZA
+  situacao: suplente
+  votos: 3896
+  genero: masculino
+  suplencia: 2
+- sq: '130002020917'
+  nome_urna: DARLEM LEMOS
+  numero: 33169
+  partido: Mobiliza
+  lista: MOBILIZA
+  situacao: suplente
+  votos: 1775
+  genero: feminino
+  suplencia: 3
+- sq: '130002020901'
+  nome_urna: MANO DO REBOQUE
+  numero: 33999
+  partido: Mobiliza
+  lista: MOBILIZA
+  situacao: suplente
+  votos: 1664
+  genero: masculino
+  suplencia: 4
+- sq: '130002020913'
+  nome_urna: TATÁ DU CORTE
+  numero: 33456
+  partido: Mobiliza
+  lista: MOBILIZA
+  situacao: suplente
+  votos: 1525
+  genero: masculino
+  suplencia: 5
+- sq: '130001976048'
+  nome_urna: JOAO FERNANDES
+  numero: 30222
+  partido: Novo
+  lista: NOVO
+  situacao: suplente
+  votos: 6171
+  genero: masculino
+  suplencia: 1
+- sq: '130001976020'
+  nome_urna: BOLIVAR DA PÃO PÃO
+  numero: 30555
+  partido: Novo
+  lista: NOVO
+  situacao: suplente
+  votos: 1552
+  genero: masculino
+  suplencia: 2
+- sq: '130001976047'
+  nome_urna: ALEXANDRE LIMA
+  numero: 30444
+  partido: Novo
+  lista: NOVO
+  situacao: suplente
+  votos: 1432
+  genero: masculino
+  suplencia: 3
+- sq: '130001976033'
+  nome_urna: MAICON BRUGNARA
+  numero: 30700
+  partido: Novo
+  lista: NOVO
+  situacao: suplente
+  votos: 1165
+  genero: masculino
+  suplencia: 4
+- sq: '130001976046'
+  nome_urna: RIVALDA PEREIRA
+  numero: 30100
+  partido: Novo
+  lista: NOVO
+  situacao: suplente
+  votos: 963
+  genero: feminino
+  suplencia: 5
+- sq: '130002115730'
+  nome_urna: MILTINHO
+  numero: 12000
+  partido: PDT
+  lista: PDT
+  situacao: suplente
+  votos: 7892
+  genero: masculino
+  suplencia: 1
+- sq: '130002115729'
+  nome_urna: FELIPE GOMES
+  numero: 12412
+  partido: PDT
+  lista: PDT
+  situacao: suplente
+  votos: 3595
+  genero: masculino
+  suplencia: 2
+- sq: '130002115731'
+  nome_urna: MALLU ALMEIDA
+  numero: 12123
+  partido: PDT
+  lista: PDT
+  situacao: suplente
+  votos: 2409
+  genero: feminino
+  suplencia: 3
+- sq: '130002115733'
+  nome_urna: ANTÔNIO POMAR BH
+  numero: 12024
+  partido: PDT
+  lista: PDT
+  situacao: suplente
+  votos: 1035
+  genero: masculino
+  suplencia: 4
+- sq: '130002115728'
+  nome_urna: DINHO DO BAR
+  numero: 12512
+  partido: PDT
+  lista: PDT
+  situacao: suplente
+  votos: 787
+  genero: masculino
+  suplencia: 5
+- sq: '130002172733'
+  nome_urna: DAI DIAS
+  numero: 22100
+  partido: PL
+  lista: PL
+  situacao: suplente
+  votos: 5693
+  genero: feminino
+  suplencia: 1
+- sq: '130002172751'
+  nome_urna: CORONEL GILMAR LUCIANO
+  numero: 22975
+  partido: PL
+  lista: PL
+  situacao: suplente
+  votos: 3899
+  genero: masculino
+  suplencia: 2
+- sq: '130002172750'
+  nome_urna: CRISTIANO REIS
+  numero: 22111
+  partido: PL
+  lista: PL
+  situacao: suplente
+  votos: 3327
+  genero: masculino
+  suplencia: 3
+- sq: '130002172722'
+  nome_urna: FABIANO DROGARIA MENEZES
+  numero: 22444
+  partido: PL
+  lista: PL
+  situacao: suplente
+  votos: 2866
+  genero: masculino
+  suplencia: 4
+- sq: '130002172727'
+  nome_urna: VICTOR LUCCHESI
+  numero: 22220
+  partido: PL
+  lista: PL
+  situacao: suplente
+  votos: 2782
+  genero: masculino
+  suplencia: 5
+- sq: '130001997713'
+  nome_urna: BRENO NOLASCO ONG OPORTUNIDADE
+  numero: 20700
+  partido: Podemos
+  lista: PODE
+  situacao: suplente
+  votos: 7231
+  genero: masculino
+  suplencia: 1
+- sq: '130001997682'
+  nome_urna: DR CRISTIAN AQUINO
+  numero: 20000
+  partido: Podemos
+  lista: PODE
+  situacao: suplente
+  votos: 6828
+  genero: masculino
+  suplencia: 2
+- sq: '130001997678'
+  nome_urna: ROBERTO DA FARMÁCIA
+  numero: 20650
+  partido: Podemos
+  lista: PODE
+  situacao: suplente
+  votos: 6516
+  genero: masculino
+  suplencia: 3
+- sq: '130001997697'
+  nome_urna: WILSINHO DA TABU
+  numero: 20555
+  partido: Podemos
+  lista: PODE
+  situacao: suplente
+  votos: 5431
+  genero: masculino
+  suplencia: 4
+- sq: '130001997701'
+  nome_urna: PASTOR DIVINO PEREIRA
+  numero: 20250
+  partido: Podemos
+  lista: PODE
+  situacao: suplente
+  votos: 3415
+  genero: masculino
+  suplencia: 5
+- sq: '130001998166'
+  nome_urna: MICHELLE DA CRECHE
+  numero: 11009
+  partido: PP
+  lista: PP
+  situacao: suplente
+  votos: 3891
+  genero: feminino
+  suplencia: 1
+- sq: '130001998141'
+  nome_urna: EDUARDO BESSA
+  numero: 11110
+  partido: PP
+  lista: PP
+  situacao: suplente
+  votos: 3357
+  genero: masculino
+  suplencia: 2
+- sq: '130001998168'
+  nome_urna: HUGLEIBER TEIXEIRA
+  numero: 11900
+  partido: PP
+  lista: PP
+  situacao: suplente
+  votos: 2272
+  genero: masculino
+  suplencia: 3
+- sq: '130001998165'
+  nome_urna: LEOPOLDO SIQUEIRA
+  numero: 11031
+  partido: PP
+  lista: PP
+  situacao: suplente
+  votos: 2270
+  genero: masculino
+  suplencia: 4
+- sq: '130001998134'
+  nome_urna: ROBERTO DA SEESTEL
+  numero: 11456
+  partido: PP
+  lista: PP
+  situacao: suplente
+  votos: 2041
+  genero: masculino
+  suplencia: 5
+- sq: '130001902253'
+  nome_urna: PROFESSOR GIVANILDO
+  numero: 25000
+  partido: PRD
+  lista: PRD
+  situacao: suplente
+  votos: 5751
+  genero: masculino
+  suplencia: 1
+- sq: '130001902225'
+  nome_urna: EDER DA UNIPABE
+  numero: 25456
+  partido: PRD
+  lista: PRD
+  situacao: suplente
+  votos: 4164
+  genero: masculino
+  suplencia: 2
+- sq: '130001902252'
+  nome_urna: ENFERMEIRA ÉRIKA
+  numero: 25192
+  partido: PRD
+  lista: PRD
+  situacao: suplente
+  votos: 2666
+  genero: feminino
+  suplencia: 3
+- sq: '130001902232'
+  nome_urna: CATATAU DO POVO
+  numero: 25222
+  partido: PRD
+  lista: PRD
+  situacao: suplente
+  votos: 2539
+  genero: masculino
+  suplencia: 4
+- sq: '130001902249'
+  nome_urna: PEDRO BUENO
+  numero: 25153
+  partido: PRD
+  lista: PRD
+  situacao: suplente
+  votos: 2535
+  genero: masculino
+  suplencia: 5
+- sq: '130001997330'
+  nome_urna: AUTAIR GOMES
+  numero: 55107
+  partido: PSD
+  lista: PSD
+  situacao: suplente
+  votos: 4947
+  genero: masculino
+  suplencia: 1
+- sq: '130001997299'
+  nome_urna: BRUNO BRUCCE
+  numero: 55222
+  partido: PSD
+  lista: PSD
+  situacao: suplente
+  votos: 4247
+  genero: masculino
+  suplencia: 2
+- sq: '130001997300'
+  nome_urna: JÚLIO FESSÔ
+  numero: 55433
+  partido: PSD
+  lista: PSD
+  situacao: suplente
+  votos: 4180
+  genero: masculino
+  suplencia: 3
+- sq: '130001997320'
+  nome_urna: JOÃO PAULO TAXISTA
+  numero: 55678
+  partido: PSD
+  lista: PSD
+  situacao: suplente
+  votos: 4086
+  genero: masculino
+  suplencia: 4
+- sq: '130001997306'
+  nome_urna: NATÁLIA ARAÚJO
+  numero: 55655
+  partido: PSD
+  lista: PSD
+  situacao: suplente
+  votos: 3921
+  genero: feminino
+  suplencia: 5
+- sq: '130002076889'
+  nome_urna: CIRO PEREIRA
+  numero: 10321
+  partido: Republicanos
+  lista: REPUBLICANOS
+  situacao: suplente
+  votos: 7311
+  genero: masculino
+  suplencia: 1
+- sq: '130002076853'
+  nome_urna: 'FERNANDO LUIZ '
+  numero: 10777
+  partido: Republicanos
+  lista: REPUBLICANOS
+  situacao: suplente
+  votos: 6719
+  genero: masculino
+  suplencia: 2
+- sq: '130002076877'
+  nome_urna: RAMON BIBIANO DA CASA DE APOIO
+  numero: 10800
+  partido: Republicanos
+  lista: REPUBLICANOS
+  situacao: suplente
+  votos: 5962
+  genero: masculino
+  suplencia: 3
+- sq: '130002076852'
+  nome_urna: JORGE SANTOS
+  numero: 10123
+  partido: Republicanos
+  lista: REPUBLICANOS
+  situacao: suplente
+  votos: 2687
+  genero: masculino
+  suplencia: 4
+- sq: '130002076875'
+  nome_urna: ALICE FOOD TRUCK
+  numero: 10222
+  partido: Republicanos
+  lista: REPUBLICANOS
+  situacao: suplente
+  votos: 906
+  genero: feminino
+  suplencia: 5
+- sq: '130002033676'
+  nome_urna: THIAGO DA FARMÁCIA
+  numero: 77200
+  partido: Solidariedade
+  lista: SOLIDARIEDADE
+  situacao: suplente
+  votos: 5690
+  genero: masculino
+  suplencia: 1
+- sq: '130002033654'
+  nome_urna: GIOVANNI TIMIRIM
+  numero: 77077
+  partido: Solidariedade
+  lista: SOLIDARIEDADE
+  situacao: suplente
+  votos: 3863
+  genero: masculino
+  suplencia: 2
+- sq: '130002033665'
+  nome_urna: ANDERSON COSTA
+  numero: 77456
+  partido: Solidariedade
+  lista: SOLIDARIEDADE
+  situacao: suplente
+  votos: 3175
+  genero: masculino
+  suplencia: 3
+- sq: '130002033649'
+  nome_urna: ANDERSON DA LUZ
+  numero: 77877
+  partido: Solidariedade
+  lista: SOLIDARIEDADE
+  situacao: suplente
+  votos: 2670
+  genero: masculino
+  suplencia: 4
+- sq: '130002033677'
+  nome_urna: SARGENTO CAMARGO
+  numero: 77190
+  partido: Solidariedade
+  lista: SOLIDARIEDADE
+  situacao: suplente
+  votos: 2325
+  genero: masculino
+  suplencia: 5
+- sq: '130002033365'
+  nome_urna: PRETO
+  numero: 44123
+  partido: União
+  lista: UNIÃO
+  situacao: suplente
+  votos: 5599
+  genero: masculino
+  suplencia: 1
+- sq: '130002033352'
+  nome_urna: REPORTER PABLO TIAGO
+  numero: 44000
+  partido: União
+  lista: UNIÃO
+  situacao: suplente
+  votos: 5493
+  genero: masculino
+  suplencia: 2
+- sq: '130002033357'
+  nome_urna: PEDRAO DO DEPOSITO
+  numero: 44333
+  partido: União
+  lista: UNIÃO
+  situacao: suplente
+  votos: 2659
+  genero: masculino
+  suplencia: 3
+- sq: '130002033336'
+  nome_urna: FABIANO DO BOMBOM
+  numero: 44777
+  partido: União
+  lista: UNIÃO
+  situacao: suplente
+  votos: 2537
+  genero: masculino
+  suplencia: 4
+- sq: '130002033341'
+  nome_urna: DR. JURACY PINHO
+  numero: 44555
+  partido: União
+  lista: UNIÃO
+  situacao: suplente
+  votos: 1809
+  genero: masculino
+  suplencia: 5
