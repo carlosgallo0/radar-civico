@@ -13,6 +13,16 @@ export interface ItemDaLegenda {
   cor_texto: string;
   /** Quantos: aparece ao lado do nome. */
   n?: number;
+  /** Em que coluna fica, quando a legenda vem em colunas. */
+  grupo?: string;
+}
+
+export interface GrupoDaLegenda {
+  id: string;
+  rotulo: string;
+  /** A cor do nome da coluna. */
+  tinta?: string;
+  n?: number;
 }
 
 interface Props {
@@ -22,22 +32,31 @@ interface Props {
   rotulo: string;
   /** Guardar o filtro fixo na URL com este nome (?partido=PL). */
   param?: string;
+  /** Colunas, cada uma com os itens do seu grupo, na ordem em que vieram. */
+  grupos?: GrupoDaLegenda[];
 }
-const { itens, chave, rotulo, param } = Astro.props;
+const { itens, chave, rotulo, param, grupos } = Astro.props;
+const colunas = grupos ?? [{ id: '', rotulo: '' }];
+const deGrupo = (g: string) => (grupos ? itens.filter((i) => i.grupo === g) : itens);
 ---
 
-<div class="legenda-ativa" role="group" aria-label={rotulo} data-legenda={chave} data-param={param}>
+<div class:list={['legenda-ativa', { 'em-colunas': grupos }]} role="group" aria-label={rotulo} data-legenda={chave} data-param={param}>
   {
-    itens.map((i) => (
-      <button
-        type="button"
-        aria-pressed="false"
-        data-valor={i.id}
-        style={`--cor:${i.cor};--cor-texto:${i.cor_texto}`}
-      >
-        {i.rotulo}
-        {i.n !== undefined && <b>{i.n}</b>}
-      </button>
+    colunas.map((g) => (
+      <div class={grupos ? 'legenda-coluna' : 'legenda-solta'}>
+        {grupos && (
+          <span class="legenda-coluna-nome" style={g.tinta ? `color:${g.tinta}` : undefined}>
+            {g.rotulo}
+            {g.n !== undefined && <b>{g.n}</b>}
+          </span>
+        )}
+        {deGrupo(g.id).map((i) => (
+          <button type="button" aria-pressed="false" data-valor={i.id} style={`--cor:${i.cor};--cor-texto:${i.cor_texto}`}>
+            {i.rotulo}
+            {i.n !== undefined && <b>{i.n}</b>}
+          </button>
+        ))}
+      </div>
     ))
   }
 </div>
@@ -52,6 +71,31 @@ const { itens, chave, rotulo, param } = Astro.props;
     flex-wrap: wrap;
     gap: 4px;
     margin: 12px 0;
+  }
+  .legenda-ativa.em-colunas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .legenda-solta {
+    display: contents;
+  }
+  .legenda-coluna {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-content: flex-start;
+  }
+  .legenda-coluna-nome {
+    flex-basis: 100%;
+    margin-bottom: 2px;
+    font: 600 15px/1.2 var(--titulos);
+  }
+  .legenda-coluna-nome b {
+    margin-left: 6px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
   .legenda-ativa button {
     display: inline-flex;
