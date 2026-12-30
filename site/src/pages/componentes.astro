@@ -5,6 +5,8 @@
 import Pagina from '../layouts/Pagina.astro';
 import CartaoVereador from '../components/graficos/CartaoVereador.astro';
 import Fonte from '../components/graficos/Fonte.astro';
+import Hemiciclo from '../components/graficos/Hemiciclo.astro';
+import PlenarioCamara from '../components/PlenarioCamara.astro';
 import LegendaAtiva from '../components/graficos/LegendaAtiva.astro';
 import Placar from '../components/graficos/Placar.astro';
 import {
@@ -130,6 +132,31 @@ const dataDoDado = radar.atualizado_em.slice(0, 10);
       </section>
     )
   }
+
+  <section class="demo">
+    <h2 class="demo-titulo">O plenário da Câmara de BH</h2>
+    <p class="demo-apoio">O mesmo que está na gaveta Vereadores, na capa</p>
+    <PlenarioCamara />
+  </section>
+
+  <section class="demo">
+    <h2 class="demo-titulo">O mesmo plenário, em outras casas</h2>
+    <p class="demo-apoio">Assembleia de Minas, Senado e Câmara dos Deputados, só as cadeiras</p>
+    <div class="outras-casas">
+      {
+        [
+          { id: 'almg', n: 77, nome: 'Assembleia' },
+          { id: 'senado', n: 81, nome: 'Senado' },
+          { id: 'camara', n: 513, nome: 'Câmara dos Deputados' },
+        ].map((c) => (
+          <figure>
+            <Hemiciclo id={c.id} cadeiras={[]} agrupamentos={[{ id: 'nada', rotulo: '', ordem: [] }]} total={c.n} maioria={Math.floor(c.n / 2) + 1} rotulo={`${c.nome}: ${c.n} cadeiras`} />
+            <figcaption>{c.nome}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
 </Pagina>
 
 <style>
@@ -186,6 +213,20 @@ const dataDoDado = radar.atualizado_em.slice(0, 10);
     height: 14px;
     vertical-align: -2px;
     border-radius: 2px;
+  }
+  .outras-casas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .outras-casas figure {
+    margin: 0;
+  }
+  .outras-casas figcaption {
+    color: var(--fraca);
+    font-size: 14px;
+    text-align: center;
   }
   .demo-tabela {
     margin-top: 16px;

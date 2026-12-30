@@ -9,8 +9,10 @@ import { iniciais } from '../../lib/politica';
 
 interface Props {
   v: Vereador;
+  /** Na capa, o cartão leva também à ficha do vereador na gaveta. */
+  ficha?: boolean;
 }
-const { v } = Astro.props;
+const { v, ficha = false } = Astro.props;
 const foto = fotoDe(v);
 const { cor, cor_texto } = corDe(v.partido);
 const linhas: LinhaDoCartao[] = [
@@ -28,7 +30,10 @@ const linhas: LinhaDoCartao[] = [
   linha={cargoDe(v)}
   linhas={linhas}
   rodape={desdeQuando(v) ?? undefined}
-  link={{ href: v.url, texto: 'Página na Câmara' }}
+  links={[
+    ...(ficha ? [{ href: `#ver-${v.id}`, texto: 'Ver a ficha', ir: true }] : []),
+    { href: v.url, texto: 'Página na Câmara' },
+  ]}
 >
   <span slot="miniatura" class="cartao-rosto" style={`--cor:${cor}`}>
     {foto ? <img src={foto} alt="" width="48" height="48" /> : <span>{iniciais(v.nome)}</span>}

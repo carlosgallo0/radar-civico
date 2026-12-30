@@ -2,7 +2,9 @@
 // Os 41 vereadores de BH, por partido: quem é quem, em que comissões está e o que assinou nas
 // pautas que o Radar leu. A lista completa de cada um fica no site da Câmara, cuja busca de
 // proposições recusa robôs (ADR 0007).
+import PlenarioCamara from './PlenarioCamara.astro';
 import TextoDaCamara from './TextoDaCamara.astro';
+import { blocoDe } from '../lib/camara';
 import { diaEAno, plural, radar, type Vereador } from '../lib/dados';
 import { iniciais } from '../lib/politica';
 
@@ -38,16 +40,10 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
     O que cada um assina e relata vem das pautas das comissões e do plenário{desde && ` lidas desde ${diaEAno(desde)}`}: é
     uma amostra, não a lista completa, que fica na página de cada vereador no site da Câmara.
   </p>
-  <div class="botoes" role="group" aria-label="Partido">
-    <button type="button" data-partido="" aria-pressed="true">Todos <b>{vereadores.length}</b></button>
-    {
-      partidos.map((p) => (
-        <button type="button" data-partido={p.sigla} aria-pressed="false">
-          {p.sigla} <b>{p.n}</b>
-        </button>
-      ))
-    }
-  </div>
+  <PlenarioCamara />
+  <p class="na-selecao" aria-live="polite" data-na-selecao>
+    {plural(vereadores.length, 'vereador', 'vereadores')}
+  </p>
   <ul class="bancada">
     {
       ordem.map((v) => {
@@ -56,7 +52,7 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
         const suplente = v.comissoes.filter((c) => c.suplente);
         const numeros = contas(v);
         return (
-          <li class="vereador" id={`ver-${v.id}`} data-partido={v.partido ?? ''}>
+          <li class="vereador" id={`ver-${v.id}`} data-filtro-partido={v.partido ?? 'Sem partido'} data-filtro-bloco={blocoDe(v)}>
             <span class="rosto" title={foto ? `Foto: ${v.credito}` : undefined}>
               {foto ? (
                 <img src={foto} alt="" width="72" height="96" loading="lazy" />
@@ -113,17 +109,32 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
 <script>
   import { todos } from '../scripts/dom';
 
-  // Os botões de partido mostram só os vereadores dele.
+  // A legenda do plenário, fixa num partido ou bloco, filtra as fichas.
   for (const caixa of todos<HTMLElement>('[data-vereadores]')) {
-    const botoes = [...caixa.querySelectorAll<HTMLButtonElement>('[data-partido]:is(button)')];
     const pessoas = [...caixa.querySelectorAll<HTMLElement>('.vereador')];
-    for (const botao of botoes) {
-      botao.addEventListener('click', () => {
-        const partido = botao.dataset.partido!;
-        for (const b of botoes) b.setAttribute('aria-pressed', String(b === botao));
-        for (const p of pessoas) p.hidden = !!partido && p.dataset.partido !== partido;
-      });
+    const quantos = caixa.querySelector<HTMLElement>('[data-na-selecao]');
+    const filtro: Record<string, string | null> = {};
+    const aplicar = () => {
+      let n = 0;
+      for (const p of pessoas) {
+        p.hidden = Object.entries(filtro).some(([k, v]) => v !== null && p.getAttribute(`data-filtro-${k}`) !== v);
+        if (!p.hidden) n++;
+      }
+      if (quantos) {
+        const algum = Object.values(filtro).some((v) => v !== null);
+        quantos.textContent = `${n} ${n === 1 ? 'vereador' : 'vereadores'}${algum ? ' nesta seleção' : ''}`;
+      }
+    };
+    caixa.addEventListener('destaque:mudou', (e) => {
+      const { chave, valor } = (e as CustomEvent<{ chave: string; valor: string | null }>).detail;
+      filtro[chave] = valor;
+      aplicar();
+    });
+    // Se a legenda já abriu fixa (link com ?partido=), as fichas começam filtradas.
+    for (const b of caixa.querySelectorAll<HTMLElement>('[data-legenda] [aria-pressed="true"]')) {
+      filtro[b.closest<HTMLElement>('[data-legenda]')!.dataset.legenda!] = b.dataset.valor!;
     }
+    if (Object.keys(filtro).length) aplicar();
   }
 
   // Um link para um vereador ou uma comissão abre a gaveta onde ele mora e rola até lá.
@@ -142,6 +153,12 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
 </script>
 
 <style>
+  .na-selecao {
+    margin: 12px 0 0;
+    color: var(--fraca);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
   .bancada {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

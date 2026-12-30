@@ -1,0 +1,229 @@
+---
+// O plenário da Câmara de BH (docs/modulo_camara_votos.md, F1): as 41 cadeiras, cada uma na cor
+// do partido, agrupadas por bloco oficial (padrão) ou por partido, sem eixo esquerda-direita.
+// Passar o mouse mostra quem é; clicar fixa e leva à ficha. Comparação com 2024 e montador de
+// maioria ficam para depois (Entrega 4).
+import CartaoVereador from './graficos/CartaoVereador.astro';
+import Fonte from './graficos/Fonte.astro';
+import Hemiciclo, { type Cadeira } from './graficos/Hemiciclo.astro';
+import LegendaAtiva from './graficos/LegendaAtiva.astro';
+import Placar from './graficos/Placar.astro';
+import {
+  blocoDe,
+  blocos,
+  CADEIRAS,
+  composicao,
+  DOIS_TERCOS,
+  idDoCartao,
+  MAIORIA,
+  partidoDe,
+  partidos,
+  vereadores,
+} from '../lib/camara';
+import { radar, type Vereador } from '../lib/dados';
+import { corDe } from '../lib/partidos';
+
+const porNome = (a: Vereador, b: Vereador) => a.nome.localeCompare(b.nome, 'pt-BR');
+const lugarDoPartido = new Map(partidos.map((p, i) => [p.id, i]));
+const lugarDoBloco = new Map(blocos.map((b, i) => [b.id, i]));
+const porPartido = (a: Vereador, b: Vereador) =>
+  lugarDoPartido.get(partidoDe(a))! - lugarDoPartido.get(partidoDe(b))! || porNome(a, b);
+const porBloco = (a: Vereador, b: Vereador) =>
+  lugarDoBloco.get(blocoDe(a))! - lugarDoBloco.get(blocoDe(b))! || porPartido(a, b);
+
+const cadeiras: Cadeira[] = vereadores.map((v) => ({
+  id: v.id,
+  rotulo: `${v.nome}, ${partidoDe(v)}${v.bloco ? `, bloco ${v.bloco}` : ''}`,
+  cor: corDe(v.partido).cor,
+  cartao: idDoCartao(v),
+  dados: { partido: partidoDe(v), bloco: blocoDe(v) },
+  aneis: [
+    v.condicao === 'suplente' && 'suplente',
+    v.mudou_de_partido && 'mudou',
+    v.genero === 'feminino' && 'mulher',
+  ].filter((a): a is string => !!a),
+  hachura: v.mudou_de_partido,
+}));
+const agrupamentos = [
+  { id: 'bloco', rotulo: 'Bloco', ordem: [...vereadores].sort(porBloco).map((v) => v.id) },
+  { id: 'partido', rotulo: 'Partido', ordem: [...vereadores].sort(porPartido).map((v) => v.id) },
+];
+const conta = (f: (v: Vereador) => boolean) => vereadores.filter(f).length;
+const aneis = [
+  { id: 'suplente', rotulo: 'Suplentes', n: conta((v) => v.condicao === 'suplente') },
+  { id: 'mudou', rotulo: 'Mudou de partido', n: conta((v) => v.mudou_de_partido) },
+  { id: 'mulher', rotulo: 'Mulheres', n: conta((v) => v.genero === 'feminino') },
+].filter((a) => a.n > 0);
+const resumo = (grupos: { id: string; n: number }[], nome: string) =>
+  `Por ${nome}: ${grupos.map((g) => `${g.id}, ${g.n}`).join('; ')}. A maioria absoluta é de ${MAIORIA} votos; dois terços, ${DOIS_TERCOS}.`;
+const marcas = [
+  { n: MAIORIA, rotulo: 'maioria' },
+  { n: DOIS_TERCOS, rotulo: 'dois terços' },
+];
+const saidas = composicao?.saidas ?? [];
+const fontes = [
+  { nome: 'Câmara Municipal de Belo Horizonte', url: 'https://www.cmbh.mg.gov.br/vereadores/bancadasblocos' },
+  { nome: 'TSE (eleição de 2024)', url: 'https://dadosabertos.tse.jus.br' },
+];
+---
+
+{
+  vereadores.length > 0 && (
+    <div class="plenario" data-destaque data-cartao-param="vereador">
+      <p class="plenario-apoio">Cada círculo é uma das {CADEIRAS} cadeiras</p>
+      <Hemiciclo
+        id="cmbh"
+        cadeiras={cadeiras}
+        agrupamentos={agrupamentos}
+        total={CADEIRAS}
+        maioria={MAIORIA}
+        aneis={aneis}
+        rotulo={`Plenário da Câmara de BH: ${vereadores.length} vereadores em exercício`}
+      />
+      <p class="plenario-dica">
+        <span class="com-mouse">Passe o mouse na cadeira para ver quem é; clique para fixar.</span>
+        <span class="com-dedo">Toque na cadeira para ver quem é.</span>
+      </p>
+
+      <div data-placar="bloco">
+        <Placar partes={blocos} total={CADEIRAS} marcas={marcas} chave="bloco" resumo={resumo(blocos, 'bloco')} />
+        <LegendaAtiva itens={blocos} chave="bloco" rotulo="Blocos" param="bloco" />
+      </div>
+      <div data-placar="partido" hidden>
+        <Placar
+          partes={partidos}
+          total={CADEIRAS}
+          marcas={marcas}
+          chave="partido"
+          resumo={resumo(partidos, 'partido')}
+        />
+      </div>
+      <LegendaAtiva itens={partidos} chave="partido" rotulo="Partidos" param="partido" />
+      <p class="plenario-nota">
+        <span class="plenario-hachura" aria-hidden="true" /> Listras: mudou de partido desde a eleição de 2024.
+      </p>
+
+      <details class="plenario-tabela">
+        <summary>Ver como tabela</summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Vereador</th>
+              <th scope="col">Partido</th>
+              <th scope="col">Bloco</th>
+              <th scope="col" class="num">
+                Votos em 2024
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...vereadores].sort(porBloco).map((v) => (
+              <tr>
+                <th scope="row">
+                  {v.nome}
+                  {v.condicao === 'suplente' && ' (suplente)'}
+                </th>
+                <td>
+                  {partidoDe(v)}
+                  {v.mudou_de_partido && v.partido_eleicao && ` (eleição: ${v.partido_eleicao})`}
+                </td>
+                <td>{blocoDe(v)}</td>
+                <td class="num">{v.votos_2024?.toLocaleString('pt-BR') ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+
+      <Fonte
+        fontes={fontes}
+        data={radar.atualizado_em.slice(0, 10)}
+        metodo={`Os blocos são os que a Câmara publica; quem não está em nenhum aparece como "sem bloco". Votos de 2024: nominais válidos, 1º turno.${
+          saidas.length ? ` Saíram desde a eleição: ${saidas.map((s) => `${s.nome} (${s.partido ?? 'sem partido'})`).join(', ')}.` : ''
+        }`}
+      />
+
+      {vereadores.map((v) => (
+        <CartaoVereador v={v} ficha />
+      ))}
+    </div>
+  )
+}
+
+<script>
+  // O placar acompanha o agrupamento: por bloco ou por partido.
+  for (const area of document.querySelectorAll<HTMLElement>('.plenario')) {
+    area.addEventListener('hemiciclo:agrupou', (e) => {
+      const { modo } = (e as CustomEvent<{ modo: string }>).detail;
+      for (const p of area.querySelectorAll<HTMLElement>('[data-placar]')) p.hidden = p.dataset.placar !== modo;
+    });
+  }
+</script>
+
+<style>
+  .plenario {
+    max-width: 640px;
+    margin: 16px 0 24px;
+  }
+  .plenario-apoio {
+    margin: 0;
+    color: var(--fraca);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .plenario-dica,
+  .plenario-nota {
+    margin: 4px 0;
+    color: var(--fraca);
+    font-size: 14px;
+  }
+  .com-dedo {
+    display: none;
+  }
+  @media (hover: none) {
+    .com-mouse {
+      display: none;
+    }
+    .com-dedo {
+      display: inline;
+    }
+  }
+  .plenario-hachura {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+    border-radius: 50%;
+    background: var(--fraca)
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 60%) 0 2px, transparent 2px 5px);
+  }
+  .plenario-tabela {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .plenario-tabela summary {
+    cursor: pointer;
+    color: var(--tom);
+    font-weight: 600;
+  }
+  .plenario-tabela table {
+    width: 100%;
+    margin-top: 8px;
+    border-collapse: collapse;
+  }
+  .plenario-tabela th,
+  .plenario-tabela td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--linha);
+    text-align: left;
+    font-weight: 400;
+  }
+  .plenario-tabela thead th {
+    font-weight: 600;
+  }
+  .plenario-tabela .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

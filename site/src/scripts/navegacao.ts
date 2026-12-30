@@ -111,6 +111,12 @@ export function verEpico(epico: string, subtema = '') {
   pegar<HTMLElement>(epico ? `[data-rio-de="${epico}"] h2` : '#mapa-titulo').focus({ preventScroll: true });
 }
 
+// Um link com ?vereador= aponta para uma cadeira na faixa de Política: abre a faixa dela.
+document.addEventListener('cartao:revelar', (e) => {
+  const secao = (e.target as Element).closest<HTMLElement>('.eixo');
+  if (secao?.dataset.eixo) abrirEixo(secao.dataset.eixo);
+});
+
 for (const secao of eixos) {
   pegar('.lombada', secao).addEventListener('click', () => {
     ir({ ...atual, eixo: secao.dataset.eixo! });

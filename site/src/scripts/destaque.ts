@@ -56,7 +56,7 @@ export function fixarDestaque(area: HTMLElement, chave: string, valor: string | 
     }
   }
   pintar(area, chave, valor);
-  area.dispatchEvent(new CustomEvent('destaque:mudou', { detail: { chave, valor } }));
+  area.dispatchEvent(new CustomEvent('destaque:mudou', { bubbles: true, detail: { chave, valor } }));
 }
 
 for (const area of document.querySelectorAll<HTMLElement>('[data-destaque]')) {
