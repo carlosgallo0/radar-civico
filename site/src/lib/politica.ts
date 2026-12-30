@@ -45,7 +45,7 @@ export function pistaDaCasa(onde: Lugar) {
     projetos: projetos.length,
     tema: tema ? { nome: tema[0], n: tema[1] } : null,
     temas: TEMAS.map((t) => ({ nome: t.nome, leis: porTema(leis, t), projetos: porTema(projetos, t) })),
-    ultimas: recentes.slice(0, 3),
+    ultimas: recentes.slice(0, 2),
   };
 }
 
@@ -115,19 +115,20 @@ export const nomeCurto = (id: string, nome: string) =>
   NOMES_CURTOS[id] ?? nome.split(',')[0];
 
 /**
- * O épico de cada comissão, para a moldura da pista. É uma aproximação, decidida com o dono do
- * projeto em 30/12/2026: as CPIs vão para Orçamento e gestão, seja qual for o assunto.
+ * Os épicos de cada comissão, até dois, o principal primeiro. É uma aproximação, decidida com o
+ * dono do projeto em 30/12/2026: as CPIs têm Orçamento e gestão como principal, seja qual for o
+ * assunto; o assunto, se houver, entra como segundo.
  */
-const EPICO_DA_COMISSAO: Record<string, string> = {
-  'administracao-publica': 'direito_a_cidade',
-  'direitos-humanos-e-defesa-do-consumidor': 'redes_humanas',
-  'educacao-ciencia-tecnologia-cultura-desporto-lazer-e-turismo': 'redes_humanas',
-  'legislacao-e-justica': 'orcamento_gestao',
-  'meio-ambiente-e-politica-urbana': 'saneamento_clima',
-  'mobilidade-urbana-indústria-comércio-e-serviços': 'direito_a_cidade',
-  mulheres: 'redes_humanas',
-  'orcamento-e-financas-publicas': 'orcamento_gestao',
-  'saude-e-saneamento': 'redes_humanas',
+const EPICOS_DA_COMISSAO: Record<string, string[]> = {
+  'administracao-publica': ['direito_a_cidade', 'orcamento_gestao'],
+  'direitos-humanos-e-defesa-do-consumidor': ['redes_humanas', 'direito_a_cidade'],
+  'educacao-ciencia-tecnologia-cultura-desporto-lazer-e-turismo': ['redes_humanas'],
+  'legislacao-e-justica': ['orcamento_gestao'],
+  'meio-ambiente-e-politica-urbana': ['saneamento_clima', 'direito_a_cidade'],
+  'mobilidade-urbana-indústria-comércio-e-serviços': ['direito_a_cidade', 'ia_trabalho'],
+  mulheres: ['redes_humanas'],
+  'orcamento-e-financas-publicas': ['orcamento_gestao'],
+  'saude-e-saneamento': ['redes_humanas', 'saneamento_clima'],
 };
 const EPICO_PELO_NOME: [RegExp, string][] = [
   [/Gastronomia|Turismo|Moda|Emprego|Trabalho/, 'ia_trabalho'],
@@ -135,10 +136,13 @@ const EPICO_PELO_NOME: [RegExp, string][] = [
   [/Ambiente|Água|Clima|Saneamento/, 'saneamento_clima'],
   [/Mobilidade|Habitação|Segurança/, 'direito_a_cidade'],
 ];
-export function epicoDaComissao(c: { id: string; nome: string; tipo: string }): string | null {
-  if (EPICO_DA_COMISSAO[c.id]) return EPICO_DA_COMISSAO[c.id];
-  if (c.tipo === 'CPI') return 'orcamento_gestao';
-  return EPICO_PELO_NOME.find(([re]) => re.test(c.nome))?.[1] ?? null;
+/** A ordem dos épicos no site, para ordenar as comissões pelo principal. */
+export const ORDEM_DOS_EPICOS = ['direito_a_cidade', 'saneamento_clima', 'ia_trabalho', 'orcamento_gestao', 'redes_humanas'];
+export function epicosDaComissao(c: { id: string; nome: string; tipo: string }): string[] {
+  if (EPICOS_DA_COMISSAO[c.id]) return EPICOS_DA_COMISSAO[c.id];
+  const pelo = EPICO_PELO_NOME.find(([re]) => re.test(c.nome))?.[1];
+  const lista = c.tipo === 'CPI' ? ['orcamento_gestao', pelo] : [pelo];
+  return [...new Set(lista.filter((e): e is string => !!e))].slice(0, 2);
 }
 
 /**
@@ -163,13 +167,21 @@ export function pistaDasComissoes() {
       nome: c.nome,
       curto: nomeCurto(c.id, c.nome),
       tipo: c.tipo,
-      epico: epicoDaComissao(c),
+      epicos: epicosDaComissao(c),
       permanente: c.permanente,
       prazo: c.prazo,
       titulares,
       presidente: titulares.find((m) => m.presidente) ?? null,
     };
   });
+  // As fixas primeiro, pelo épico principal; as temporárias no fim, na ordem da Câmara.
+  const ordemDaCamara = new Map(comissoes.map((c, i) => [c.id, i]));
+  const lugar = (c: (typeof comissoes)[number]) => {
+    if (!c.permanente) return 1000 + ordemDaCamara.get(c.id)!;
+    const i = ORDEM_DOS_EPICOS.indexOf(c.epicos[0] ?? '');
+    return (i < 0 ? 50 : i) * 100 + ordemDaCamara.get(c.id)!;
+  };
+  comissoes.sort((a, b) => lugar(a) - lugar(b));
   const comPresidente = comissoes.filter((c) => c.presidente);
   const presidem = new Map<Campo, number>();
   for (const c of comPresidente) {
