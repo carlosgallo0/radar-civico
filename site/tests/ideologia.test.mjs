@@ -37,10 +37,8 @@ test('três campos, nas pontas certas', () => {
   assert.equal(campoDe(null), null);
 });
 
-test('o campo do meio se chama pelo que tem dentro', () => {
-  assert.equal(nomeDoCampo('centro', ['PSD', 'MDB', 'PT']), 'Centro-direita');
-  assert.equal(nomeDoCampo('centro', ['PSD']), 'Centro-direita');
-  assert.equal(nomeDoCampo('esquerda', ['PT']), 'Esquerda');
+test('os três campos se chamam esquerda, centro e direita', () => {
+  assert.deepEqual(CAMPOS.map((c) => nomeDoCampo(c)), ['Esquerda', 'Centro', 'Direita']);
 });
 
 const luz = (hex) => {

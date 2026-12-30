@@ -34,17 +34,37 @@ export function pistaDaCasa(onde: Lugar) {
   for (const l of regras) for (const t of l.temas) contagem.set(t, (contagem.get(t) ?? 0) + 1);
   const [tema] = [...contagem].sort((a, b) => b[1] - a[1]);
   const leis = daqui.filter((l) => l.especie === 'lei');
-  const ultima = [...leis].sort((a, b) => b.data.localeCompare(a.data))[0] as Lei | undefined;
+  const projetos = daqui.filter((l) => l.especie === 'projeto');
+  const recentes = [...leis].sort((a, b) => b.data.localeCompare(a.data)) as Lei[];
+  const porTema = (lista: Lei[], t: (typeof TEMAS)[number]) => lista.filter((l) => l.temas.some((x) => t.re.test(x))).length;
   return {
     total: daqui.length,
     partes,
     regras: regras.length,
     leis: leis.length,
-    projetos: daqui.filter((l) => l.especie === 'projeto').length,
+    projetos: projetos.length,
     tema: tema ? { nome: tema[0], n: tema[1] } : null,
-    ultima,
+    temas: TEMAS.map((t) => ({ nome: t.nome, leis: porTema(leis, t), projetos: porTema(projetos, t) })),
+    ultimas: recentes.slice(0, 3),
   };
 }
+
+/**
+ * Dez temas, em palavras curtas, para a pista: cada casa escreve os seus de um jeito ("Saúde",
+ * "Saúde Pública"), e aqui eles se juntam. O que não cai em nenhum fica de fora da pista.
+ */
+export const TEMAS = [
+  { nome: 'Educação', re: /Educação/ },
+  { nome: 'Saúde', re: /Saúde/ },
+  { nome: 'Arte', re: /Arte|Cultura/ },
+  { nome: 'Transporte', re: /Transporte|Viação|Trânsito/ },
+  { nome: 'Trabalho', re: /Trabalho/ },
+  { nome: 'Direitos humanos', re: /Direitos Humanos/ },
+  { nome: 'Desenvolvimento urbano', re: /Cidades|Desenvolvimento Urbano/ },
+  { nome: 'Administração pública', re: /Administração Pública/ },
+  { nome: 'Meio ambiente', re: /Meio Ambiente/ },
+  { nome: 'Previdência', re: /Previdência|Assistência Social/ },
+] as const;
 
 // Vereadores e comissões (só BH) -----------------------------------------------------------------
 
@@ -95,6 +115,33 @@ export const nomeCurto = (id: string, nome: string) =>
   NOMES_CURTOS[id] ?? nome.split(',')[0];
 
 /**
+ * O épico de cada comissão, para a moldura da pista. É uma aproximação, decidida com o dono do
+ * projeto em 30/12/2026: as CPIs vão para Orçamento e gestão, seja qual for o assunto.
+ */
+const EPICO_DA_COMISSAO: Record<string, string> = {
+  'administracao-publica': 'direito_a_cidade',
+  'direitos-humanos-e-defesa-do-consumidor': 'redes_humanas',
+  'educacao-ciencia-tecnologia-cultura-desporto-lazer-e-turismo': 'redes_humanas',
+  'legislacao-e-justica': 'orcamento_gestao',
+  'meio-ambiente-e-politica-urbana': 'saneamento_clima',
+  'mobilidade-urbana-indústria-comércio-e-serviços': 'direito_a_cidade',
+  mulheres: 'redes_humanas',
+  'orcamento-e-financas-publicas': 'orcamento_gestao',
+  'saude-e-saneamento': 'redes_humanas',
+};
+const EPICO_PELO_NOME: [RegExp, string][] = [
+  [/Gastronomia|Turismo|Moda|Emprego|Trabalho/, 'ia_trabalho'],
+  [/Educação|Saúde|Cultura|Mulher|Direitos/, 'redes_humanas'],
+  [/Ambiente|Água|Clima|Saneamento/, 'saneamento_clima'],
+  [/Mobilidade|Habitação|Segurança/, 'direito_a_cidade'],
+];
+export function epicoDaComissao(c: { id: string; nome: string; tipo: string }): string | null {
+  if (EPICO_DA_COMISSAO[c.id]) return EPICO_DA_COMISSAO[c.id];
+  if (c.tipo === 'CPI') return 'orcamento_gestao';
+  return EPICO_PELO_NOME.find(([re]) => re.test(c.nome))?.[1] ?? null;
+}
+
+/**
  * As comissões em miniatura: os titulares de cada uma, da esquerda para a direita, com o
  * presidente marcado, e quantas cada campo preside.
  */
@@ -105,12 +152,18 @@ export function pistaDasComissoes() {
     const titulares = c.membros
       .filter((m) => !m.suplente)
       .map((m) => ({ ...m, partido: partidoDoVereador.get(m.id) ?? null, presidente: m.cargo === 'Presidente' }))
-      .sort((a, b) => notaDe(a.partido) - notaDe(b.partido) || a.nome.localeCompare(b.nome, 'pt-BR'));
+      .sort(
+        (a, b) =>
+          Number(b.presidente) - Number(a.presidente) ||
+          notaDe(a.partido) - notaDe(b.partido) ||
+          a.nome.localeCompare(b.nome, 'pt-BR'),
+      );
     return {
       id: c.id,
       nome: c.nome,
       curto: nomeCurto(c.id, c.nome),
       tipo: c.tipo,
+      epico: epicoDaComissao(c),
       permanente: c.permanente,
       prazo: c.prazo,
       titulares,

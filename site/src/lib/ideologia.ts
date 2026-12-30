@@ -9,6 +9,7 @@ export const FONTE_DA_IDEOLOGIA = {
   nome: 'Bolognesi, Ribeiro e Codato, “A Ideologia dos Partidos Políticos Brasileiros no Século XXI” (SciELO Preprints, 2026)',
   url: 'https://doi.org/10.1590/SciELOPreprints.19329',
   ano: 2026,
+  especialistas: 641,
 };
 
 /** A nota de 2026 de cada partido, com a sigla do jeito que o site escreve (docs/partidos.yaml). */
@@ -78,17 +79,10 @@ export function campoDe(sigla: string | null | undefined): Campo | null {
   return nota < 4.5 ? 'esquerda' : nota <= 7 ? 'centro' : 'direita';
 }
 
-/**
- * O nome do campo do meio depende de quem está nele: se todos os partidos são de
- * centro-direita, é assim que ele se chama; com algum de centro, "centro e centro-direita".
- */
-export function nomeDoCampo(campo: Campo, siglas: Iterable<string>): string {
-  if (campo === 'esquerda') return 'Esquerda';
-  if (campo === 'direita') return 'Direita';
-  const categorias = new Set([...siglas].filter((s) => campoDe(s) === 'centro').map((s) => categoriaDe(NOTAS[s])));
-  if (categorias.size === 1 && categorias.has('centro-direita')) return 'Centro-direita';
-  if (categorias.size === 1 && categorias.has('centro')) return 'Centro';
-  return 'Centro e centro-direita';
+/** O nome do campo. O do meio é "Centro", mesmo quando todos os partidos dele são de centro-direita. */
+export const NOMES_DOS_CAMPOS: Record<Campo, string> = { esquerda: 'Esquerda', centro: 'Centro', direita: 'Direita' };
+export function nomeDoCampo(campo: Campo, _siglas?: Iterable<string>): string {
+  return NOMES_DOS_CAMPOS[campo];
 }
 
 /** Cores dos campos: não são de partido, para não confundir com as bancadas. */
