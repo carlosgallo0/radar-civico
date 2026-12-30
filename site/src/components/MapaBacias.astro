@@ -3,12 +3,15 @@
 // "bacias": as 98 bacias de BH pintadas pela parte dos moradores cujo esgoto não chega à estação.
 // Os outros têm a cidade ao fundo, com uma camada por cima, recortada pela divisa:
 // "rios" (tipo de canal), "estacoes" (de docs/estacoes_agua.yaml), "inundacao" e "nascentes".
+// "noticias" acende os rios citados no mês (lib/riosNasNoticias.ts), com as notícias embaixo.
 // Os desenhos vêm de lib/bacias.json, que sai de pipeline/bacias.py (BHMap, Prefeitura de BH).
 import mapa from '../lib/bacias.json';
 import { classeDaBacia, CLASSES_DE_BACIA, CANAIS, NOTAS, mil } from '../lib/bacias';
+import { quando } from '../lib/dados';
+import { riosNasNoticias } from '../lib/riosNasNoticias';
 
 interface Props {
-  tipo: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes';
+  tipo: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes' | 'noticias';
 }
 const { tipo } = Astro.props;
 const caixa = `0 0 ${mapa.largura} ${mapa.altura}`;
@@ -21,6 +24,7 @@ const descricao = {
   estacoes: 'Mapa das estações de tratamento de esgoto de BH, com os ribeirões Arrudas e Onça',
   inundacao: 'Mapa das áreas de BH com risco de inundação',
   nascentes: 'Mapa das nascentes de BH, pela qualidade',
+  noticias: `Mapa dos rios de BH citados nas notícias: ${riosNasNoticias.map((r) => r.nome).join(', ')}`,
 }[tipo];
 // As que têm número vêm explicadas uma a uma; as pequenas, numa linha só.
 const comNumero = mapa.estacoes.filter((e) => e.vazao_ls);
@@ -58,10 +62,29 @@ const pequenas = mapa.estacoes.filter((e) => !e.vazao_ls);
                   <title>{r.nome}</title>
                 </path>
               ))}
+            {tipo === 'noticias' && (
+              <Fragment>
+                {mapa.principais.map((r) => <path d={r.d} class="rio apagado" />)}
+                {riosNasNoticias.map((r) => (
+                  <path d={r.d} class={r.lagoa ? 'lagoa' : 'rio aceso'}>
+                    <title>{r.nome}</title>
+                  </path>
+                ))}
+              </Fragment>
+            )}
             {tipo === 'inundacao' && <path d={mapa.inundacao.d} class="mancha" />}
             {tipo === 'nascentes' &&
               [...mapa.nascentes.grupos].reverse().map((g) => <path d={g.d} class={`nascente ${g.nota}`} />)}
           </g>
+          {tipo === 'noticias' &&
+            riosNasNoticias.map((r, n) => (
+              <g class="numero-do-rio">
+                <circle cx={r.x} cy={r.y} r="10" />
+                <text x={r.x} y={r.y + 4.5} text-anchor="middle">
+                  {n + 1}
+                </text>
+              </g>
+            ))}
           {tipo === 'estacoes' &&
             mapa.estacoes.map((e) => (
               <g class={`estacao ${e.tipo}`}>
@@ -125,6 +148,29 @@ const pequenas = mapa.estacoes.filter((e) => !e.vazao_ls);
             ribeirões Arrudas e Onça
           </span>
         </span>
+      )
+    }
+    {
+      tipo === 'noticias' && (
+        <ol class="mapa-noticias">
+          {riosNasNoticias.map((r) => (
+            <li>
+              <b>{r.nome}</b>, {r.quantas} {r.quantas === 1 ? 'notícia' : 'notícias'}
+              <ul>
+                {r.noticias.map((n) => (
+                  <li>
+                    <a href={n.url} target="_blank" rel="noopener">
+                      {n.titulo}
+                    </a>{' '}
+                    <span>
+                      {n.fonte}, {quando(n.data).split(',')[0]}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
       )
     }
     {

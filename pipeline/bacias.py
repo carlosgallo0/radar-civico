@@ -2,9 +2,10 @@
 
 Lê as camadas do WFS aberto da Prefeitura (BHMap, IDE-BHGEO): `ISA_BACIA` (o Índice de
 Salubridade Ambiental das 98 bacias), `CURSO_DAGUA` (os rios, com o tipo de canal),
-`LIMITE_MUNICIPIO`, `AREA_RISCO_INUNDACAO`, `NASCENTE` e `INDICE_QUALIDADE_NASCENTES`. Junta as
-estações de `docs/estacoes_agua.yaml`, simplifica os desenhos, projeta para o SVG e grava
-`site/src/lib/bacias.json`.
+`LIMITE_MUNICIPIO`, `AREA_RISCO_INUNDACAO`, `NASCENTE`, `INDICE_QUALIDADE_NASCENTES` e
+`LAGOA_PAMPULHA`. Junta as estações de `docs/estacoes_agua.yaml`, simplifica os desenhos,
+projeta para o SVG e grava
+`site/src/lib/bacias.json`; os rios com nome, um a um, vão para `site/src/lib/rios.json`.
 
 Não é recorrente: o índice muda a cada plano (de quatro em quatro anos) e o cadastro dos rios,
 devagar. Roda à mão quando a Prefeitura publicar um plano novo ou quando a lista de estações
@@ -15,6 +16,8 @@ Uso: uv run python -m pipeline.bacias
 
 import json
 import math
+import re
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -23,9 +26,11 @@ import yaml
 
 from connectors.http import ClienteEducado
 from connectors.leis import BRASILIA
+from pipeline.epicos import normalizar
 
 RAIZ = Path(__file__).resolve().parents[1]
 SAIDA = RAIZ / "site/src/lib/bacias.json"
+SAIDA_RIOS = RAIZ / "site/src/lib/rios.json"
 ESTACOES = RAIZ / "docs/estacoes_agua.yaml"
 WFS = (
     "https://bhmap.pbh.gov.br/v2/api/idebhgeo/wfs?service=WFS&version=2.0.0&request=GetFeature"
@@ -54,8 +59,23 @@ CAMADAS = {
     "inundacao": "AREA_RISCO_INUNDACAO",
     "nascentes": "NASCENTE",
     "notas": "INDICE_QUALIDADE_NASCENTES",
+    "lagoa": "LAGOA_PAMPULHA",
 }
 TIPOS_DE_ESTACAO = {"grande", "pequena", "fluvial"}
+# No cadastro, os nomes vêm sem acento e às vezes não são nome: "DA RUA MAGI SALOMON", "DN 800".
+_SEM_NOME = re.compile(r"^(-|SE[MN] NOME|DRENAGEM|DN |ESCADA|AFLUENTE|DA (RUA|R\.|AV)|\d)|\(")
+_ARTIGO = re.compile(r"^(?:CORREGO )?(D[AEO]S?) ")
+ACENTOS = {
+    "ACUDINHO": "Açudinho", "AGUA": "Água", "ANTONIO": "Antônio", "BARAUNA": "Baraúna",
+    "BETANIA": "Betânia", "BICAO": "Bicão", "CANDELARIA": "Candelária", "CAPAO": "Capão",
+    "CHACARA": "Chácara", "D'AGUA": "d'Água", "EFIGENIA": "Efigênia", "EMBAUBAS": "Embaúbas",
+    "GLORIA": "Glória", "INES": "Inês", "JATOBA": "Jatobá", "JOAO": "João", "JOSE": "José",
+    "LEITAO": "Leitão", "MERGULHAO": "Mergulhão", "MINEIRAO": "Mineirão", "ONCA": "Onça",
+    "PAIXAO": "Paixão", "PETUNIAS": "Petúnias", "RENASCENCA": "Renascença",
+    "RIBEIRAO": "Ribeirão", "SANATORIO": "Sanatório", "SAO": "São", "TUNEL": "Túnel",
+    "ZOOLOGICO": "Zoológico",
+    "AABB": "AABB", "VI": "VI", "CAFUNDO": "Cafundó", "BRAUNA": "Braúna", "JOOES": "Joões",
+}  # fmt: skip
 
 
 def ler_json(corpo: bytes) -> dict[str, Any]:
@@ -207,6 +227,87 @@ def nascentes_no_mapa(
     }
 
 
+def _bonito(nome: str) -> str:
+    """ "CAPAO DA POSSE" → "Capão da Posse"."""
+    miudas = {"DA", "DE", "DO", "DAS", "DOS"}
+    return " ".join(
+        p.lower() if p in miudas else ACENTOS.get(p, p.capitalize()) for p in nome.split()
+    )
+
+
+def _onde_escrever(partes: list[list[tuple[float, float]]], proj: Projecao) -> dict[str, float]:
+    """O ponto do desenho mais perto do meio dele: ali vai o número do rio."""
+    pontos = [proj(p) for parte in partes for p in parte]
+    mx = sum(p[0] for p in pontos) / len(pontos)
+    my = sum(p[1] for p in pontos) / len(pontos)
+    x, y = min(pontos, key=lambda p: math.hypot(p[0] - mx, p[1] - my))
+    return {"x": round(x, 1), "y": round(y, 1)}
+
+
+def rios_com_nome(
+    rios: dict[str, Any], lagoa: dict[str, Any], proj: Projecao
+) -> list[dict[str, Any]]:
+    """Um traço por rio com nome, para acender no mapa os que as notícias citam.
+
+    O cadastro parte o rio em trechos e varia o nome: "SARANDI" e "SARANDI OU DO CABRAL" são o
+    mesmo. Trechos que dividem um nome viram um rio só.
+    """
+    grupos: list[dict[str, Any]] = []
+    for f in rios["features"]:
+        bruto = (f["properties"].get("NOME") or "-").strip().upper()
+        bruto = bruto.replace("Á", "A").replace("DAGUA", "D'AGUA")
+        if _SEM_NOME.search(bruto):
+            continue
+        partes = [p.strip() for p in bruto.split(" OU ")]
+        artigos = {_ARTIGO.sub("", p): (_ARTIGO.match(p) or ["", ""])[1] for p in partes}
+        meus = [g for g in grupos if g["artigos"].keys() & artigos.keys()]
+        grupo = {"artigos": {}, "sozinhos": [], "classes": Counter(), "trechos": []}
+        for g in meus:
+            grupos.remove(g)
+            grupo["artigos"] |= g["artigos"]
+            grupo["sozinhos"] += g["sozinhos"]
+            grupo["classes"] += g["classes"]
+            grupo["trechos"] += g["trechos"]
+        for nome, artigo in artigos.items():
+            grupo["artigos"][nome] = grupo["artigos"].get(nome) or artigo
+        if len(partes) == 1:
+            grupo["sozinhos"] += artigos
+        tracos = linhas(f["geometry"])
+        classe = str(f["properties"].get("CLASSIF_HIDROLOGICA") or "")
+        tipo = {"RIO": "Rio", "RIBEIRAO": "Ribeirão"}.get(classe, "Córrego")
+        grupo["classes"][tipo] += comprimento(tracos)
+        grupo["trechos"] += tracos
+        grupos.append(grupo)
+    prontos = []
+    for g in grupos:
+        nome = (g["sozinhos"] or list(g["artigos"]))[0]
+        artigo = {"ARRUDAS": "", "ONCA": "DO"}.get(nome, g["artigos"][nome])
+        tipo = g["classes"].most_common(1)[0][0]
+        d = caminho(g["trechos"], proj, fechar=False)
+        if d:
+            prontos.append(
+                {
+                    "id": normalizar(nome).replace(" ", "-"),
+                    "nome": f"{tipo} {_bonito(f'{artigo} {nome}')}",
+                    "nomes": sorted({normalizar(n) for n in g["artigos"]}),
+                    **_onde_escrever(g["trechos"], proj),
+                    "d": d,
+                }
+            )
+    agua = [linha for f in lagoa["features"] for linha in linhas(f["geometry"])]
+    prontos.append(
+        {
+            "id": "lagoa-da-pampulha",
+            "nome": "Lagoa da Pampulha",
+            "nomes": [],
+            **_onde_escrever(agua, proj),
+            "d": caminho(agua, proj, fechar=True),
+            "lagoa": True,
+        }
+    )
+    return sorted(prontos, key=lambda r: r["id"])
+
+
 def montar(
     camadas: dict[str, dict[str, Any]], estacoes: dict[str, Any], quando: str
 ) -> dict[str, Any]:
@@ -279,12 +380,21 @@ def baixar(cliente: ClienteEducado, camada: str) -> dict[str, Any]:
 
 def main() -> None:
     cliente = ClienteEducado()
+    camadas = {nome: baixar(cliente, camada) for nome, camada in CAMADAS.items()}
     dados = montar(
-        {nome: baixar(cliente, camada) for nome, camada in CAMADAS.items()},
+        camadas,
         ler_estacoes(),
         datetime.now(BRASILIA).date().isoformat(),
     )
     SAIDA.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    # A mesma projeção das bacias: os rios acesos caem em cima dos outros mapas.
+    nomeados = rios_com_nome(
+        camadas["rios"], camadas["lagoa"], Projecao(camadas["isa"]["features"])
+    )
+    SAIDA_RIOS.write_text(
+        json.dumps({"rios": nomeados}, ensure_ascii=False, indent=0) + "\n", "utf-8", newline="\n"
+    )
+    print(f"{len(nomeados)} rios com nome: {', '.join(r['nome'] for r in nomeados)}")
     pop = sum(b["populacao"] for b in dados["bacias"])
     fora = sum(b["fora_da_estacao"] for b in dados["bacias"])
     km = {r["canal"]: r["km"] for r in dados["rios"]}

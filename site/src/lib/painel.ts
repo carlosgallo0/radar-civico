@@ -5,6 +5,7 @@
 // sempre com data e link, até ganharem conector.
 import * as agua from './bacias';
 import * as sinisa from './sinisa';
+import { DIAS, riosNasNoticias } from './riosNasNoticias';
 import { epicos, radar, type Numero, type SerieDeCrimes } from './dados';
 
 /** Barras de comparação; a marcada é a de BH. */
@@ -42,7 +43,7 @@ export interface Indicador {
   /** Uma ressalva que o leitor precisa ver. */
   cuidado?: string;
   /** Um dos mapas da água (MapaBacias.astro). */
-  mapa?: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes';
+  mapa?: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes' | 'noticias';
   /** Os quadros do Sinisa: as capitais (Capitais.astro) e o caminho da água (CaminhoDaAgua.astro). */
   quadro?: 'capitais' | 'caminho';
 }
@@ -1024,6 +1025,24 @@ const fixos: Record<string, Indicador> = {
 
 // A montagem ---------------------------------------------------------------------------------
 
+/** Os rios que o noticiário citou no mês. Sem nenhum, o cartão não aparece. */
+const riosNoNoticiario = (): Indicador | null => {
+  const n = riosNasNoticias.length;
+  if (!n) return null;
+  return {
+    id: 'rios-nas-noticias',
+    nome: 'Rios na notícia',
+    valor: String(n),
+    diz: `${n === 1 ? 'rio ou córrego de BH foi citado' : 'rios e córregos de BH foram citados'} nas notícias dos últimos ${DIAS} dias`,
+    quando: `cadastro dos rios lido em ${agua.extraidoEm}`,
+    fonte: 'Notícias do Democa e BHMap',
+    url: 'https://bhmap.pbh.gov.br/',
+    mapa: 'noticias',
+    cuidado: 'O robô procura o nome do rio no título e na linha fina. Se o jornal só diz "córrego transborda", o mapa não acende.',
+    vivo: true,
+  };
+};
+
 type Peca = string | (() => Indicador | null);
 const montar = (pecas: Peca[]) =>
   pecas.map((p) => (typeof p === 'string' ? fixos[p] : p())).filter((i): i is Indicador => !!i);
@@ -1041,7 +1060,7 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
     principal: 'esgoto',
     subtemas: {
       saneamento: ['capitais', 'caminho-da-agua', 'agua-perdida', 'esgoto-bacia', 'estacoes', 'reciclagem'],
-      clima: [aguaGuardada, 'inundacao', 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
+      clima: [aguaGuardada, riosNoNoticiario, 'inundacao', 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
     },
   },
   ia_trabalho: {
