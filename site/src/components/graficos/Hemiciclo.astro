@@ -5,7 +5,11 @@
 // - Cada cadeira tem a cor do partido e abre um CartaoDado (data-cartao).
 // - "Agrupar por" troca a ordem das cadeiras; elas andam até o novo lugar (até 600 ms, e nada
 //   com prefers-reduced-motion). As posições de cada agrupamento saem prontas da montagem.
-// - Os anéis marcam uma condição escolhida (suplente, mudou de partido, mulheres).
+// - Um agrupamento pode ter faixas: arcos por fora do semicírculo com o nome de cada trecho
+//   (Esquerda, Centro, Direita) e uma linha fina entre eles.
+// - As pilhas são outro desenho: colunas lado a lado, umas cadeiras em cima da linha e outras
+//   embaixo (mulheres e homens, por partido), com o total de cada lado e o da coluna no mouse.
+// - "Tamanho" troca o tamanho das bolinhas (votos, projetos): área proporcional ao valor.
 // - Os data-* de cada cadeira conversam com a LegendaAtiva da mesma área.
 import { hemiciclo, raioDaCadeira } from '../../lib/hemiciclo';
 
@@ -16,12 +20,18 @@ export interface Cadeira {
   cor: string;
   /** O id do <template> do cartão. */
   cartao?: string;
-  /** Atributos para a legenda e os anéis: { partido: 'PL', bloco: 'Sem bloco' }. */
+  /** Atributos para a legenda: { partido: 'PL', bloco: 'Sem bloco' }. */
   dados?: Record<string, string>;
-  /** Os anéis que a cadeira ganha: ['suplente', 'mulher']. */
-  aneis?: string[];
-  /** Hachura: mudou de partido desde a eleição. */
-  hachura?: boolean;
+  /** A escala da bolinha em cada modo de tamanho, de 0 a 1: { votos: 0.8 }. */
+  escalas?: Record<string, number>;
+}
+
+/** Um trecho seguido do agrupamento, com `n` cadeiras (ou `n` colunas, nas pilhas). */
+export interface Faixa {
+  rotulo: string;
+  n: number;
+  cor: string;
+  tinta: string;
 }
 
 export interface Agrupamento {
@@ -29,59 +39,231 @@ export interface Agrupamento {
   rotulo: string;
   /** Os ids das cadeiras, da esquerda para a direita. */
   ordem: string[];
+  faixas?: Faixa[];
+}
+
+export interface Pilhas {
+  id: string;
+  rotulo: string;
+  colunas: { id: string; acima: string[]; abaixo: string[] }[];
+  /** O nome de quem fica em cima e embaixo, no singular e no plural. */
+  acima: [string, string];
+  abaixo: [string, string];
+  faixas?: Faixa[];
 }
 
 interface Props {
   cadeiras: Cadeira[];
   agrupamentos: Agrupamento[];
+  pilhas?: Pilhas;
+  tamanhos?: { id: string; rotulo: string }[];
   /** Quantas cadeiras a casa tem; as que sobram aparecem vazias. */
   total?: number;
-  maioria?: number;
-  aneis?: { id: string; rotulo: string; n: number }[];
   /** O nome do gráfico para leitor de tela. */
   rotulo: string;
   id: string;
 }
-const { cadeiras, agrupamentos, total = cadeiras.length, maioria, aneis = [], rotulo, id } = Astro.props;
+const { cadeiras, agrupamentos, pilhas, tamanhos = [], total = cadeiras.length, rotulo, id } = Astro.props;
 
 const posicoes = hemiciclo(total);
 const r = raioDaCadeira(posicoes);
-// Em unidades do SVG: o semicírculo de raio 1 vira 300, com folga para o raio da cadeira.
+// Em unidades do SVG: o semicírculo de raio 1 vira 300, com folga para o raio da cadeira e,
+// quando há faixas, para os arcos e os nomes delas.
 const ESCALA = 300;
-const folga = r * ESCALA + 4;
-const largura = 2 * ESCALA + 2 * folga;
-const altura = ESCALA + 2 * folga;
-const ponto = (i: number) => {
-  const p = posicoes[i];
-  return [Number((p.x * ESCALA).toFixed(2)), Number((p.y * ESCALA).toFixed(2))];
+const raio = r * ESCALA;
+const folga = raio + 4;
+const comFaixas = agrupamentos.some((a) => a.faixas?.length) || !!pilhas?.faixas?.length;
+const lado = comFaixas ? 96 : 0;
+const topo = comFaixas ? 44 : 0;
+const x0 = -(ESCALA + folga + lado);
+const y0 = -(ESCALA + folga + topo);
+const largura = -2 * x0;
+const altura = ESCALA + 2 * folga + topo;
+const n2 = (v: number) => Number(v.toFixed(2));
+
+// Hemiciclo: a cadeira i do agrupamento vai para o i-ésimo lugar, da esquerda para a direita.
+const ponto = (i: number) => [n2(posicoes[i].x * ESCALA), n2(posicoes[i].y * ESCALA)];
+const lugares = agrupamentos.map((a) => {
+  const onde = new Map(a.ordem.map((c, i) => [c, i]));
+  return { id: a.id, em: (c: string) => [...ponto(onde.get(c) ?? 0), 1].join(',') };
+});
+
+// Os arcos das faixas, de π (esquerda) a 0 (direita), cortados no meio entre duas cadeiras.
+const R = ESCALA + raio + 12;
+const arcos = (a: Agrupamento) => {
+  const faixas = a.faixas ?? [];
+  const angDe = (i: number) => posicoes[i].ang;
+  const cortes: number[] = [Math.PI + 0.03];
+  let i = 0;
+  for (const f of faixas.slice(0, -1)) {
+    i += f.n;
+    cortes.push((angDe(i - 1) + angDe(i)) / 2);
+  }
+  cortes.push(-0.03);
+  const p = (ang: number, raio_: number) => `${n2(raio_ * Math.cos(ang))},${n2(-raio_ * Math.sin(ang))}`;
+  return faixas.map((f, k) => {
+    const de = cortes[k] - (k > 0 ? 0.012 : 0);
+    const ate = cortes[k + 1] + (k < faixas.length - 1 ? 0.012 : 0);
+    const meio = (cortes[k] + cortes[k + 1]) / 2;
+    const cos = Math.cos(meio);
+    return {
+      ...f,
+      caminho: `M${p(de, R)}A${R},${R} 0 0 1 ${p(ate, R)}`,
+      divisa: k > 0 ? { de: p(cortes[k], ESCALA * 0.45 - raio - 6), ate: p(cortes[k], R) } : null,
+      texto: p(meio, R + 14).split(',').map(Number),
+      ancora: cos < -0.25 ? 'end' : cos > 0.25 ? 'start' : 'middle',
+    };
+  });
 };
-const lugar = (ordem: string[]) => new Map(ordem.map((c, i) => [c, i]));
-const lugares = agrupamentos.map((a) => ({ id: a.id, onde: lugar(a.ordem) }));
-const inicial = lugares[0];
+
+// Pilhas: colunas da esquerda para a direita, umas cadeiras em cima da linha, outras embaixo.
+const pilhado = (() => {
+  if (!pilhas) return null;
+  const cols = pilhas.colunas;
+  const xIni = -(ESCALA + folga);
+  const dx = (2 * (ESCALA + folga)) / cols.length;
+  const maxA = Math.max(1, ...cols.map((c) => c.acima.length));
+  const maxB = Math.max(1, ...cols.map((c) => c.abaixo.length));
+  const livre = altura - (topo + 52) - 46;
+  const passo = Math.min(Math.min(raio, dx * 0.42) * 2 + 3, livre / (maxA + maxB));
+  const rP = (passo - 3) / 2;
+  const linha = y0 + topo + 52 + maxA * passo;
+  const em = new Map<string, { xy: string; coluna: string; lado: string }>();
+  cols.forEach((c, j) => {
+    const x = xIni + (j + 0.5) * dx;
+    c.acima.forEach((id_, k) =>
+      em.set(id_, { xy: [n2(x), n2(linha - 2 - rP - k * passo), n2(rP / raio)].join(','), coluna: c.id, lado: 'acima' }),
+    );
+    c.abaixo.forEach((id_, k) =>
+      em.set(id_, { xy: [n2(x), n2(linha + 2 + rP + k * passo), n2(rP / raio)].join(','), coluna: c.id, lado: 'abaixo' }),
+    );
+  });
+  const nA = cols.reduce((s, c) => s + c.acima.length, 0);
+  const nB = cols.reduce((s, c) => s + c.abaixo.length, 0);
+  const pct = (n: number) => `${Math.round((n / (nA + nB)) * 100)}%`;
+  const nome = ([um, varios]: [string, string], n: number) => (n === 1 ? um : varios);
+  let j = 0;
+  const colchetes = (pilhas.faixas ?? []).map((f) => {
+    const de = xIni + j * dx + 3;
+    j += f.n;
+    const ate = xIni + j * dx - 3;
+    return { ...f, de: n2(de), ate: n2(ate), meio: n2((de + ate) / 2) };
+  });
+  return {
+    em,
+    linha: n2(linha),
+    xIni: n2(xIni),
+    xFim: n2(-xIni),
+    yA: n2(linha - maxA * passo - 12),
+    yB: n2(linha + maxB * passo + 22),
+    yColchete: n2(y0 + topo - 4),
+    textoA: `${nome(pilhas.acima, nA)[0].toUpperCase()}${nome(pilhas.acima, nA).slice(1)}: ${nA} · ${pct(nA)}`,
+    textoB: `${nome(pilhas.abaixo, nB)[0].toUpperCase()}${nome(pilhas.abaixo, nB).slice(1)}: ${nB} · ${pct(nB)}`,
+    colchetes,
+  };
+})();
+
 const vazias = Array.from({ length: Math.max(0, total - cadeiras.length) }, (_, k) => cadeiras.length + k);
-const raio = (r * ESCALA).toFixed(2);
-const posicao = (onde: Map<string, number>, c: string) => ponto(onde.get(c) ?? 0).join(',');
-const translate = (xy: string) => `translate(${xy.replace(',', 'px,')}px)`;
+const inicial = lugares[0];
+const translate = (xy: string) => {
+  const [x, y] = xy.split(',');
+  return `translate(${x}px,${y}px)`;
+};
 ---
 
-<div class="hemiciclo" data-hemiciclo={id}>
-  {
-    agrupamentos.length > 1 && (
-      <div class="hemiciclo-controles">
-        <div class="hemiciclo-grupo" role="group" aria-label="Agrupar por">
-          <span>Agrupar por</span>
-          {agrupamentos.map((a, i) => (
-            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-agrupar={a.id}>
-              {a.rotulo}
-            </button>
+<div class="hemiciclo" data-hemiciclo={id} data-modo={inicial.id}>
+  <svg viewBox={`${n2(x0)} ${n2(y0)} ${n2(largura)} ${n2(altura)}`} role="group" aria-label={rotulo} class="hemiciclo-svg">
+    {
+      agrupamentos
+        .filter((a) => a.faixas?.length)
+        .map((a) => (
+          <g class:list={['hemiciclo-faixas', { ativo: a.id === inicial.id }]} data-so-em={a.id} aria-hidden="true">
+            {arcos(a).map((f) => (
+              <Fragment>
+                <path d={f.caminho} style={`stroke:${f.cor}`} class="faixa-arco" />
+                {f.divisa && <line class="faixa-divisa" x1={f.divisa.de.split(',')[0]} y1={f.divisa.de.split(',')[1]} x2={f.divisa.ate.split(',')[0]} y2={f.divisa.ate.split(',')[1]} />}
+                <text x={f.texto[0]} y={f.texto[1]} text-anchor={f.ancora} class="faixa-rotulo" style={`fill:${f.tinta}`}>
+                  {f.rotulo} <tspan class="faixa-n">{f.n}</tspan>
+                </text>
+              </Fragment>
+            ))}
+          </g>
+        ))
+    }
+    {
+      pilhado && (
+        <g class="hemiciclo-pilhas" data-so-em={pilhas!.id} aria-hidden="true">
+          {pilhado.colchetes.map((f) => (
+            <Fragment>
+              <path d={`M${f.de},${pilhado.yColchete + 8}V${pilhado.yColchete}H${f.ate}V${pilhado.yColchete + 8}`} style={`stroke:${f.cor}`} class="faixa-colchete" />
+              <text x={f.meio} y={pilhado.yColchete - 8} text-anchor="middle" class="faixa-rotulo" style={`fill:${f.tinta}`}>
+                {f.rotulo}
+              </text>
+            </Fragment>
           ))}
-        </div>
-        {aneis.length > 0 && (
-          <div class="hemiciclo-grupo" role="group" aria-label="Marcar com anel">
-            <span>Anel em</span>
-            {aneis.map((a) => (
-              <button type="button" aria-pressed="false" data-anel={a.id}>
-                {a.rotulo} <b>{a.n}</b>
+          <line class="pilhas-linha" x1={pilhado.xIni} x2={pilhado.xFim} y1={pilhado.linha} y2={pilhado.linha} />
+          <text class="pilhas-total" x="0" y={pilhado.yA} text-anchor="middle" data-total="acima" data-padrao={pilhado.textoA} data-um={pilhas!.acima[0]} data-varios={pilhas!.acima[1]}>
+            {pilhado.textoA}
+          </text>
+          <text class="pilhas-total" x="0" y={pilhado.yB} text-anchor="middle" data-total="abaixo" data-padrao={pilhado.textoB} data-um={pilhas!.abaixo[0]} data-varios={pilhas!.abaixo[1]}>
+            {pilhado.textoB}
+          </text>
+        </g>
+      )
+    }
+    {
+      cadeiras.map((c) => {
+        const pilha = pilhado?.em.get(c.id);
+        return (
+          <g
+            class="cadeira"
+            style={`transform:${translate(inicial.em(c.id))};--cor:${c.cor}`}
+            data-cartao={c.cartao}
+            data-cartao-valor={c.id}
+            data-coluna={pilha?.coluna}
+            data-lado={pilha?.lado}
+            {...Object.fromEntries(lugares.map((l) => [`data-em-${l.id}`, l.em(c.id)]))}
+            {...(pilha ? { [`data-em-${pilhas!.id}`]: pilha.xy } : {})}
+            {...Object.fromEntries(Object.entries(c.escalas ?? {}).map(([k, v]) => [`data-s-${k}`, n2(v)]))}
+            {...Object.fromEntries(Object.entries(c.dados ?? {}).map(([k, v]) => [`data-${k}`, v]))}
+            tabindex={c.cartao ? '0' : undefined}
+            role={c.cartao ? 'button' : 'img'}
+            aria-label={c.rotulo}
+          >
+            <circle class="assento" r={n2(raio)} />
+          </g>
+        );
+      })
+    }
+    {
+      vazias.map((i) => {
+        const [x, y] = ponto(i);
+        return <circle class="vaga" cx={x} cy={y} r={n2(raio)} aria-hidden="true" />;
+      })
+    }
+  </svg>
+  {
+    (agrupamentos.length > 1 || pilhas || tamanhos.length > 0) && (
+      <div class="hemiciclo-controles">
+        {(agrupamentos.length > 1 || pilhas) && (
+          <div class="hemiciclo-grupo" role="group" aria-label="Agrupar por">
+            <span>Agrupar por</span>
+            {[...agrupamentos, ...(pilhas ? [pilhas] : [])].map((a, i) => (
+              <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-agrupar={a.id}>
+                {a.rotulo}
+              </button>
+            ))}
+          </div>
+        )}
+        {tamanhos.length > 0 && (
+          <div class="hemiciclo-grupo" role="group" aria-label="Tamanho da bolinha">
+            <span>Tamanho</span>
+            <button type="button" aria-pressed="true" data-tamanho="">
+              Igual
+            </button>
+            {tamanhos.map((t) => (
+              <button type="button" aria-pressed="false" data-tamanho={t.id}>
+                {t.rotulo}
               </button>
             ))}
           </div>
@@ -89,89 +271,58 @@ const translate = (xy: string) => `translate(${xy.replace(',', 'px,')}px)`;
       </div>
     )
   }
-  <svg
-    viewBox={`${-largura / 2} ${-ESCALA - folga} ${largura} ${altura}`}
-    role="group"
-    aria-label={rotulo}
-    class="hemiciclo-svg"
-  >
-    <defs>
-      <pattern id={`listras-${id}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
-        <rect width="1.8" height="5" fill="rgb(255 255 255 / 60%)" />
-      </pattern>
-    </defs>
-    {
-      maioria && (
-        <g class="hemiciclo-maioria" aria-hidden="true">
-          <line x1="0" y1={-ESCALA * 0.4} x2="0" y2={-ESCALA - folga + 2} />
-        </g>
-      )
-    }
-    <text class="hemiciclo-centro" x="0" y="-8" text-anchor="middle" aria-hidden="true">{total}</text>
-    <text class="hemiciclo-centro-rotulo" x="0" y="0" dy="-1" text-anchor="middle" aria-hidden="true"
-      >cadeiras{maioria ? ` · maioria ${maioria}` : ''}</text
-    >
-    {
-      cadeiras.map((c) => (
-        <g
-          class:list={['cadeira', { hachura: c.hachura }]}
-          style={`transform:${translate(posicao(inicial.onde, c.id))};--cor:${c.cor}`}
-          data-cartao={c.cartao}
-          data-cartao-valor={c.id}
-          data-aneis={c.aneis?.join(' ')}
-          {...Object.fromEntries(lugares.map((l) => [`data-em-${l.id}`, posicao(l.onde, c.id)]))}
-          {...Object.fromEntries(Object.entries(c.dados ?? {}).map(([k, v]) => [`data-${k}`, v]))}
-          tabindex={c.cartao ? '0' : undefined}
-          role={c.cartao ? 'button' : 'img'}
-          aria-label={c.rotulo}
-        >
-          <circle class="anel" r={(r * ESCALA * 1.18).toFixed(2)} />
-          <circle class="assento" r={raio} />
-          {c.hachura && <circle class="listras" r={raio} fill={`url(#listras-${id})`} />}
-        </g>
-      ))
-    }
-    {
-      vazias.map((i) => {
-        const [x, y] = ponto(i);
-        return <circle class="vaga" cx={x} cy={y} r={raio} aria-hidden="true" />;
-      })
-    }
-  </svg>
 </div>
 
 <script>
-  import { comTransicao } from '../../scripts/dom';
-
   for (const caixa of document.querySelectorAll<HTMLElement>('[data-hemiciclo]')) {
     const cadeiras = [...caixa.querySelectorAll<SVGGElement>('.cadeira')];
     const agrupar = [...caixa.querySelectorAll<HTMLButtonElement>('[data-agrupar]')];
-    const aneis = [...caixa.querySelectorAll<HTMLButtonElement>('[data-anel]')];
+    const tamanhos = [...caixa.querySelectorAll<HTMLButtonElement>('[data-tamanho]')];
+    const extras = [...caixa.querySelectorAll<SVGGElement>('[data-so-em]')];
+    const totais = [...caixa.querySelectorAll<SVGTextElement>('[data-total]')];
 
     for (const b of agrupar) {
       b.addEventListener('click', () => {
         const modo = b.dataset.agrupar!;
+        caixa.dataset.modo = modo;
         for (const o of agrupar) o.setAttribute('aria-pressed', String(o === b));
         for (const c of cadeiras) {
-          const [x, y] = c.getAttribute(`data-em-${modo}`)!.split(',');
+          const [x, y, k] = c.getAttribute(`data-em-${modo}`)!.split(',');
           c.style.transform = `translate(${x}px,${y}px)`;
+          c.style.setProperty('--k', k ?? '1');
         }
+        for (const g of extras) g.classList.toggle('ativo', g.dataset.soEm === modo);
         caixa.dispatchEvent(new CustomEvent('hemiciclo:agrupou', { bubbles: true, detail: { modo } }));
       });
     }
 
-    for (const b of aneis) {
+    for (const b of tamanhos) {
       b.addEventListener('click', () => {
-        const ligar = b.getAttribute('aria-pressed') !== 'true';
-        const qual = b.dataset.anel!;
-        comTransicao(() => {
-          for (const o of aneis) o.setAttribute('aria-pressed', String(ligar && o === b));
-          for (const c of cadeiras) {
-            const tem = (c.dataset.aneis ?? '').split(' ').includes(qual);
-            c.classList.toggle('com-anel', ligar && tem);
-          }
-        });
+        const qual = b.dataset.tamanho!;
+        for (const o of tamanhos) o.setAttribute('aria-pressed', String(o === b));
+        for (const c of cadeiras) c.style.setProperty('--s', (qual && c.getAttribute(`data-s-${qual}`)) || '1');
       });
+    }
+
+    // Nas pilhas, o mouse numa cadeira troca os totais pelos da coluna dela.
+    const pilhas = caixa.querySelector<SVGGElement>('.hemiciclo-pilhas');
+    if (pilhas && totais.length) {
+      const restaurar = () => {
+        for (const t of totais) t.textContent = t.dataset.padrao!;
+      };
+      caixa.addEventListener('pointerover', (e) => {
+        if (caixa.dataset.modo !== pilhas.dataset.soEm) return;
+        const c = (e.target as Element).closest<SVGGElement>('.cadeira');
+        if (!c?.dataset.coluna) return restaurar();
+        const coluna = cadeiras.filter((o) => o.dataset.coluna === c.dataset.coluna);
+        const nA = coluna.filter((o) => o.dataset.lado === 'acima').length;
+        const n = coluna.length;
+        for (const t of totais) {
+          const k = t.dataset.total === 'acima' ? nA : n - nA;
+          t.textContent = `${c.dataset.coluna}: ${k} ${k === 1 ? t.dataset.um : t.dataset.varios} · ${Math.round((k / n) * 100)}%`;
+        }
+      });
+      caixa.addEventListener('pointerleave', restaurar);
     }
   }
 </script>
@@ -181,7 +332,7 @@ const translate = (xy: string) => `translate(${xy.replace(',', 'px,')}px)`;
     display: flex;
     flex-wrap: wrap;
     gap: 8px 20px;
-    margin: 8px 0;
+    margin: 4px 0 8px;
   }
   .hemiciclo-grupo {
     display: flex;
@@ -204,18 +355,10 @@ const translate = (xy: string) => `translate(${xy.replace(',', 'px,')}px)`;
     font: inherit;
     cursor: pointer;
   }
-  .hemiciclo-grupo button b {
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--fraca);
-  }
   .hemiciclo-grupo button[aria-pressed='true'] {
     border-color: var(--tinta);
     background: var(--tinta);
     color: var(--papel);
-  }
-  .hemiciclo-grupo button[aria-pressed='true'] b {
-    color: inherit;
   }
   .hemiciclo-svg {
     display: block;
@@ -232,18 +375,8 @@ const translate = (xy: string) => `translate(${xy.replace(',', 'px,')}px)`;
   }
   .hemiciclo .assento {
     fill: var(--cor);
-  }
-  .hemiciclo .listras {
-    pointer-events: none;
-  }
-  .hemiciclo .anel {
-    fill: none;
-    stroke: var(--tinta);
-    stroke-width: 2.5;
-    opacity: 0;
-  }
-  .hemiciclo .com-anel .anel {
-    opacity: 1;
+    transform: scale(calc(var(--s, 1) * var(--k, 1)));
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .hemiciclo .cadeira[data-ativo] .assento,
   .hemiciclo .cadeira:focus-visible .assento {
@@ -255,24 +388,54 @@ const translate = (xy: string) => `translate(${xy.replace(',', 'px,')}px)`;
     stroke: var(--linha);
     stroke-width: 1.5;
   }
-  .hemiciclo-maioria line {
+  .hemiciclo [data-so-em] {
+    display: none;
+  }
+  .hemiciclo [data-so-em].ativo {
+    display: inline;
+  }
+  .faixa-arco,
+  .faixa-colchete {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: butt;
+  }
+  .faixa-colchete {
+    stroke-width: 2.5;
+  }
+  .faixa-divisa {
     stroke: var(--fraca);
     stroke-width: 1;
-    stroke-dasharray: 3 3;
+    stroke-dasharray: 3 4;
   }
-  .hemiciclo-centro {
-    fill: var(--tinta);
-    font: 600 44px/1 var(--titulos);
+  .faixa-rotulo {
+    font: 600 17px/1 var(--titulos);
+  }
+  .faixa-n {
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
-  .hemiciclo-centro-rotulo {
-    fill: var(--fraca);
-    font-size: 13px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  .pilhas-linha {
+    stroke: var(--fraca);
+    stroke-width: 1;
+  }
+  .pilhas-total {
+    fill: var(--tinta);
+    font: 600 16px/1 var(--titulos);
+    font-variant-numeric: tabular-nums;
+  }
+  /* No celular o desenho encolhe: os nomes das faixas crescem para continuar legíveis. */
+  @media (max-width: 700px) {
+    .faixa-rotulo {
+      font-size: 28px;
+    }
+    .pilhas-total {
+      font-size: 24px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hemiciclo .cadeira {
+    .hemiciclo .cadeira,
+    .hemiciclo .assento {
       transition: none;
     }
   }

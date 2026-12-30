@@ -85,11 +85,19 @@ export function nomeDoCampo(campo: Campo, _siglas?: Iterable<string>): string {
   return NOMES_DOS_CAMPOS[campo];
 }
 
-/** Cores dos campos: não são de partido, para não confundir com as bancadas. */
+/** Cores dos campos, escolhidas pelo dono do projeto (30/12/2026): esquerda em vermelho, centro
+ * em amarelo escuro, direita em verde. Não são cores de partido. */
 export const COR_DO_CAMPO: Record<Campo, { cor: string; cor_texto: string }> = {
-  esquerda: { cor: '#b5434c', cor_texto: '#ffffff' },
-  centro: { cor: '#b7aecb', cor_texto: '#1f1f1f' },
-  direita: { cor: '#2d5590', cor_texto: '#ffffff' },
+  esquerda: { cor: '#b3261e', cor_texto: '#ffffff' },
+  centro: { cor: '#b8860b', cor_texto: '#1f1f1f' },
+  direita: { cor: '#2e7d32', cor_texto: '#ffffff' },
+};
+
+/** As mesmas cores para texto sobre o papel, no claro e no escuro. */
+export const TINTA_DO_CAMPO: Record<Campo, string> = {
+  esquerda: 'light-dark(#b3261e, #ff8a80)',
+  centro: 'light-dark(#7a5a00, #e0b84a)',
+  direita: 'light-dark(#2e7d32, #81c784)',
 };
 
 /** Para ordenar da esquerda para a direita; quem não tem nota vai para o fim. */

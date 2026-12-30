@@ -1,6 +1,6 @@
 // O que o plenário, as fichas e os cartões da Câmara de BH precisam, calculado na montagem.
 import { diaEAno, radar, type Vereador } from './dados';
-import { campoDe, nomeDoCampo } from './ideologia';
+import { campoDe, nomeDoCampo, notaDe } from './ideologia';
 import { corDe } from './partidos';
 
 export const vereadores: Vereador[] = radar.vereadores ?? [];
@@ -65,3 +65,14 @@ export function campoDoVereador(v: Vereador) {
   const c = campoDe(v.partido);
   return c ? nomeDoCampo(c, siglasNaCasa) : SEM_CAMPO;
 }
+
+/** Da esquerda para a direita pela nota do partido; no mesmo partido, as mulheres primeiro e,
+ * entre elas e entre eles, quem teve mais votos em 2024. */
+export const mulherPrimeiro = (v: Vereador) => (v.genero === 'feminino' ? 0 : 1);
+export const porVotos = (a: Vereador, b: Vereador) =>
+  (b.votos_2024 ?? 0) - (a.votos_2024 ?? 0) || a.nome.localeCompare(b.nome, 'pt-BR');
+export const porEspectro = (a: Vereador, b: Vereador) =>
+  notaDe(a.partido) - notaDe(b.partido) ||
+  partidoDe(a).localeCompare(partidoDe(b)) ||
+  mulherPrimeiro(a) - mulherPrimeiro(b) ||
+  porVotos(a, b);

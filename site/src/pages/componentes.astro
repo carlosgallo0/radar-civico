@@ -150,7 +150,7 @@ const dataDoDado = radar.atualizado_em.slice(0, 10);
           { id: 'camara', n: 513, nome: 'Câmara dos Deputados' },
         ].map((c) => (
           <figure>
-            <Hemiciclo id={c.id} cadeiras={[]} agrupamentos={[{ id: 'nada', rotulo: '', ordem: [] }]} total={c.n} maioria={Math.floor(c.n / 2) + 1} rotulo={`${c.nome}: ${c.n} cadeiras`} />
+            <Hemiciclo id={c.id} cadeiras={[]} agrupamentos={[{ id: 'nada', rotulo: '', ordem: [] }]} total={c.n} rotulo={`${c.nome}: ${c.n} cadeiras`} />
             <figcaption>{c.nome}</figcaption>
           </figure>
         ))

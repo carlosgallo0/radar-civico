@@ -1,24 +1,28 @@
 ---
-// Os 41 vereadores de BH, por partido: quem é quem, em que comissões está e o que assinou nas
-// pautas que o Radar leu. A lista completa de cada um fica no site da Câmara, cuja busca de
-// proposições recusa robôs (ADR 0007).
+// Os 41 vereadores de BH: o plenário numa metade e as fichas na outra, em três colunas
+// (esquerda, centro e direita, pela nota do partido; ADR 0021), com quem assina mais projetos
+// no alto. Os projetos saem das pautas que o Radar leu; a lista completa de cada um fica no site
+// da Câmara, cuja busca de proposições recusa robôs (ADR 0007).
 import PlenarioCamara from './PlenarioCamara.astro';
 import TextoDaCamara from './TextoDaCamara.astro';
-import { blocoDe, campoDoVereador } from '../lib/camara';
-import { diaEAno, plural, radar, type Vereador } from '../lib/dados';
+import { blocoDe, partidoDe, porVotos } from '../lib/camara';
+import { plural, radar, type Vereador } from '../lib/dados';
+import { CAMPOS, NOMES_DOS_CAMPOS, TINTA_DO_CAMPO, campoDe } from '../lib/ideologia';
 import { iniciais } from '../lib/politica';
 
 const vereadores = radar.vereadores ?? [];
-const partidos = radar.camara?.resumo.partidos ?? [];
-const desde = radar.camara?.pautas_desde;
-const tamanho = new Map(partidos.map((p) => [p.sigla, p.n]));
-// As maiores bancadas primeiro; dentro delas, pelo nome.
-const ordem = [...vereadores].sort(
-  (a, b) =>
-    (tamanho.get(b.partido ?? '') ?? 0) - (tamanho.get(a.partido ?? '') ?? 0) ||
-    (a.partido ?? '').localeCompare(b.partido ?? '') ||
-    a.nome.localeCompare(b.nome, 'pt-BR'),
-);
+const porProjetos = (a: Vereador, b: Vereador) => b.conta.projetos - a.conta.projetos || porVotos(a, b);
+const colunas = [
+  ...CAMPOS.map((c) => ({
+    id: c,
+    nome: NOMES_DOS_CAMPOS[c],
+    tinta: TINTA_DO_CAMPO[c],
+    deles: vereadores.filter((v) => campoDe(v.partido) === c),
+  })),
+  { id: 'sem', nome: 'Sem classificação', tinta: 'var(--fraca)', deles: vereadores.filter((v) => !campoDe(v.partido)) },
+]
+  .filter((c) => c.deles.length > 0)
+  .map((c) => ({ ...c, deles: c.deles.sort(porProjetos) }));
 
 const fotoDe = (v: Vereador) =>
   v.foto && /^[0-9a-f]{16}$/.test(v.foto) ? `/fotos/itens/${v.foto}.webp` : null;
@@ -26,7 +30,8 @@ const fotoDe = (v: Vereador) =>
 function contas(v: Vereador) {
   const { projetos, requerimentos, leis, relatorias } = v.conta;
   return [
-    projetos && plural(projetos, 'projeto', 'projetos'),
+    v.votos_2024 && `${v.votos_2024.toLocaleString('pt-BR')} votos`,
+    plural(projetos, 'projeto', 'projetos'),
     requerimentos && plural(requerimentos, 'requerimento', 'requerimentos'),
     leis && plural(leis, 'lei', 'leis'),
     relatorias && plural(relatorias, 'relatoria', 'relatorias'),
@@ -36,74 +41,82 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
 ---
 
 <div class="vereadores" data-vereadores>
-  <p class="sub">
-    O que cada um assina e relata vem das pautas das comissões e do plenário{desde && ` lidas desde ${diaEAno(desde)}`}: é
-    uma amostra, não a lista completa, que fica na página de cada vereador no site da Câmara.
-  </p>
-  <PlenarioCamara />
-  <p class="na-selecao" aria-live="polite" data-na-selecao>
-    {plural(vereadores.length, 'vereador', 'vereadores')}
-  </p>
-  <ul class="bancada">
-    {
-      ordem.map((v) => {
-        const foto = fotoDe(v);
-        const efetivo = v.comissoes.filter((c) => !c.suplente);
-        const suplente = v.comissoes.filter((c) => c.suplente);
-        const numeros = contas(v);
-        return (
-          <li class="vereador" id={`ver-${v.id}`} data-filtro-partido={v.partido ?? 'Sem partido'} data-filtro-bloco={blocoDe(v)} data-filtro-espectro={campoDoVereador(v)}>
-            <span class="rosto" title={foto ? `Foto: ${v.credito}` : undefined}>
-              {foto ? (
-                <img src={foto} alt="" width="72" height="96" loading="lazy" />
-              ) : (
-                <span class="iniciais" aria-hidden="true">
-                  {iniciais(v.nome)}
-                </span>
-              )}
-            </span>
-            <div class="ficha">
-              <h4>
-                <a href={v.url} target="_blank" rel="noopener">
-                  {v.nome}
-                </a>
-              </h4>
-              <p class="partido">
-                {v.partido}
-                {v.bloco && <span> · Bloco {v.bloco}</span>}
-              </p>
-              {v.liderancas.length > 0 && <p class="liderancas">{v.liderancas.join(' · ')}</p>}
-              {efetivo.length > 0 && (
-                <p class="nas-comissoes">
-                  {efetivo.map((c, i) => (
-                    <Fragment>
-                      {i > 0 && ', '}
-                      <a href={`#com-${c.id}`} data-ir>
-                        {c.nome}
-                      </a>
-                      {cargo(c) && ` (${cargo(c)})`}
-                    </Fragment>
-                  ))}
-                  {suplente.length > 0 && `; suplente em ${plural(suplente.length, 'outra', 'outras')}`}
-                </p>
-              )}
-              {numeros.length > 0 && <p class="conta">{numeros.join(' · ')}</p>}
-              {v.recentes.length > 0 && (
-                <details class="assinou">
-                  <summary>O que assinou por último</summary>
-                  <ul>
-                    {v.recentes.map((t) => (
-                      <TextoDaCamara texto={t} doVereador />
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </div>
-          </li>
-        );
-      })
-    }
-  </ul>
+  <div class="vereadores-grafico">
+    <PlenarioCamara />
+  </div>
+  <div class="vereadores-fichas">
+    <p class="na-selecao" aria-live="polite" data-na-selecao>
+      {plural(vereadores.length, 'vereador', 'vereadores')}, de quem assina mais projetos para quem assina menos
+    </p>
+    <div class="campos">
+      {
+        colunas.map((col) => (
+          <section class="campo" data-campo>
+            <h4 class="campo-nome" style={`color:${col.tinta}`}>
+              {col.nome} <b>{col.deles.length}</b>
+            </h4>
+            <ul class="bancada">
+              {col.deles.map((v) => {
+                const foto = fotoDe(v);
+                const efetivo = v.comissoes.filter((c) => !c.suplente);
+                const suplente = v.comissoes.filter((c) => c.suplente);
+                return (
+                  <li class="vereador" id={`ver-${v.id}`} data-filtro-partido={partidoDe(v)} data-filtro-bloco={blocoDe(v)}>
+                    <span class="rosto" title={foto ? `Foto: ${v.credito}` : undefined}>
+                      {foto ? (
+                        <img src={foto} alt="" width="72" height="96" loading="lazy" />
+                      ) : (
+                        <span class="iniciais" aria-hidden="true">
+                          {iniciais(v.nome)}
+                        </span>
+                      )}
+                    </span>
+                    <div class="ficha">
+                      <h5>
+                        <a href={v.url} target="_blank" rel="noopener">
+                          {v.nome}
+                        </a>
+                      </h5>
+                      <p class="partido">
+                        {v.partido}
+                        {v.bloco && <span> · Bloco {v.bloco}</span>}
+                      </p>
+                      <p class="conta">{contas(v).join(' · ')}</p>
+                      {v.liderancas.length > 0 && <p class="liderancas">{v.liderancas.join(' · ')}</p>}
+                      {efetivo.length > 0 && (
+                        <p class="nas-comissoes">
+                          {efetivo.map((c, i) => (
+                            <Fragment>
+                              {i > 0 && ', '}
+                              <a href={`#com-${c.id}`} data-ir>
+                                {c.nome}
+                              </a>
+                              {cargo(c) && ` (${cargo(c)})`}
+                            </Fragment>
+                          ))}
+                          {suplente.length > 0 && `; suplente em ${plural(suplente.length, 'outra', 'outras')}`}
+                        </p>
+                      )}
+                      {v.recentes.length > 0 && (
+                        <details class="assinou">
+                          <summary>O que assinou por último</summary>
+                          <ul>
+                            {v.recentes.map((t) => (
+                              <TextoDaCamara texto={t} doVereador />
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
 </div>
 
 <script>
@@ -120,9 +133,12 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
         p.hidden = Object.entries(filtro).some(([k, v]) => v !== null && p.getAttribute(`data-filtro-${k}`) !== v);
         if (!p.hidden) n++;
       }
+      for (const campo of caixa.querySelectorAll<HTMLElement>('[data-campo]')) {
+        campo.hidden = !campo.querySelector('.vereador:not([hidden])');
+      }
       if (quantos) {
         const algum = Object.values(filtro).some((v) => v !== null);
-        quantos.textContent = `${n} ${n === 1 ? 'vereador' : 'vereadores'}${algum ? ' nesta seleção' : ''}`;
+        quantos.textContent = `${n} ${n === 1 ? 'vereador' : 'vereadores'}${algum ? ' nesta seleção' : ''}, de quem assina mais projetos para quem assina menos`;
       }
     };
     caixa.addEventListener('destaque:mudou', (e) => {
@@ -153,23 +169,48 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
 </script>
 
 <style>
+  /* Duas metades quando a gaveta é larga; uma embaixo da outra quando não é. */
+  .vereadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
+    gap: 24px 32px;
+    align-items: start;
+  }
+  .campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .campo[hidden] {
+    display: none;
+  }
+  .campo-nome {
+    margin: 0 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 3px solid currentColor;
+    font: 600 18px/1.2 var(--titulos);
+  }
+  .campo-nome b {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
   .na-selecao {
-    margin: 12px 0 0;
+    margin: 8px 0 12px;
     color: var(--fraca);
     font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
   .bancada {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 12px;
-    margin: 16px 0 0;
+    gap: 8px;
+    margin: 0;
     padding: 0;
   }
   .vereador {
     display: flex;
-    gap: 12px;
-    padding: 12px;
+    gap: 10px;
+    padding: 10px;
     border: 1px solid var(--linha);
     border-radius: 12px;
     list-style: none;
@@ -182,8 +223,8 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
     position: relative;
     isolation: isolate;
     flex: none;
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
     overflow: hidden;
     border-radius: 50%;
     background: var(--foto-clara);
@@ -214,13 +255,13 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
   .ficha {
     min-width: 0;
   }
-  .ficha h4 {
+  .ficha h5 {
     margin: 0;
-    font-size: 17px;
+    font: 600 16px/1.25 var(--titulos);
   }
   .ficha p {
     margin: 2px 0 0;
-    font-size: 14px;
+    font-size: 13px;
   }
   .partido {
     font-weight: 600;
