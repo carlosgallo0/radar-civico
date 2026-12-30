@@ -8,6 +8,7 @@ from connectors.cmbh_plenario import (
     autores,
     ler_resultado,
     ler_reunioes,
+    link_da_pauta,
     link_do_resultado,
     paragrafos_do_docx,
     situacao,
@@ -43,6 +44,17 @@ def test_busca_que_mudou_e_erro():
 def test_acha_o_documento_do_resultado(plen):
     link = link_do_resultado(texto(plen, "reuniao_107.html"))
     assert link.endswith("idDocReuniao=2c907f76a1e3a5a801a276952d8f1149")
+
+
+def test_a_pauta_traz_os_mesmos_projetos_do_resultado(plen):
+    link = link_da_pauta(texto(plen, "reuniao_107.html"))
+    assert link.endswith("idDocReuniao=2c907f76a1e3a5a801a266cdbe0104aa")
+    pauta = list(ler_resultado(paragrafos_do_docx(plen("pauta_107.docx"))))
+    resultado = list(ler_resultado(paragrafos_do_docx(plen("resultado_107.docx"))))
+    assert [(p["numero"], p["ementa"], p["autores"]) for p in pauta] == [
+        (p["numero"], p["ementa"], p["autores"]) for p in resultado
+    ]
+    assert pauta[0]["situacao"] == "Na pauta do plenário em 1º turno"
 
 
 def test_projetos_aprovados(plen):
@@ -124,3 +136,33 @@ def test_coleta_so_reunioes_passadas_e_com_resultado(plen, monkeypatch):
     [item] = conector.parse(raw)
     assert item.tipo == "proposicao"
     assert item.titulo.startswith("Projeto de lei 967/2026: Autoriza o Executivo")
+
+
+SO_A_PAUTA = """<ul>
+  <li><h4>Pauta da reunião</h4><p><a href="https://exemplo.leg.br/pauta">x</a>Pauta.docx</p></li>
+</ul>"""
+
+
+@pytest.mark.parametrize(("hoje", "baixa"), [(date(2026, 12, 14), 1), (date(2026, 12, 15), 0)])
+def test_no_dia_da_reuniao_vale_a_pauta(plen, monkeypatch, hoje, baixa):
+    monkeypatch.setattr(cmbh_plenario, "hoje_em_bh", lambda: hoje)
+
+    class SemResultado(ClienteFalso):
+        def consultar(self, url, campos):
+            if campos["urlReuniao"].endswith(REUNIAO_107):
+                return SO_A_PAUTA.encode()
+            return super().consultar(url, campos)
+
+        def obter(self, url):
+            self.downloads.append(url)
+            return plen("pauta_107.docx")
+
+    cliente = SemResultado(plen)
+    raws = ConectorCmbhPlenario("cmbh_plenario", cliente).fetch(datetime(2026, 12, 13, tzinfo=UTC))
+    # Passado o dia sem resultado, a pauta não diz o que aconteceu: fica de fora.
+    assert cliente.downloads == ["https://exemplo.leg.br/pauta"] * baixa
+    assert {r.payload["situacao"] for r in raws} <= {
+        "Na pauta do plenário em 1º turno",
+        "Na pauta do plenário em 2º turno",
+    }
+    assert len(raws) == 9 * baixa
