@@ -80,7 +80,7 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
   </head>
   <body>
     <header class="topo">
-      <a class="marca" href="#economia-bh"><Oca /> democa <span class="lema">seu radar cívico</span></a>
+      <a class="marca" href="#economia-bh"><Oca /> <span class="nome">democa</span> <span class="lema">seu radar cívico</span></a>
       <nav aria-label="Eixos" data-nav="eixos">
         {
           eixos.map((e) => (
@@ -251,42 +251,41 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
       </div>
     </div>
 
+    <!-- Uma linha só (30/12/2026): épicos, busca e, na ponta, o lugar. -->
     <div class="barra">
-      <div class="instancias" role="group" aria-label="Instância">
-        {
-          instancias.map((i) => (
-            <button
-              type="button"
-              data-instancia={i.id}
-              data-em={i.em}
-              aria-pressed={i.id === 'bh' ? 'true' : 'false'}
-            >
-              {i.nome}
-            </button>
-          ))
-        }
-      </div>
+      <Chapeu />
       <div class="busca" role="search">
-        <input
-          id="busca"
-          type="search"
-          placeholder="Buscar: metrô, Pampulha, saúde…"
-          aria-label="Buscar no radar"
-        />
-        <select id="periodo" aria-label="Período das notícias">
-          <option value="24">24 horas</option>
-          <option value="72">3 dias</option>
-          <option value="168" selected>7 dias</option>
-          <option value="720">30 dias</option>
-          <option value="1440">60 dias</option>
-          <option value="8760">1 ano</option>
-        </select>
-        <label class="so-portugues">
-          <input type="checkbox" id="so-portugues" /> Apenas notícias em português
-        </label>
+        <div class="campo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+          <input
+            id="busca"
+            type="search"
+            placeholder="Buscar: metrô, Pampulha…"
+            aria-label="Buscar no radar"
+          />
+        </div>
+        <button type="button" class="limpar" id="limpar" data-limpar hidden>
+          <span class="limpar-x" aria-hidden="true">✕</span> <span class="limpar-nome">Limpar</span> <b data-limpar-conta></b>
+        </button>
         <details class="mais-filtros">
-          <summary>Mais filtros</summary>
+          <summary title="Período, fonte e idioma das notícias">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle>
+            </svg>
+            <span class="so-leitor">Filtros das notícias:</span> <span data-periodo-nome>7 dias</span>
+          </summary>
           <div>
+            <label>
+              Período das notícias
+              <select id="periodo">
+                <option value="24">24 horas</option>
+                <option value="72">3 dias</option>
+                <option value="168" selected>7 dias</option>
+                <option value="720">30 dias</option>
+                <option value="1440">60 dias</option>
+                <option value="8760">1 ano</option>
+              </select>
+            </label>
             <label>
               Fonte da notícia
               <select id="fonte">
@@ -305,11 +304,30 @@ const hoje = new Intl.DateTimeFormat('pt-BR', {
                 }
               </select>
             </label>
+            <label class="so-portugues">
+              <input type="checkbox" id="so-portugues" /> Apenas notícias em português
+            </label>
           </div>
         </details>
-        <button type="button" id="limpar" hidden>Limpar</button>
       </div>
-      <Chapeu />
+      <div class="instancias" role="group" aria-label="Instância">
+        {
+          instancias.map((i) => (
+            <button
+              type="button"
+              data-instancia={i.id}
+              data-em={i.em}
+              aria-pressed={i.id === 'bh' ? 'true' : 'false'}
+            >
+              {i.nome}
+            </button>
+          ))
+        }
+        <!-- No celular só esta linha fica presa no alto: o Limpar vai junto. -->
+        <button type="button" class="limpar" data-limpar aria-label="Limpar os filtros" hidden>
+          <span class="limpar-x" aria-hidden="true">✕</span> <b data-limpar-conta></b>
+        </button>
+      </div>
     </div>
 
     <EmAlta />

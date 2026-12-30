@@ -3,7 +3,7 @@ import {
   acender, daquiA, diaDe, diasDoCalendario, diasEntre, montarCalendario, pintarCalendario, semanaDe,
 } from './calendario';
 import type { Imagem } from '../lib/fotos';
-import { comTransicao, marcar, pegar, todos } from './dom';
+import { comTransicao, escala, marcar, naPagina, pegar, todos } from './dom';
 
 const normalizar = (texto: string) =>
   texto
@@ -20,7 +20,10 @@ const gratis = pegar<HTMLInputElement>('#gratis');
 const contaGratis = pegar('#conta-gratis');
 const soPortugues = pegar<HTMLInputElement>('#so-portugues');
 const soBrasileiros = document.querySelector<HTMLInputElement>('#so-brasileiros');
-const limpar = pegar<HTMLButtonElement>('#limpar');
+/** O Limpar da busca e, no celular, o da linha dos lugares, que fica presa no alto. */
+const deLimpar = todos<HTMLButtonElement>('[data-limpar]');
+/** Quantos filtros há agora. */
+let quantosFiltros = 0;
 const caixaDosTemas = pegar('#temas');
 const deNatureza = todos<HTMLElement>('button[data-natureza]');
 const SEMANA = 168;
@@ -245,21 +248,28 @@ export function aplicar() {
   );
   desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
 
-  limpar.hidden = !(
-    busca.value || fonte.value || deAutor() || casaLegislativa.value || escolha.grupo || escolha.casa ||
-    gratis.checked || escolha.genero || soBrasileiros?.checked ||
-    soPortugues.checked || escolha.periodo || escolha.assunto ||
-    Number(periodo.value) !== SEMANA || escolha.temaDaLei || escolha.categoria || escolha.quando ||
-    escolha.natureza !== 'regra' || Object.values(escolha.temaDaNoticia).some(Boolean) ||
-    !!escolha.epico || Object.values(escolha.recolhido).some(Boolean)
-  );
+  quantosFiltros = [
+    busca.value, fonte.value, deAutor(), casaLegislativa.value, escolha.casa || escolha.grupo,
+    gratis.checked, escolha.genero, soBrasileiros?.checked, soPortugues.checked, escolha.periodo,
+    escolha.assunto, Number(periodo.value) !== SEMANA, escolha.temaDaLei, escolha.categoria,
+    escolha.quando, escolha.natureza !== 'regra', escolha.epico, escolha.subtema,
+    ...Object.values(escolha.temaDaNoticia), ...Object.values(escolha.recolhido),
+  ].filter(Boolean).length;
+  for (const botao of deLimpar) {
+    botao.hidden = quantosFiltros === 0;
+    botao.title = quantosFiltros === 1 ? 'Tirar o filtro' : `Tirar os ${quantosFiltros} filtros`;
+    pegar('[data-limpar-conta]', botao).textContent = String(quantosFiltros);
+  }
+  // O botão dos filtros das notícias diz o período; um ponto avisa que há fonte ou idioma escolhido.
+  pegar('[data-periodo-nome]').textContent = periodo.selectedOptions[0].textContent;
+  pegar('.mais-filtros').toggleAttribute('data-ativo', !!fonte.value || soPortugues.checked);
   // Com algum filtro, a lombada de cada faixa diz quanto ela mostra; sem filtro, o total dela.
   for (const secao of todos('.eixo')) {
     const filtrado = listas
       .filter((l) => secao.contains(l.el) && !l.el.closest('[data-onde][hidden]'))
       .reduce((soma, l) => soma + achadosPorLista[l.el.id], 0);
     pegar('[data-total]', secao).textContent = String(
-      limpar.hidden ? matriz[secao.dataset.eixo!][escolha.onde] : filtrado,
+      quantosFiltros === 0 ? matriz[secao.dataset.eixo!][escolha.onde] : filtrado,
     );
   }
   for (const avisar of aoFiltrar) avisar();
@@ -386,46 +396,95 @@ const chapeu = todos('[data-epico-botao]');
 const linhasDeSubtemas = todos('[data-chapeu-subtemas]');
 const deGrupos = todos('[data-grupos-de]');
 const caixasDosEpicos = todos('[data-epico-caixa]');
-const perguntas = todos('[data-pergunta-do-epico]');
 const blocoDoChapeu = document.querySelector<HTMLElement>('[data-chapeu-bloco]');
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 /** Onde a linha dos épicos estava rolada, para voltar ao mesmo lugar (só no celular ela rola). */
 let rolagemDosEpicos = 0;
 
-/** O épico vai para o fim da fila e abre a caixa com os subtemas, ou volta ao lugar dele. */
-function abrirParaDentro(epico: string, anterior: string) {
+/** O que se mexe na barra quando se escolhe um épico: os épicos, a etiqueta do assunto e a busca. */
+const queSeMexe = [
+  ...todos('[data-epico-botao=""]'),
+  ...caixasDosEpicos,
+  ...todos('[data-assunto-etiqueta]'),
+  ...todos('.barra .busca'),
+];
+const SUAVE = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
+
+/** Onde está cada um agora; no meio de um movimento, onde ele estiver. */
+function lugaresNaBarra() {
+  const z = escala();
+  return queSeMexe.map((el) => ({
+    ...naPagina(el.getBoundingClientRect(), z).toJSON() as { x: number; y: number; width: number },
+    visivel: el.offsetParent !== null,
+  }));
+}
+
+/** O épico vai para o fim da fila e abre a caixa com os subtemas, ou volta ao lugar dele.
+ * `antes` e `ondeEstava` (os subtemas dentro da caixa) são medidos antes de qualquer botão mudar. */
+function abrirParaDentro(
+  epico: string,
+  anterior: string,
+  antes: ReturnType<typeof lugaresNaBarra>,
+  ondeEstava: number,
+) {
   const linha = blocoDoChapeu?.querySelector<HTMLElement>('.chapeu-linha');
   if (!blocoDoChapeu || !linha) return;
-  // offsetLeft, e não getBoundingClientRect: o site tem zoom no computador.
-  const lugar = (c: HTMLElement) => ({
-    x: c.offsetLeft - linha.scrollLeft,
-    y: c.offsetTop,
-    largura: c.offsetWidth,
-    visivel: c.offsetParent !== null,
-  });
-  const antes = caixasDosEpicos.map(lugar);
+  const saindo = linhasDeSubtemas.find((l) => anterior !== '' && l.dataset.doEpico === anterior);
+  for (const l of linhasDeSubtemas) l.classList.remove('saindo');
   if (epico && !anterior) rolagemDosEpicos = linha.scrollLeft;
   blocoDoChapeu.classList.toggle('dentro', epico !== '');
   for (const l of linhasDeSubtemas) l.hidden = l.dataset.doEpico !== epico;
-  for (const p of perguntas) p.hidden = p.dataset.perguntaDoEpico !== epico;
   linha.scrollLeft = epico ? 0 : rolagemDosEpicos;
   if (menosMovimento.matches) return;
-  const tempo = { duration: 380, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' };
-  caixasDosEpicos.forEach((caixa, i) => {
-    const de = antes[i];
-    const para = lugar(caixa);
-    if (!para.visivel) return;
-    if (!de.visivel) {
-      caixa.animate({ opacity: [0, 1] }, tempo);
-      return;
+  // Depois do filtro, que muda as contas dos subtemas e, com elas, a largura final da caixa.
+  queueMicrotask(() => {
+    for (const el of queSeMexe) {
+      for (const a of el.getAnimations()) if (a.id === 'barra') a.cancel();
+      el.classList.remove('em-movimento');
     }
-    caixa.animate({ translate: [`${de.x - para.x}px ${de.y - para.y}px`, '0 0'] }, tempo);
-    // A caixa cresce do tamanho do botão até caber os subtemas.
-    if (caixa.dataset.epicoCaixa === epico && para.largura > de.largura) {
-      const corte = `inset(0 ${para.largura - de.largura}px 0 0 round 11px)`;
-      caixa.animate({ clipPath: [corte, 'inset(0 round 11px)'] }, tempo);
+    const depois = lugaresNaBarra();
+    const tempo = { id: 'barra', duration: 460, easing: SUAVE };
+    queSeMexe.forEach((el, i) => {
+      const de = antes[i];
+      const para = depois[i];
+      if (!para.visivel) return;
+      if (!de.visivel) {
+        el.animate({ opacity: [0, 1] }, tempo);
+        return;
+      }
+      const sobra = para.width - de.width;
+      if (Math.abs(sobra) < 0.5 && Math.abs(de.x - para.x) < 0.5 && Math.abs(de.y - para.y) < 0.5) return;
+      // A largura muda de verdade, e a margem devolve a diferença: para os vizinhos, cada um já tem
+      // o tamanho final, e as duas pontas correm em linha reta, sem um passar por cima do outro.
+      const margem = parseFloat(getComputedStyle(el).marginRight) || 0;
+      el.classList.add('em-movimento');
+      const animacao = el.animate(
+        {
+          translate: [`${de.x - para.x}px ${de.y - para.y}px`, '0 0'],
+          width: [`${de.width}px`, `${para.width}px`],
+          marginRight: [`${margem + sobra}px`, `${margem}px`],
+        },
+        tempo,
+      );
+      animacao.finished.then(() => el.classList.remove('em-movimento'), () => {});
+    });
+    // Os subtemas de antes se apagam enquanto a caixa deles encolhe.
+    if (saindo?.hidden) {
+      saindo.style.left = `${ondeEstava}px`;
+      saindo.classList.add('saindo');
+      const fim = () => saindo.classList.remove('saindo');
+      saindo.animate({ opacity: [1, 0] }, { duration: 180, easing: 'ease-out', fill: 'forwards' })
+        .finished.then((a) => { fim(); a.cancel(); }, fim);
     }
   });
+}
+
+/** Trocado o épico, o que ele filtrou reaparece de leve; a barra se mexe sozinha. */
+function clarearOFiltrado() {
+  if (menosMovimento.matches) return;
+  for (const el of todos('.em-alta ol, .eixo.aberto .miolo')) {
+    if (el.offsetParent) el.animate({ opacity: [0.3, 1] }, { duration: 320, easing: 'ease-out' });
+  }
 }
 
 /** O que cada épico tem agora, pelos outros filtros: a visão por épicos desenha com isto. */
@@ -477,13 +536,15 @@ function contarEpicos(noticias: Entrada[], leis: Entrada[]) {
 export function escolherEpico(epico: string, subtema = '') {
   const anterior = escolha.epico;
   const mudou = epico !== anterior;
+  const antes = mudou ? lugaresNaBarra() : [];
+  const ondeEstava = linhasDeSubtemas.find((l) => !l.hidden)?.offsetLeft ?? 0;
   escolha.epico = epico;
   escolha.subtema = subtema;
   marcar(chapeu, (b) => b.dataset.epicoBotao === epico);
   for (const linha of linhasDeSubtemas) {
     marcar(todos('[data-subtema-botao]', linha), (b) => subtema !== '' && b.dataset.subtemaBotao === subtema);
   }
-  if (mudou) abrirParaDentro(epico, anterior);
+  if (mudou) abrirParaDentro(epico, anterior, antes, ondeEstava);
   if (mudou) document.dispatchEvent(new CustomEvent('epico', { detail: epico }));
 }
 export const epicoEscolhido = () => escolha.epico;
@@ -759,8 +820,8 @@ function entrarEmCascata() {
     if (lista.itens[0]?.el.dataset.item !== 'evento') continue;
     const primeiros = lista.itens.filter((i) => !i.el.hidden).slice(0, 8);
     primeiros.forEach(({ el }, n) =>
-      el.animate({ opacity: [0, 1], translate: ['0 14px', '0 0'] }, {
-        duration: 320, delay: 60 + n * 40, easing: 'ease-out', fill: 'backwards',
+      el.animate({ opacity: [0, 1], translate: ['0 8px', '0 0'] }, {
+        duration: 300, delay: n * 25, easing: SUAVE, fill: 'backwards',
       }),
     );
   }
@@ -781,9 +842,6 @@ for (const botao of deCategoria) {
     // Sem a transição da página inteira, que congelaria o botão no meio da expansão.
     recomecar({ animar: false });
     entrarEmCascata();
-    if (!menosMovimento.matches) {
-      botao.animate({ scale: [0.95, 1.06, 0.99, 1] }, { duration: 480, easing: 'ease-out' });
-    }
     // No celular a linha rola de lado: o escolhido vai para o meio, para caber aberto.
     const linha = botao.parentElement!;
     if (linha.scrollWidth > linha.clientWidth) {
@@ -872,15 +930,47 @@ for (const botao of chapeu) {
   botao.addEventListener('click', () => {
     const id = botao.dataset.epicoBotao!;
     escolherEpico(escolha.epico === id ? '' : id);
-    recomecar();
+    // Sem a transição da página inteira, que passaria por cima do movimento da barra.
+    recomecar({ animar: false });
+    clarearOFiltrado();
   });
 }
+// O "?" do épico: a pergunta dele e o link da ficha, logo abaixo do botão. Some ao rolar a página.
+for (const sobre of todos('[data-sobre]')) {
+  let rolagem = 0;
+  const fechar = () => {
+    if (Math.abs(scrollY - rolagem) > 24) sobre.hidePopover();
+  };
+  sobre.addEventListener('toggle', (e) => {
+    if ((e as ToggleEvent).newState !== 'open') {
+      removeEventListener('scroll', fechar);
+      return;
+    }
+    const botao = naPagina(pegar(`[popovertarget="${sobre.id}"]`).getBoundingClientRect());
+    const sobra = document.documentElement.clientWidth / escala() - sobre.offsetWidth - 16;
+    sobre.style.left = `${Math.max(16, Math.min(botao.left - 12, sobra))}px`;
+    sobre.style.top = `${botao.bottom + 10}px`;
+    rolagem = scrollY;
+    addEventListener('scroll', fechar, { passive: true });
+  });
+}
+// Os filtros das notícias fecham com um clique fora ou com Esc.
+const maisFiltros = pegar<HTMLDetailsElement>('.mais-filtros');
+document.addEventListener('click', (e) => {
+  if (!maisFiltros.contains(e.target as Node)) maisFiltros.open = false;
+});
+maisFiltros.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !maisFiltros.open) return;
+  maisFiltros.open = false;
+  pegar('summary', maisFiltros).focus();
+});
 for (const linha of linhasDeSubtemas) {
   for (const botao of todos('[data-subtema-botao]', linha)) {
     botao.addEventListener('click', () => {
       const id = botao.dataset.subtemaBotao!;
       escolherEpico(escolha.epico, escolha.subtema === id ? '' : id);
-      recomecar();
+      recomecar({ animar: false });
+      clarearOFiltrado();
     });
   }
 }
@@ -909,7 +999,7 @@ for (const parte of todos('[data-agenda]')) {
   parte.addEventListener('mouseleave', () => acender(undefined));
 }
 
-limpar.addEventListener('click', () => {
+function limparTudo() {
   busca.value = fonte.value = casaLegislativa.value = '';
   escolherGrupo('');
   for (const s of autores) s.value = '';
@@ -927,6 +1017,9 @@ limpar.addEventListener('click', () => {
     marcar(todos('button', grupo), (b) => b.dataset.temaBotao === '');
   }
   esquecerEpicos();
-  recomecar();
-  busca.focus();
-});
+  recomecar({ animar: false });
+  clarearOFiltrado();
+  // O Limpar some: o foco vai para o "Todos", e não para a busca, que abriria o teclado do celular.
+  chapeu[0]?.focus({ preventScroll: true });
+}
+for (const botao of deLimpar) botao.addEventListener('click', limparTudo);

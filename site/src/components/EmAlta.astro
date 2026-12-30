@@ -120,11 +120,11 @@ function faixas(a: Assunto) {
                                 title={explicar(a)}
                               >
                                 <span class="termo">{a.termo}</span>
-                                <span class="faixa-do-assunto" aria-hidden="true" style={faixas(a)} />
                                 <span class="vezes">
                                   <b>{a.n}</b>
                                   {muda && <small>{muda}</small>}
                                 </span>
+                                <span class="faixa-do-assunto" aria-hidden="true" style={faixas(a)} />
                                 <span class="calor" aria-hidden="true">
                                   {a.calor.map((c) => (
                                     <i style={`--c:${(c / pico).toFixed(2)}`} />
