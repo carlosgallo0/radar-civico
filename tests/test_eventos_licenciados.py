@@ -142,5 +142,5 @@ def test_a_agenda_vale_mais_que_a_licenca():
         _evento("Circuito Natal da Mineiridade", "2026-12-11", "2027-01-03", "barreiro"),
         _evento("Ensaio Bloco Besourinhos", "2027-01-16", "2027-01-16", "leste"),
     ]
-    juntos = cultura.juntar_licenciados(agenda, repetidos + novos)
+    juntos = cultura.juntar_por_nome(agenda, repetidos + novos)
     assert sorted(map(id, juntos)) == sorted(map(id, agenda + novos))

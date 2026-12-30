@@ -236,14 +236,22 @@ def _mesmo_evento(a: dict[str, Any], b: dict[str, Any]) -> bool:
     return (a["hora"] is not None and a["hora"] == b["hora"]) or um in outro or outro in um
 
 
-def juntar_licenciados(
-    eventos: list[dict[str, Any]], licenciados: list[dict[str, Any]]
+def juntar_por_nome(
+    eventos: list[dict[str, Any]], outros: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Acrescenta os eventos com licença da Prefeitura que nenhuma agenda trouxe.
+    """Acrescenta os licenciados e as atividades dos centros que nenhuma agenda trouxe.
 
     Quando a agenda traz o mesmo, vale o dela, que tem descrição e página."""
-    novos = [e for e in licenciados if not any(_mesmo_role(e, outro) for outro in eventos)]
+    novos = [e for e in outros if not any(_mesmo_role(e, outro) for outro in eventos)]
     return sorted(eventos + novos, key=_ordem)
+
+
+def preparar_centros(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str, Any]]:
+    """Um centro de cada vez: a mesma oficina, no mesmo dia, em dois centros são dois eventos."""
+    por_centro: dict[str, list[dict[str, Any]]] = {}
+    for linha in linhas:
+        por_centro.setdefault(linha["url"].split("#")[0], []).append(linha)
+    return [e for dele in por_centro.values() for e in preparar_eventos(dele, hoje)]
 
 
 _ENFEITES = re.compile(
@@ -260,7 +268,7 @@ def _mesmo_role(a: dict[str, Any], b: dict[str, Any]) -> bool:
     if a["regioes"] and b["regioes"] and not set(a["regioes"]) & set(b["regioes"]):
         return False
     um, outro = (simplificar(_ENFEITES.sub("", e["titulo"])) for e in (a, b))
-    return min(len(um), len(outro)) >= 5 and (um in outro or outro in um)
+    return min(len(um), len(outro)) >= 8 and (um in outro or outro in um)
 
 
 _CATEGORIAS_DO_PALACIO = {
