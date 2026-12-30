@@ -8,7 +8,7 @@ def test_catalogo_valido():
     assert {f.id for f in fontes.ativas(catalogo)} == {
         "estado_de_minas", "diario_do_comercio", "o_fator",
         "brasil_de_fato_mg", "agencia_brasil", "agencia_minas", "almg", "cmbh_noticias",
-        "agenda_bh", "eventos_licenciados",
+        "agenda_bh", "eventos_licenciados", "centros_culturais",
         "cineart", "palacio_artes", "belas_artes", "cinema_minas",
         "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma",
         "cmbh", "camara_deputados", "senado",

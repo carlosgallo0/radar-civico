@@ -4,7 +4,7 @@ Testadas em 11/12/2026, com o leitor do projeto e respeitando o robots.txt. **O 
 
 ## Cultura além do Portal BH (30/12/2026)
 
-Análise de 284 eventos do Portal Belo Horizonte coletados entre 10 e 30/12/2026. As fontes "prontas" responderam 200 num teste feito na nuvem do GitHub. Nada daqui foi ligado ainda.
+Análise de 284 eventos do Portal Belo Horizonte coletados entre 10 e 30/12/2026. As fontes "prontas" responderam 200 num teste feito na nuvem do GitHub. No mesmo dia entraram os eventos licenciados, os centros culturais e a região de cada rolê ([ADR 0021](decisoes/0021-regiao-de-cada-role.md)).
 
 ### O diagnóstico
 
@@ -25,7 +25,7 @@ Análise de 284 eventos do Portal Belo Horizonte coletados entre 10 e 30/12/2026
 | Nordeste | 4 | 293.612 | 1 | 24 |
 | Norte | 2 | 213.427 | 1 | 14 |
 
-São 270 eventos: 14 ficaram fora, por não terem lugar definido ou serem de outra cidade. A região veio do bairro, e a Floresta, que se divide, contou como Leste. Dezembro tem Réveillon e ensaios de Carnaval, que puxam para o centro. A última coluna soma duas listas da Prefeitura e pode contar uma biblioteca dentro de um centro cultural.
+São 270 eventos: 14 ficaram fora, por não terem lugar definido ou serem de outra cidade. A região veio do bairro, e a Floresta, que se divide, contou como Leste. Dezembro tem Réveillon e ensaios de Carnaval, que puxam para o centro. Nesta conta, todo o bairro Centro foi para o Hipercentro; o contorno da Prefeitura, usado desde então, deixa o Parque Municipal e o Palácio das Artes na Centro-Sul. A última coluna soma duas listas da Prefeitura e pode contar uma biblioteca dentro de um centro cultural.
 
 ### Prontas para ligar, na ordem sugerida
 
