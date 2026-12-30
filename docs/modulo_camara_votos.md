@@ -393,6 +393,7 @@ Gera `celulas.geojson` e `votos.json`. Rodou em 30/12/2026 e bateu com os númer
 Requer: pandas shapely>=2 pyproj. Na pasta de dados:
   eleitorado_local_votacao_2024.csv, eleitorado_local_votacao_2026_MG.csv,
   votacao_secao_2024_MG.csv, consulta_cand_2024_MG.csv, bh_ibge.geojson"""
+
 import json, sys
 from pathlib import Path
 import pandas as pd
@@ -402,29 +403,56 @@ from shapely.ops import nearest_points, transform, voronoi_diagram
 from shapely.strtree import STRtree
 
 ENT, SAI = Path(sys.argv[1]), Path(sys.argv[2])
-BH = "41238"                       # codigo do TSE (o do IBGE e 3106200)
+BH = "41238"  # codigo do TSE (o do IBGE e 3106200)
 CHAVE = ["NR_ZONA", "NR_LOCAL_VOTACAO"]
 ida = Transformer.from_crs(4674, 31983, always_xy=True).transform
 volta = Transformer.from_crs(31983, 4674, always_xy=True).transform
 
+
 def ler(nome, cols):
-    pedacos = pd.read_csv(ENT / nome, sep=";", encoding="latin1", dtype=str,
-                          usecols=cols, chunksize=300_000)
+    pedacos = pd.read_csv(
+        ENT / nome, sep=";", encoding="latin1", dtype=str, usecols=cols, chunksize=300_000
+    )
     return pd.concat(p[p.CD_MUNICIPIO.str.lstrip("0") == BH] for p in pedacos)
 
+
 def locais(nome):
-    d = ler(nome, ["CD_MUNICIPIO", "NR_TURNO", *CHAVE, "NM_LOCAL_VOTACAO", "NM_BAIRRO",
-                   "NR_LATITUDE", "NR_LONGITUDE", "QT_ELEITOR_SECAO"])
-    d = d[d.NR_TURNO == "1"].copy()          # sem isto, tudo sai duplicado
+    d = ler(
+        nome,
+        [
+            "CD_MUNICIPIO",
+            "NR_TURNO",
+            *CHAVE,
+            "NM_LOCAL_VOTACAO",
+            "NM_BAIRRO",
+            "NR_LATITUDE",
+            "NR_LONGITUDE",
+            "QT_ELEITOR_SECAO",
+        ],
+    )
+    d = d[d.NR_TURNO == "1"].copy()  # sem isto, tudo sai duplicado
     d["QT_ELEITOR_SECAO"] = d.QT_ELEITOR_SECAO.astype(int)
-    g = d.groupby(CHAVE).agg(nome=("NM_LOCAL_VOTACAO", "first"), bairro=("NM_BAIRRO", "first"),
-        lat=("NR_LATITUDE", "first"), lon=("NR_LONGITUDE", "first"),
-        eleitores=("QT_ELEITOR_SECAO", "sum")).reset_index()
-    for c in ("lat", "lon"):                 # 2024 usa ponto, 2026 usa virgula
+    g = (
+        d.groupby(CHAVE)
+        .agg(
+            nome=("NM_LOCAL_VOTACAO", "first"),
+            bairro=("NM_BAIRRO", "first"),
+            lat=("NR_LATITUDE", "first"),
+            lon=("NR_LONGITUDE", "first"),
+            eleitores=("QT_ELEITOR_SECAO", "sum"),
+        )
+        .reset_index()
+    )
+    for c in ("lat", "lon"):  # 2024 usa ponto, 2026 usa virgula
         g[c] = g[c].str.replace(",", ".").astype(float)
     return g
 
-limite = transform(ida, shape(json.load(open(ENT / "bh_ibge.geojson"))["features"][0]["geometry"])).buffer(0).simplify(8)
+
+limite = (
+    transform(ida, shape(json.load(open(ENT / "bh_ibge.geojson"))["features"][0]["geometry"]))
+    .buffer(0)
+    .simplify(8)
+)
 L, L26 = locais("eleitorado_local_votacao_2024.csv"), locais("eleitorado_local_votacao_2026_MG.csv")
 
 # 1) coordenada ausente vem como -1: completa com 2026, so se a escola for a mesma
@@ -443,44 +471,96 @@ L["x"], L["y"] = [round(p.x, 1) for p in pts], [round(p.y, 1) for p in pts]
 
 # 3) locais no mesmo ponto viram uma celula so; Voronoi recortado no limite
 L["celula"] = L.groupby(["x", "y"]).ngroup()
-P = L.groupby("celula").agg(x=("x", "first"), y=("y", "first"), eleitores=("eleitores", "sum"),
-                            locais=("nome", list), bairro=("bairro", "first"))
+P = L.groupby("celula").agg(
+    x=("x", "first"),
+    y=("y", "first"),
+    eleitores=("eleitores", "sum"),
+    locais=("nome", list),
+    bairro=("bairro", "first"),
+)
 V = list(voronoi_diagram(MultiPoint(list(zip(P.x, P.y))), envelope=limite.buffer(5000)).geoms)
 arv, geo = STRtree(V), {}
 for c, r in P.iterrows():
     p = Point(r.x, r.y)
     geo[c] = next(V[j] for j in arv.query(p) if V[j].contains(p)).intersection(limite)
 assert abs(sum(g.area for g in geo.values()) / limite.area - 1) < 1e-6
-def lonlat(g):                           # volta para graus, com 5 casas (cerca de 1 m)
+
+
+def lonlat(g):  # volta para graus, com 5 casas (cerca de 1 m)
     g = mapping(transform(volta, g))
-    arred = lambda c: [round(c[0], 5), round(c[1], 5)] if isinstance(c[0], float) else [arred(k) for k in c]
+    arred = lambda c: (
+        [round(c[0], 5), round(c[1], 5)] if isinstance(c[0], float) else [arred(k) for k in c]
+    )
     return {"type": g["type"], "coordinates": arred(g["coordinates"])}
-feats = [{"type": "Feature", "id": int(c), "geometry": lonlat(geo[c]), "properties": {
-    "locais": r.locais, "bairro": r.bairro, "eleitores": int(r.eleitores)}} for c, r in P.iterrows()]
+
+
+feats = [
+    {
+        "type": "Feature",
+        "id": int(c),
+        "geometry": lonlat(geo[c]),
+        "properties": {"locais": r.locais, "bairro": r.bairro, "eleitores": int(r.eleitores)},
+    }
+    for c, r in P.iterrows()
+]
 SAI.mkdir(parents=True, exist_ok=True)
-json.dump({"type": "FeatureCollection", "features": feats}, open(SAI / "celulas.geojson", "w"), ensure_ascii=False)
+json.dump(
+    {"type": "FeatureCollection", "features": feats},
+    open(SAI / "celulas.geojson", "w"),
+    ensure_ascii=False,
+)
 
 # 4) votos por celula: chave zona + local
-v = ler("votacao_secao_2024_MG.csv", ["CD_MUNICIPIO", "NR_TURNO", "DS_CARGO", *CHAVE, "NR_VOTAVEL", "QT_VOTOS", "SQ_CANDIDATO"])
+v = ler(
+    "votacao_secao_2024_MG.csv",
+    ["CD_MUNICIPIO", "NR_TURNO", "DS_CARGO", *CHAVE, "NR_VOTAVEL", "QT_VOTOS", "SQ_CANDIDATO"],
+)
 v = v[(v.NR_TURNO == "1") & (v.DS_CARGO == "Vereador")].copy()
 v["q"] = v.QT_VOTOS.astype(int)
-n = len(v); v = v.merge(L[[*CHAVE, "celula"]], on=CHAVE, how="left"); assert len(v) == n and v.celula.notna().all()
-val = v[~v.NR_VOTAVEL.isin(["95", "96"])].copy()         # 95 = branco, 96 = nulo
-val["partido"] = val.NR_VOTAVEL.str[:2]                  # inclui voto de legenda
+n = len(v)
+v = v.merge(L[[*CHAVE, "celula"]], on=CHAVE, how="left")
+assert len(v) == n and v.celula.notna().all()
+val = v[~v.NR_VOTAVEL.isin(["95", "96"])].copy()  # 95 = branco, 96 = nulo
+val["partido"] = val.NR_VOTAVEL.str[:2]  # inclui voto de legenda
 cand = pd.read_csv(ENT / "consulta_cand_2024_MG.csv", sep=";", encoding="latin1", dtype=str)
-cand = cand[(cand.SG_UE.str.lstrip("0") == BH) & (cand.DS_CARGO.str.upper() == "VEREADOR")].drop_duplicates("SQ_CANDIDATO").set_index("SQ_CANDIDATO")
+cand = (
+    cand[(cand.SG_UE.str.lstrip("0") == BH) & (cand.DS_CARGO.str.upper() == "VEREADOR")]
+    .drop_duplicates("SQ_CANDIDATO")
+    .set_index("SQ_CANDIDATO")
+)
 sigla = cand.drop_duplicates("NR_PARTIDO").set_index("NR_PARTIDO").SG_PARTIDO.to_dict()
 nom = val[val.NR_VOTAVEL.str.len() == 5].groupby(["SQ_CANDIDATO", "celula"]).q.sum()
-saida = {"validos": val.groupby("celula").q.sum().tolist(),
-         "partidos": {sigla.get(p, p): [[int(c), int(q)] for c, q in g.groupby("celula").q.sum().items()] for p, g in val.groupby("partido")},
-         "candidatos": {s: {"nome": cand.NM_URNA_CANDIDATO.get(s), "partido": cand.SG_PARTIDO.get(s),
-                            "situacao": cand.DS_SIT_TOT_TURNO.get(s), "votos": [[int(c), int(q)] for (_, c), q in g.items()]}
-                        for s, g in nom.groupby(level=0)}}
+saida = {
+    "validos": val.groupby("celula").q.sum().tolist(),
+    "partidos": {
+        sigla.get(p, p): [[int(c), int(q)] for c, q in g.groupby("celula").q.sum().items()]
+        for p, g in val.groupby("partido")
+    },
+    "candidatos": {
+        s: {
+            "nome": cand.NM_URNA_CANDIDATO.get(s),
+            "partido": cand.SG_PARTIDO.get(s),
+            "situacao": cand.DS_SIT_TOT_TURNO.get(s),
+            "votos": [[int(c), int(q)] for (_, c), q in g.items()],
+        }
+        for s, g in nom.groupby(level=0)
+    },
+}
 json.dump(saida, open(SAI / "votos.json", "w"), ensure_ascii=False, separators=(",", ":"))
 tp = val.pivot_table(index="celula", columns="partido", values="q", aggfunc="sum", fill_value=0)
-print("locais", len(L), "| celulas", len(P), "| eleitores", int(L.eleitores.sum()), "| validos", int(val.q.sum()),
-      "| eleitos", int(cand.DS_SIT_TOT_TURNO.fillna("").str.startswith("ELEITO").sum()),
-      "| fatia mediana do lider %.1f%%" % ((tp.max(axis=1) / tp.sum(axis=1)).median() * 100))
+print(
+    "locais",
+    len(L),
+    "| celulas",
+    len(P),
+    "| eleitores",
+    int(L.eleitores.sum()),
+    "| validos",
+    int(val.q.sum()),
+    "| eleitos",
+    int(cand.DS_SIT_TOT_TURNO.fillna("").str.startswith("ELEITO").sum()),
+    "| fatia mediana do lider %.1f%%" % ((tp.max(axis=1) / tp.sum(axis=1)).median() * 100),
+)
 ```
 
 ## Anexo B. Leitura do relatório de votação da CMBH (Python, testada)
@@ -490,21 +570,41 @@ Testado em 3 votações do PL 69/2025, uma delas em PDF digitalizado. As 41 linh
 ```python
 """Le o relatorio de votacao da CMBH (PDF). Requer poppler (pdftoppm) e tesseract-ocr-por.
 Uso: python votacao_cmbh.py relatorio.pdf"""
+
 import collections, re, subprocess, sys, tempfile
 from pathlib import Path
 
-LINHA = re.compile(r"^\s*\S{1,3}\s+([A-ZÀ-Ý][\wÀ-ÿ.'’ ]+?)\s+(\S+)\s+(N[ãa]o\s+Vot\w+|Presid\w+|Absten\w+|N[ãa]o|Sim)\b", re.I)
+LINHA = re.compile(
+    r"^\s*\S{1,3}\s+([A-ZÀ-Ý][\wÀ-ÿ.'’ ]+?)\s+(\S+)\s+(N[ãa]o\s+Vot\w+|Presid\w+|Absten\w+|N[ãa]o|Sim)\b",
+    re.I,
+)
 
-def ocr(pdf):                      # sempre pela imagem: ha PDF com a camada de texto de cabeca para baixo
+
+def ocr(pdf):  # sempre pela imagem: ha PDF com a camada de texto de cabeca para baixo
     with tempfile.TemporaryDirectory() as t:
         subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", pdf, f"{t}/p"], check=True)
         for f in sorted(Path(t).glob("p*.png")):
-            yield subprocess.run(["tesseract", str(f), "-", "-l", "por", "--psm", "6"], capture_output=True, text=True).stdout
+            yield subprocess.run(
+                ["tesseract", str(f), "-", "-l", "por", "--psm", "6"],
+                capture_output=True,
+                text=True,
+            ).stdout
+
 
 def normaliza(v):
     v = v.lower()
-    return ("nao_votou" if "vot" in v else "presidencia" if v.startswith("presid") else
-            "abstencao" if v.startswith("abst") else "sim" if v == "sim" else "nao")
+    return (
+        "nao_votou"
+        if "vot" in v
+        else "presidencia"
+        if v.startswith("presid")
+        else "abstencao"
+        if v.startswith("abst")
+        else "sim"
+        if v == "sim"
+        else "nao"
+    )
+
 
 for pag in ocr(sys.argv[1]):
     if "Nome do Parlamentar" not in pag:
@@ -515,7 +615,17 @@ for pag in ocr(sys.argv[1]):
     nums = [int(x) for x in re.findall(r"\d+", (tot[1] if tot else "").replace("O", "0"))]
     contado = c["sim"] + c["nao"] + c["abstencao"]
     ok = bool(nums) and nums[0] == c["sim"] and nums[1] == c["nao"] and nums[-1] == contado
-    print(re.search(r"Mat[ée]ria\s*:\s*(.+)", pag)[1], "|", len(votos), "linhas |", dict(c), "| totais do PDF", nums, "|", "CONFERE" if ok else "REVISAR")
+    print(
+        re.search(r"Mat[ée]ria\s*:\s*(.+)", pag)[1],
+        "|",
+        len(votos),
+        "linhas |",
+        dict(c),
+        "| totais do PDF",
+        nums,
+        "|",
+        "CONFERE" if ok else "REVISAR",
+    )
 ```
 
 ## Anexo C. Posição das cadeiras (JavaScript, testada com 41, 77, 81 e 513)
