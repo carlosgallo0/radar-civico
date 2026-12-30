@@ -1286,6 +1286,15 @@ fontes:
     coleta: "WFS aberto, GeoJSON. Camadas ISA_BACIA (índice de salubridade das 98 bacias, do Plano Municipal de Saneamento) e CURSO_DAGUA (tipo de canal de cada trecho). Carga à mão com `python -m pipeline.bacias`, que grava site/src/lib/bacias.json: o índice muda a cada plano. Desde 29/12/2026, também LIMITE_MUNICIPIO, AREA_RISCO_INUNDACAO, NASCENTE e INDICE_QUALIDADE_NASCENTES. Para depois: ESTACAO_HIDROMETEOROLOGICA (docs/ideias/hidrografia.md)."
     onda: MVP
 
+  - id: sinisa
+    nome: Sinisa — água e esgoto por município (Ministério das Cidades)
+    url: https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa/2026
+    tipo: dataset
+    pilares: [economia]
+    instancia: br
+    coleta: "Planilhas em ZIP, uma vez por ano (as de 2025 saíram em 18/12/2026). Carga à mão com `python -m pipeline.sinisa`, que grava site/src/lib/sinisa.json; o ano novo entra em PLANILHAS. Os números são declarados pelas empresas de saneamento."
+    onda: MVP
+
   - id: indicadores_cidade
     nome: Indicadores da cidade e rankings
     tipo: dataset
