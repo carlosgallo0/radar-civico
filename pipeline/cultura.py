@@ -236,6 +236,33 @@ def _mesmo_evento(a: dict[str, Any], b: dict[str, Any]) -> bool:
     return (a["hora"] is not None and a["hora"] == b["hora"]) or um in outro or outro in um
 
 
+def juntar_licenciados(
+    eventos: list[dict[str, Any]], licenciados: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Acrescenta os eventos com licença da Prefeitura que nenhuma agenda trouxe.
+
+    Quando a agenda traz o mesmo, vale o dela, que tem descrição e página."""
+    novos = [e for e in licenciados if not any(_mesmo_role(e, outro) for outro in eventos)]
+    return sorted(eventos + novos, key=_ordem)
+
+
+_ENFEITES = re.compile(
+    r"\(.*?\)|\b(?:\d+[ªº°]?|blocos?|ensaio|aberto|edição|de|do|da|no|na)(?!\w)", re.I
+)
+
+
+def _mesmo_role(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Um nome dentro do outro, em dias que se cruzam e na mesma região (se as duas se sabem).
+
+    A região separa o Natal da Mineiridade da Praça da Liberdade do circuito dele no Barreiro."""
+    if (a["inicio"] or "") > (b["fim"] or "9") or (b["inicio"] or "") > (a["fim"] or "9"):
+        return False
+    if a["regioes"] and b["regioes"] and not set(a["regioes"]) & set(b["regioes"]):
+        return False
+    um, outro = (simplificar(_ENFEITES.sub("", e["titulo"])) for e in (a, b))
+    return min(len(um), len(outro)) >= 5 and (um in outro or outro in um)
+
+
 _CATEGORIAS_DO_PALACIO = {
     "musica": "musica", "concertos": "musica",
     "danca": "teatro", "teatro": "teatro", "opera": "teatro", "cefart_eventos": "teatro",

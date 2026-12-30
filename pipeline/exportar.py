@@ -287,6 +287,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         )
         eventos += _versoes_atuais(cur, "cine_santa_tereza")
         casas = [linha for casa in CASAS for linha in _versoes_atuais(cur, casa)]
+        licenciados = _versoes_atuais(cur, "eventos_licenciados")
         independentes = {
             nome: _versoes_atuais(cur, fonte)
             for fonte, nome in cultura.CINEMAS_INDEPENDENTES.items()
@@ -338,6 +339,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         comissoes,
         composicao_bh=montado,
         partidos=partidos,
+        licenciados=licenciados,
     )
 
 
@@ -420,6 +422,7 @@ def montar(
     *,
     composicao_bh: dict | None = None,
     partidos: composicao.Partidos | None = None,
+    licenciados: list | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -435,9 +438,9 @@ def montar(
         {"sigla": s, "n": n}
         for s, n in Counter(p["partido"] for p in pessoas if p["partido"]).most_common()
     ]
-    eventos, casas = (
+    eventos, casas, licenciados = (
         legiveis(linhas, lambda x: cultura.preparar_eventos([x], hoje))
-        for linhas in (eventos, casas)
+        for linhas in (eventos, casas, licenciados or [])
     )
     palacio = legiveis(palacio, lambda x: cultura.juntar_palacio([], [x], hoje))
     filmes = legiveis(filmes, lambda x: cultura.preparar_filmes([x], hoje))
@@ -462,6 +465,7 @@ def montar(
     )
     # Os que o dono cadastrou à mão (docs/agenda_a_mao.yaml) entram se a agenda não trouxe.
     agenda = cultura.juntar_casas(agenda, cultura.eventos_a_mao(a_mao or [], hoje))
+    agenda = cultura.juntar_licenciados(agenda, cultura.preparar_eventos(licenciados, hoje))
     # A mesma notícia em dois veículos vira um cartão só, antes do Em alta: senão um assunto
     # republicado por três jornais conta três vezes.
     da_imprensa = repetidas.juntar(

@@ -1,0 +1,239 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "EVENTOS_AUTORIZADOS.374508",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     604414.52122642,
+     7801920.74084546
+    ]
+   },
+   "geometry_name": "GEOMETRIA",
+   "properties": {
+    "ID_EVENTO_LICENCIAMENTO": 374508,
+    "NUMERO_LICENCA": "EFE202653843",
+    "NOME_EVENTO": "SANTÍSSIMO LOUNGE",
+    "DESC_SITUACAO_LICENCA": "Regular",
+    "SITUACAO_LICENCA_PUBLICO": "Evento autorizado",
+    "LOCALIDADE_EVENTO": "Imóveis privados",
+    "DATA_HORA_INICIO": "13/11/2026 22:00:00",
+    "DATA_HORA_FIM": null,
+    "DATA_HORA_INICIO_MONTAGEM": "13/11/2026 18:00:00",
+    "DATA_HORA_FIM_DESMONTAGEM": "20/01/2027 06:00:00",
+    "ANO_EVENTO": "2026",
+    "TIPO_LOGRADOURO": "AVENIDA",
+    "NOME_LOGRADOURO": "HERACLITO MOURAO DE MIRANDA",
+    "NUMERO_IMOVEL": "2170 ",
+    "BAIRRO": "Castelo",
+    "DATA_HORA_INICIO_DT": "2026-11-13Z",
+    "DATA_HORA_FIM_DT": null,
+    "DATA_HORA_INICIO_MONTAGEM_DT": "2026-11-13Z",
+    "DATA_HORA_FIM_DESMONTAGEM_DT": "2027-01-20Z"
+   },
+   "bbox": [
+    604414.52122642,
+    7801920.74084546,
+    604414.52122642,
+    7801920.74084546
+   ]
+  },
+  {
+   "type": "Feature",
+   "id": "EVENTOS_AUTORIZADOS.374888",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     606655.68099461,
+     7803675.77438341
+    ]
+   },
+   "geometry_name": "GEOMETRIA",
+   "properties": {
+    "ID_EVENTO_LICENCIAMENTO": 374888,
+    "NUMERO_LICENCA": "EFE202654192",
+    "NOME_EVENTO": " Virada da Pampulha ",
+    "DESC_SITUACAO_LICENCA": "Regular",
+    "SITUACAO_LICENCA_PUBLICO": "Evento autorizado",
+    "LOCALIDADE_EVENTO": "Logradouros públicos",
+    "DATA_HORA_INICIO": "31/12/2026 18:00:00",
+    "DATA_HORA_FIM": null,
+    "DATA_HORA_INICIO_MONTAGEM": "29/12/2026 08:00:00",
+    "DATA_HORA_FIM_DESMONTAGEM": "01/01/2027 23:00:00",
+    "ANO_EVENTO": "2026",
+    "TIPO_LOGRADOURO": "AVENIDA",
+    "NOME_LOGRADOURO": "OTACILIO NEGRAO DE LIMA",
+    "NUMERO_IMOVEL": "3450 ",
+    "BAIRRO": "Bandeirantes",
+    "DATA_HORA_INICIO_DT": "2026-12-31Z",
+    "DATA_HORA_FIM_DT": null,
+    "DATA_HORA_INICIO_MONTAGEM_DT": "2026-12-29Z",
+    "DATA_HORA_FIM_DESMONTAGEM_DT": "2027-01-01Z"
+   },
+   "bbox": [
+    606655.68099461,
+    7803675.77438341,
+    606655.68099461,
+    7803675.77438341
+   ]
+  },
+  {
+   "type": "Feature",
+   "id": "EVENTOS_AUTORIZADOS.374818",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     608535.46843476,
+     7808931.41874289
+    ]
+   },
+   "geometry_name": "GEOMETRIA",
+   "properties": {
+    "ID_EVENTO_LICENCIAMENTO": 374818,
+    "NUMERO_LICENCA": "EFC202654155",
+    "NOME_EVENTO": "ILLUSIONS CIRCUS ",
+    "DESC_SITUACAO_LICENCA": "Regular",
+    "SITUACAO_LICENCA_PUBLICO": "Evento autorizado",
+    "LOCALIDADE_EVENTO": "Imóveis privados",
+    "DATA_HORA_INICIO": "27/11/2026 14:00:00",
+    "DATA_HORA_FIM": "21/02/2027 22:00:00",
+    "DATA_HORA_INICIO_MONTAGEM": "27/11/2026 08:00:00",
+    "DATA_HORA_FIM_DESMONTAGEM": "22/02/2027 22:00:00",
+    "ANO_EVENTO": "2026",
+    "TIPO_LOGRADOURO": "RUA",
+    "NOME_LOGRADOURO": "PADRE PEDRO PINTO",
+    "NUMERO_IMOVEL": "1560 ",
+    "BAIRRO": "Venda Nova",
+    "DATA_HORA_INICIO_DT": "2026-11-27Z",
+    "DATA_HORA_FIM_DT": "2027-02-21Z",
+    "DATA_HORA_INICIO_MONTAGEM_DT": "2026-11-27Z",
+    "DATA_HORA_FIM_DESMONTAGEM_DT": "2027-02-22Z"
+   },
+   "bbox": [
+    608535.46843476,
+    7808931.41874289,
+    608535.46843476,
+    7808931.41874289
+   ]
+  },
+  {
+   "type": "Feature",
+   "id": "EVENTOS_AUTORIZADOS.0",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     613000,
+     7797000
+    ]
+   },
+   "geometry_name": "GEOMETRIA",
+   "properties": {
+    "ID_EVENTO_LICENCIAMENTO": 0,
+    "NUMERO_LICENCA": "EFE202600000",
+    "NOME_EVENTO": "Reveillon da Turma",
+    "DESC_SITUACAO_LICENCA": "Regular",
+    "SITUACAO_LICENCA_PUBLICO": "Evento autorizado",
+    "LOCALIDADE_EVENTO": "Imóveis privados",
+    "DATA_HORA_INICIO": "31/12/2026 22:00:00",
+    "DATA_HORA_FIM": "31/12/2026 23:59:00",
+    "DATA_HORA_INICIO_MONTAGEM": "31/12/2026 19:00:00",
+    "DATA_HORA_FIM_DESMONTAGEM": "01/01/2027 03:00:00",
+    "ANO_EVENTO": "2026",
+    "TIPO_LOGRADOURO": "RUA",
+    "NOME_LOGRADOURO": "EXEMPLO",
+    "NUMERO_IMOVEL": "1 ",
+    "BAIRRO": "Santa Tereza",
+    "DATA_HORA_INICIO_DT": "2026-12-31Z",
+    "DATA_HORA_FIM_DT": "2026-12-31Z",
+    "DATA_HORA_INICIO_MONTAGEM_DT": "2026-12-31Z",
+    "DATA_HORA_FIM_DESMONTAGEM_DT": "2027-01-01Z"
+   },
+   "bbox": [
+    613431.37752515,
+    7797619.26644975,
+    613431.37752515,
+    7797619.26644975
+   ]
+  },
+  {
+   "type": "Feature",
+   "id": "EVENTOS_AUTORIZADOS.375185",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     603125.44036526,
+     7790763.63130507
+    ]
+   },
+   "geometry_name": "GEOMETRIA",
+   "properties": {
+    "ID_EVENTO_LICENCIAMENTO": 375185,
+    "NUMERO_LICENCA": "EFE202654520",
+    "NOME_EVENTO": "Circuito Natal da Mineiridade ",
+    "DESC_SITUACAO_LICENCA": "Regular",
+    "SITUACAO_LICENCA_PUBLICO": "Evento autorizado",
+    "LOCALIDADE_EVENTO": "Logradouros públicos",
+    "DATA_HORA_INICIO": "11/12/2026 12:00:00",
+    "DATA_HORA_FIM": "03/01/2027 22:00:00",
+    "DATA_HORA_INICIO_MONTAGEM": "11/12/2026 08:00:00",
+    "DATA_HORA_FIM_DESMONTAGEM": "03/01/2027 23:00:00",
+    "ANO_EVENTO": "2026",
+    "TIPO_LOGRADOURO": "PRACA",
+    "NOME_LOGRADOURO": "DOMINGOS GATTI",
+    "NUMERO_IMOVEL": "17 ",
+    "BAIRRO": "Barreiro",
+    "DATA_HORA_INICIO_DT": "2026-12-11Z",
+    "DATA_HORA_FIM_DT": "2027-01-03Z",
+    "DATA_HORA_INICIO_MONTAGEM_DT": "2026-12-11Z",
+    "DATA_HORA_FIM_DESMONTAGEM_DT": "2027-01-03Z"
+   },
+   "bbox": [
+    603125.44036526,
+    7790763.63130507,
+    603125.44036526,
+    7790763.63130507
+   ]
+  },
+  {
+   "type": "Feature",
+   "id": "EVENTOS_AUTORIZADOS.375553",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     608926.89738405,
+     7796669.35246079
+    ]
+   },
+   "geometry_name": "GEOMETRIA",
+   "properties": {
+    "ID_EVENTO_LICENCIAMENTO": 375553,
+    "NUMERO_LICENCA": "EFE2026R54863",
+    "NOME_EVENTO": "BLOCO A JUSTÇA  NÃO É CEGA",
+    "DESC_SITUACAO_LICENCA": "Consulta prévia reserva confirmada",
+    "SITUACAO_LICENCA_PUBLICO": "Consulta prévia reserva confirmada",
+    "LOCALIDADE_EVENTO": "Logradouros públicos",
+    "DATA_HORA_INICIO": "30/01/2027 10:00:00",
+    "DATA_HORA_FIM": null,
+    "DATA_HORA_INICIO_MONTAGEM": "29/01/2027 08:00:00",
+    "DATA_HORA_FIM_DESMONTAGEM": "30/01/2027 22:00:00",
+    "ANO_EVENTO": "2027",
+    "TIPO_LOGRADOURO": "AVENIDA",
+    "NOME_LOGRADOURO": "FRANCISCO SA",
+    "NUMERO_IMOVEL": "126 ",
+    "BAIRRO": "Prado",
+    "DATA_HORA_INICIO_DT": "2027-01-30Z",
+    "DATA_HORA_FIM_DT": null,
+    "DATA_HORA_INICIO_MONTAGEM_DT": "2027-01-29Z",
+    "DATA_HORA_FIM_DESMONTAGEM_DT": "2027-01-30Z"
+   },
+   "bbox": [
+    608926.89738405,
+    7796669.35246079,
+    608926.89738405,
+    7796669.35246079
+   ]
+  }
+ ]
+}
