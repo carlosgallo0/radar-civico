@@ -29,6 +29,8 @@ def test_catalogo_valido():
         "cmbh_vereadores",
         "dom_bh",
         "sejusp",
+        "indicadores_bh",
+        "rua_bh",
         "inmet_historico",
     }  # fmt: skip
 

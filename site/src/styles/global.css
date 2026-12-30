@@ -2571,6 +2571,99 @@ i.rotina {
   border-right: 2px solid var(--tinta);
 }
 
+/* A história de um número, ano a ano (SerieNoTempo.astro): parte do zero. */
+.serie {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+}
+.serie figcaption {
+  color: var(--fraca);
+}
+.serie figcaption a {
+  color: inherit;
+}
+.serie-area {
+  position: relative;
+  height: 56px;
+  margin-inline: 5px;
+  border-bottom: 1px solid color-mix(in oklab, var(--tinta) 25%, transparent);
+}
+.serie-area svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.serie-area polyline {
+  fill: none;
+  stroke: var(--cor);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.serie-area polyline.preliminar {
+  stroke-dasharray: 3 4;
+}
+.serie-fim {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor);
+  box-shadow: 0 0 0 2px var(--papel);
+  translate: -50% -50%;
+}
+.serie-fim.preliminar {
+  border: 2px solid var(--cor);
+  background: var(--papel);
+}
+.serie-ano {
+  position: absolute;
+  left: var(--x);
+  inset-block: 0;
+  width: var(--l);
+  translate: -50% 0;
+}
+.serie-ano:hover {
+  background: linear-gradient(color-mix(in oklab, var(--tinta) 35%, transparent) 0 0) center / 1px 100% no-repeat;
+}
+.serie-ano:hover::after {
+  content: attr(data-valor);
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  z-index: 1;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.serie-ano.direita:hover::after {
+  right: 50%;
+  left: auto;
+}
+.serie-pontas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  color: var(--fraca);
+  font-variant-numeric: tabular-nums;
+}
+.serie-pontas b {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
 /* As capitais no Sinisa: um ponto por cidade, de 0 a 100, com a meta de 2033 marcada. */
 .capitais {
   display: grid;

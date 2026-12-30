@@ -14,7 +14,7 @@ from connectors.inmet_historico import PAGINA as DADOS_HISTORICOS
 from pipeline.contas import POPULACAO
 
 # As fontes que só servem ao painel.
-FONTES = ("sejusp", "copasa", "inmet_historico")
+FONTES = ("sejusp", "copasa", "inmet_historico", "indicadores_bh", "rua_bh")
 # Quantos anos de calor o cartão mostra.
 ANOS_DE_CALOR = 3
 
@@ -81,6 +81,29 @@ def calor(linhas: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def cidade(payload: dict[str, Any]) -> dict[str, Any]:
+    """As séries da Prefeitura: os anos em ordem, prontos para o gráfico."""
+    return {
+        "series": {
+            nome: {
+                "anos": [{"ano": int(ano), "valor": v} for ano, v in sorted(s["anos"].items())],
+                "preliminar": s["preliminar"],
+            }
+            for nome, s in payload["series"].items()
+        }
+    }
+
+
+def rua(payload: dict[str, Any]) -> dict[str, Any]:
+    """Quantos no mês mais novo e no mesmo mês dos anos anteriores, e onde estão mais."""
+    totais = sorted(payload["totais"].items())
+    return {
+        "mes": totais[-1][0],
+        "anos": [{"ano": int(mes[:4]), "valor": n} for mes, n in totais],
+        "regionais": payload["regionais"],
+    }
+
+
 def um_registro(
     resumir: Callable[[dict[str, Any]], dict[str, Any]],
 ) -> Callable[[list[dict[str, Any]]], dict[str, Any]]:
@@ -93,6 +116,8 @@ PREPARAR: dict[str, Callable[[list[dict[str, Any]]], dict[str, Any]]] = {
     "roubos": um_registro(crimes),
     "reservatorios": um_registro(reservatorios),
     "calor": calor,
+    "cidade": um_registro(cidade),
+    "rua": um_registro(rua),
 }
 
 

@@ -30,6 +30,7 @@ from connectors.gasto_bh import ConectorGastoBH
 from connectors.http import ClienteEducado
 from connectors.ibge import ConectorIbge
 from connectors.imagens import LEITORES
+from connectors.indicadores_bh import ConectorIndicadoresBH, ConectorRuaBH
 from connectors.inmet import ConectorInmet
 from connectors.inmet_historico import ConectorInmetHistorico
 from connectors.nobel import ConectorNobel
@@ -108,6 +109,8 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "bcb_sgs": ConectorBcb,
         "ibge_sidra": ConectorIbge,
         "sejusp": ConectorSejusp,
+        "indicadores_bh": ConectorIndicadoresBH,
+        "rua_bh": ConectorRuaBH,
         "copasa": ConectorCopasa,
         "inmet_historico": ConectorInmetHistorico,
     }
