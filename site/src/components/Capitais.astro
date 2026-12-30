@@ -1,0 +1,75 @@
+---
+// O quadro do Sinisa: as 27 capitais como pontos numa régua de 0 a 100, BH em destaque e a
+// meta de 2033 marcada. Embaixo, a tabela inteira. Os números vêm de lib/sinisa.ts.
+import { bh, capitais, comNumero, escrever, naMeta, posicao, QUADRO } from '../lib/sinisa';
+
+const inteiro = (v: number) => `${Math.round(v)}%`;
+---
+
+<div class="capitais">
+  {
+    QUADRO.map((l) => {
+      const daqui = bh[l.id] as number;
+      const outras = comNumero(l).filter((c) => c.nome !== 'Belo Horizonte');
+      return (
+        <div class="capitais-linha">
+          <h6>
+            {l.nome}
+            <span>
+              meta: {l.bom === 'menos' && 'até '}
+              {l.meta}%
+            </span>
+          </h6>
+          <div class="capitais-regua">
+            <u style={`--p:${l.meta}%`} aria-hidden="true" />
+            {outras.map((c) => (
+              <i style={`--p:${posicao(c[l.id])}%`} title={`${c.nome}: ${escrever(c[l.id])}`} />
+            ))}
+            {l.id === 'perdas' && (
+              <i
+                class="bh refeito"
+                style={`--p:${bh.perdas_sem_importada}%`}
+                title={`BH, sem a água importada: ${escrever(bh.perdas_sem_importada)}`}
+              />
+            )}
+            <i class="bh" style={`--p:${daqui}%`} title={`BH: ${escrever(daqui)}`} />
+            <b style={`--p:${daqui}%`}>BH, {inteiro(daqui)}</b>
+            {l.id === 'perdas' && <b style={`--p:${bh.perdas_sem_importada}%`}>ou {inteiro(bh.perdas_sem_importada)}</b>}
+          </div>
+          <p>
+            {naMeta(l).length} das {comNumero(l).length} capitais com número já cumprem.
+          </p>
+        </div>
+      );
+    })
+  }
+  <details>
+    <summary>Ver as 27 capitais</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Capital</th>
+          <th scope="col">Água</th>
+          <th scope="col">Esgoto</th>
+          <th scope="col">Perda</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          capitais.map((c) => (
+            <tr class:list={{ bh: c.nome === 'Belo Horizonte' }}>
+              <th scope="row">{c.nome}</th>
+              {QUADRO.map((l) => (
+                <td>{escrever(c[l.id])}</td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p>
+      “Passou de 100%”: a cidade tem mais ligações do que casas estimadas, e o Sinisa não publica o número. “Sem dado”:
+      a empresa não preencheu tudo.
+    </p>
+  </details>
+</div>

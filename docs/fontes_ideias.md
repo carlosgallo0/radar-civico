@@ -68,7 +68,7 @@ Levantamento para os subtemas com pouca notícia na [cobertura](epicos/cobertura
 | INMET, avisos meteorológicos | Alerta de chuva, calor e vento valendo para BH, com grau de perigo. O RSS é nacional (77 avisos hoje): filtrar pela área | Baixo |
 | FJP, déficit habitacional | Déficit de BH e de Minas, por componente | Baixo, uma vez por ano |
 | Censo 2022 (IBGE) | Idosos por bairro, favelas e comunidades urbanas | Médio, uma vez |
-| Sinisa | Água, esgoto e perdas de BH e da RMBH | Médio, uma vez por ano |
+| Sinisa | Água, esgoto e perdas de BH e das capitais | **Ligado em 30/12/2026**, à mão, uma vez por ano (`python -m pipeline.sinisa`) |
 
 **Convivência** quase não aparece em notícia, e não há fonte que mude isso. O caminho é outro: estudos no capítulo de Referências (solidão, redes de vizinhança) e, mais adiante, as associações de bairro (V2, com o radar do bairro).
 

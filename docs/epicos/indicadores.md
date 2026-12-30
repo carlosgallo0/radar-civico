@@ -20,7 +20,7 @@ Quais números o Radar Cívico deve acompanhar em cada épico e subtema. A prime
 | Épico | Indicador | Último valor | Por que este |
 | --- | --- | --- | --- |
 | 1 Direito à cidade | **Quem leva mais de 1 hora para chegar ao trabalho** | BH: 18,2% (Censo 2022) | Junta casa, transporte e renda num número só |
-| 2 Saneamento e clima | **Quanto do esgoto é tratado** | BH: 75,95% (dado de 2024), contestado pela Copasa | É a maior distância entre BH e uma meta da lei: 90% até 2033 |
+| 2 Saneamento e clima | **Quanto do esgoto é tratado** | BH: 91,76% das casas (dado de 2025) | A lei pede 90% até 2033. BH já passa, mas caiu em um ano (corrigido em 30/12/2026) |
 | 3 IA e trabalho | **Desemprego** (decisão do dono; antes, vagas com carteira) | BH: 4,2% (3º trimestre de 2026) | Atualiza sozinho e tem recorte de BH. As vagas com carteira ficam no subtema até as tabelas do Drive chegarem |
 | 4 Orçamento e gestão | **Quanto a cidade deve por morador, bruto e líquido** | BH: R$ 1.557 e R$ 107 (agosto de 2026) | É a sua âncora "Sua parte da dívida". Sozinho engana: precisa dos 4 sinais da seção 5.1 |
 | 5 Redes humanas | **Tempo de tela dos adultos** (decisão do dono; antes, crianças que leem) | BH: 28,0% passam 3 horas ou mais do tempo livre em telas (2023) | Fala de atenção, o centro do épico. Achei o valor de BH no relatório anual do Vigitel |
@@ -43,7 +43,7 @@ Quais números o Radar Cívico deve acompanhar em cada épico e subtema. A prime
 ### O que a pesquisa mostrou
 
 - **BH deve pouco, mas o caixa aperta.** A dívida está longe do limite. Em 2025, porém, a cidade gastou mais do que arrecadou e descumpriu a meta do ano.
-- **Dois números fortes são contestados:** perda de água (68% ou 38%) e esgoto tratado (76% ou 95%). Mostrar os dois lados é obrigatório.
+- **Dois números fortes são contestados:** perda de água (78% ou 37%) e esgoto tratado (92% das casas ou 77% da água consumida). Mostrar os dois lados é obrigatório.
 - **Não existe número público de quanto de BH está sob facções.** Há pistas, reunidas na seção 2.3.
 - **Solidão, atenção e efeito da IA quase não têm dado de BH.** Proponho substitutos e digo onde eles falham.
 
@@ -195,13 +195,17 @@ O Radar deve citar organizações e lugares com fonte, nunca pessoas. E não cha
 
 ### Indicador principal: quanto do esgoto é tratado
 
-**75,95% do esgoto de BH é tratado** ([Trata Brasil, Ranking 2026, tabela-resumo](https://tratabrasil.org.br/wp-content/uploads/2026/03/Tabela-resumo.pdf), com dados oficiais de 2024). A lei nacional pede 90% até 2033.
+**91,76% das casas de BH têm o esgoto coletado e tratado** ([Sinisa 2026, dados de 2025](https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa/2026), indicador IES0007). A lei nacional pede 90% até 2033.
 
-**Por que ele responde à pergunta.** Água e coleta estão quase completas: 98,57% e 99,41%. O que falta é o esgoto chegar à estação em vez do córrego.
+> **Corrigido em 30/12/2026.** Este documento e o painel comparavam 75,95% com a meta de 90%. São contas diferentes. Os 75,95% (76,79% em 2025) são litros de esgoto tratado sobre litros de água consumida (IES2003), a conta do Trata Brasil. A ANA mede a meta por domicílio ([manual da Norma de Referência 8/2024](https://www.gov.br/ana/pt-br/assuntos/saneamento-basico/Entidades%20Reguladores/ManualOrientativoNR8.pdf)), e por essa medida BH já passa.
 
-**Comparação.** Curitiba trata 97,53%. No ranking geral das 100 maiores cidades, BH caiu de 43ª para 53ª.
+**Por que ele responde à pergunta.** Diz quantas casas ainda mandam o esgoto para o córrego. Bate com o índice por bacia da Prefeitura, em que cerca de 10% dos moradores estão nessa situação.
 
-**Dois lados.** A Copasa afirma ter "95% em esgoto tratado" em BH ([Metrópoles](https://www.metropoles.com/minas-gerais/bh-ocupa-um-dos-ultimos-lugares-em-ranking-nacional-de-perda-de-agua)). Não achei a conta que explica a diferença.
+**Comparação.** Das 21 capitais com número, três passam de 90%: São Paulo (93,58%), BH e Curitiba, que o Sinisa deixa sem valor porque tem mais ligações que domicílios estimados. BH caiu de 94,40% em 2024 para 91,76%; não achei a explicação.
+
+**Os 95% da Copasa.** Parecem ser o esgoto tratado sobre o esgoto *coletado* (IES2004): 95,87% em 2024 e 94,32% em 2025. É inferência minha; a Copasa não disse de onde tirou o número ([Metrópoles](https://www.metropoles.com/minas-gerais/bh-ocupa-um-dos-ultimos-lugares-em-ranking-nacional-de-perda-de-agua)).
+
+**Cuidado.** Os números são preenchidos pela própria empresa. O Sinisa soma as ligações inativas; a ANA, só as ativas. No esgoto a diferença é mínima. Na água, os 96,36% do Sinisa incluem 91 mil ligações inativas.
 
 **O ponto fraco.** É anual, sai com mais de um ano de atraso e não fala do clima. Por isso sugiro os dias de calor forte ao lado.
 
@@ -211,15 +215,15 @@ O Radar deve citar organizações e lugares com fonte, nunca pessoas. E não cha
 
 | Indicador e pergunta | Último valor | Comparação justa | Por que importa |
 | --- | --- | --- | --- |
-| **1. Esgoto tratado.** Para onde vai o que sai da sua casa? | BH: **75,95%** (2024) | Meta da lei: 90% até 2033. Curitiba: 97,53% | Cobra a Copasa, que renovou o contrato até 2073 com promessa de R$ 1,7 bilhão ([Diário do Comércio](https://diariodocomercio.com.br/economia/pbh-copasa-belo-horizonte/)) |
-| **2. Água perdida no caminho.** Quanto se trata e não chega à torneira? | BH: **68,29%** pelo Trata Brasil; **38%** segundo a Copasa, que diz ter errado ao preencher o sistema nacional (Metrópoles, acima) | Um ano antes, o mesmo sistema oficial dava 41,63% ([Sinisa 2023](https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa)). Curitiba: 33,76%. Meta da Copasa para a Grande BH: 25% em 2033 | Água perdida entra na conta de quem paga |
+| **1. Esgoto tratado.** Para onde vai o que sai da sua casa? | BH: **91,76%** das casas (2025) | Meta da lei: 90% até 2033. São Paulo: 93,58% | Cobra a Copasa, que renovou o contrato até 2073 com promessa de R$ 1,7 bilhão ([Diário do Comércio](https://diariodocomercio.com.br/economia/pbh-copasa-belo-horizonte/)) |
+| **2. Água perdida no caminho.** Quanto se trata e não chega à torneira? | BH: **78,17%** pelo Sinisa (2025); **37,18%** pela mesma conta sem a "água importada", campo que a Copasa diz ter preenchido errado (Metrópoles, acima). Em 2024, 68,29% e 38,04%, e a Copasa fala em 38% | Em 2023, o mesmo sistema oficial dava 41,63% ([Sinisa 2023](https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa)). Curitiba: 21,59%. Meta para receber verba federal: 25% a partir de 2033 (Portaria 788/2024, das Cidades), a mesma da Copasa para a Grande BH | Água perdida entra na conta de quem paga |
 | **3. Gente cujo esgoto não chega à estação.** Em que bacias? | BH: cerca de **259 mil pessoas**, 10% ([BHMap, índice de salubridade por bacia](https://bhmap.pbh.gov.br/), minha soma de 98 bacias) | Entre bacias. Desses, 128 mil não têm nem rede; os outros 132 mil têm, mas ela despeja no córrego (corrigido em 26/12/2026: antes, as 128 mil eram somadas por fora). No painel, com o mapa das bacias | Aponta o córrego, e não a média |
 | **4. Lixo que vai para reciclagem.** Separar adianta? | BH: cerca de **1%** da coleta das casas. São 613 toneladas por mês de recicláveis ([PBH, julho de 2025](https://prefeitura.pbh.gov.br/noticias/pbh-avalia-incremento-da-coleta-seletiva-com-apoio-da-iniciativa-privada)) e 655 mil toneladas de lixo no ano ([SLU, 2025](https://prefeitura.pbh.gov.br/slu/bh-cidade-limpa)); conta minha | 93 bairros têm alguma coleta seletiva ([PBH, 2025](https://prefeitura.pbh.gov.br/noticias/pbh-implanta-coleta-seletiva-em-mais-dois-bairros-da-capital)) | Cobra ampliação e apoio aos catadores |
 
 | Indicador | Fonte, menor recorte e frequência | Como coletar | Cuidados | Visual |
 | --- | --- | --- | --- | --- |
-| 1. Esgoto tratado | Sinisa e Trata Brasil. Município. Anual | PDF de tabela, respondeu. **Média** | Conta o tratado sobre a água consumida. A planilha oficial de 2024 não estava na página | Barra com meta |
-| 2. Água perdida | Sinisa e Trata Brasil. Município. Anual | A mesma tabela; a planilha de 2023 respondeu em ZIP. **Média** | **Não publicar 68% sozinho.** Inclui vazamento, ligação clandestina e hidrômetro velho | Duas barras lado a lado |
+| 1. Esgoto tratado | Sinisa. Município. Anual | Planilhas em ZIP, `python -m pipeline.sinisa`. **Fácil** | Por domicílio, como a ANA mede a meta; não misturar com a conta por água consumida | Barra com meta; quadro das capitais |
+| 2. Água perdida | Sinisa. Município. Anual | As mesmas planilhas. **Fácil** | **Não publicar 78% sozinho.** Ele supõe 24,5 mil l/s para BH, e a Grande BH inteira usa uns 15 mil ([Copasa, 2022](https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/obras-e-infraestrutura/2022-02_copasa_segurancahidrica_bvelhas.pdf)). Inclui vazamento, ligação clandestina e hidrômetro velho | Duas barras lado a lado |
 | 3. Esgoto por bacia | PBH. Bacia. Sem data para repetir | Serviço de mapas, respondeu. **Fácil** | Data-base não encontrada. A soma da população passa a do Censo | Mapa das bacias |
 | 4. Reciclagem | SLU. Município. Sem calendário | Página, respondeu. **Difícil** | Junta períodos diferentes. Não conta o que o catador recolhe fora do programa | Número com uma pilha |
 
@@ -549,8 +553,8 @@ O asterisco no épico marca o indicador principal que proponho para ele. Priorid
 | 1 | Mortes sem explicação | Atlas da Violência | Município | Anual | Difícil | Média | Segurança |
 | 1 | Violência contra a mulher | Sejusp | Município | Irregular | Difícil | Média | Segurança |
 | 1 | Confrontos entre facções | Estado de Minas | Município | Sem data | Difícil | Baixa | Segurança |
-| 2* | Esgoto tratado | Sinisa, Trata Brasil | Município | Anual | Média | Alta | Saneamento |
-| 2 | Água perdida no caminho | Sinisa, Trata Brasil | Município | Anual | Média | Alta | Saneamento |
+| 2* | Esgoto tratado | Sinisa | Município | Anual | Fácil | Alta | Saneamento |
+| 2 | Água perdida no caminho | Sinisa | Município | Anual | Fácil | Alta | Saneamento |
 | 2 | Esgoto por bacia | PBH, BHMap | Bacia | Sem data | Fácil | Alta | Saneamento |
 | 2 | Lixo reciclado | SLU | Município | Sem calendário | Difícil | Média | Saneamento |
 | 2 | Dias de calor forte | Inmet | Estação | Anual, com parcial | Fácil | Alta | Clima |

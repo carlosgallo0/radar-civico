@@ -1,0 +1,215 @@
+{
+ "url": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa/2026",
+ "ano": 2025,
+ "publicado": "2026-12-18",
+ "extraido_em": "2026-12-30",
+ "capitais": [
+  {
+   "nome": "Aracaju",
+   "uf": "SE",
+   "agua": 97.86,
+   "esgoto": 73.25,
+   "perdas": 71.66
+  },
+  {
+   "nome": "Belo Horizonte",
+   "uf": "MG",
+   "agua": 96.36,
+   "esgoto": 91.76,
+   "perdas": 78.17
+  },
+  {
+   "nome": "Belém",
+   "uf": "PA",
+   "agua": null,
+   "esgoto": 11.61,
+   "perdas": 15.5
+  },
+  {
+   "nome": "Boa Vista",
+   "uf": "RR",
+   "agua": 66.24,
+   "esgoto": null,
+   "perdas": 57.75
+  },
+  {
+   "nome": "Brasília",
+   "uf": "DF",
+   "agua": 93.04,
+   "esgoto": 85.03,
+   "perdas": 31.21
+  },
+  {
+   "nome": "Campo Grande",
+   "uf": "MS",
+   "agua": "acima",
+   "esgoto": 78.71,
+   "perdas": 19.59
+  },
+  {
+   "nome": "Cuiabá",
+   "uf": "MT",
+   "agua": 84.26,
+   "esgoto": null,
+   "perdas": 49.09
+  },
+  {
+   "nome": "Curitiba",
+   "uf": "PR",
+   "agua": "acima",
+   "esgoto": "acima",
+   "perdas": 21.59
+  },
+  {
+   "nome": "Florianópolis",
+   "uf": "SC",
+   "agua": 79.46,
+   "esgoto": 47.05,
+   "perdas": 37.33
+  },
+  {
+   "nome": "Fortaleza",
+   "uf": "CE",
+   "agua": 96.88,
+   "esgoto": 66.26,
+   "perdas": 33.31
+  },
+  {
+   "nome": "Goiânia",
+   "uf": "GO",
+   "agua": "acima",
+   "esgoto": null,
+   "perdas": 12.27
+  },
+  {
+   "nome": "João Pessoa",
+   "uf": "PB",
+   "agua": "acima",
+   "esgoto": 71.11,
+   "perdas": null
+  },
+  {
+   "nome": "Macapá",
+   "uf": "AP",
+   "agua": 43.58,
+   "esgoto": 15.46,
+   "perdas": 47.67
+  },
+  {
+   "nome": "Maceió",
+   "uf": "AL",
+   "agua": 64.05,
+   "esgoto": 33.36,
+   "perdas": 54.2
+  },
+  {
+   "nome": "Manaus",
+   "uf": "AM",
+   "agua": 78.82,
+   "esgoto": null,
+   "perdas": 45.15
+  },
+  {
+   "nome": "Natal",
+   "uf": "RN",
+   "agua": 88.49,
+   "esgoto": 40.04,
+   "perdas": 44.63
+  },
+  {
+   "nome": "Palmas",
+   "uf": "TO",
+   "agua": 98.29,
+   "esgoto": 75.56,
+   "perdas": 29.25
+  },
+  {
+   "nome": "Porto Alegre",
+   "uf": "RS",
+   "agua": 91.14,
+   "esgoto": null,
+   "perdas": 22.9
+  },
+  {
+   "nome": "Porto Velho",
+   "uf": "RO",
+   "agua": 36.6,
+   "esgoto": 3.59,
+   "perdas": 46.27
+  },
+  {
+   "nome": "Recife",
+   "uf": "PE",
+   "agua": 68.85,
+   "esgoto": null,
+   "perdas": 44.46
+  },
+  {
+   "nome": "Rio Branco",
+   "uf": "AC",
+   "agua": 54.56,
+   "esgoto": 18.06,
+   "perdas": 53.28
+  },
+  {
+   "nome": "Rio de Janeiro",
+   "uf": "RJ",
+   "agua": 78.06,
+   "esgoto": 58.62,
+   "perdas": 33.83
+  },
+  {
+   "nome": "Salvador",
+   "uf": "BA",
+   "agua": 86.71,
+   "esgoto": 77.84,
+   "perdas": 53.69
+  },
+  {
+   "nome": "São Luís",
+   "uf": "MA",
+   "agua": 71.54,
+   "esgoto": 37.14,
+   "perdas": 28.29
+  },
+  {
+   "nome": "São Paulo",
+   "uf": "SP",
+   "agua": "acima",
+   "esgoto": 93.58,
+   "perdas": 28.26
+  },
+  {
+   "nome": "Teresina",
+   "uf": "PI",
+   "agua": 99.5,
+   "esgoto": 45.98,
+   "perdas": 19.56
+  },
+  {
+   "nome": "Vitória",
+   "uf": "ES",
+   "agua": 89.96,
+   "esgoto": 75.15,
+   "perdas": 37.85
+  }
+ ],
+ "bh": [
+  {
+   "ano": 2024,
+   "agua": 95.41,
+   "esgoto": 94.4,
+   "perdas": 68.29,
+   "perdas_sem_importada": 38.04,
+   "agua_ls": 16446
+  },
+  {
+   "ano": 2025,
+   "agua": 96.36,
+   "esgoto": 91.76,
+   "perdas": 78.17,
+   "perdas_sem_importada": 37.18,
+   "agua_ls": 24485
+  }
+ ]
+}
