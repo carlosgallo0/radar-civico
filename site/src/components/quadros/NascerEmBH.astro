@@ -1,0 +1,262 @@
+---
+// Nascer em BH: o mapa dos 40 territórios e uma linha para cada um, desde 2002. Clicar no mapa ou
+// escolher na lista acende a linha; o controle do tempo repinta o mapa. É a primeira peça do
+// "Meu território": o filtro (?territorio=L4) já nasce pronto para os próximos indicadores.
+import { bebes, territorios as mapa } from '../../lib/quadros';
+
+const DEGRAUS = [6, 9, 12, 15];
+const NOMES = ['menos de 6', '6 a 9', '9 a 12', '12 a 15', '15 ou mais'];
+const degrau = (v: number | null | undefined) => (v == null ? 'x' : String(DEGRAUS.filter((d) => v >= d).length));
+const ultima = bebes.janelas.length - 1;
+const com = mapa.territorios.filter((t) => bebes.territorios[t.id]?.at(-1) != null);
+const br = (v: number | null | undefined) =>
+  v == null ? 'sem dado' : v.toLocaleString('pt-BR', { minimumFractionDigits: 1 });
+
+// As linhas. Um valor muito alto não corta: o teto acompanha o maior da série.
+const [L, A] = [420, 250];
+const teto = Math.ceil(Math.max(...com.flatMap((t) => bebes.territorios[t.id].map((v) => v ?? 0))) / 5) * 5;
+const px = (i: number) => (i / ultima) * L;
+const py = (v: number) => A - (v / teto) * A;
+const traco = (serie: (number | null)[]) =>
+  serie
+    .map((v, i) => (v == null ? '' : `${i && serie[i - 1] != null ? 'L' : 'M'}${px(i).toFixed(1)} ${py(v).toFixed(1)}`))
+    .join('');
+const grade = Array.from({ length: teto / 5 + 1 }, (_, i) => i * 5);
+const periodo = (i: number) => `${bebes.janelas[i][0]} a ${bebes.janelas[i][1]}`;
+const porTaxa = [...com].sort((a, b) => bebes.territorios[b.id].at(-1)! - bebes.territorios[a.id].at(-1)!);
+const dados = {
+  janelas: bebes.janelas,
+  bh: bebes.bh,
+  series: bebes.territorios,
+  nomes: Object.fromEntries(mapa.territorios.map((t) => [t.id, { nome: t.nome, bairros: t.bairros.join(', ') }])),
+};
+---
+
+<div class="nascer" data-nascer tabindex="-1" data-serie={JSON.stringify(dados)}>
+  <div class="quadro-controle">
+    <label for="nascer-territorio">Território</label>
+    <select id="nascer-territorio" data-nascer-lista>
+      <option value="">Toda a cidade</option>
+      {
+        com.map((t) => (
+          <option value={t.id}>
+            {t.nome}: {t.bairros.join(', ')}
+          </option>
+        ))
+      }
+    </select>
+  </div>
+  <p class="quadro-resposta" data-nascer-resposta aria-live="polite">
+    <b>{br(bebes.bh[ultima])}</b> bebês a cada mil morreram antes de 1 ano em BH, na média de {periodo(ultima)}. Em {
+      periodo(0)
+    }, eram {br(bebes.bh[0])}.
+  </p>
+  <div class="nascer-corpo">
+    <div>
+      <svg class="nascer-mapa" viewBox={`-2 -2 ${mapa.largura + 4} ${mapa.altura + 4}`} aria-hidden="true">
+        {
+          mapa.territorios.map((t) => (
+            <path d={t.d} class="territorio" data-territorio={t.id} data-degrau={degrau(bebes.territorios[t.id]?.at(-1))}>
+              <title>{`${t.nome}: ${t.bairros.join(', ')}`}</title>
+            </path>
+          ))
+        }
+        <path class="contorno" data-nascer-contorno></path>
+      </svg>
+      <p class="nascer-legenda">
+        {
+          NOMES.map((n, i) => (
+            <span>
+              <i data-degrau={i} aria-hidden="true" />
+              {n}
+            </span>
+          ))
+        }
+        <span><i data-degrau="x" aria-hidden="true"></i> sem série</span>
+      </p>
+    </div>
+    <div>
+      <svg class="nascer-linhas" viewBox={`-26 -8 ${L + 34} ${A + 34}`} aria-hidden="true">
+        {
+          grade.map((g) => (
+            <>
+              <line x1="0" x2={L} y1={py(g)} y2={py(g)} class="grade" />
+              <text x="-6" y={py(g) + 4} text-anchor="end">
+                {g}
+              </text>
+            </>
+          ))
+        }
+        {com.map((t) => <path d={traco(bebes.territorios[t.id])} class="linha" data-territorio={t.id} />)}
+        <path d={traco(bebes.bh)} class="linha cidade"></path>
+        <line class="agora" x1={L} x2={L} y1="0" y2={A} data-nascer-agora></line>
+        <text x="0" y={A + 18}>{bebes.janelas[0].join('–')}</text>
+        <text x={L} y={A + 18} text-anchor="end">{bebes.janelas[ultima].join('–')}</text>
+      </svg>
+      <div class="quadro-controle">
+        <label for="nascer-tempo">O mapa em</label>
+        <input id="nascer-tempo" type="range" min="0" max={ultima} step="1" value={ultima} data-nascer-tempo />
+        <output for="nascer-tempo" data-nascer-periodo>{periodo(ultima)}</output>
+      </div>
+      <p class="nascer-legenda">
+        <span><i class="risco cidade" aria-hidden="true"></i> BH</span>
+        <span><i class="risco escolhido" aria-hidden="true"></i> território escolhido</span>
+        <span><i class="risco" aria-hidden="true"></i> os outros</span>
+      </p>
+    </div>
+  </div>
+  <details>
+    <summary>Ver os 40 territórios em tabela</summary>
+    <div class="quadro-rola">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Território</th>
+            <th scope="col">{periodo(0)}</th>
+            <th scope="col">{periodo(ultima)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            porTaxa.map((t) => (
+              <tr>
+                <th scope="row">
+                  {t.nome} ({t.bairros.join(', ')})
+                </th>
+                <td>{br(bebes.territorios[t.id][0])}</td>
+                <td>{br(bebes.territorios[t.id][ultima])}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<script src="../../scripts/quadros/nascer.ts"></script>
+
+<style>
+  .nascer-corpo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 16px 32px;
+    align-items: center;
+  }
+  .nascer-mapa {
+    display: block;
+    width: 100%;
+    max-width: 330px;
+    margin-inline: auto;
+    overflow: visible;
+  }
+  .nascer-linhas {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  [data-degrau='0'] {
+    --d: light-dark(#e5a45f, #6e3f2a);
+  }
+  [data-degrau='1'] {
+    --d: light-dark(#d17c30, #9a5430);
+  }
+  [data-degrau='2'] {
+    --d: light-dark(#b35519, #c9713a);
+  }
+  [data-degrau='3'] {
+    --d: light-dark(#8a3514, #eb9a5c);
+  }
+  [data-degrau='4'] {
+    --d: light-dark(#5b1b10, #ffd2a3);
+  }
+  [data-degrau='x'] {
+    --d: color-mix(in oklab, var(--tinta) 14%, var(--papel));
+  }
+  .territorio {
+    fill: var(--d);
+    stroke: var(--papel);
+    stroke-width: 1.2px;
+    cursor: pointer;
+    transition: fill 300ms;
+  }
+  /* Por cima de todos: o vizinho desenhado depois cobriria metade da linha. */
+  .contorno {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.8px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .nascer:focus {
+    outline: none;
+  }
+  .grade {
+    stroke: var(--linha);
+  }
+  .agora {
+    stroke: var(--fraca);
+    stroke-dasharray: 3 3;
+  }
+  text {
+    fill: var(--fraca);
+    font-size: 12.5px;
+  }
+  .linha {
+    fill: none;
+    stroke: color-mix(in oklab, var(--tinta) 20%, var(--papel));
+    stroke-width: 1px;
+    stroke-linejoin: round;
+  }
+  .linha.cidade {
+    stroke: var(--tinta);
+    stroke-width: 2.4px;
+  }
+  .linha.escolhido {
+    stroke: var(--cor);
+    stroke-width: 3px;
+  }
+  .nascer-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+    margin: 8px 0 0;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  .nascer-legenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .nascer-legenda i {
+    width: 11px;
+    height: 11px;
+    background: var(--d);
+  }
+  .nascer-legenda i.risco {
+    width: 18px;
+    height: 0;
+    border-top: 2px solid color-mix(in oklab, var(--tinta) 25%, var(--papel));
+    background: none;
+  }
+  .nascer-legenda i.risco.cidade {
+    border-top: 3px solid var(--tinta);
+  }
+  .nascer-legenda i.risco.escolhido {
+    border-top: 3px solid var(--cor);
+  }
+  .nascer-corpo .quadro-controle {
+    margin: 10px 0 0;
+  }
+  output {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .territorio {
+      transition: none;
+    }
+  }
+</style>

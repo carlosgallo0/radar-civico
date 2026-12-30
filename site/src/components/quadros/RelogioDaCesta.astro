@@ -1,0 +1,98 @@
+---
+// O relógio da cesta básica: as 220 horas de um mês de trabalho, com as que pagam a comida
+// pintadas. Quem lê escolhe o salário e quantas pessoas comem.
+import { cesta, horas, rendaMedia } from '../../lib/quadros';
+
+const br = (v: number) => `R$ ${v.toLocaleString('pt-BR')}`;
+// Uma parada por salário comum, em vez de reais corridos: o número fica redondo.
+const paradas = [
+  ...new Set([cesta.minimo, 2000, 2500, 3000, 3500, 4000, 5000, rendaMedia, 6000, 7000, 8000, 10000, 12000, 15000]),
+].sort((a, b) => a - b);
+const h = (cesta.preco / cesta.minimo) * cesta.mes;
+const atalhos = [
+  { nome: 'Salário mínimo', valor: cesta.minimo },
+  { nome: 'Renda média de BH', valor: rendaMedia },
+];
+---
+
+<div
+  class="cesta"
+  data-cesta
+  data-preco={cesta.preco}
+  data-mes={cesta.mes}
+  data-familia={cesta.familia}
+  data-paradas={paradas.join(',')}
+>
+  <div class="quadro-controle">
+    <label for="cesta-salario">Salário por mês</label>
+    <input id="cesta-salario" type="range" min="0" max={paradas.length - 1} step="1" value="0" data-cesta-salario />
+    <output for="cesta-salario" data-cesta-valor>{br(cesta.minimo)}</output>
+  </div>
+  <div class="quadro-controle">
+    <span class="quadro-opcoes" role="group" aria-label="Salários de referência">
+      {
+        atalhos.map((a, i) => (
+          <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-cesta-atalho={paradas.indexOf(a.valor)}>
+            {a.nome}
+          </button>
+        ))
+      }
+    </span>
+    <span class="quadro-opcoes" role="group" aria-label="Quem come">
+      <button type="button" aria-pressed="true" data-cesta-quem="1">1 adulto</button>
+      <button type="button" aria-pressed="false" data-cesta-quem={cesta.familia}>Família de 4</button>
+    </span>
+  </div>
+  <p class="quadro-resposta" aria-live="polite">
+    <b data-cesta-horas>{horas(h)}</b> <span data-cesta-frase>de trabalho, de {cesta.mes} no mês, só para comer.</span>
+  </p>
+  <div class="cesta-horas" aria-hidden="true">
+    {
+      Array.from({ length: cesta.mes }, (_, i) => (
+        <i style={i < h ? `--v:${Math.min(1, h - i) * 100}%` : undefined} />
+      ))
+    }
+  </div>
+  <p class="cesta-legenda" aria-hidden="true">
+    <span><i style="--v:100%"></i> paga a comida</span>
+    <span><i></i> sobra para aluguel, luz, ônibus, remédio e o resto</span>
+  </p>
+</div>
+
+<script src="../../scripts/quadros/cesta.ts"></script>
+
+<style>
+  output {
+    min-width: 5em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .cesta-horas {
+    display: grid;
+    grid-template-columns: repeat(22, 1fr);
+    gap: 3px;
+    max-width: 520px;
+  }
+  .cesta i {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--cor) var(--v, 0%), color-mix(in oklab, var(--cor) 14%, var(--papel)) 0);
+  }
+  .cesta-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 10px 0 0;
+    color: var(--fraca);
+    font-size: 13.5px;
+  }
+  .cesta-legenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cesta-legenda i {
+    flex: none;
+    width: 11px;
+  }
+</style>

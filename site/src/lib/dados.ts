@@ -318,6 +318,8 @@ export interface NumerosDoPainel {
   calor?: {
     anos: { ano: number; total: number; ate: string; dias_medidos: number }[];
     parcial: { ano: number; ate: string; total: number; antes: number } | null;
+    /** Ano → estação → { "MM-DD": máxima do dia }, para o calendário. */
+    dias?: Record<string, Record<string, Record<string, number>>>;
     url: string;
   };
 }

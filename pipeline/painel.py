@@ -76,6 +76,12 @@ def calor(linhas: list[dict[str, Any]]) -> dict[str, Any]:
             for ano in anos
         ],
         "parcial": parcial,
+        # Para o calendário: a máxima de cada dia. Os registros antigos não têm.
+        "dias": {
+            str(ano): por_ano[ano]["payload"]["dias"]
+            for ano in anos
+            if "dias" in por_ano[ano]["payload"]
+        },
         # A página, e não o ZIP de 90 MB.
         "url": DADOS_HISTORICOS,
     }

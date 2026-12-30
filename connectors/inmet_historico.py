@@ -2,7 +2,8 @@
 
 A API das estações pede chave; o portal de dados históricos, não. Ele publica um ZIP por ano,
 com todas as estações automáticas do país (uns 90 MB), atualizado uma vez por mês. Do ZIP,
-só o arquivo da Pampulha (A521) é lido. Vêm o ano corrente e o anterior: o anterior fecha
+a conta dos dias quentes usa só a Pampulha (A521); o calendário do calor mostra também a máxima de
+cada dia no Cercadinho (F501), no alto da cidade. Vêm o ano corrente e o anterior: o anterior fecha
 no começo do ano, e os dois juntos dão a comparação com o mesmo período.
 """
 
@@ -22,6 +23,8 @@ from connectors.leis import BRASILIA
 PAGINA = "https://portal.inmet.gov.br/dadoshistoricos"
 ENDERECO = "https://portal.inmet.gov.br/uploads/dadoshistoricos/{ano}.zip"
 ESTACAO = "A521"  # Belo Horizonte, Pampulha
+# As duas do calendário: a da baixada e a do alto.
+ESTACOES = {"pampulha": ESTACAO, "cercadinho": "F501"}
 CALOR = 32.0  # °C
 TAMANHO_MAXIMO = 200 * 1024 * 1024
 # Um dia só conta se a estação mediu a maior parte das horas dele.
@@ -51,7 +54,12 @@ class ConectorInmetHistorico:
                 if ano == hoje.year and erro.response.status_code == 404:
                     continue
                 raise
-            payload = {"indicador": "calor", "ano": ano, **contar(ler_estacao(conteudo))}
+            payload = {
+                "indicador": "calor",
+                "ano": ano,
+                **contar(ler_estacao(conteudo)),
+                "dias": dias_por_estacao(conteudo),
+            }
             itens.append(RawItem(source_id=self.name, url=url, payload=payload))
         return itens
 
@@ -66,12 +74,12 @@ class ConectorInmetHistorico:
         ]
 
 
-def ler_estacao(conteudo: bytes) -> list[dict[str, str]]:
-    """As medições de hora em hora da Pampulha, do ZIP do país inteiro."""
+def ler_estacao(conteudo: bytes, estacao: str = ESTACAO) -> list[dict[str, str]]:
+    """As medições de hora em hora de uma estação, do ZIP do país inteiro."""
     with zipfile.ZipFile(io.BytesIO(conteudo)) as arquivo:
-        nomes = [n for n in arquivo.namelist() if f"_{ESTACAO}_" in n.upper()]
+        nomes = [n for n in arquivo.namelist() if f"_{estacao}_" in n.upper()]
         if not nomes:
-            raise ArquivoMudou(f"O ZIP não tem a estação {ESTACAO}")
+            raise ArquivoMudou(f"O ZIP não tem a estação {estacao}")
         linhas = arquivo.read(nomes[0]).decode("latin-1").splitlines()
     # Antes das medições vêm umas linhas sobre a estação; a primeira medição vem depois de "Data".
     comeco = next((i for i, linha in enumerate(linhas[:20]) if linha.startswith("Data;")), None)
@@ -91,8 +99,8 @@ def numero(texto: str | None) -> float | None:
     return valor if valor > -50 else None  # -9999 é medição que falhou
 
 
-def contar(medicoes: list[dict[str, str]]) -> dict[str, Any]:
-    """A máxima de cada dia medido e os dias que chegaram a 32 °C ("MM-DD")."""
+def maximas_por_dia(medicoes: list[dict[str, str]]) -> dict[date, float]:
+    """A máxima de cada dia que a estação mediu quase inteiro."""
     por_dia: dict[date, list[float]] = defaultdict(list)
     for medicao in medicoes:
         valor = numero(medicao.get(_COLUNA_DA_MAXIMA))
@@ -103,7 +111,26 @@ def contar(medicoes: list[dict[str, str]]) -> dict[str, Any]:
         except (KeyError, ValueError) as erro:
             raise ArquivoMudou(f"Data ilegível: {medicao.get('Data')!r}") from erro
         por_dia[dia].append(valor)
-    maximas = {dia: max(v) for dia, v in por_dia.items() if len(v) >= HORAS_MINIMAS}
+    return {dia: max(v) for dia, v in por_dia.items() if len(v) >= HORAS_MINIMAS}
+
+
+def dias_por_estacao(conteudo: bytes) -> dict[str, dict[str, float]]:
+    """Estação → {"MM-DD": máxima}. A que não veio no arquivo do ano fica de fora."""
+    saida = {}
+    for nome, codigo in ESTACOES.items():
+        try:
+            maximas = maximas_por_dia(ler_estacao(conteudo, codigo))
+        except ArquivoMudou:
+            if codigo == ESTACAO:
+                raise
+            continue
+        saida[nome] = {f"{dia:%m-%d}": t for dia, t in sorted(maximas.items())}
+    return saida
+
+
+def contar(medicoes: list[dict[str, str]]) -> dict[str, Any]:
+    """Os dias que chegaram a 32 °C ("MM-DD") e quantos dias foram medidos."""
+    maximas = maximas_por_dia(medicoes)
     if not maximas:
         raise ArquivoMudou("Nenhum dia medido inteiro")
     return {

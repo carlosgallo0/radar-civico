@@ -1,0 +1,155 @@
+---
+// "Para ver melhor": os quadros de um épico, no painel de números e na ficha dele. Cada um é uma
+// pergunta, um desenho que responde ao clique e a fonte. Sem JavaScript, o desenho fica parado
+// no estado inicial, que já conta a história.
+import Fonte from '../graficos/Fonte.astro';
+import { quadrosDe } from '../../lib/quadros';
+import CalendarioDoCalor from './CalendarioDoCalor.astro';
+import NascerEmBH from './NascerEmBH.astro';
+import RelogioDaCesta from './RelogioDaCesta.astro';
+import SuaParteDaDivida from './SuaParteDaDivida.astro';
+import TresContagens from './TresContagens.astro';
+
+interface Props {
+  epico: string;
+}
+const lista = quadrosDe(Astro.props.epico);
+---
+
+{
+  lista.map((q) => (
+    <article class="quadro" id={`quadro-${q.id}`} aria-labelledby={`titulo-quadro-${q.id}`}>
+      <h5 id={`titulo-quadro-${q.id}`}>{q.titulo}</h5>
+      <p class="quadro-texto">{q.texto}</p>
+      {q.id === 'contagens' && <TresContagens />}
+      {q.id === 'calor' && <CalendarioDoCalor />}
+      {q.id === 'divida' && <SuaParteDaDivida />}
+      {q.id === 'cesta' && <RelogioDaCesta />}
+      {q.id === 'bebes' && <NascerEmBH />}
+      <Fonte fontes={q.fontes} metodo={`${q.quando[0].toUpperCase()}${q.quando.slice(1)}. ${q.metodo ?? ''}`} />
+    </article>
+  ))
+}
+
+<style is:global>
+  .quadros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .quadros > h4 {
+    grid-column: 1 / -1;
+    margin: 6px 0 0;
+    font: 600 20px/1.2 var(--titulos);
+  }
+  .quadro {
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: var(--papel);
+    box-shadow: 0 1px 0 var(--linha);
+  }
+  /* O título ocupa as duas colunas e segura a grade aberta; sozinho, o quadro usa tudo. */
+  .quadro:only-of-type {
+    grid-column: 1 / -1;
+  }
+  .quadro h5 {
+    margin: 0;
+    font: 600 24px/1.15 var(--titulos);
+    text-wrap: balance;
+  }
+  .quadro-texto {
+    margin: 6px 0 16px;
+    max-width: 68ch;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  /* O que os controles mudam: uma frase grande, com o número em destaque. */
+  .quadro-resposta {
+    margin: 0 0 12px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .quadro-resposta b {
+    font: 600 1.35em/1.1 var(--titulos);
+    font-variant-numeric: tabular-nums;
+  }
+  .quadro-controle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0 0 14px;
+    font-size: 14.5px;
+  }
+  .quadro-controle input[type='range'] {
+    flex: 1 1 200px;
+    max-width: 360px;
+    min-height: 32px;
+    accent-color: var(--cor);
+  }
+  .quadro-controle select {
+    max-width: 100%;
+    min-height: 36px;
+    padding: 4px 8px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+  }
+  .quadro-opcoes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .quadro-opcoes button {
+    min-height: 34px;
+    padding: 4px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .quadro-opcoes button:hover {
+    border-color: var(--cor);
+  }
+  .quadro-opcoes button[aria-pressed='true'] {
+    border-color: var(--cor);
+    background: color-mix(in oklab, var(--cor) 16%, var(--papel));
+    color: var(--tinta);
+    font-weight: 600;
+  }
+  .quadro details {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .quadro summary {
+    cursor: pointer;
+  }
+  .quadro-rola {
+    overflow-x: auto;
+  }
+  .quadro table {
+    width: 100%;
+    margin: 8px 0;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .quadro :is(th, td) {
+    padding: 4px 0 4px 10px;
+    border-bottom: 1px solid color-mix(in oklab, var(--tinta) 10%, transparent);
+    font-weight: 400;
+    text-align: right;
+  }
+  .quadro th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  .quadro thead th {
+    font-weight: 600;
+  }
+</style>
