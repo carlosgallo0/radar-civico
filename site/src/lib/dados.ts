@@ -444,12 +444,52 @@ export interface Vereador {
   comissoes: { id: string; nome: string; tipo: string; cargo: string | null; suplente: boolean }[];
   conta: { projetos: number; requerimentos: number; leis: number; relatorias: number };
   recentes: TextoDaCamara[];
+  /** Da composição (pipeline/composicao.py): vazio quando o vereador não tem par no TSE. */
+  condicao: 'titular' | 'suplente' | null;
+  partido_eleicao: string | null;
+  mudou_de_partido: boolean;
+  votos_2024: number | null;
+  genero: string | null;
+  desde: string | null;
+  /** posse, tse, casa, radar ("já estava em") ou manual. */
+  desde_origem: OrigemDaData | null;
+}
+
+export type OrigemDaData = 'posse' | 'tse' | 'casa' | 'radar' | 'manual';
+
+export interface Partido {
+  sigla: string;
+  nome: string;
+  numero: number | null;
+  cor: string;
+  cor_texto: string;
+}
+
+/** Quem ocupa a casa hoje e quem passou por ela (pipeline/composicao.py). */
+export interface Composicao {
+  cadeiras: number;
+  maioria: number;
+  dois_tercos: number;
+  em_exercicio: Record<string, Pick<Vereador, 'condicao' | 'partido_eleicao' | 'mudou_de_partido' | 'votos_2024' | 'genero' | 'desde' | 'desde_origem'>>;
+  saidas: {
+    id: string;
+    nome: string;
+    partido: string | null;
+    condicao: 'titular' | 'suplente';
+    partido_eleicao: string | null;
+    votos_2024: number | null;
+    ate: string;
+    ate_origem: OrigemDaData;
+  }[];
 }
 
 interface Radar {
   /** Câmara de BH: comissões e vereadores (pipeline/camara.py). */
   camara?: Camara;
   vereadores?: Vereador[];
+  /** As cores dos partidos (docs/partidos.yaml). */
+  partidos?: { lista: Partido[]; sem_partido: { cor: string; cor_texto: string } };
+  composicao?: { cmbh?: Composicao };
   em_alta?: EmAlta;
   numeros?: Numero[];
   painel?: NumerosDoPainel;

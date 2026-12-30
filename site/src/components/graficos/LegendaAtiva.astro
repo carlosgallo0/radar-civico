@@ -1,0 +1,94 @@
+---
+// A legenda em caixas coloridas, com o nome dentro da cor. Ela e o gráfico conversam nos dois
+// sentidos (scripts/destaque.ts): passar o mouse numa caixa apaga o resto do gráfico; passar o
+// mouse no gráfico deixa acesa só a caixa dele. Clique fixa o filtro, o segundo clique solta.
+//
+// Fica dentro de um [data-destaque] junto com o gráfico. `chave` diz que atributo do gráfico ela
+// lê: com chave="partido", acende os elementos com data-partido igual ao da caixa.
+
+export interface ItemDaLegenda {
+  id: string;
+  rotulo: string;
+  cor: string;
+  cor_texto: string;
+  /** Quantos: aparece ao lado do nome. */
+  n?: number;
+}
+
+interface Props {
+  itens: ItemDaLegenda[];
+  chave: string;
+  /** O nome do grupo, para quem usa leitor de tela: "Partidos". */
+  rotulo: string;
+  /** Guardar o filtro fixo na URL com este nome (?partido=PL). */
+  param?: string;
+}
+const { itens, chave, rotulo, param } = Astro.props;
+---
+
+<div class="legenda-ativa" role="group" aria-label={rotulo} data-legenda={chave} data-param={param}>
+  {
+    itens.map((i) => (
+      <button
+        type="button"
+        aria-pressed="false"
+        data-valor={i.id}
+        style={`--cor:${i.cor};--cor-texto:${i.cor_texto}`}
+      >
+        {i.rotulo}
+        {i.n !== undefined && <b>{i.n}</b>}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import '../../scripts/destaque';
+</script>
+
+<style is:global>
+  .legenda-ativa {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 12px 0;
+  }
+  .legenda-ativa button {
+    display: inline-flex;
+    gap: 6px;
+    align-items: baseline;
+    min-height: 32px;
+    padding: 5px 9px;
+    border: 2px solid var(--cor);
+    border-radius: 4px;
+    background: var(--cor);
+    color: var(--cor-texto);
+    font: 600 14px/1.2 'Instrument Sans', system-ui, sans-serif;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .legenda-ativa button b {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .legenda-ativa button[aria-pressed='true'] {
+    border-color: var(--tinta);
+    box-shadow: inset 0 0 0 1px var(--papel);
+  }
+  .legenda-ativa button.apagado {
+    opacity: 0.3;
+  }
+  [data-destaque] .apagado {
+    opacity: 0.15;
+    transition: opacity 0.15s;
+  }
+  [data-destaque] [data-legenda] .apagado {
+    opacity: 0.3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .legenda-ativa button,
+    [data-destaque] .apagado {
+      transition: none;
+    }
+  }
+</style>

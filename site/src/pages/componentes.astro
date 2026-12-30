@@ -1,0 +1,223 @@
+---
+// Página de demonstração dos componentes-base do módulo Câmara e votos
+// (docs/modulo_camara_votos.md, seção 3): cartão, legenda ativa, placar e fonte, com os dados
+// de verdade da Câmara de BH. Não está no menu; serve para testar antes de usar no site.
+import Pagina from '../layouts/Pagina.astro';
+import CartaoVereador from '../components/graficos/CartaoVereador.astro';
+import Fonte from '../components/graficos/Fonte.astro';
+import LegendaAtiva from '../components/graficos/LegendaAtiva.astro';
+import Placar from '../components/graficos/Placar.astro';
+import {
+  blocoDe,
+  blocos,
+  CADEIRAS,
+  composicao,
+  DOIS_TERCOS,
+  idDoCartao,
+  MAIORIA,
+  partidoDe,
+  partidos,
+  vereadores,
+} from '../lib/camara';
+import { radar } from '../lib/dados';
+import { corDe } from '../lib/partidos';
+
+const ordem = new Map(partidos.map((p, i) => [p.id, i]));
+const emOrdem = [...vereadores].sort(
+  (a, b) => ordem.get(partidoDe(a))! - ordem.get(partidoDe(b))! || a.nome.localeCompare(b.nome, 'pt-BR'),
+);
+const maior = partidos[0];
+const mudaram = vereadores.filter((v) => v.mudou_de_partido).length;
+const fontes = [
+  { nome: 'Câmara Municipal de Belo Horizonte', url: 'https://www.cmbh.mg.gov.br/vereadores/bancadasblocos' },
+  { nome: 'TSE (eleição de 2024)', url: 'https://dadosabertos.tse.jus.br' },
+];
+const dataDoDado = radar.atualizado_em.slice(0, 10);
+---
+
+<Pagina titulo="Componentes da Câmara" descricao="Teste dos componentes do módulo Câmara e votos.">
+  <header class="ficha-topo">
+    <p class="ficha-chapeu">Em construção</p>
+    <h1>Componentes da Câmara</h1>
+    <p class="ficha-pergunta">
+      Os blocos com que o plenário, o mapa de votos e as votações vão ser montados, aqui com os dados de verdade. Esta
+      página não está no menu.
+    </p>
+  </header>
+
+  {
+    vereadores.length === 0 ? (
+      <p>Sem a lista dos vereadores nesta montagem.</p>
+    ) : (
+      <section class="demo" data-destaque data-cartao-param="vereador">
+        <h2 class="demo-titulo">Quem ocupa as {CADEIRAS} cadeiras da Câmara de BH</h2>
+        <p class="demo-apoio">Cada quadrado é um dos {vereadores.length} vereadores em exercício</p>
+        <LegendaAtiva itens={partidos} chave="partido" rotulo="Partidos" param="partido" />
+        <p class="demo-dica">Passe o mouse num quadrado para ver quem é; clique para fixar.</p>
+        <ul class="quadrados">
+          {emOrdem.map((v) => {
+            const { cor } = corDe(v.partido);
+            return (
+              <li>
+                <button
+                  type="button"
+                  class:list={['quadrado', { mudou: v.mudou_de_partido }]}
+                  style={`--cor:${cor}`}
+                  data-cartao={idDoCartao(v)}
+                  data-cartao-valor={v.id}
+                  data-partido={partidoDe(v)}
+                  data-bloco={blocoDe(v)}
+                  aria-label={`${v.nome}, ${partidoDe(v)}`}
+                />
+              </li>
+            );
+          })}
+        </ul>
+        <p class="demo-nota">
+          <span class="amostra-hachura" aria-hidden="true" /> {mudaram} mudaram de partido desde a eleição de 2024.
+        </p>
+
+        <Placar
+          partes={blocos}
+          total={CADEIRAS}
+          marcas={[
+            { n: MAIORIA, rotulo: 'maioria' },
+            { n: DOIS_TERCOS, rotulo: 'dois terços' },
+          ]}
+          chave="bloco"
+          resumo={`Por bloco: ${blocos.map((b) => `${b.id}, ${b.n}`).join('; ')}. A maioria absoluta é de ${MAIORIA} votos; dois terços, ${DOIS_TERCOS}.`}
+        />
+        <LegendaAtiva itens={blocos} chave="bloco" rotulo="Blocos" />
+
+        <details class="demo-tabela">
+          <summary>Ver como tabela</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Vereador</th>
+                <th scope="col">Partido</th>
+                <th scope="col">Bloco</th>
+                <th scope="col" class="num">Votos em 2024</th>
+              </tr>
+            </thead>
+            <tbody>
+              {emOrdem.map((v) => (
+                <tr>
+                  <th scope="row">{v.nome}</th>
+                  <td>
+                    {partidoDe(v)}
+                    {v.mudou_de_partido && v.partido_eleicao && ` (eleito pelo ${v.partido_eleicao})`}
+                  </td>
+                  <td>{blocoDe(v)}</td>
+                  <td class="num">{v.votos_2024?.toLocaleString('pt-BR') ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+
+        <Fonte
+          fontes={fontes}
+          data={dataDoDado}
+          metodo={`Maior bancada: ${maior.id}, com ${maior.n}. ${
+            composicao?.saidas.length
+              ? `Saíram desde a eleição: ${composicao.saidas.map((s) => s.nome).join(', ')}.`
+              : ''
+          } Os blocos são os que a Câmara publica; quem não está em nenhum aparece como "sem bloco".`}
+        />
+
+        {emOrdem.map((v) => <CartaoVereador v={v} />)}
+      </section>
+    )
+  }
+</Pagina>
+
+<style>
+  .demo {
+    max-width: 640px;
+  }
+  .demo-titulo {
+    font-size: 24px;
+  }
+  .demo-apoio {
+    margin: 6px 0 0;
+    color: var(--fraca);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .demo-dica,
+  .demo-nota {
+    margin: 4px 0 8px;
+    color: var(--fraca);
+    font-size: 14px;
+  }
+  .quadrados {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .quadrado {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: var(--cor);
+    transition: opacity 0.15s;
+  }
+  /* Hachura diagonal: mudou de partido desde a eleição. */
+  .quadrado.mudou,
+  .amostra-hachura {
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgb(255 255 255 / 55%) 0 2px,
+      transparent 2px 6px
+    );
+    background-color: var(--cor, var(--fraca));
+  }
+  .amostra-hachura {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+    border-radius: 2px;
+  }
+  .demo-tabela {
+    margin-top: 16px;
+    font-size: 14px;
+  }
+  .demo-tabela summary {
+    cursor: pointer;
+    color: var(--tom);
+    font-weight: 600;
+  }
+  .demo-tabela table {
+    width: 100%;
+    margin-top: 8px;
+    border-collapse: collapse;
+  }
+  .demo-tabela th,
+  .demo-tabela td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--linha);
+    text-align: left;
+    font-weight: 400;
+  }
+  .demo-tabela thead th {
+    font-weight: 600;
+  }
+  .demo-tabela .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quadrado {
+      transition: none;
+    }
+  }
+</style>
