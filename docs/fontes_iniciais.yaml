@@ -33,9 +33,9 @@ fontes:
     tipo: html
     pilares: [politica]
     instancia: bh
-    coleta: "Busca de reuniões do portal: o resultado de cada reunião do plenário (.docx), com cada projeto votado, ementa, autoria e o que aconteceu (aprovado, rejeitado, adiado, retirado). A busca de projetos recusa robôs mesmo com o formulário como a página envia: não usar (ver docs/decisoes/0015-fontes-publicas-seguem-a-lai.md). O robots.txt pede 10 s entre acessos."
-    cron: "uma vez por dia"
-    intervalo_horas: 20
+    coleta: "Busca de reuniões do portal: o resultado de cada reunião do plenário (.docx), com cada projeto votado, ementa, autoria e o que aconteceu (aprovado, rejeitado, adiado, retirado). No dia da reunião, enquanto o resultado não sai, vale a pauta, publicada na véspera. A busca de projetos recusa robôs mesmo com o formulário como a página envia: não usar (ver docs/decisoes/0015-fontes-publicas-seguem-a-lai.md). O robots.txt pede 10 s entre acessos."
+    cron: "duas vezes por dia: cedo, a pauta do dia; às 18h, o resultado"
+    intervalo_horas: 10
     onda: MVP
     ativo: true
 

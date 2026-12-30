@@ -70,9 +70,13 @@ export const TEMAS = [
 
 const vereadores: Vereador[] = radar.vereadores ?? [];
 const partidoDoVereador = new Map(vereadores.map((v) => [v.id, v.partido]));
+// A mesma ordem do plenário: da esquerda para a direita pela nota do partido e, no partido, as
+// mulheres primeiro e quem teve mais votos. Assim cada bolinha da pista voa para perto do lugar dela.
 const daEsquerdaParaDireita = (a: Vereador, b: Vereador) =>
   notaDe(a.partido) - notaDe(b.partido) ||
   (a.partido ?? '').localeCompare(b.partido ?? '') ||
+  Number(a.genero !== 'feminino') - Number(b.genero !== 'feminino') ||
+  (b.votos_2024 ?? 0) - (a.votos_2024 ?? 0) ||
   a.nome.localeCompare(b.nome, 'pt-BR');
 
 /** Os vereadores em três campos, da esquerda para a direita, e quem passa da maioria sozinho. */

@@ -4,6 +4,8 @@ A busca de proposições recusa robôs ("Pesquisa de fonte não autorizada") mes
 formulário enviado como a página o envia; pela ADR 0015, recusa de fato continua recusada.
 A busca de reuniões responde: cada reunião do plenário publica a pauta e o "Resultado da
 reunião" (.docx), com cada projeto, a ementa, a autoria e o que aconteceu com ele.
+A pauta sai na véspera, no mesmo formato: no dia da reunião, ela vale até o resultado sair, para
+o site poder dizer quantas votações há hoje.
 Ver docs/decisoes/0007-casas-legislativas.md e 0015-fontes-publicas-seguem-a-lai.md.
 
 O robots.txt pede 10 s entre acessos: por isso, só as reuniões mais recentes.
@@ -71,8 +73,11 @@ class ConectorCmbhPlenario:
         ][:MAXIMO_DE_REUNIOES]
         raws = []
         for dia, caminho in reunioes:
-            documento = link_do_resultado(self._consultar("proxy.php", urlReuniao=caminho))
-            if documento:  # o resultado sai no fim do dia, às vezes no seguinte
+            detalhe = self._consultar("proxy.php", urlReuniao=caminho)
+            documento = link_do_resultado(detalhe)
+            if not documento and dia == hoje:  # o resultado sai no fim do dia, às vezes no seguinte
+                documento = link_da_pauta(detalhe)
+            if documento:
                 docx = self._cliente.obter(documento)
                 raws += list(self._projetos(dia, caminho, docx))
         return raws
@@ -123,10 +128,18 @@ def ler_reunioes(html: str) -> Iterator[tuple[date, str]]:
 
 
 def link_do_resultado(html: str) -> str | None:
+    return _link_do_documento(html, "Resultado da reuni")
+
+
+def link_da_pauta(html: str) -> str | None:
+    return _link_do_documento(html, "Pauta d")  # "Pauta da reunião" ou "Pauta de reunião"
+
+
+def _link_do_documento(html: str, comeco: str) -> str | None:
     for item in HTMLParser(html).css("li"):
         titulo = item.css_first("h4")
         link = item.css_first("a[href]")
-        if titulo and link and titulo.text(strip=True).startswith("Resultado da reuni"):
+        if titulo and link and titulo.text(strip=True).startswith(comeco):
             return link.attributes["href"]
     return None
 

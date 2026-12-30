@@ -94,23 +94,9 @@ const tipos: Record<string, (el: HTMLElement) => boolean> = {
   lei: ({ dataset: d }) =>
     passaLei(d) && passaEpico(d) && (!escolha.natureza || d.natureza === escolha.natureza),
 
-  filme: ({ dataset: d }) =>
-    (!escolha.categoria || escolha.categoria === 'cinema') &&
-    !gratis.checked &&
-    (!escolha.grupo || escolha.grupo === 'cinemas') &&
-    (!escolha.casa || d.casas!.split('|').includes(escolha.casa)) &&
-    passaFilme(d) &&
-    d.estreia! <= intervalo()[1],
+  filme: (el) => passaFilmeEm(el),
 
-  evento: (el) => {
-    const { dataset: d } = el;
-    if (!passaEvento(el)) return false;
-    // Sem data conhecida, só aparece quando não se escolhe um dia.
-    if (!d.fim) return !escolha.quando;
-    const [de, ate] = intervalo();
-    if (d.fim < de || d.inicio! > ate) return false;
-    return !escolha.quando || !d.dias || diasEntre(de, ate).some((dia) => aconteceEm(d, dia));
-  },
+  evento: (el) => passaEvento(el) && noIntervalo(el.dataset, intervalo(), !!escolha.quando),
 
   noticia: (el) => {
     const { dataset: d } = el;
@@ -138,13 +124,29 @@ const passaLei = (d: DOMStringMap) =>
 const aconteceEm = ({ inicio, fim, dias }: DOMStringMap, dia: string) =>
   inicio! <= dia && fim! >= dia && (!dias || dias.includes(String(semanaDe(dia))));
 
-const passaEvento = ({ dataset: d }: HTMLElement) =>
+/** Sem data conhecida, só aparece quando não se escolhe um dia. */
+function noIntervalo(d: DOMStringMap, [de, ate]: [string, string], diaEscolhido: boolean) {
+  if (!d.fim) return !diaEscolhido;
+  if (d.fim < de || d.inicio! > ate) return false;
+  return !diaEscolhido || !d.dias || diasEntre(de, ate).some((dia) => aconteceEm(d, dia));
+}
+
+/** O mapa das casas pergunta sem a casa escolhida: as outras não apagam por isso. */
+const passaEvento = ({ dataset: d }: HTMLElement, casa = escolha.casa) =>
   (!escolha.categoria || d.categoria === escolha.categoria) &&
   (!escolha.grupo || d.grupo === escolha.grupo) &&
-  (!escolha.casa || d.casa === escolha.casa) &&
+  (!casa || d.casa === casa) &&
   (!escolha.periodo || d.periodo === escolha.periodo) &&
   (!gratis.checked || !!d.gratis) &&
   (d.categoria !== 'cinema' || passaFilme(d));
+
+const passaFilmeEm = ({ dataset: d }: HTMLElement, casa = escolha.casa) =>
+  (!escolha.categoria || escolha.categoria === 'cinema') &&
+  !gratis.checked &&
+  (!escolha.grupo || escolha.grupo === 'cinemas') &&
+  (!casa || d.casas!.split('|').includes(casa)) &&
+  passaFilme(d) &&
+  d.estreia! <= intervalo()[1];
 
 /** Gênero e origem valem para os filmes e para as sessões de cinema. */
 const passaFilme = (d: DOMStringMap) =>
@@ -250,6 +252,7 @@ export function aplicar() {
     ),
   );
   desenharCalendario(doTipo('evento').filter((i) => temPalavras(i) && passaEvento(i.el)));
+  pintarMapa(temPalavras, termos.length > 0);
 
   quantosFiltros = [
     busca.value, fonte.value, deAutor(), casaLegislativa.value, escolha.casa || escolha.grupo,
@@ -274,6 +277,51 @@ export function aplicar() {
     );
   }
   for (const avisar of aoFiltrar) avisar();
+}
+
+// Onde: o mapa das casas -------------------------------------------------------------------
+
+const marcasDoMapa = todos('.mapa-casas .casa');
+const guiasDoMapa = new Map(todos('.mapa-casas [data-guia-de]').map((g) => [g.dataset.guiaDe!, g]));
+
+/** Cada casa do mapa com quanto tem com os filtros de agora (fora a casa escolhida, que não apaga
+ * as outras) e quanto disso tem dia marcado hoje. Sem nada, a casa apaga; com algo hoje, ganha o anel. */
+function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
+  if (marcasDoMapa.length === 0) return;
+  const hoje = diaDe(new Date());
+  const passa = new Map<string, number>();
+  const deHoje = new Map<string, number>();
+  const somar = (conta: Map<string, number>, casa: string) => conta.set(casa, (conta.get(casa) ?? 0) + 1);
+  for (const i of doTipo('evento')) {
+    const { casa } = i.el.dataset;
+    if (!casa || !temPalavras(i) || !passaEvento(i.el, '')) continue;
+    if (noIntervalo(i.el.dataset, intervalo(), !!escolha.quando)) somar(passa, casa);
+    // O anel é para o que tem dia: a exposição aberta todo dia só conta no dia em que abre, e o
+    // que o calendário não pinta (em cartaz sem os dias) não conta.
+    const d = i.el.dataset;
+    const temDia = !!d.inicio && (d.categoria !== 'exposicoes' || d.inicio === hoje);
+    if (temDia && noIntervalo(d, [hoje, hoje], true)) somar(deHoje, casa);
+  }
+  // Os filmes das salas de rua contam para acender, não para o anel: em cartaz não diz o dia.
+  for (const i of doTipo('filme')) {
+    if (!temPalavras(i) || !passaFilmeEm(i.el, '')) continue;
+    for (const casa of i.el.dataset.casas!.split('|')) somar(passa, casa);
+  }
+  // As que só têm o link da programação apagam com qualquer filtro que não seja o grupo delas.
+  const agendaToda =
+    !comBusca && !escolha.assunto && !escolha.categoria && !escolha.quando && !escolha.periodo &&
+    !gratis.checked && !escolha.genero && !soBrasileiros?.checked;
+  for (const marca of marcasDoMapa) {
+    const casa = marca.dataset.casa!;
+    const n = marca.dataset.n === '0'
+      ? Number(agendaToda && (!escolha.grupo || marca.dataset.grupoId === escolha.grupo))
+      : (passa.get(casa) ?? 0);
+    marca.dataset.passa = String(n);
+    marca.dataset.hoje = String(deHoje.get(casa) ?? 0);
+    marca.classList.toggle('apagada', n === 0);
+    marca.classList.toggle('hoje', deHoje.has(casa));
+    guiasDoMapa.get(casa)?.classList.toggle('apagada', n === 0 && escolha.casa !== casa);
+  }
 }
 
 // Notícias: a foto da principal --------------------------------------------------------------
