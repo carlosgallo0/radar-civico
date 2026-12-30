@@ -1,0 +1,17 @@
+# 0021. Esquerda e direita dos partidos vêm de cientistas políticos
+
+Data: 30/12/2026
+
+## Contexto
+
+O dossiê da Câmara (`docs/modulo_camara_votos.md`, seção 9) pedia o plenário sem eixo ideológico. O dono do projeto pediu depois que a entrada da Política mostrasse esquerda, centro e direita.
+
+## Decisão
+
+- A posição de cada partido é a nota média de 2026 dada por 641 cientistas políticos, numa escala de 0 a 10. A fonte é Bolognesi, Ribeiro e Codato, "A Ideologia dos Partidos Políticos Brasileiros no Século XXI", publicada no SciELO Preprints (doi 10.1590/SciELOPreprints.19329), tabela 1. O Radar só copia as notas: não classifica partido nenhum.
+- As sete categorias dos autores viram três campos, para leitura rápida:
+  - **Esquerda:** nota abaixo de 4,5.
+  - **Meio:** de 4,5 a 7. O nome do campo segue o que há dentro dele; hoje é "Centro-direita", porque nenhum partido da Câmara cai no centro estrito.
+  - **Direita:** acima de 7, com a extrema-direita incluída.
+- A nota é do partido, não de cada vereador. O plenário continua abrindo por bloco; "Esquerda e direita" é uma opção a mais.
+- As notas ficam em `site/src/lib/ideologia.ts`, com um teste que compara as categorias com a tabela dos autores. Trocar o arquivo quando sair a versão revisada ou a rodada de 2030.

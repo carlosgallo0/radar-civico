@@ -1707,7 +1707,7 @@ h5 {
 }
 .pista-frase {
   display: block;
-  max-width: 62ch;
+  max-width: 80ch;
   font-size: 17px;
   line-height: 1.42;
   text-wrap: pretty;
@@ -1722,7 +1722,7 @@ h5 {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  max-width: 70ch;
+  max-width: 90ch;
   color: var(--fraca);
   font-size: 15px;
 }

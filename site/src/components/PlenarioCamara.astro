@@ -1,6 +1,7 @@
 ---
 // O plenário da Câmara de BH (docs/modulo_camara_votos.md, F1): as 41 cadeiras, cada uma na cor
-// do partido, agrupadas por bloco oficial (padrão) ou por partido, sem eixo esquerda-direita.
+// do partido, agrupadas por bloco oficial (padrão), por partido ou da esquerda para a direita.
+// Esquerda e direita não são juízo do Radar: vêm da média de cientistas políticos (ADR 0021).
 // Passar o mouse mostra quem é; clicar fixa e leva à ficha. Comparação com 2024 e montador de
 // maioria ficam para depois (Entrega 4).
 import CartaoVereador from './graficos/CartaoVereador.astro';
@@ -12,16 +13,19 @@ import {
   blocoDe,
   blocos,
   CADEIRAS,
+  campoDoVereador,
   composicao,
   DOIS_TERCOS,
   idDoCartao,
   MAIORIA,
   partidoDe,
   partidos,
+  SEM_CAMPO,
   vereadores,
 } from '../lib/camara';
 import { radar, type Vereador } from '../lib/dados';
 import { corDe } from '../lib/partidos';
+import { CAMPOS, COR_DO_CAMPO, FONTE_DA_IDEOLOGIA, campoDe, nomeDoCampo, notaDe } from '../lib/ideologia';
 
 const porNome = (a: Vereador, b: Vereador) => a.nome.localeCompare(b.nome, 'pt-BR');
 const lugarDoPartido = new Map(partidos.map((p, i) => [p.id, i]));
@@ -30,13 +34,25 @@ const porPartido = (a: Vereador, b: Vereador) =>
   lugarDoPartido.get(partidoDe(a))! - lugarDoPartido.get(partidoDe(b))! || porNome(a, b);
 const porBloco = (a: Vereador, b: Vereador) =>
   lugarDoBloco.get(blocoDe(a))! - lugarDoBloco.get(blocoDe(b))! || porPartido(a, b);
+const porNota = (a: Vereador, b: Vereador) => notaDe(a.partido) - notaDe(b.partido) || porPartido(a, b);
+
+const siglas = vereadores.map((v) => v.partido ?? '');
+const campos = [
+  ...CAMPOS.map((c) => ({
+    id: nomeDoCampo(c, siglas),
+    rotulo: nomeDoCampo(c, siglas),
+    n: vereadores.filter((v) => campoDe(v.partido) === c).length,
+    ...COR_DO_CAMPO[c],
+  })),
+  { id: SEM_CAMPO, rotulo: SEM_CAMPO, n: vereadores.filter((v) => !campoDe(v.partido)).length, ...corDe(null) },
+].filter((c) => c.n > 0);
 
 const cadeiras: Cadeira[] = vereadores.map((v) => ({
   id: v.id,
   rotulo: `${v.nome}, ${partidoDe(v)}${v.bloco ? `, bloco ${v.bloco}` : ''}`,
   cor: corDe(v.partido).cor,
   cartao: idDoCartao(v),
-  dados: { partido: partidoDe(v), bloco: blocoDe(v) },
+  dados: { partido: partidoDe(v), bloco: blocoDe(v), espectro: campoDoVereador(v) },
   aneis: [
     v.condicao === 'suplente' && 'suplente',
     v.mudou_de_partido && 'mudou',
@@ -47,6 +63,7 @@ const cadeiras: Cadeira[] = vereadores.map((v) => ({
 const agrupamentos = [
   { id: 'bloco', rotulo: 'Bloco', ordem: [...vereadores].sort(porBloco).map((v) => v.id) },
   { id: 'partido', rotulo: 'Partido', ordem: [...vereadores].sort(porPartido).map((v) => v.id) },
+  { id: 'espectro', rotulo: 'Esquerda e direita', ordem: [...vereadores].sort(porNota).map((v) => v.id) },
 ];
 const conta = (f: (v: Vereador) => boolean) => vereadores.filter(f).length;
 const aneis = [
@@ -64,6 +81,7 @@ const saidas = composicao?.saidas ?? [];
 const fontes = [
   { nome: 'Câmara Municipal de Belo Horizonte', url: 'https://www.cmbh.mg.gov.br/vereadores/bancadasblocos' },
   { nome: 'TSE (eleição de 2024)', url: 'https://dadosabertos.tse.jus.br' },
+  { nome: FONTE_DA_IDEOLOGIA.nome, url: FONTE_DA_IDEOLOGIA.url },
 ];
 ---
 
@@ -97,6 +115,10 @@ const fontes = [
           chave="partido"
           resumo={resumo(partidos, 'partido')}
         />
+      </div>
+      <div data-placar="espectro" hidden>
+        <Placar partes={campos} total={CADEIRAS} marcas={marcas} chave="espectro" resumo={resumo(campos, 'campo')} />
+        <LegendaAtiva itens={campos} chave="espectro" rotulo="Esquerda e direita" param="campo" />
       </div>
       <LegendaAtiva itens={partidos} chave="partido" rotulo="Partidos" param="partido" />
       <p class="plenario-nota">
@@ -138,7 +160,7 @@ const fontes = [
       <Fonte
         fontes={fontes}
         data={radar.atualizado_em.slice(0, 10)}
-        metodo={`Os blocos são os que a Câmara publica; quem não está em nenhum aparece como "sem bloco". Votos de 2024: nominais válidos, 1º turno.${
+        metodo={`Os blocos são os que a Câmara publica; quem não está em nenhum aparece como "sem bloco". Esquerda e direita: a nota de cada partido em ${FONTE_DA_IDEOLOGIA.ano}, de 0 a 10, na média de 641 cientistas políticos; esquerda vai até a centro-esquerda (abaixo de 4,5), o meio até 7 e a direita inclui a extrema-direita. A nota é do partido, não de cada vereador. Votos de 2024: nominais válidos, 1º turno.${
           saidas.length ? ` Saíram desde a eleição: ${saidas.map((s) => `${s.nome} (${s.partido ?? 'sem partido'})`).join(', ')}.` : ''
         }`}
       />

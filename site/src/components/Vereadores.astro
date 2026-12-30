@@ -4,7 +4,7 @@
 // proposições recusa robôs (ADR 0007).
 import PlenarioCamara from './PlenarioCamara.astro';
 import TextoDaCamara from './TextoDaCamara.astro';
-import { blocoDe } from '../lib/camara';
+import { blocoDe, campoDoVereador } from '../lib/camara';
 import { diaEAno, plural, radar, type Vereador } from '../lib/dados';
 import { iniciais } from '../lib/politica';
 
@@ -52,7 +52,7 @@ const cargo = (c: Vereador['comissoes'][number]) => c.cargo?.toLowerCase();
         const suplente = v.comissoes.filter((c) => c.suplente);
         const numeros = contas(v);
         return (
-          <li class="vereador" id={`ver-${v.id}`} data-filtro-partido={v.partido ?? 'Sem partido'} data-filtro-bloco={blocoDe(v)}>
+          <li class="vereador" id={`ver-${v.id}`} data-filtro-partido={v.partido ?? 'Sem partido'} data-filtro-bloco={blocoDe(v)} data-filtro-espectro={campoDoVereador(v)}>
             <span class="rosto" title={foto ? `Foto: ${v.credito}` : undefined}>
               {foto ? (
                 <img src={foto} alt="" width="72" height="96" loading="lazy" />
