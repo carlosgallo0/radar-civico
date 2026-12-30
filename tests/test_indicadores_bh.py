@@ -59,20 +59,46 @@ def test_series_da_cidade():
     [raw] = conector.fetch(AGORA)
     assert raw.url == f"https://dados.pbh.gov.br/dataset/{bh.ODS}"
     series = raw.payload["series"]
-    assert set(series) == set(bh.SERIES)
+    assert set(series) == {*bh.SERIES, *bh.PARTES}
     assert series["bebes"]["anos"] == {"2023": 10.37, "2024": 10.7, "2025": 11.02}
     assert series["bebes"]["preliminar"] and not series["reciclagem"]["preliminar"]
+    # A nota diz "Dados de 2022 são preliminares", e o último ano é 2024.
+    assert not series["inundacao"]["preliminar"]
     # O Ideb sai de dois em dois anos.
     assert series["ideb_finais"]["anos"] == {"2023": 4.7, "2025": 5.2}
-    # Só as linhas da cidade.
-    assert json.loads(cliente.pedidos[-1]["filters"])["TIPO_DESAGREGA"] == "MUNICÍPIO"
+    # Cada território é assunto do mapa: não é pedido aqui.
+    assert not any("TGC" in t for t in json.loads(cliente.pedidos[-1]["filters"])["TIPO_DESAGREGA"])
     [item] = conector.parse(raw)
     assert item.tipo == "indicador"
 
 
+def test_feminicidio_separa_morte_de_tentativa():
+    series = bh.series(json.loads(SERIES)["result"]["records"])
+    assert series["feminicidio"]["anos"]["2025"] == 18
+    assert series["feminicidio_tentado"]["anos"]["2025"] == 31
+
+
+def test_cultura_por_regional():
+    linhas = json.loads(SERIES)["result"]["records"]
+    cultura = bh.regionais(linhas)["cultura_a_pe"]
+    assert cultura["ano"] == 2025 and len(cultura["valores"]) == 10
+    assert (cultura["valores"]["Hipercentro"], cultura["valores"]["Barreiro"]) == (98.53, 11.63)
+    with pytest.raises(bh.PortalMudou, match="regional"):
+        bh.regionais([x for x in linhas if x["TIPO_DESAGREGA"] == "MUNICÍPIO"])
+
+
+def test_leitura_pela_metade_avisa():
+    lido = json.loads(SERIES)
+    lido["result"]["total"] += 1
+    with pytest.raises(bh.PortalMudou, match="linhas"):
+        cliente = Cliente(series=json.dumps(lido).encode())
+        bh.ConectorIndicadoresBH("indicadores_bh", cliente).fetch(AGORA)
+
+
 def test_valor_que_falta_nao_vira_zero():
     linhas = json.loads(SERIES)["result"]["records"]
-    faltam = [x | {"VALOR": "-"} if x["ANO"] == "2024" else x for x in linhas]
+    sem_2024 = ("O03-I05", "2024")
+    faltam = [x | {"VALOR": "-"} if (x["CODIND"], x["ANO"]) == sem_2024 else x for x in linhas]
     assert "2024" not in bh.series(faltam)["bebes"]["anos"]
 
 

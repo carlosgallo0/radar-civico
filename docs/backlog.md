@@ -119,7 +119,6 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizações-adicionais-dos-épicos-30122026)**: P4 é Meu território, P5 é Prometido × entregue, P6 é Um dia de BH, de ônibus, e P8 serve a Onde a sua renda compra. `pipeline/territorios.py` já traz o mapa e a série dos bebês.
 
 - [ ] 🟢 **Recorte por regional e território** nos cartões que já têm série (o resto do P1 e do P2, no ar desde 30/12/2026, está em [feito](backlog-feito.md)). Vai com o P4
-- [ ] 🟢 **P3. Números novos**: equipamento cultural a 10 minutos a pé (26,6% das casas), posto de saúde, creche, escola e esporte a 10 minutos (19,1% têm todos), gente em mancha de inundação (51,5 mil), feminicídios (49), fome moderada ou grave (3,9%)
 - [ ] 🟡 **P4. "Meu território"**: mapa dos 40 territórios e do Hipercentro, com nome de bairro. Um clique mostra aquele lugar em todos os épicos, ao lado da cidade. É o filtro que os outros mapas reaproveitam
 - [ ] 🟡 **P5. Prometido × entregue**: as metas do plano plurianual, uma a uma, com a justificativa oficial, e a situação das obras no mapa
 - [ ] 🟡 **P6. Um dia de BH, de ônibus**: a matriz de origem e destino por hora. Somar por hexágono e esconder os que têm pouca gente

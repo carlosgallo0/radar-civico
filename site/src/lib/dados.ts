@@ -311,7 +311,12 @@ export interface NumerosDoPainel {
   /** Nível do Sistema Paraopeba e de cada reservatório, em %. */
   reservatorios?: { dia: string; sistema: number; reservatorios: Record<string, number>; url: string };
   /** As séries da cidade que a Prefeitura publica; os nomes estão em connectors/indicadores_bh.py. */
-  cidade?: { series: Record<string, SerieDaCidade | undefined>; url: string };
+  cidade?: {
+    series: Record<string, SerieDaCidade | undefined>;
+    /** O último ano, por regional, dos indicadores que saem assim. */
+    regionais?: Record<string, { ano: number; valores: Record<string, number> } | undefined>;
+    url: string;
+  };
   /** Pessoas em situação de rua no cadastro: o mês mais novo ("2026-08") e o mesmo mês de cada ano. */
   rua?: { mes: string; anos: PorAno; regionais: Record<string, number>; url: string };
   /** Dias que chegaram a 32 °C na Pampulha, por ano; `ate` é o último dia medido. */
