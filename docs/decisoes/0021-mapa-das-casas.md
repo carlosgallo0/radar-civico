@@ -29,3 +29,10 @@ A base é `docs/casas.yaml`, feita por `pipeline/mapa_casas.py` (à mão, quando
 - **As casas de fora** vão para a faixa entre a avenida e a borda do quadro, na direção do ponto real. A distância além da avenida é comprimida (1 − e^(−d/2,5 km)): Santa Tereza fica perto da avenida, a Pampulha e o Barreiro na borda.
 - **O arranjo** é feito na montagem do site (`site/src/lib/mapaCasas.ts`), porque o tamanho de cada casa muda com a agenda: as que encostam se afastam (a maior se mexe menos), nenhuma atravessa a avenida nem sai do quadro, e a que saiu do lugar ganha uma linha fina até o ponto real. Sem sorteio: o mesmo `radar.json` dá sempre o mesmo desenho.
 - **As marcas:** sigla para as casas em destaque (de 13 a 19 de raio, pelo número de programas), o ícone do grupo para as outras com três programas ou mais, um ponto para as menores e um círculo vazio para as que só têm o link da programação. Para as siglas se lerem, o mapa ganhou mais largura na gaveta.
+
+## A interação (30/12/2026)
+
+- **O clique** é o mesmo dos botões da lista: a casa vira o "Só em…" lá em cima, a agenda filtra e a página desce até ela; outro clique tira. A casa que só tem o link da programação é um link e abre o site dela. Pelo teclado, Tab chega a cada casa, e Enter ou espaço escolhem.
+- **Apagar pelos filtros:** a cada filtragem, `scripts/filtros.ts` conta, casa por casa, o que passa pelos filtros de agora sem contar a casa escolhida, para as outras não apagarem por isso. A casa sem nada fica apagada, mas no lugar. As que só têm o link apagam com qualquer filtro que não seja o grupo delas.
+- **O anel de hoje** marca a casa com programa de dia marcado hoje, também dentro dos filtros. A exposição aberta todo dia não conta, a não ser no dia em que abre; senão, metade dos museus teria anel todo dia.
+- **O balão** (`scripts/mapa-casas.ts`) mostra o nome, o bairro e a regional, quanto passa pelos filtros e quanto é hoje, o grupo e o que o clique faz. Ele fica em cima da casa, ou embaixo quando falta espaço no alto, e nunca sai do quadro.

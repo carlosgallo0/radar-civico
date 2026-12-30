@@ -132,3 +132,15 @@ export function arranjar<T extends Item>(
     return { ...it, x, y, guia: Math.hypot(x - it.x0, y - it.y0) > Math.max(3, it.r * 0.6) };
   });
 }
+
+const programas = (n: number) => `${n.toLocaleString('pt-BR')} ${n === 1 ? 'programa' : 'programas'}`;
+
+/** A linha do balão sobre a agenda da casa: quantos programas tem, quantos passam pelos filtros de
+ * agora e quantos têm dia marcado hoje. n = 0 é a casa que só tem o link da programação. Os filmes
+ * das salas de rua podem passar de n: aí vale o total da casa. */
+export function textoDaAgenda(n: number, passa: number, hoje: number) {
+  if (n === 0) return 'Programação no site da casa';
+  if (passa === 0) return 'Nada com os filtros de agora';
+  const quanto = passa < n ? `${passa} de ${programas(n)} com os filtros` : programas(n);
+  return hoje > 0 ? `${quanto} · ${hoje} hoje` : quanto;
+}

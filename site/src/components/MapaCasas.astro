@@ -1,14 +1,16 @@
 ---
 // O mapa das casas na gaveta Onde (ADR 0021): a Avenida do Contorno fora de escala. Dentro dela,
 // cada casa no seu lugar; as de fora, na direção do bairro. O desenho vem de lib/contorno.json
-// (pipeline/contorno.py); o tamanho de cada casa e o afastamento das que encostam, daqui.
+// (pipeline/contorno.py); o tamanho de cada casa e o afastamento das que encostam, daqui. Cada casa é
+// um botão do "Só em…" (scripts/filtros.ts, que também apaga as casas e põe o anel de hoje); o balão,
+// em scripts/mapa-casas.ts.
 import desenho from '../lib/contorno.json';
 import { nomeDoGrupo, plural, type Grupo } from '../lib/dados';
 import { arranjar, marcaDa, type Ponto } from '../lib/mapaCasas';
 
 interface Props {
   /** As casas da gaveta, com o número de programas; 0 é a casa que só tem o link da programação. */
-  casas: { nome: string; grupo: Grupo; n: number }[];
+  casas: { nome: string; grupo: Grupo; n: number; url?: string | null }[];
 }
 const { casas } = Astro.props;
 
@@ -36,9 +38,17 @@ const legenda = (c: (typeof marcas)[number]) =>
   ]
     .filter(Boolean)
     .join(' · ');
+/** Com programa, a casa é um botão do "Só em…"; só com o link, ela abre a programação no site dela. */
+const papel = (c: (typeof marcas)[number]): Record<string, string> =>
+  c.n === 0 && c.url
+    ? { href: c.url, target: '_blank', rel: 'noopener' }
+    : { role: 'button', tabindex: '0', 'aria-pressed': 'false', 'data-casa-botao': c.nome };
+/** Onde fica o balão, em % do quadro: o SVG e o balão crescem juntos, em qualquer escala. */
+const em = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
 ---
 
 <figure class="mapa-casas">
+  <div class="mapa-quadro">
   <svg
     viewBox={`0 0 ${desenho.largura} ${desenho.altura}`}
     role="img"
@@ -50,17 +60,32 @@ const legenda = (c: (typeof marcas)[number]) =>
       marcas
         .filter((c) => c.guia)
         .map((c) => (
-          <g class="guia" aria-hidden="true">
+          <g class="guia" data-guia-de={c.nome} aria-hidden="true">
             <line x1={c.x0} y1={c.y0} x2={c.x} y2={c.y} />
             <circle cx={c.x0} cy={c.y0} r="1.6" />
           </g>
         ))
     }
     {
-      marcas.map((c) => (
-        <g class={`casa ${c.marca}`} data-casa={c.nome} transform={`translate(${c.x} ${c.y})`}>
-          <title>{legenda(c)}</title>
-          <circle r={c.r} />
+      marcas.map((c) => {
+        const Marca = c.n === 0 && c.url ? 'a' : 'g';
+        return (
+        <Marca
+          {...papel(c)}
+          class={`casa ${c.marca}`}
+          data-casa={c.nome}
+          data-bairro={[c.bairro, c.regional].filter(Boolean).join(' · ') || undefined}
+          data-n={c.n}
+          data-grupo={nomeDoGrupo[c.grupo]}
+          data-grupo-id={c.grupo}
+          data-x={em(c.x, desenho.largura)}
+          data-y={em(c.y, desenho.altura)}
+          data-r={em(c.r, desenho.altura)}
+          transform={`translate(${c.x} ${c.y})`}
+          aria-label={legenda(c)}
+        >
+          <circle class="anel" r={c.r + 3.5} />
+          <circle class="fundo" r={c.r} />
           {c.marca === 'sigla' && (
             <text y="0.35em" style={`font-size: ${Math.round(c.r * 0.8)}px`}>
               {c.sigla}
@@ -88,12 +113,22 @@ const legenda = (c: (typeof marcas)[number]) =>
             ) : (
               <circle class="glifo" r="1.8" />
             ))}
-        </g>
-      ))
+        </Marca>
+        );
+      })
     }
   </svg>
+  <div class="mapa-balao" id="mapa-balao" role="tooltip" hidden>
+    <strong></strong>
+    <span data-balao="bairro"></span>
+    <span data-balao="agenda"></span>
+    <small></small>
+  </div>
+  </div>
   <figcaption>
     Fora de escala. Dentro da Av. do Contorno, cada casa no seu lugar; as de fora, na direção do bairro, mais
-    perto da borda quanto mais longe.{fora > 0 && ` ${plural(fora, 'casa nova ainda não tem', 'casas novas ainda não têm')} lugar no mapa.`}
+    perto da borda quanto mais longe. <span class="mapa-hoje" aria-hidden="true"></span> tem programa hoje.{fora > 0 && ` ${plural(fora, 'casa nova ainda não tem', 'casas novas ainda não têm')} lugar no mapa.`}
   </figcaption>
 </figure>
+
+<script src="../scripts/mapa-casas.ts"></script>
