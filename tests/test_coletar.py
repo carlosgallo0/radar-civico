@@ -74,3 +74,28 @@ def test_fonte_travada_nao_segura_as_outras(sem_banco, monkeypatch):
     resultado = coletar_com(monkeypatch, lambda f: time.sleep(10) if f == "b" else None)
     assert resultado["b"] == "TempoEsgotado: passou de 1 s"
     assert [f for f, e in resultado.items() if e] == ["b"]
+
+
+def test_conferencia_para_quando_o_tempo_acaba(monkeypatch):
+    relogio = iter([0, 0, 60, 120, 180])  # cada página leva um minuto
+    monkeypatch.setattr(coletar.time, "monotonic", lambda: next(relogio))
+    monkeypatch.setattr(
+        banco, "eventos_sumidos", lambda *_: [("a", False), ("b", False), ("c", False), ("d", True)]
+    )
+    monkeypatch.setattr(coletar, "_pagina_existe", lambda _, url: url == "a")
+    feito = []
+    monkeypatch.setattr(banco, "confirmar_evento", lambda *a: feito.append(("confirma", a[2])))
+    monkeypatch.setattr(banco, "adiar_evento", lambda *a: feito.append(("adia", a[2])))
+    coletar.reverificar(None, "agenda_bh", 1, None)
+    # "b" saiu do ar; "d" já tinha aviso e continua com ele.
+    assert feito == [("confirma", "a"), ("adia", "c")]
+
+
+@pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="O Windows não tem SIGALRM")
+def test_pagina_que_nao_responde_conta_como_no_ar(monkeypatch):
+    class Lento:
+        def obter(self, url):
+            time.sleep(5)
+
+    monkeypatch.setattr(coletar, "LIMITE_POR_PAGINA", 1)
+    assert coletar._pagina_existe(Lento(), "https://a.example/x")
