@@ -8,6 +8,8 @@ from typing import Any
 
 import yaml
 
+from pipeline import regioes
+
 # Formato e tipo vêm do endereço do evento no portal; o primeiro que combinar vale.
 _FORMATOS = {
     "exposicao": "exposicoes", "salao": "exposicoes",
@@ -151,6 +153,7 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             "ano": e.get("ano"),
             "titulo_original": e.get("titulo_original"),
             **foto(e),
+            **regioes.para_o_site(regioes.territorios({**e, "titulo": titulo})),
         }
         chave = (_palavras(titulo), inicio)
         outro = eventos.get(chave)
@@ -199,6 +202,7 @@ def eventos_a_mao(entradas: list[dict[str, Any]], hoje: date) -> list[dict[str, 
                 "titulo_original": None,
                 "foto": None,
                 "credito": None,
+                **regioes.para_o_site(regioes.territorios({"local": e["casa"]})),
             }
         )
     return sorted(eventos, key=_ordem)
@@ -256,6 +260,7 @@ def juntar_palacio(
                 "atencao": False,
                 "url": linha["url"],
                 **foto(p),
+                **regioes.para_o_site(regioes.territorios({}, "Palácio das Artes")),
             }
         )
     return sorted(
