@@ -64,7 +64,7 @@ A mesma base de bacias, com camadas que se ligam e desligam:
 - **Os rios escondidos:** cada trecho com a cor do tipo de canal. Mostra de uma vez que um terço dos rios virou avenida. É o pano de fundo do Parque Linear Arrudas e do Drenurbs.
 - **As estações:** as ETEs Arrudas e Onça, as estações de tratamento de água (Bela Fama, no Rio das Velhas, e as do Sistema Paraopeba) e os reservatórios. Como a camada do estado não tem nome, a lista vira um arquivo à mão, `docs/estacoes_agua.yaml`, nos moldes do `casos.yaml`: nome, operador, coordenadas, capacidade e a fonte de cada número.
 - **Inundação e nascentes:** as 362 manchas de risco e as 1.525 nascentes.
-- **As notícias no mapa:** um item que cita "Arrudas" ou "Onça" acende o rio. Os nomes dos córregos da camada servem de dicionário. **Feito em 30/12/2026**, com os 127 rios que têm nome e a Lagoa da Pampulha: o nome só vale depois de "córrego", "ribeirão" ou "rio", e isso tirou o ruído. São poucas notícias: 8 a 10 em dezembro, em 3 rios.
+- **As notícias no mapa:** um item que cita "Arrudas" ou "Onça" acende o rio. Os nomes dos córregos da camada servem de dicionário. **Feito em 30/12/2026**, com os 127 rios que têm nome e a Lagoa da Pampulha: o nome só vale depois de "córrego", "ribeirão" ou "rio", e isso tirou o ruído. São poucas notícias: 8 em dezembro (de 3 a 30), em 3 rios.
 
 ### 3. O caminho da água
 
