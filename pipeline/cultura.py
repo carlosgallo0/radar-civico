@@ -175,7 +175,27 @@ def preparar_eventos(linhas: list[dict[str, Any]], hoje: date) -> list[dict[str,
             outro["fim"],
         ):
             eventos[chave] = evento
-    return sorted(eventos.values(), key=_ordem)
+    sumidos = {linha["url"] for linha in linhas if linha["sumiu"]}
+    no_ar = [e for e in eventos.values() if e["url"] not in sumidos]
+    return sorted(
+        (
+            e
+            for e in eventos.values()
+            if e["url"] not in sumidos or not any(_trocou_de_pagina(e, outro) for outro in no_ar)
+        ),
+        key=_ordem,
+    )
+
+
+def _trocou_de_pagina(sumido: dict[str, Any], no_ar: dict[str, Any]) -> bool:
+    """A fonte refez a página, às vezes com o nome mais completo: não é cancelamento.
+
+    Exige dia, hora e lugar iguais, e um nome dentro do outro: na dúvida, o aviso fica."""
+    campos = ("inicio", "hora", "casa")
+    if not all(sumido[c] and sumido[c] == no_ar[c] for c in campos):
+        return False
+    um, outro = set(_palavras(sumido["titulo"])), set(_palavras(no_ar["titulo"]))
+    return um <= outro or outro <= um
 
 
 def _ordem(e: dict[str, Any]) -> tuple:

@@ -134,6 +134,34 @@ def test_aviso_de_evento_que_pode_ter_sido_cancelado():
     }
 
 
+@pytest.mark.parametrize(
+    ("mudancas", "trocou"),
+    [
+        ({}, True),
+        ({"hora": "21:00"}, False),
+        ({"hora": None}, False),
+        ({"inicio": "2026-12-14", "fim": "2026-12-14"}, False),
+        ({"local": "Teatro Marília"}, False),
+        ({"titulo": "Espetáculo: Outra Coisa"}, False),
+    ],
+)
+def test_pagina_refeita_nao_e_cancelamento(mudancas, trocou):
+    nova = {
+        "titulo": "Espetáculo: Pergunte Alguma Coisa – Fulana e Beltrana",
+        "local": "Teatro Sesiminas – Rua Padre Marinho, 60 – Santa Efigênia",
+    }
+    linhas = [
+        evento(
+            titulo="Espetáculo: Pergunte Alguma Coisa",
+            local="Centro Cultural Sesiminas - Rua Padre Marinho, 60 - Santa Efigênia",
+            sumiu=True,
+        ),
+        evento(**{**nova, **mudancas}),
+    ]
+    avisos = [e["atencao"] for e in cultura.preparar_eventos(linhas, HOJE)]
+    assert sorted(avisos) == ([False] if trocou else [False, True])
+
+
 def test_filmes_dos_cinemas_independentes():
     rede = cultura.preparar_filmes(
         [filme("Behemoth! Uma vida composta"), filme("Shrek (25º Aniversário)"), filme("Duna")],
