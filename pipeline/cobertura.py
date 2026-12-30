@@ -12,7 +12,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from pipeline import epicos
+from pipeline import epicos, regioes
 from pipeline.exportar import DESTINO
 
 # Fora desta faixa, a lista de épicos está desequilibrada (mapa de ideias, 12/12/2026).
@@ -136,6 +136,7 @@ def relatorio(dados: dict[str, Any], tax: epicos.Taxonomia | None = None) -> str
         f"- {i['lugar']} · {i['tipo']} · {i['titulo']}"
         for i in [i for i in sem if i["lugar"] != "mundo"][:AMOSTRA_SEM_EPICO]
     ]
+    linhas += ["", "## Rolês por região", "", regioes.relatorio(dados.get("eventos", []))]
     return "\n".join(linhas) + "\n"
 
 
