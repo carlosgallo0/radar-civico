@@ -21,4 +21,11 @@ A base é `docs/casas.yaml`, feita por `pipeline/mapa_casas.py` (à mão, quando
 
 - Na primeira carga, 101 casas de BH com ponto (90 no número exato) e 8 fora do mapa (Nova Lima, Sabará, ou "Diversos Teatros", que não é um lugar).
 - A regional é a da base de endereços, que separa o Hipercentro da Centro-Sul.
-- Casa nova na agenda só aparece no mapa depois de rodar o pipeline. Se faltar, ela continua na lista da gaveta, só não ganha ponto.
+- Casa nova na agenda só aparece no mapa depois de rodar o pipeline. Se faltar, ela continua na lista da gaveta, só não ganha ponto, e a legenda do mapa avisa quantas faltam.
+
+## O desenho (30/12/2026)
+
+- **A avenida** vem do BHMap (camada `LOGRADOURO`) em 21 pedaços. `pipeline/contorno.py` emenda sempre o par de pontas mais perto de todos, para os dois buracos do cadastro (de 94 m e 229 m) ficarem no seu lugar, tira os bicos das alças e simplifica: sobram 26 vértices. O traço é o real, só ampliado; o norte fica para cima.
+- **As casas de fora** vão para a faixa entre a avenida e a borda do quadro, na direção do ponto real. A distância além da avenida é comprimida (1 − e^(−d/2,5 km)): Santa Tereza fica perto da avenida, a Pampulha e o Barreiro na borda.
+- **O arranjo** é feito na montagem do site (`site/src/lib/mapaCasas.ts`), porque o tamanho de cada casa muda com a agenda: as que encostam se afastam (a maior se mexe menos), nenhuma atravessa a avenida nem sai do quadro, e a que saiu do lugar ganha uma linha fina até o ponto real. Sem sorteio: o mesmo `radar.json` dá sempre o mesmo desenho.
+- **As marcas:** sigla para as casas em destaque (de 13 a 19 de raio, pelo número de programas), o ícone do grupo para as outras com três programas ou mais, um ponto para as menores e um círculo vazio para as que só têm o link da programação. Para as siglas se lerem, o mapa ganhou mais largura na gaveta.

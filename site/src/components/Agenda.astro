@@ -1,6 +1,7 @@
 ---
 import Eventos from './Eventos.astro';
 import Filmes from './Filmes.astro';
+import MapaCasas from './MapaCasas.astro';
 import {
   ehBrasileiro, generosDoFilme, hoje, iconeDoPeriodo, nomeDaCategoria, nomeDoGrupo, nomeDoPeriodo, periodoDe,
   plural, radar,
@@ -94,6 +95,12 @@ const outrasCasas = casas.slice(DESTAQUE);
 const soProgramacao = [...programacao]
   .filter(([nome]) => !contagem.has(nome))
   .sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+// No mapa: as casas com programa e, com marca menor, as que só têm o link da programação.
+const grupoDaCasa = new Map(eventos.map((e) => [e.casa ?? e.titulo, e.grupo]));
+const noMapa = [
+  ...casas.map(({ nome, grupo, n }) => ({ nome, grupo, n })),
+  ...soProgramacao.map(([nome]) => ({ nome, grupo: grupoDaCasa.get(nome) ?? ('outros' as Grupo), n: 0 })),
+];
 const quandos = [
   ['', 'Qualquer dia'],
   ['hoje', 'Hoje'],
@@ -310,11 +317,7 @@ const icones: Record<string, string> = {
   parte === 'onde' && (
 <div class="parte-agenda" data-agenda>
     <div class="onde">
-      <div class="mapa-vaga" role="img" aria-label="Lugar reservado para o mapa das casas">
-        <span aria-hidden="true">📍</span>
-        <b>Mapa das casas</b>
-        <p>Entra aqui quando houver a tabela das casas com endereço e coordenadas.</p>
-      </div>
+      <MapaCasas casas={noMapa} />
       <div class="casas-lista">
         <ul class="casas-grade">
           {

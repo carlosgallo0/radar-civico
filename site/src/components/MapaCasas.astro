@@ -1,0 +1,99 @@
+---
+// O mapa das casas na gaveta Onde (ADR 0021): a Avenida do Contorno fora de escala. Dentro dela,
+// cada casa no seu lugar; as de fora, na direção do bairro. O desenho vem de lib/contorno.json
+// (pipeline/contorno.py); o tamanho de cada casa e o afastamento das que encostam, daqui.
+import desenho from '../lib/contorno.json';
+import { nomeDoGrupo, plural, type Grupo } from '../lib/dados';
+import { arranjar, marcaDa, type Ponto } from '../lib/mapaCasas';
+
+interface Props {
+  /** As casas da gaveta, com o número de programas; 0 é a casa que só tem o link da programação. */
+  casas: { nome: string; grupo: Grupo; n: number }[];
+}
+const { casas } = Astro.props;
+
+const anel = desenho.pontos as Ponto[];
+const noDesenho = new Map(desenho.casas.map((c) => [c.nome, c]));
+const itens = casas
+  .flatMap((c) => {
+    const p = noDesenho.get(c.nome);
+    if (!p) return [];
+    const { marca, r } = marcaDa(c.n, p.sigla);
+    return [{ ...c, ...p, marca, r, x0: p.x, y0: p.y }];
+  })
+  // As maiores por último, por cima das outras.
+  .sort((a, b) => a.r - b.r || a.nome.localeCompare(b.nome, 'pt-BR'));
+const marcas = arranjar(itens, anel, desenho.centro as Ponto, desenho.largura, desenho.altura);
+const [rotuloX, rotuloY] = anel.reduce((a, b) => (b[0] < a[0] ? b : a));
+const deProposito = new Set(desenho.fora);
+const fora = casas.filter((c) => !noDesenho.has(c.nome) && !deProposito.has(c.nome)).length;
+const legenda = (c: (typeof marcas)[number]) =>
+  [
+    c.nome,
+    c.bairro,
+    c.n ? plural(c.n, 'programa', 'programas') : 'programação no site da casa',
+    nomeDoGrupo[c.grupo],
+  ]
+    .filter(Boolean)
+    .join(' · ');
+---
+
+<figure class="mapa-casas">
+  <svg
+    viewBox={`0 0 ${desenho.largura} ${desenho.altura}`}
+    role="img"
+    aria-label={`Mapa fora de escala com ${marcas.length} casas: dentro da Avenida do Contorno, cada uma no seu lugar; as de fora, na direção do bairro`}
+  >
+    <path d={desenho.contorno} class="avenida" />
+    <text x={rotuloX + 10} y={rotuloY + 4} class="rotulo">Av. do Contorno</text>
+    {
+      marcas
+        .filter((c) => c.guia)
+        .map((c) => (
+          <g class="guia" aria-hidden="true">
+            <line x1={c.x0} y1={c.y0} x2={c.x} y2={c.y} />
+            <circle cx={c.x0} cy={c.y0} r="1.6" />
+          </g>
+        ))
+    }
+    {
+      marcas.map((c) => (
+        <g class={`casa ${c.marca}`} data-casa={c.nome} transform={`translate(${c.x} ${c.y})`}>
+          <title>{legenda(c)}</title>
+          <circle r={c.r} />
+          {c.marca === 'sigla' && (
+            <text y="0.35em" style={`font-size: ${Math.round(c.r * 0.8)}px`}>
+              {c.sigla}
+            </text>
+          )}
+          {c.marca === 'icone' &&
+            (c.grupo === 'teatros' ? (
+              <path class="glifo" d="M-4 3V0a4 4 0 0 1 8 0V3Z" />
+            ) : c.grupo === 'cinemas' ? (
+              <path class="glifo" d="M-2.3 -3.6L3.7 0L-2.3 3.6Z" />
+            ) : c.grupo === 'shows' ? (
+              <g class="glifo">
+                <circle cx="-1.2" cy="2.2" r="1.9" />
+                <path class="traco" d="M0.6 2.2V-3.8L3.6 -2.6" />
+              </g>
+            ) : c.grupo === 'museus' ? (
+              <path class="glifo traco" d="M-3.4 -3.4H3.4V3.4H-3.4Z" />
+            ) : c.grupo === 'centros' ? (
+              <path class="glifo" d="M-4 0.4L0 -3.6L4 0.4V3.8H-4Z" />
+            ) : c.grupo === 'rua' ? (
+              <g class="glifo">
+                <circle cy="-1.2" r="2.8" />
+                <path class="traco" d="M0 1.4V4" />
+              </g>
+            ) : (
+              <circle class="glifo" r="1.8" />
+            ))}
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption>
+    Fora de escala. Dentro da Av. do Contorno, cada casa no seu lugar; as de fora, na direção do bairro, mais
+    perto da borda quanto mais longe.{fora > 0 && ` ${plural(fora, 'casa nova ainda não tem', 'casas novas ainda não têm')} lugar no mapa.`}
+  </figcaption>
+</figure>

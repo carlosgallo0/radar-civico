@@ -30,7 +30,7 @@ uv run python -m pipeline.calor      # máxima de cada dia, duas estações → 
 uv run python -m pipeline.eleitos    # eleitos e suplentes de vereador em BH, 2024 (TSE) → docs/eleitos_cmbh_2024.yaml (à mão)
 uv run python -m pipeline.mapa_votos # mapa de votos de BH, 2024 (TSE + IBGE) → site/public/eleicoes/ (à mão, confere os números de controle)
 uv run python -m pipeline.sinisa     # BH e as capitais no saneamento → site/src/lib/sinisa.json (à mão, uma vez por ano)
-uv run python -m pipeline.mapa_casas # casas da agenda + BHMap → docs/casas.yaml, com endereço e ponto (à mão, casa nova)
+uv run python -m pipeline.mapa_casas # casas da agenda + BHMap → docs/casas.yaml e site/src/lib/contorno.json (à mão, casa nova)
 npm --prefix site run dev            # site (precisa do radar.json)
 ```
 

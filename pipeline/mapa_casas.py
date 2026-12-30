@@ -5,8 +5,9 @@ Lê as casas de `site/src/data/radar.json` (as mesmas da gaveta Onde), junta com
 endereços da Prefeitura (camada `ENDERECO` do BHMap); depois o cadastro de equipamentos culturais
 (`EQUIPAMENTOS_CULTURAIS`), pelo nome. O que não achar fica sem ponto, para conferir à mão.
 
-O arquivo é a verdade: o que foi corrigido à mão nele nunca é sobrescrito. Não é recorrente:
-roda à mão quando aparecer casa nova na agenda (ADR 0021).
+O arquivo é a verdade: o que foi corrigido à mão nele nunca é sobrescrito. No fim, refaz o desenho
+do mapa (`site/src/lib/contorno.json`, por `pipeline/contorno.py`). Não é recorrente: roda à mão
+quando aparecer casa nova na agenda (ADR 0021).
 
 Uso: uv run python -m pipeline.mapa_casas
 """
@@ -17,6 +18,7 @@ import statistics
 import unicodedata
 from collections import Counter, defaultdict
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any, NamedTuple
 from urllib.parse import quote
@@ -24,7 +26,8 @@ from urllib.parse import quote
 import yaml
 
 from connectors.http import ClienteEducado
-from pipeline import cultura
+from connectors.leis import BRASILIA
+from pipeline import contorno, cultura
 from pipeline.bacias import ler_json
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -314,6 +317,9 @@ def main() -> None:
     radar = json.loads(RADAR.read_text(encoding="utf-8"))
     casas = montar(ler(), casas_da_agenda(radar), achar, equipamentos)
     gravar(casas)
+    desenho = contorno.gravar(cliente, casas, datetime.now(BRASILIA).date().isoformat())
+    dentro = sum(c["dentro"] for c in desenho["casas"])
+    print(f"mapa: {len(desenho['casas'])} casas, {dentro} dentro do Contorno")
     pontos = Counter(c.get("ponto", "sem ponto") for c in casas if not c.get("fora_do_mapa"))
     print(f"{len(casas)} casas: {dict(pontos)}")
     for c in casas:
