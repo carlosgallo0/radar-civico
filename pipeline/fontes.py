@@ -16,6 +16,7 @@ from connectors.base import Conector
 from connectors.bcb import ConectorBcb
 from connectors.camara_composicao import ConectorCamaraComposicao
 from connectors.camara_deputados import ConectorCamaraDeputados
+from connectors.camara_votacoes import ConectorCamaraVotacoes
 from connectors.casas import CASAS, ConectorCasa
 from connectors.centros_culturais import ConectorCentrosCulturais
 from connectors.cine_santa_tereza import ConectorCineSantaTereza
@@ -104,6 +105,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "camara_deputados": ConectorCamaraDeputados,
         "senado": ConectorSenado,
         "camara_composicao": ConectorCamaraComposicao,
+        "camara_votacoes": ConectorCamaraVotacoes,
         "senado_composicao": ConectorSenadoComposicao,
         "agenda_bh": ConectorAgendaBH,
         "eventos_licenciados": ConectorEventosLicenciados,

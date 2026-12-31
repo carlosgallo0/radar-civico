@@ -1,0 +1,41 @@
+{
+ "dados": {
+  "efeitosRegistrados": [],
+  "proposicoesAfetadas": [
+   {
+    "id": 2647154,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2647154",
+    "siglaTipo": "MPV",
+    "codTipo": 291,
+    "numero": 1393,
+    "ano": 2026,
+    "ementa": "Altera a Lei nº 14.690, de 3 de outubro de 2023, para instituir a Modalidade Emergencial de Renegociação de Dívidas de Pessoas Físicas Inadimplentes - Desenrola Brasil 3.0 e prever a adoção de medidas de promoção do crédito responsável, altera a Medida Provisória nº 1.373, de 29 de junho de 2026, para estabelecer novo prazo para o Programa Extraordinário de Reequilíbrio Financeiro de Tomadores de Crédito Adimplentes - Desenrola Adimplentes, e dá outras providências.",
+    "dataApresentacao": "2026-09-25T00:00"
+   }
+  ],
+  "id": "2647154-30",
+  "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2647154-30",
+  "data": "2026-12-15",
+  "dataHoraRegistro": "2026-12-15T20:42:24",
+  "siglaOrgao": "PLEN",
+  "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/180",
+  "idOrgao": 180,
+  "uriEvento": "https://dadosabertos.camara.leg.br/api/v2/eventos/85757",
+  "idEvento": 85757,
+  "descricao": "Aprovada a Medida Provisória nº 1.393 de 2026, na forma do Projeto de Lei de Conversão, ressalvados os destaques. Sim: 365; Não: 105; Abstenção: 1; Total: 471.",
+  "aprovacao": 1,
+  "descUltimaAberturaVotacao": "Votação, quanto ao mérito, em turno único.",
+  "dataHoraUltimaAberturaVotacao": "2026-12-15T20:30:23",
+  "ultimaApresentacaoProposicao": {
+   "dataHoraRegistro": null,
+   "descricao": null,
+   "uriProposicaoCitada": null
+  }
+ },
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2647154-30"
+  }
+ ]
+}
