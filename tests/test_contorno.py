@@ -89,3 +89,43 @@ def test_o_desenho_do_site_esta_em_dia_com_a_tabela_das_casas():
         assert c.get("sigla") == no_mapa[c["nome"]].get("sigla"), c["nome"]
         assert 0 <= c["x"] <= desenho["largura"] and 0 <= c["y"] <= desenho["altura"]
     assert desenho["fora"] == sorted(c["nome"] for c in casas if c.get("fora_do_mapa"))
+
+
+def test_o_nome_de_cada_regional_de_fora_fica_na_faixa_na_direcao_dela():
+    partes = [[(0, 0), (2000, 0), (2000, 2000)], [(2000, 2000), (0, 2000), (0, 0)]]
+    quadrado = [[0, 0], [1000, 0], [1000, 1000], [0, 1000]]
+
+    def deslocado(dx, dy):
+        return {"aneis": [[[x + dx, y + dy] for x, y in quadrado]]}
+
+    regioes = {
+        "pampulha": deslocado(-2000, 6000),  # ao norte e um pouco a oeste
+        "venda-nova": deslocado(500, 9000),
+        "barreiro": deslocado(-8000, -6000),  # a sudoeste
+        "centro-sul": deslocado(500, 500),  # a da avenida não ganha nome
+    }
+    d = contorno.desenho(partes, [], "2026-12-30", regioes)
+    nomes = {r["nome"]: r for r in d["regioes"]}
+    assert set(nomes) == {"Barreiro", "Pampulha", "Venda Nova"}
+    meio_x, meio_y = d["centro"]
+    assert nomes["Pampulha"]["y"] < meio_y and nomes["Pampulha"]["x"] < meio_x
+    assert nomes["Barreiro"]["y"] > meio_y and nomes["Barreiro"]["x"] < meio_x
+    for r in d["regioes"]:
+        assert not contorno.dentro((r["x"], r["y"]), d["pontos"])
+        assert 0 < r["x"] < contorno.LARGURA and 0 < r["y"] < contorno.ALTURA
+    assert contorno.desenho(partes, [], "2026-12-30")["regioes"] == []
+
+
+def test_o_desenho_do_site_tem_o_endereco_e_o_nome_das_regionais_de_fora():
+    desenho = json.loads(contorno.SAIDA.read_text(encoding="utf-8"))
+    assert {r["nome"] for r in desenho["regioes"]} == {
+        "Barreiro",
+        "Leste",
+        "Nordeste",
+        "Noroeste",
+        "Norte",
+        "Oeste",
+        "Pampulha",
+        "Venda Nova",
+    }
+    assert sum(1 for c in desenho["casas"] if c.get("endereco")) > 90

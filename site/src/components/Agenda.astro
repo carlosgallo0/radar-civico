@@ -98,7 +98,7 @@ const soProgramacao = [...programacao]
 // No mapa: as casas com programa e, com marca menor, as que só têm o link da programação.
 const grupoDaCasa = new Map(eventos.map((e) => [e.casa ?? e.titulo, e.grupo]));
 const noMapa = [
-  ...casas.map(({ nome, grupo, n }) => ({ nome, grupo, n })),
+  ...casas.map(({ nome, grupo, n, url }) => ({ nome, grupo, n, url })),
   ...soProgramacao.map(([nome, url]) => ({ nome, grupo: grupoDaCasa.get(nome) ?? ('outros' as Grupo), n: 0, url })),
 ];
 const quandos = [
@@ -154,6 +154,9 @@ const icones: Record<string, string> = {
     }
     <button type="button" class="casa-escolhida" id="casa-escolhida" hidden>
       <span>Só em</span> <b></b> <span aria-hidden="true">✕</span>
+    </button>
+    <button type="button" class="casa-escolhida" id="regiao-escolhida" hidden>
+      <span>Região</span> <b></b> <span aria-hidden="true">✕</span>
     </button>
   </div>
 
@@ -319,6 +322,23 @@ const icones: Record<string, string> = {
     <div class="onde">
       <MapaCasas casas={noMapa} />
       <div class="casas-lista">
+        <section class="casa-painel" id="casa-painel" aria-live="polite" hidden>
+          <header>
+            <span class="casa-painel-grupo" data-painel="grupo"></span>
+            <button type="button" class="casa-painel-fechar" data-painel-fechar aria-label="Fechar e tirar o filtro da casa">✕</button>
+          </header>
+          <h4 data-painel="nome"></h4>
+          <p class="casa-painel-onde">
+            <span data-painel="bairro"></span>
+            <a data-painel="endereco" target="_blank" rel="noopener"></a>
+          </p>
+          <p class="casa-painel-conta" data-painel="conta"></p>
+          <ol class="casa-painel-programas" data-painel="programas"></ol>
+          <p class="casa-painel-acoes">
+            <button type="button" data-painel-agenda>Ver na agenda ↓</button>
+            <a data-painel="url" target="_blank" rel="noopener">Programação completa ↗</a>
+          </p>
+        </section>
         <ul class="casas-grade">
           {
             casasEmDestaque.map((c) => (
