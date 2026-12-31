@@ -5,9 +5,10 @@
 import Casos from './Casos.astro';
 import Gaveta from './Gaveta.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
-import Minuto from './Minuto.astro';
 import Numeros from './Numeros.astro';
 import Painel from './Painel.astro';
+import PlacarDaCidade from './PlacarDaCidade.astro';
+import PlacarDosEpicos from './PlacarDosEpicos.astro';
 import { casos, nomeDoEpico, radar } from '../lib/dados';
 
 const numeros = radar.numeros ?? [];
@@ -17,13 +18,14 @@ const exemplo = casos[0];
 ---
 
 <div class="gavetas" data-gavetas>
-  <!-- Fechada, já conta a história em cinco frases; aberta, mostra os números, épico por épico. -->
+  <!-- Fechada, já mostra o placar da cidade e o que mudou; aberta, mostra os números, épico por épico. -->
   <Gaveta id="economia-numeros" tipo="Indicadores" onde={['bh', ...comNumeros].join(' ')}>
     <Fragment slot="titulo">
       <span data-onde="bh">BH em um minuto</span>
       <span data-onde={comNumeros.join(' ') || 'mg'} hidden>Juros, preços e emprego</span>
     </Fragment>
-    <Minuto slot="pista" />
+    <PlacarDaCidade slot="resumo" />
+    <PlacarDosEpicos slot="pista" />
     <Painel />
     <Numeros />
   </Gaveta>

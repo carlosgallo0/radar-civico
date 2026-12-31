@@ -356,6 +356,8 @@ export interface Numero {
   /** Um dia, como "2026-12-04", ou o período, como "3º trimestre 2026". */
   referencia: string;
   url: string;
+  /** O mesmo número um período antes: um mês; no desemprego, um ano. */
+  antes?: { valor: number; referencia: string } | null;
 }
 
 /** Um assunto em alta, contado por pipeline/em_alta.py. */

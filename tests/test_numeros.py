@@ -14,8 +14,10 @@ SELIC = [
 ]
 
 
-def linha(nivel, codigo, valor, periodo="3º trimestre 2026"):
-    return {"NC": nivel, "D1C": codigo, "V": valor, "D3N": periodo}
+def linha(nivel, codigo, valor, periodo="3º trimestre 2026", codigo_do_periodo="202603"):
+    return {
+        "NC": nivel, "D1C": codigo, "V": valor, "D3N": periodo, "D3C": codigo_do_periodo,
+    }  # fmt: skip
 
 
 DESEMPREGO = [linha("1", "1", "5.2"), linha("3", "31", "4.0"), linha("6", "3106200", "4.2")]
@@ -71,7 +73,7 @@ def test_lugar_sem_numero_fica_de_fora():
         [],
         [linha("1", "1", "...")],
         [linha("9", "9", "1")],
-        [linha("1", "1", "1", "2025"), DESEMPREGO[1]],
+        [linha("1", "1", "5", "2025", "202503"), linha("1", "1", "...")],
     ],
 )
 def test_tabela_quebrada_avisa(linhas):
@@ -113,3 +115,30 @@ def test_numeros_de_cada_lugar():
         ("desemprego", "mg", 4.0, 5.2),
         ("desemprego", "br", 5.2, None),
     ]
+    assert all(n["antes"] is None for n in numeros)
+
+
+def test_ibge_traz_o_periodo_mais_antigo_para_comparar():
+    antigo = [linha("6", "3106200", "6.1", "3º trimestre 2025", "202503")]
+    meio = [linha("6", "3106200", "5.0", "2º trimestre 2026", "202602")]
+    lido = ibge.ler_tabela(meio + DESEMPREGO + antigo)
+    assert lido["valores"]["bh"] == 4.2
+    assert lido["antes"] == {"referencia": "3º trimestre 2025", "valores": {"bh": 6.1}}
+    numeros = exportar.preparar_numeros(
+        [{"url": "https://x.example/4099", "payload": {"indicador": "desemprego", **lido}}]
+    )
+    # Minas e Brasil não vieram no período antigo: ficam sem comparação.
+    assert [n["antes"] for n in numeros] == [
+        {"valor": 6.1, "referencia": "3º trimestre 2025"}, None, None,
+    ]  # fmt: skip
+
+
+def test_banco_central_traz_o_valor_de_um_mes_antes():
+    dolar = [
+        {"data": "09/11/2026", "valor": "5.40"},
+        {"data": "11/11/2026", "valor": "5.50"},
+        {"data": "12/11/2026", "valor": "5.55"},
+        {"data": "11/12/2026", "valor": "5.74"},
+    ]
+    assert bcb.ha_um_mes(dolar, HOJE) == {"referencia": "2026-11-11", "valores": {"br": 5.5}}
+    assert bcb.ha_um_mes(dolar[2:], HOJE) is None

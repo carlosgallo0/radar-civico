@@ -32,6 +32,7 @@ const temTitulo = Astro.slots.has('titulo');
     <span class="gaveta-cabeca">
       <span class="gaveta-tipo">{tipo}</span>
       {temTitulo && <h3><slot name="titulo" /></h3>}
+      <slot name="resumo" />
     </span>
     {Astro.slots.has('pista') && <span class="pista"><slot name="pista" /></span>}
     <span class="gaveta-seta" aria-hidden="true"></span>

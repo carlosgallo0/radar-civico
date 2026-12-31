@@ -2781,32 +2781,216 @@ i.rotina {
 .painel-todos[open] > summary {
   margin-bottom: 16px;
 }
-/* "BH em um minuto", com o painel fechado. */
-.minuto {
-  display: grid;
-  gap: 2px;
+/* "BH em um minuto", com o painel fechado: a contagem embaixo do título, um número grande por
+   épico ao lado e, na largura toda, o que mudou. */
+.minuto-bola {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--do-sinal);
+  color: var(--papel);
+  font: 700 11px/1 'Instrument Sans Variable', sans-serif;
 }
-.minuto-linha {
+:is(.minuto-bola, .placar-linha, .mudou-valor).ruim {
+  --do-sinal: var(--sinal-ruim);
+}
+:is(.minuto-bola, .placar-linha, .mudou-valor).alerta {
+  --do-sinal: var(--sinal-alerta);
+}
+:is(.minuto-bola, .placar-linha, .mudou-valor).bom {
+  --do-sinal: var(--sinal-bom);
+}
+.mudou-valor.neutro {
+  --do-sinal: var(--fraca);
+}
+.minuto-placar:not([hidden]) {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 18px;
+}
+.placar-linha {
+  display: grid;
+  grid-template-columns: 40px 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.placar-linha b {
+  font: 600 32px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.placar-linha .minuto-bola {
+  width: 18px;
+  height: 18px;
+}
+.gaveta > summary:has(.placar-epicos) > .pista {
+  display: contents;
+}
+.placar-epicos:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  padding: 7px 8px;
-  border-radius: 8px;
-  font-size: 16px;
-  line-height: 1.35;
 }
-.minuto-linha:hover {
-  background: color-mix(in oklab, var(--papel) 60%, transparent);
+.placar-epico {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--papel);
 }
-.minuto-linha .icone-epico {
-  width: 22px;
-  height: 22px;
+:is(.placar-epico, .mudou-item):hover {
+  outline: 2px solid var(--tom);
+}
+.placar-epico:first-child {
+  grid-column: 1 / -1;
+}
+.placar-nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--fraca);
+  font-size: 13px;
+  font-weight: 600;
+}
+.placar-nome .icone-epico {
+  flex: none;
+  width: 18px;
+  height: 18px;
   color: var(--cor);
 }
-.minuto-linha b {
-  display: block;
-  font-size: 13px;
+.placar-epico > strong {
+  font: 600 clamp(30px, 2.9vw, 38px) / 1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.placar-diz {
+  margin-bottom: 4px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.placar-nota {
+  padding-left: 26px;
   color: var(--fraca);
+  font-size: 13px;
+}
+.minuto-bolas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.minuto-mudou:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+}
+.mudou-titulo {
+  font: 600 18px/1.2 var(--titulos);
+}
+.mudou-lista {
+  display: grid;
+  gap: 4px;
+}
+.mudou-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 6px 8px;
+  margin-inline: -8px;
+  border-radius: 8px;
+}
+.mudou-nome {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.mudou-valor {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+.mudou-valor i {
+  color: var(--do-sinal);
+  font: 700 18px/1 'Instrument Sans Variable', sans-serif;
+}
+.mudou-valor strong {
+  font: 600 22px/1.15 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+.mudou-era {
+  grid-column: 1 / -1;
+  color: var(--fraca);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.indicador.chegou {
+  outline: 2px solid var(--tom);
+}
+@media (max-width: 899px) {
+  .minuto-placar:not([hidden]) {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+  .placar-linha {
+    grid-template-columns: auto 18px;
+    gap: 0 6px;
+    justify-content: start;
+    font-size: 13px;
+  }
+  .placar-linha > span {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 900px) {
+  .placar-epicos:not([hidden]) {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .placar-epico,
+  .placar-epico:first-child {
+    grid-column: span 2;
+  }
+  .placar-epico:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  /* Duas linhas para todos: os sinais ficam na mesma altura. */
+  .placar-diz {
+    min-height: 2.6em;
+  }
+  .mudou-lista {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px 24px;
+  }
+  .mudou-item {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 3px;
+  }
+  .mudou-valor {
+    grid-row: 1;
+  }
+}
+@media (min-width: 1200px) {
+  .placar-epicos:not([hidden]) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .placar-epico:nth-child(n) {
+    grid-column: auto;
+  }
 }
 .painel-subtemas {
   display: grid;
