@@ -77,7 +77,11 @@ const faixasDeBlocos: Faixa[] = blocos.map((b) => ({
 }));
 
 const maxProjetos = Math.max(1, ...membros.map((p) => p.conta.projetos));
-const temProjetos = membros.some((p) => p.conta.projetos > 0);
+// O tamanho por projetos só vale quando a amostra lida cobre a casa: pelo menos dois terços
+// assinam algum. Em BH, 40 de 41; na Assembleia, 34 de 77, e na Câmara dos Deputados, 56 de 513,
+// em que quase todas as bolinhas encolhiam para o mínimo. Volta com a conta inteira de autoria.
+const comAlgumProjeto = membros.filter((p) => p.conta.projetos > 0).length;
+const temProjetos = membros.length > 0 && comAlgumProjeto >= (membros.length * 2) / 3;
 const comVotos = temVotos(casa);
 const maxVotos = Math.max(1, ...membros.map((p) => p.votos_2024 ?? 0));
 // Área proporcional ao valor; quem tem zero fica com um pontinho, para não sumir.
@@ -117,6 +121,15 @@ const pilhas = {
   acima: ['mulher', 'mulheres'] as [string, string],
   abaixo: ['homem', 'homens'] as [string, string],
   faixas: faixasDeColunas,
+  // Na Câmara dos Deputados, uma coluna por partido deixa a bolinha pequena demais: aí vale uma
+  // por campo, com as cores dos partidos lado a lado, na mesma ordem.
+  juntas: {
+    colunas: camposNaCasa.map((c) => {
+      const deles = ordem.filter((p) => campoOuSem(p.partido) === c);
+      return { id: nomeDoCampo(c), acima: deles.filter(mulher).map((p) => p.id), abaixo: deles.filter((p) => !mulher(p)).map((p) => p.id) };
+    }),
+    faixas: camposNaCasa.map((c) => faixa(c, 1)),
+  },
   legenda: { chave: 'genero', acima: 'mulher', abaixo: 'homem' },
 };
 const tamanhos = [
