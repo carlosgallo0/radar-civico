@@ -1,7 +1,7 @@
 // node --test (Node 24 lê o .ts direto). O arranjo das casas no mapa da gaveta Onde.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arranjar, dentro, distanciaDaAvenida, marcaDa, textoDaAgenda } from '../src/lib/mapaCasas.ts';
+import { arranjar, dentro, distanciaDaAvenida, marcaDa, nomeDoDia, textoDaAgenda } from '../src/lib/mapaCasas.ts';
 
 const QUADRADO = [
   [180, 130],
@@ -76,4 +76,20 @@ test('o balão conta o que passa pelos filtros e o que é hoje', () => {
   // Os filmes das salas de rua somam ao que passa: não se diz "50 de 40".
   assert.equal(textoDaAgenda(40, 52, 3), '40 programas · 3 hoje');
   assert.equal(textoDaAgenda(0, 1, 0), 'Programação no site da casa');
+});
+
+test('o balão diz o dia escolhido na régua, não só hoje', () => {
+  assert.equal(textoDaAgenda(5, 5, 2, 'no sábado'), '5 programas · 2 no sábado');
+});
+
+test('nomeDoDia: hoje, amanhã e os outros dias com artigo e data', () => {
+  const [hoje, amanha] = ['2026-12-31', '2027-01-01'];
+  assert.deepEqual(nomeDoDia(hoje, hoje, amanha), { curto: 'Hoje', semData: 'hoje', comData: 'hoje' });
+  assert.equal(nomeDoDia(amanha, hoje, amanha).curto, 'Amanhã');
+  assert.deepEqual(nomeDoDia('2027-01-02', hoje, amanha), {
+    curto: 'sáb 2',
+    semData: 'no sábado',
+    comData: 'no sábado, 2/1',
+  });
+  assert.equal(nomeDoDia('2027-01-04', hoje, amanha).comData, 'na segunda, 4/1');
 });

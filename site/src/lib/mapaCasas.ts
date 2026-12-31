@@ -138,9 +138,27 @@ const programas = (n: number) => `${n.toLocaleString('pt-BR')} ${n === 1 ? 'prog
 /** A linha do balão sobre a agenda da casa: quantos programas tem, quantos passam pelos filtros de
  * agora e quantos têm dia marcado hoje. n = 0 é a casa que só tem o link da programação. Os filmes
  * das salas de rua podem passar de n: aí vale o total da casa. */
-export function textoDaAgenda(n: number, passa: number, hoje: number) {
+export function textoDaAgenda(n: number, passa: number, hoje: number, dia = 'hoje') {
   if (n === 0) return 'Programação no site da casa';
   if (passa === 0) return 'Nada com os filtros de agora';
   const quanto = passa < n ? `${passa} de ${programas(n)} com os filtros` : programas(n);
-  return hoje > 0 ? `${quanto} · ${hoje} hoje` : quanto;
+  return hoje > 0 ? `${quanto} · ${hoje} ${dia}` : quanto;
+}
+
+const CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const LONGOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+/** O dia na régua da semana ("Hoje", "Amanhã", "sáb 2") e nas frases do mapa ("hoje", "no sábado",
+ * "no sábado, 2/1"). Os dias vêm como "2027-01-02". */
+export function nomeDoDia(dia: string, hoje: string, amanha: string) {
+  if (dia === hoje) return { curto: 'Hoje', semData: 'hoje', comData: 'hoje' };
+  if (dia === amanha) return { curto: 'Amanhã', semData: 'amanhã', comData: 'amanhã' };
+  const semana = new Date(`${dia}T12:00:00Z`).getUTCDay();
+  const artigo = semana === 0 || semana === 6 ? 'no' : 'na';
+  const data = `${Number(dia.slice(8, 10))}/${Number(dia.slice(5, 7))}`;
+  return {
+    curto: `${CURTOS[semana]} ${Number(dia.slice(8, 10))}`,
+    semData: `${artigo} ${LONGOS[semana]}`,
+    comData: `${artigo} ${LONGOS[semana]}, ${data}`,
+  };
 }
