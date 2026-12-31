@@ -85,8 +85,36 @@ const pilulas = (l: Lei) =>
       nome: (subtema && nomeDoSubtema.get(subtema)) ?? nomeDoEpico.get(m.epico) ?? m.epico,
     };
   });
-/** Na visão por épico, cada texto entra no primeiro épico dele, o principal. */
-const grupos = [...epicos.map((e) => ({ id: e.id, nome: e.nome })), { id: '', nome: 'Sem épico' }];
+/** No cartão estreito, o selo cabe numa linha: "PL 753/2026". */
+const curto = (rotulo: string) =>
+  rotulo
+    .replace(/^Projeto de lei complementar/, 'PLP')
+    .replace(/^Projeto de lei/, 'PL')
+    .replace(/^Proposta de emenda à Constituição/, 'PEC')
+    .replace(/^Lei complementar/, 'LC')
+    .replace(/^Emenda à Lei Orgânica/, 'Emenda à LO');
+/** O que os filtros leem em cada texto, igual nas colunas e nos cartões. */
+const dadosDoItem = (l: Lei) => ({
+  'data-item': 'lei',
+  'data-especie': l.especie === 'projeto' ? 'projeto' : 'lei',
+  'data-temas': temasCurtos(l).join('|'),
+  'data-natureza': l.natureza,
+  'data-epicos': idsDosEpicos(l),
+  'data-subtemas': idsDosSubtemas(l),
+  'data-lugar': l.lugar,
+  'data-casa-legislativa': l.casa,
+  'data-autores': l.autores.map((a) => a.nome).join('|'),
+  hidden: l.natureza !== 'regra' || l.lugar !== 'bh',
+});
+/** A visão por épico: um cartão por épico, com projetos e leis juntos, do mais novo ao mais velho.
+ * Um texto de dois épicos aparece nos dois. */
+const cartoes = epicos.map((e) => ({
+  id: e.id,
+  nome: e.nome,
+  leis: leis
+    .filter((l) => l.epicos?.some((m) => m.epico === e.id))
+    .sort((a, b) => b.data.localeCompare(a.data)),
+}));
 
 /** Quem assina: a foto do vereador, quando há; senão, as iniciais. O anel é a cor do partido. */
 const vereadorPorNome = new Map(vereadores.map((v) => [v.nome, v]));
@@ -168,6 +196,11 @@ const situacao = ({ casa, situacao }: Lei) =>
         </select>
       ))
     }
+    <label class="visao-epico">
+      <input type="checkbox" id="visao-epico" role="switch" />
+      <span class="trilho" aria-hidden="true"></span>
+      Visão por épico
+    </label>
   </div>
   <p class="sub" id="explica">{naturezas[0].explica}</p>
 
@@ -181,12 +214,6 @@ const situacao = ({ casa, situacao }: Lei) =>
     </p>
     <div id="temas"></div>
   </details>
-
-  <label class="visao-epico">
-    <input type="checkbox" id="visao-epico" role="switch" />
-    <span class="trilho" aria-hidden="true"></span>
-    Visão por épico
-  </label>
 
   <div class="duas iguais">
     {
@@ -204,25 +231,8 @@ const situacao = ({ casa, situacao }: Lei) =>
             {c.nome} <span class="conta" data-conta={c.id} />
           </h4>
           <ul>
-            {grupos.map((g) => (
-              <li class="grupo-epico" data-grupo-epico={g.id} hidden style={g.id && `--cor-epico:var(--epico-${g.id})`}>
-                {g.id && <IconeEpico epico={g.id} />}
-                <span>{g.nome}</span> <b />
-              </li>
-            ))}
             {c.leis.map((l) => (
-              <li
-                data-item="lei"
-                data-especie={l.especie === 'projeto' ? 'projeto' : 'lei'}
-                data-temas={temasCurtos(l).join('|')}
-                data-natureza={l.natureza}
-                data-epicos={idsDosEpicos(l)}
-                data-subtemas={idsDosSubtemas(l)}
-                data-lugar={l.lugar}
-                data-casa-legislativa={l.casa}
-                data-autores={l.autores.map((a) => a.nome).join('|')}
-                hidden={l.natureza !== 'regra' || l.lugar !== 'bh'}
-              >
+              <li {...dadosDoItem(l)}>
                 <div class="lei-topo">
                   <span class={`selo ${l.especie}`}>{l.rotulo}</span>
                   {pilulas(l).map((p) => (
@@ -267,4 +277,51 @@ const situacao = ({ casa, situacao }: Lei) =>
       ))
     }
   </div>
+
+  <div class="cartoes-leis">
+    {
+      cartoes.map((c) => (
+        <article
+          class="cartao-lei lista"
+          data-lista
+          data-mostrar="999"
+          data-rolagem="sempre"
+          id={`leis-${c.id}`}
+          data-cartao-epico={c.id}
+          style={`--cor-epico:var(--epico-${c.id})`}
+        >
+          <h4>
+            <span>
+              <IconeEpico epico={c.id} /> {c.nome}
+            </span>
+            <span class="conta" data-conta={`leis-${c.id}`} />
+          </h4>
+          <ul>
+            {c.leis.map((l) => (
+              <li {...dadosDoItem(l)} data-copia>
+                <span class={`selo ${l.especie}`} title={l.rotulo}>{curto(l.rotulo)}</span>
+                <a href={l.url} target="_blank" rel="noopener" title={l.resumo ?? l.ementa}>
+                  {l.titulo ?? l.resumo ?? l.ementa}
+                </a>
+                <small>
+                  {l.autores.length > 0 && (
+                    <span>
+                      {semCargo(l.autores[0].nome)}
+                      {l.autores.length > 1 && ` e mais ${l.autores.length - 1}`}
+                    </span>
+                  )}
+                  <time datetime={l.data}>{diaEAno(l.data)}</time>
+                </small>
+              </li>
+            ))}
+          </ul>
+          <p class="vazio" data-vazio hidden>
+            Nada por aqui.
+          </p>
+          <MaisMenos escondido />
+        </article>
+      ))
+    }
+  </div>
+  <p class="sub sem-epico" hidden></p>
 </div>
