@@ -1,7 +1,8 @@
-// O mapa das casas na gaveta Casas (ADR 0021): a Avenida do Contorno fora de escala, com cada casa
-// no ponto que pipeline/contorno.py calculou (lib/contorno.json). Aqui, na montagem, cada casa
-// ganha o tamanho do dia, e as que encostam se afastam; a que saiu do lugar ganha uma linha fina
-// até o ponto real. Sem acaso: o mesmo radar.json dá sempre o mesmo desenho.
+// O mapa das casas na gaveta Casas (ADR 0021): a BH inteira em escala, com cada casa no ponto que
+// pipeline/contorno.py calculou (lib/contorno.json). Aqui ficam as contas: o tamanho de cada casa, o
+// afastamento das que encostam (a que saiu do lugar ganha uma linha fina até o ponto real), o
+// enquadramento das regiões escolhidas e o lugar dos nomes. Sem acaso: a mesma escolha dá sempre o
+// mesmo desenho.
 
 export type Ponto = [number, number];
 
@@ -58,7 +59,6 @@ export function distanciaDaAvenida([x, y]: Ponto, anel: Ponto[]): number {
   return menor;
 }
 
-const FOLGA = 2; // espaço entre duas casas
 const MOLA = 0.04; // quanto cada volta puxa a casa de volta para o seu ponto
 const GIRO = 2.399963; // o ângulo de ouro, para separar casas no mesmo ponto sem sorteio
 
@@ -73,9 +73,11 @@ export function arranjar<T extends Item>(
   largura: number,
   altura: number,
   voltas = 300,
+  /** O espaço entre duas casas; no zoom, a unidade do desenho vale mais na tela. */
+  folga = 2,
 ): (T & Arranjado)[] {
   const valido = (it: Item, p: Ponto) =>
-    dentro(p, anel) === it.dentro && distanciaDaAvenida(p, anel) >= it.r * 0.8 + 1;
+    dentro(p, anel) === it.dentro && distanciaDaAvenida(p, anel) >= it.r * 0.8 + folga / 2;
   // Onde cada casa quer ficar: o seu ponto, ou o mais perto dele que não fica em cima da avenida
   // (a casa de fora se afasta do centro; a de dentro se aproxima).
   const alvo: Ponto[] = itens.map((it) => {
@@ -100,7 +102,7 @@ export function arranjar<T extends Item>(
         let dx = pos[j][0] - pos[i][0];
         let dy = pos[j][1] - pos[i][1];
         let d = Math.hypot(dx, dy);
-        const minimo = itens[i].r + itens[j].r + FOLGA;
+        const minimo = itens[i].r + itens[j].r + folga;
         if (d >= minimo) continue;
         if (d < 1e-6) {
           dx = Math.cos((i + j) * GIRO);
@@ -127,9 +129,82 @@ export function arranjar<T extends Item>(
     });
   }
   return itens.map((it, i) => {
-    const x = Math.round(pos[i][0] * 10) / 10;
-    const y = Math.round(pos[i][1] * 10) / 10;
+    const x = Math.round(pos[i][0] * 100) / 100;
+    const y = Math.round(pos[i][1] * 100) / 100;
     return { ...it, x, y, guia: Math.hypot(x - it.x0, y - it.y0) > Math.max(3, it.r * 0.6) };
+  });
+}
+
+/** Um retângulo no desenho: canto, largura e altura. */
+export type Quadro = [number, number, number, number];
+
+/** O maior zoom em que todos os pontos cabem no quadro, com a margem em volta (na medida da tela), na
+ * proporção do quadro. Sem ponto nenhum, a cidade toda. */
+export function enquadrar(pontos: Ponto[], largura: number, altura: number, margem = 40, maiorZoom = 8): Quadro {
+  if (pontos.length === 0) return [0, 0, largura, altura];
+  const xs = pontos.map((p) => p[0]);
+  const ys = pontos.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const zoom = Math.max(
+    1,
+    Math.min(maiorZoom, (largura - 2 * margem) / (x1 - x0 || 1), (altura - 2 * margem) / (y1 - y0 || 1)),
+  );
+  const [w, h] = [largura / zoom, altura / zoom];
+  return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h];
+}
+
+export type Caixa = { x0: number; y0: number; x1: number; y1: number };
+export type Circulo = { x: number; y: number; r: number };
+/** A largura média de uma letra dos nomes do mapa, na medida do quadro. */
+export const LETRA = 4.9;
+const seCruzam = (a: Caixa, b: Caixa) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const encosta = (c: Caixa, { x, y, r }: Circulo) =>
+  Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)) < r + 1.5;
+
+/** A caixa cabe no quadro sem passar por cima de casa nem de outro nome? */
+export const livre = (c: Caixa, casas: Circulo[], ocupadas: Caixa[], largura: number, altura: number) =>
+  c.x0 > 2 && c.x1 < largura - 2 && c.y0 > 2 && c.y1 < altura - 2 &&
+  !casas.some((casa) => encosta(c, casa)) && !ocupadas.some((o) => seCruzam(o, c));
+
+export type Ancora = 'start' | 'middle' | 'end';
+export interface LugarDoNome {
+  dx: number;
+  dy: number;
+  ancora: Ancora;
+  /** Longe do ponto, a linha fina vai até aqui (a partir do ponto). */
+  fio?: Ponto;
+}
+// Primeiro colado no ponto; sem lado livre, cada vez mais longe, com uma linha fina até ele.
+const lados = [1, 2, 3, 4].flatMap((k) =>
+  (
+    [[5, 3, 'start'], [-5, 3, 'end'], [0, -5, 'middle'], [0, 11, 'middle'], [4, -4, 'start'], [-4, -4, 'end'],
+      [4, 10, 'start'], [-4, 10, 'end']] as [number, number, Ancora][]
+  ).map(([dx, dy, ancora]) => ({ k, dx: dx * k, dy: dy + (dy > 3 ? 4 : dy < 0 ? -4 : 0) * (k - 1), ancora })),
+);
+
+/** O lado livre em volta de cada ponto para escrever o nome, na ordem em que vieram; null é o nome que
+ * não coube e fica sem escrever. As caixas usadas entram em `ocupadas`. */
+export function colocarNomes(
+  nomes: { nome: string; x: number; y: number }[],
+  casas: Circulo[],
+  ocupadas: Caixa[],
+  largura: number,
+  altura: number,
+): (LugarDoNome | null)[] {
+  return nomes.map(({ nome, x, y }) => {
+    const w = nome.length * LETRA;
+    for (const { k, dx, dy, ancora } of lados) {
+      const x0 = x + dx - (ancora === 'start' ? 0 : ancora === 'end' ? w : w / 2);
+      const caixa = { x0, y0: y + dy - 8, x1: x0 + w, y1: y + dy + 2.5 };
+      if (!livre(caixa, casas, ocupadas, largura, altura)) continue;
+      ocupadas.push(caixa);
+      const fio: Ponto = [
+        Math.min(Math.max(x, caixa.x0), caixa.x1) - x,
+        Math.min(Math.max(y, caixa.y0 + 1), caixa.y1 - 1) - y,
+      ];
+      return { dx, dy, ancora, fio: k > 1 ? fio : undefined };
+    }
+    return null;
   });
 }
 

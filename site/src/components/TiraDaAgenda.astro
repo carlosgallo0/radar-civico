@@ -1,0 +1,19 @@
+---
+// A tira que acompanha a rolagem na Cultura: quando os filtros do alto da Agenda saem da tela, eles
+// voltam numa linha só, presa embaixo da barra dos épicos, e valem da Agenda até o fim das Casas.
+import FiltrosDaAgenda from './FiltrosDaAgenda.astro';
+---
+
+<div class="tira-da-agenda" id="tira-da-agenda" inert>
+  <div>
+    <nav aria-label="Agenda e casas">
+      <button type="button" data-tira-ir="cultura-agenda" aria-current="true">Agenda</button>
+      <button type="button" data-tira-ir="cultura-onde">Casas</button>
+    </nav>
+    <div class="tira-filtros">
+      <FiltrosDaAgenda tira />
+    </div>
+  </div>
+</div>
+
+<script src="../scripts/tira-da-agenda.ts"></script>

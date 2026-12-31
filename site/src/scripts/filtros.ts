@@ -18,7 +18,8 @@ const periodo = pegar<HTMLSelectElement>('#periodo');
 const casaLegislativa = pegar<HTMLSelectElement>('#casa-legislativa');
 const autores = todos<HTMLSelectElement>('[data-autor]');
 const gratis = pegar<HTMLInputElement>('#gratis');
-const contaGratis = pegar('#conta-gratis');
+/** O mesmo "Só grátis", na tira que acompanha a rolagem. */
+const copiasDoGratis = todos<HTMLInputElement>('[data-gratis-copia]');
 const soPortugues = pegar<HTMLInputElement>('#so-portugues');
 const soBrasileiros = document.querySelector<HTMLInputElement>('#so-brasileiros');
 const deLimpar = pegar<HTMLButtonElement>('[data-limpar]');
@@ -32,6 +33,9 @@ const matriz: Record<string, Record<string, number>> = JSON.parse(pegar('.faixas
 /** "Últimas 24 horas" contam da hora em que as notícias foram lidas, como no Em alta. */
 const lidasEm = Number(pegar('.faixas').dataset.atualizado);
 
+/** Onde o mapa das casas começa: as regiões de perto da maior parte das casas. */
+const CENTRO = ['Hipercentro', 'Centro-Sul'];
+
 /** O que está escolhido, fora o que já mora nos campos da página. */
 const escolha = {
   onde: 'bh',
@@ -40,8 +44,10 @@ const escolha = {
   categoria: '',
   grupo: '',
   casa: '',
-  /** A regional da prefeitura, escolhida no mapa das casas: "Pampulha", "Centro-Sul"… */
-  regiao: '',
+  /** As regionais da prefeitura no mapa das casas, somadas: "Pampulha", "Centro-Sul"… Vazio é a BH toda. */
+  regioes: CENTRO,
+  /** De início elas só aproximam o mapa; escolhidas pela pessoa, filtram também a agenda. */
+  regioesFiltram: false,
   /** Gênero dos filmes, com o tipo Cinema escolhido: "Drama", "Documentário"… */
   genero: '',
   /** '', 'hoje', 'amanha', 'fds', '7' ou um dia, como "2026-12-11". */
@@ -137,24 +143,27 @@ function noIntervalo(d: DOMStringMap, [de, ate]: [string, string], diaEscolhido:
 const regiaoDaCasa = new Map(
   todos('.mapa-casas .casa').map((c) => [c.dataset.casa!, c.dataset.regional ?? ''] as const),
 );
-const naRegiao = (casa: string | undefined, regiao: string) => !regiao || regiaoDaCasa.get(casa ?? '') === regiao;
+const nasRegioes = (casa: string | undefined, regioes: string[]) =>
+  regioes.length === 0 || regioes.includes(regiaoDaCasa.get(casa ?? '') ?? '');
+/** As regiões que filtram a agenda: as que a pessoa escolheu. */
+const regioesDaAgenda = () => (escolha.regioesFiltram ? escolha.regioes : []);
 
-/** O mapa das casas pergunta sem a casa e a região escolhidas: as outras não apagam por isso. */
-const passaEvento = ({ dataset: d }: HTMLElement, casa = escolha.casa, regiao = escolha.regiao) =>
+/** O mapa das casas pergunta sem a casa e as regiões escolhidas: as outras não apagam por isso. */
+const passaEvento = ({ dataset: d }: HTMLElement, casa = escolha.casa, regioes = regioesDaAgenda()) =>
   (!escolha.categoria || d.categoria === escolha.categoria) &&
   (!escolha.grupo || d.grupo === escolha.grupo) &&
   (!casa || d.casa === casa) &&
-  naRegiao(d.casa, regiao) &&
+  nasRegioes(d.casa, regioes) &&
   (!escolha.periodo || d.periodo === escolha.periodo) &&
   (!gratis.checked || !!d.gratis) &&
   (d.categoria !== 'cinema' || passaFilme(d));
 
-const passaFilmeEm = ({ dataset: d }: HTMLElement, casa = escolha.casa, regiao = escolha.regiao) =>
+const passaFilmeEm = ({ dataset: d }: HTMLElement, casa = escolha.casa, regioes = regioesDaAgenda()) =>
   (!escolha.categoria || escolha.categoria === 'cinema') &&
   !gratis.checked &&
   (!escolha.grupo || escolha.grupo === 'cinemas') &&
   (!casa || d.casas!.split('|').includes(casa)) &&
-  (!regiao || d.casas!.split('|').some((c) => naRegiao(c, regiao))) &&
+  (regioes.length === 0 || d.casas!.split('|').some((c) => nasRegioes(c, regioes))) &&
   passaFilme(d) &&
   d.estreia! <= intervalo()[1];
 
@@ -242,14 +251,15 @@ export function aplicar() {
     achadosPorLista[lista.el.id] = visiveis.length;
   }
   agruparLeis();
-  contaGratis.textContent = String(
+  const quantosGratis = String(
     doTipo('evento').filter((i) => i.el.dataset.gratis && !comecou(i) && temPalavras(i) && tipos.evento(i.el))
       .length,
   );
+  for (const conta of todos('[data-conta-gratis]')) conta.textContent = quantosGratis;
+  for (const copia of copiasDoGratis) copia.checked = gratis.checked;
   contarDias(temPalavras);
   // Só o tipo escolhido mostra a conta; o que se fecha guarda a dele enquanto encolhe.
-  const contaDoTipo = document.querySelector('[data-categoria-botao][aria-pressed="true"] [data-categoria-conta]');
-  if (contaDoTipo) {
+  for (const contaDoTipo of todos('[data-categoria-botao][aria-pressed="true"] [data-categoria-conta]')) {
     contaDoTipo.textContent = String(
       listas
         .filter((l) => ['evento', 'filme'].includes(l.itens[0]?.el.dataset.item ?? ''))
@@ -273,7 +283,8 @@ export function aplicar() {
   pintarMapa(temPalavras, termos.length > 0);
 
   quantosFiltros = [
-    busca.value, fonte.value, deAutor(), casaLegislativa.value, escolha.casa || escolha.grupo, escolha.regiao,
+    busca.value, fonte.value, deAutor(), casaLegislativa.value, escolha.casa || escolha.grupo,
+    regioesDaAgenda().length,
     gratis.checked, escolha.genero, soBrasileiros?.checked, soPortugues.checked, escolha.periodo,
     escolha.assunto, Number(periodo.value) !== SEMANA, escolha.temaDaLei, escolha.categoria,
     escolha.quando, escolha.natureza !== 'regra', escolha.epico, escolha.subtema,
@@ -305,7 +316,7 @@ const guiasDoMapa = new Map(todos('.mapa-casas [data-guia-de]').map((g) => [g.da
 const programasPorCasa = new Map<string, HTMLElement[]>();
 export const programasDaCasa = (casa: string) => programasPorCasa.get(casa) ?? [];
 export const casaDoMapa = () => escolha.casa;
-export const regiaoEscolhida = () => escolha.regiao;
+export const regioesEscolhidas = () => escolha.regioes;
 export const quandoEscolhido = () => escolha.quando;
 
 /** Os sete dias da régua da semana embaixo do mapa, de hoje em diante. */
@@ -320,7 +331,7 @@ export function diaDoAnel() {
 const temProgramaEm = (d: DOMStringMap, dia: string) =>
   !!d.inicio && (d.categoria !== 'exposicoes' || d.inicio === dia) && noIntervalo(d, [dia, dia], true);
 
-/** Cada casa do mapa com quanto tem com os filtros de agora (fora a casa e a região escolhidas, que
+/** Cada casa do mapa com quanto tem com os filtros de agora (fora a casa e as regiões escolhidas, que
  * não apagam as outras por si) e quanto disso tem dia marcado no dia do anel (hoje, ou o dia
  * escolhido). Sem nada, ou fora da região, a casa apaga; com algo no dia, ganha o anel. A régua da
  * semana conta cada um dos sete dias com os mesmos filtros, fora o do dia. As contas vão para o mapa
@@ -337,7 +348,7 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   programasPorCasa.clear();
   for (const i of doTipo('evento')) {
     const { casa } = i.el.dataset;
-    if (!casa || !temPalavras(i) || !passaEvento(i.el, '', '')) continue;
+    if (!casa || !temPalavras(i) || !passaEvento(i.el, '', [])) continue;
     if (noIntervalo(i.el.dataset, intervalo(), !!escolha.quando)) {
       somar(passa, casa);
       programasPorCasa.set(casa, [...(programasPorCasa.get(casa) ?? []), i.el]);
@@ -350,7 +361,7 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   }
   // Os filmes das salas de rua contam para acender, não para o anel: em cartaz não diz o dia.
   for (const i of doTipo('filme')) {
-    if (!temPalavras(i) || !passaFilmeEm(i.el, '', '')) continue;
+    if (!temPalavras(i) || !passaFilmeEm(i.el, '', [])) continue;
     for (const casa of i.el.dataset.casas!.split('|')) somar(passa, casa);
   }
   // As que só têm o link da programação apagam com qualquer filtro que não seja o grupo delas.
@@ -361,26 +372,21 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   let acesas = 0;
   let comHoje = 0;
   const casasPorDia = semana.map(() => 0);
-  // Cada casa aparece nas duas vistas (Contorno e BH inteira): conta-se uma vez.
-  const contadas = new Set<string>();
   for (const marca of marcasDoMapa) {
     const casa = marca.dataset.casa!;
     const { regional = '' } = marca.dataset;
     const n = marca.dataset.n === '0'
       ? Number(agendaToda && (!escolha.grupo || marca.dataset.grupoId === escolha.grupo))
       : (passa.get(casa) ?? 0);
-    const acesa = n > 0 && naRegiao(casa, escolha.regiao);
+    const acesa = n > 0 && nasRegioes(casa, escolha.regioes);
     const temHoje = acesa && deHoje.has(casa);
-    if (!contadas.has(casa)) {
-      contadas.add(casa);
-      if (n > 0) porRegiao[regional] = (porRegiao[regional] ?? 0) + 1;
-      acesas += Number(acesa);
-      comHoje += Number(temHoje);
-      if (naRegiao(casa, escolha.regiao)) porDia.forEach((conta, k) => (casasPorDia[k] += Number(conta.has(casa))));
-    }
+    if (n > 0) porRegiao[regional] = (porRegiao[regional] ?? 0) + 1;
+    acesas += Number(acesa);
+    comHoje += Number(temHoje);
+    if (nasRegioes(casa, escolha.regioes)) porDia.forEach((conta, k) => (casasPorDia[k] += Number(conta.has(casa))));
     // Na régua, a casa acende nos dias em que tem programa, com os filtros de agora fora o do dia.
     marca.dataset.semana = porDia
-      .map((conta) => (naRegiao(casa, escolha.regiao) ? (conta.get(casa) ?? 0) : 0))
+      .map((conta) => (nasRegioes(casa, escolha.regioes) ? (conta.get(casa) ?? 0) : 0))
       .join(',');
     marca.dataset.passa = String(acesa ? n : 0);
     marca.dataset.hoje = String(acesa ? (deHoje.get(casa) ?? 0) : 0);
@@ -394,7 +400,7 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   figura.dataset.anel = anel;
   figura.dataset.semana = casasPorDia.join(',');
   figura.dataset.dias = semana.join(',');
-  figura.dataset.total = String(contadas.size);
+  figura.dataset.total = String(marcasDoMapa.length);
   figura.dataset.filtrado = String(quantosFiltrosDaAgenda(comBusca) > 0);
   for (const conta of todos('[data-regiao-conta]', figura)) {
     conta.textContent = String(porRegiao[conta.dataset.regiaoConta!] ?? 0);
@@ -950,6 +956,12 @@ busca.addEventListener('input', () => recomecar({ animar: false }));
 for (const campo of [fonte, casaLegislativa, ...autores, gratis, soPortugues]) {
   campo.addEventListener('change', () => recomecar());
 }
+for (const copia of copiasDoGratis) {
+  copia.addEventListener('change', () => {
+    gratis.checked = copia.checked;
+    recomecar();
+  });
+}
 periodo.addEventListener('change', async () => {
   await buscarAntigas();
   recomecar();
@@ -1031,22 +1043,33 @@ soBrasileiros?.addEventListener('change', () => recomecar());
 
 const deGrupo = todos('[data-grupo-botao]');
 const deCasa = todos('[data-casa-botao]');
-const casaEscolhida = document.querySelector<HTMLButtonElement>('#casa-escolhida');
-function escolherCasa(nome: string) {
-  escolha.casa = nome;
-  // Uma casa de outra região tira a região.
-  if (nome && !naRegiao(nome, escolha.regiao)) escolherRegiao('');
-  marcar(deCasa, (b) => nome !== '' && b.dataset.casaBotao === nome);
-  // Escolhida lá embaixo, em Casas, a casa aparece junto dos filtros, com um x para tirar.
-  if (casaEscolhida) {
-    casaEscolhida.hidden = !nome;
-    pegar('b', casaEscolhida).textContent = nome;
+/** O que foi escolhido lá embaixo, em Casas, aparece junto dos filtros, com um x para tirar. */
+const chipsDaCasa = todos('[data-chip="casa"]');
+const chipsDaRegiao = todos('[data-chip="regiao"]');
+function porChip(chips: HTMLElement[], texto: string) {
+  for (const chip of chips) {
+    chip.hidden = !texto;
+    pegar('b', chip).textContent = texto;
   }
 }
-casaEscolhida?.addEventListener('click', () => {
-  escolherCasa('');
-  recomecar();
-});
+/** A região que entrou no mapa só porque a casa escolhida fica nela: sai com a casa. */
+let regiaoDeCarona = '';
+function escolherCasa(nome: string) {
+  escolha.casa = nome;
+  if (regiaoDeCarona) {
+    porRegioes(escolha.regioes.filter((r) => r !== regiaoDeCarona));
+    regiaoDeCarona = '';
+  }
+  if (nome && !nasRegioes(nome, escolha.regioes)) {
+    // A casa de outra região soma a dela ao mapa; a que está fora do mapa não cabe em região nenhuma.
+    const regional = regiaoDaCasa.get(nome);
+    if (regional) porRegioes([...escolha.regioes, (regiaoDeCarona = regional)]);
+    else porRegioes(CENTRO, false);
+  }
+  marcar(deCasa, (b) => nome !== '' && b.dataset.casaBotao === nome);
+  porChip(chipsDaCasa, nome);
+}
+for (const chip of chipsDaCasa) chip.addEventListener('click', tirarCasa);
 /** Tirar a casa, de fora: o x do painel da casa, em Casas. */
 export function tirarCasa() {
   escolherCasa('');
@@ -1054,27 +1077,31 @@ export function tirarCasa() {
 }
 
 const deRegiao = todos('[data-regiao-botao]');
-const regiaoEscolhidaChip = document.querySelector<HTMLButtonElement>('#regiao-escolhida');
-function escolherRegiao(nome: string) {
-  escolha.regiao = nome;
-  marcar(deRegiao, (b) => nome !== '' && b.dataset.regiaoBotao === nome);
-  if (nome && escolha.casa && !naRegiao(escolha.casa, nome)) escolherCasa('');
-  if (regiaoEscolhidaChip) {
-    regiaoEscolhidaChip.hidden = !nome;
-    pegar('b', regiaoEscolhidaChip).textContent = nome;
-  }
+function porRegioes(regioes: string[], filtram = escolha.regioesFiltram) {
+  escolha.regioes = regioes;
+  escolha.regioesFiltram = filtram;
+  marcar(deRegiao, ({ dataset: { regiaoBotao: r } }) => (r ? regioes.includes(r) : regioes.length === 0));
+  const naAgenda = regioesDaAgenda();
+  porChip(chipsDaRegiao, naAgenda.length > 2 ? `${naAgenda.length} regiões` : naAgenda.join(' + '));
 }
-regiaoEscolhidaChip?.addEventListener('click', () => {
-  escolherRegiao('');
-  recomecar();
-});
+/** Escolher regiões no mapa: elas se somam, e a agenda passa a mostrar só o que fica nelas. */
+export function escolherRegioes(regioes: string[], filtram = true) {
+  regiaoDeCarona = '';
+  porRegioes(regioes, filtram);
+  if (filtram && escolha.casa && !nasRegioes(escolha.casa, regioes)) escolherCasa('');
+  recomecar({ animar: false });
+}
+/** O Centro: onde o mapa começa. */
+export const verOCentro = () => escolherRegioes(CENTRO);
+for (const chip of chipsDaRegiao) chip.addEventListener('click', () => escolherRegioes(CENTRO, false));
 for (const botao of deRegiao) {
   botao.addEventListener('click', () => {
-    const { regiaoBotao } = botao.dataset;
-    escolherRegiao(escolha.regiao === regiaoBotao ? '' : regiaoBotao!);
-    recomecar({ animar: false });
+    const r = botao.dataset.regiaoBotao!;
+    const { regioes } = escolha;
+    escolherRegioes(!r ? [] : regioes.includes(r) ? regioes.filter((x) => x !== r) : [...regioes, r]);
   });
 }
+porRegioes(CENTRO, false);
 /** Escolher um grupo abre os lugares dele. */
 function escolherGrupo(grupo: string) {
   escolha.grupo = grupo;
@@ -1190,7 +1217,8 @@ for (const parte of todos('[data-agenda]')) {
 function limparTudo() {
   busca.value = fonte.value = casaLegislativa.value = '';
   escolherGrupo('');
-  escolherRegiao('');
+  regiaoDeCarona = '';
+  porRegioes(CENTRO, false);
   for (const s of autores) s.value = '';
   periodo.value = String(SEMANA);
   gratis.checked = soPortugues.checked = false;

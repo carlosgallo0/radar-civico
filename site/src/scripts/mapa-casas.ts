@@ -1,17 +1,21 @@
 // O mapa das casas (gaveta Casas), do lado da página: o balão, o painel da casa escolhida, a conta
 // em cima do mapa e o realce entre o mapa, a lista e as regiões. As contas vêm de filtros.ts, que
 // pinta o mapa (data-passa e data-hoje em cada casa; data-acesas e data-hoje no mapa); o clique de
-// cada casa é o mesmo dos botões da lista, o "Só em…". Duas vistas no mesmo SVG: o Contorno, fora de
-// escala, e a BH inteira, em escala, com zoom na regional escolhida.
-import { nomeDoDia, textoDaAgenda } from '../lib/mapaCasas';
+// cada casa é o mesmo dos botões da lista, o "Só em…". As regiões se somam, e a cada escolha o mapa se
+// enquadra nelas: o zoom, o arranjo das casas que encostam e o lugar dos nomes.
+import {
+  LETRA, arranjar, colocarNomes, enquadrar, livre, nomeDoDia, textoDaAgenda,
+  type Caixa, type Ponto, type Quadro,
+} from '../lib/mapaCasas';
 import { escala, pegar, todos } from './dom';
 import {
   aoFiltrar,
   casaDoMapa,
   programasDaCasa,
   quandoEscolhido,
-  regiaoEscolhida,
+  regioesEscolhidas,
   tirarCasa,
+  verOCentro,
   verODia,
 } from './filtros';
 import { abrirGavetaDe } from './gavetas';
@@ -29,14 +33,9 @@ const FOLGA = 8;
 const NO_PAINEL = 5;
 
 const marcas = todos<HTMLElement>('.mapa-casas .casa');
-/** Cada casa tem uma marca em cada vista. */
-const marcasDe = new Map<string, HTMLElement[]>();
-for (const m of marcas) marcasDe.set(m.dataset.casa!, [...(marcasDe.get(m.dataset.casa!) ?? []), m]);
-let vista: 'contorno' | 'cidade' = 'contorno';
-/** A marca da casa na vista que está na tela. */
-const marcaDe = (nome: string) =>
-  marcasDe.get(nome)?.find((m) => m.closest(`.vista-${vista}`)) ?? marcasDe.get(nome)?.[0];
-const regioesDaCidade = [...document.querySelectorAll<SVGPathElement>('.vista-cidade .regiao')];
+const marcaPorNome = new Map(marcas.map((m) => [m.dataset.casa!, m]));
+const marcaDe = (nome: string) => marcaPorNome.get(nome);
+const regioesDoMapa = [...document.querySelectorAll<SVGPathElement>('.mapa-casas .regiao')];
 /** Os botões da lista ao lado do mapa, pelo nome da casa. */
 const naLista = new Map(
   todos<HTMLElement>('.onde .casas-lista [data-casa-botao]').map((b) => [b.dataset.casaBotao!, b]),
@@ -99,7 +98,7 @@ function mostrarRegiao(regiao: SVGPathElement) {
     nome,
     regiao.dataset.moradores ? milhares(Number(regiao.dataset.moradores)) : '',
     casas ? `${casas} ${casas === 1 ? 'casa' : 'casas'} nestes filtros` : 'Nenhuma casa nestes filtros',
-    regiao.getAttribute('aria-pressed') === 'true' ? `${verbo} de novo para ver a BH inteira` : `${verbo} para ver de perto`,
+    regiao.getAttribute('aria-pressed') === 'true' ? `${verbo} para tirar do mapa` : `${verbo} para somar ao mapa`,
   ]);
 }
 
@@ -109,7 +108,7 @@ function esconder() {
 
 /** A casa em destaque no mapa e na lista, ao mesmo tempo. */
 function realcar(nome: string, sim: boolean) {
-  for (const m of marcasDe.get(nome) ?? []) m.classList.toggle('realce', sim);
+  marcaDe(nome)?.classList.toggle('realce', sim);
   naLista.get(nome)?.classList.toggle('realce', sim);
 }
 
@@ -143,7 +142,7 @@ for (const casa of marcas) {
 
 // Passar pela lista acende a casa no mapa, com o balão.
 for (const [nome, botao] of naLista) {
-  if (!marcasDe.has(nome)) continue;
+  if (!marcaDe(nome)) continue;
   botao.addEventListener('pointerenter', () => {
     realcar(nome, true);
     const casa = marcaDe(nome)!;
@@ -156,13 +155,13 @@ for (const [nome, botao] of naLista) {
   });
 }
 
-// Passar por uma região (o botão ou o nome no mapa) apaga as outras um instante.
-for (const botao of todos<HTMLElement>('.mapa-casas [data-regiao-botao]')) {
+// Passar por uma região (o botão ou ela no mapa) apaga as outras um instante.
+for (const botao of todos<HTMLElement>('.mapa-casas [data-regiao-botao]:not([data-regiao-botao=""])')) {
   const regiao = botao.dataset.regiaoBotao!;
   botao.addEventListener('pointerenter', () => {
     svg?.classList.add('realce-regiao');
     for (const m of marcas) m.classList.toggle('na-regiao', m.dataset.regional === regiao);
-    for (const r of regioesDaCidade) r.classList.toggle('na-regiao', r.dataset.regiao === regiao);
+    for (const r of regioesDoMapa) r.classList.toggle('na-regiao', r.dataset.regiao === regiao);
     if (botao instanceof SVGPathElement) mostrarRegiao(botao);
   });
   botao.addEventListener('pointerleave', () => {
@@ -171,95 +170,240 @@ for (const botao of todos<HTMLElement>('.mapa-casas [data-regiao-botao]')) {
   });
 }
 
-// As vistas e o zoom ----------------------------------------------------------------------------
+// O enquadramento --------------------------------------------------------------------------------
 
 const LARGURA = Number(svg?.viewBox.baseVal.width ?? 560);
 const ALTURA = Number(svg?.viewBox.baseVal.height ?? 460);
 /** A partir de quanto zoom as casas de dentro da avenida aparecem, no lugar da bolha do Centro. */
 const PERTO = 2;
 const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
-type Caixa = [number, number, number, number];
-const inteira: Caixa = [0, 0, LARGURA, ALTURA];
-let caixa: Caixa = inteira;
+const inteira: Quadro = [0, 0, LARGURA, ALTURA];
+const anel: Ponto[] = JSON.parse(figura?.dataset.avenida ?? '[]');
+const centro: Ponto = JSON.parse(figura?.dataset.centro ?? '[0,0]');
+
+/** Cada casa no lugar real, e onde ela está no desenho agora. */
+const casasNoMapa = marcas.map((el) => ({
+  el,
+  nome: el.dataset.casa!,
+  x0: Number(el.dataset.cx),
+  y0: Number(el.dataset.cy),
+  r: Number(el.dataset.r),
+  dentro: el.classList.contains('de-dentro'),
+  guia: figura!.querySelector<SVGLineElement>(`[data-guia-de="${CSS.escape(el.dataset.casa!)}"]`),
+  em: [Number(el.dataset.cx), Number(el.dataset.cy)] as Ponto,
+}));
+type Lugares = Map<string, Ponto>;
+
+/** Onde cada casa fica num zoom, para nenhuma encostar em outra: de perto, quase todas no lugar real.
+ * De longe, as de dentro da avenida não contam: quem aparece é a bolha do Centro. */
+const arranjos = new Map<number, Lugares>();
+function arranjoPara(zoom: number): Lugares {
+  const chave = Math.round(zoom * 10) / 10;
+  let lugares = arranjos.get(chave);
+  if (!lugares) {
+    const naTela = casasNoMapa
+      .filter((c) => chave >= PERTO || !c.dentro)
+      .map(({ nome, x0, y0, r, dentro }) => ({ nome, x0, y0, dentro, r: r / Math.sqrt(chave) }));
+    lugares = new Map(arranjar(naTela, anel, centro, LARGURA, ALTURA, 150, 2 / chave).map((c) => [c.nome, [c.x, c.y]]));
+    arranjos.set(chave, lugares);
+  }
+  return lugares;
+}
+
+let quadroAgora: Quadro = inteira;
+/** Num mapa estreito, como no celular, os nomes crescem para continuar legíveis (e cabem menos). */
+let letra = 1;
 let animacao = 0;
 
-function pintarCaixa([x, y, w, h]: Caixa) {
+function pintarQuadro([x, y, w, h]: Quadro) {
   if (!svg) return;
-  svg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  svg.setAttribute('viewBox', `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
   const zoom = LARGURA / w;
   // As casas crescem devagar com o zoom: de perto, maiores; nunca do tamanho da regional.
   svg.style.setProperty('--k', String(1 / Math.sqrt(zoom)));
-  // Os nomes das regionais ficam do mesmo tamanho em qualquer zoom.
-  svg.style.setProperty('--iz', String(1 / zoom));
+  // Os nomes ficam do mesmo tamanho em qualquer zoom.
+  svg.style.setProperty('--iz', String(letra / zoom));
   svg.classList.toggle('perto', zoom >= PERTO);
-  caixa = [x, y, w, h];
+  quadroAgora = [x, y, w, h];
+}
+function porCasa(c: (typeof casasNoMapa)[number], [x, y]: Ponto) {
+  c.em = [x, y];
+  c.el.style.setProperty('--x', `${x.toFixed(2)}px`);
+  c.el.style.setProperty('--y', `${y.toFixed(2)}px`);
 }
 
-/** A caixa da regional, com folga, na proporção do quadro; o zoom para em 8 vezes. */
-function caixaDaRegiao(nome: string): Caixa {
-  const regiao = regioesDaCidade.find((r) => r.dataset.regiao === nome);
-  if (!regiao) return inteira;
-  const [x0, y0, x1, y1] = regiao.dataset.caixa!.split(' ').map(Number);
-  const folga = 1.15;
-  let w = Math.max((x1 - x0) * folga, LARGURA / 8);
-  let h = Math.max((y1 - y0) * folga, ALTURA / 8);
-  if (w / h > LARGURA / ALTURA) h = (w * ALTURA) / LARGURA;
-  else w = (h * LARGURA) / ALTURA;
-  return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h];
-}
-
-function irPara(alvo: Caixa) {
+function irPara(alvo: Quadro) {
   cancelAnimationFrame(animacao);
   esconder();
   // O mapa anda debaixo do mouse: o realce de quem estava embaixo dele não vale mais.
   svg?.classList.remove('realce-regiao');
-  if (semMovimento.matches) return pintarCaixa(alvo);
-  const de = caixa;
+  svg?.classList.add('andando');
+  const lugares = arranjoPara(LARGURA / alvo[2]);
+  const de = quadroAgora;
+  const partida = casasNoMapa.map((c) => c.em);
+  const pintar = (e: number) => {
+    pintarQuadro(de.map((v, i) => v + (alvo[i] - v) * e) as Quadro);
+    casasNoMapa.forEach((c, i) => {
+      const [x, y] = lugares.get(c.nome) ?? [c.x0, c.y0];
+      porCasa(c, [partida[i][0] + (x - partida[i][0]) * e, partida[i][1] + (y - partida[i][1]) * e]);
+    });
+    if (e === 1) chegar();
+  };
+  // Com a gaveta fechada ninguém vê o caminho.
+  if (semMovimento.matches || !figura?.offsetParent) return pintar(1);
   const inicio = performance.now();
   const passo = (agora: number) => {
     // O primeiro quadro pode vir com a hora de antes do início (aba em segundo plano): de 0 a 1.
     const t = Math.min(1, Math.max(0, (agora - inicio) / 450));
-    const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-    pintarCaixa(de.map((v, i) => v + (alvo[i] - v) * e) as Caixa);
+    pintar(t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
     if (t < 1) animacao = requestAnimationFrame(passo);
   };
   animacao = requestAnimationFrame(passo);
 }
 
-function mudarVista(nova: typeof vista) {
+/** Parado no quadro novo: as linhas de quem saiu do lugar e os nomes, onde houver lugar. */
+function chegar() {
   if (!svg) return;
-  vista = nova;
-  svg.dataset.vista = nova;
-  for (const b of todos('[data-vista-botao]', figura!)) b.setAttribute('aria-pressed', String(b.dataset.vistaBotao === nova));
-  esconder();
-  // O Contorno é um desenho só; a BH inteira abre na regional escolhida, se houver.
-  if (nova === 'contorno') {
-    cancelAnimationFrame(animacao);
-    pintarCaixa(inteira);
-  } else {
-    pintarCaixa(inteira);
-    if (regiaoEscolhida()) irPara(caixaDaRegiao(regiaoEscolhida()));
+  letra = Math.min(1.7, Math.max(1, (0.9 * LARGURA) / (svg.clientWidth || LARGURA)));
+  pintarQuadro(quadroAgora);
+  const [qx, qy, w] = quadroAgora;
+  const zoom = LARGURA / w;
+  const perto = zoom >= PERTO;
+  // As contas dos nomes são na medida deles: com a letra maior, o quadro é que fica menor.
+  const escalaDosNomes = zoom / letra;
+  const [largura, altura] = [LARGURA / letra, ALTURA / letra];
+  const naTela = (x: number, y: number): Ponto => [(x - qx) * escalaDosNomes, (y - qy) * escalaDosNomes];
+  const visiveis = casasNoMapa.filter((c) => perto || !c.dentro);
+  for (const c of casasNoMapa) {
+    const saiu = visiveis.includes(c) && Math.hypot(c.em[0] - c.x0, c.em[1] - c.y0) * zoom > 9;
+    c.guia?.toggleAttribute('data-oculto', !saiu);
+    c.guia?.setAttribute('x2', String(c.em[0]));
+    c.guia?.setAttribute('y2', String(c.em[1]));
   }
+  const circulos = visiveis.map((c) => {
+    const [x, y] = naTela(...c.em);
+    return { x, y, r: (c.r * Math.sqrt(zoom)) / letra };
+  });
+  if (!perto) {
+    const [x, y] = naTela(...centro);
+    circulos.push({ x, y: y + 6 / letra, r: 24 / letra });
+  }
+  const ocupadas: Caixa[] = [];
+  const livreAqui = (c: Caixa) => livre(c, circulos, ocupadas, largura, altura);
+
+  // Primeiro as praças e os lugares, depois as avenidas, o metrô e, com o que sobrar, as regionais.
+  const refs = todos<HTMLElement>('[data-ref]', figura!).map((el) => {
+    const [x, y] = naTela(Number(el.dataset.cx), Number(el.dataset.cy));
+    return { el, nome: el.dataset.ref!, x, y };
+  });
+  const cabe = (r: { x: number; y: number }) => perto && r.x > 0 && r.x < largura && r.y > 0 && r.y < altura;
+  const escrever = (quais: typeof refs) => {
+    const dentroDoQuadro = quais.filter(cabe);
+    const lugares = colocarNomes(dentroDoQuadro, circulos, ocupadas, largura, altura);
+    for (const r of quais) {
+      const lugar = lugares[dentroDoQuadro.indexOf(r)];
+      const texto = r.el.querySelector('text')!;
+      const fio = r.el.querySelector('.fio')!;
+      texto.toggleAttribute('data-oculto', !lugar);
+      fio.toggleAttribute('data-oculto', !lugar?.fio);
+      if (!lugar) continue;
+      texto.setAttribute('x', String(lugar.dx));
+      texto.setAttribute('y', String(lugar.dy));
+      texto.setAttribute('text-anchor', lugar.ancora);
+      if (lugar.fio) {
+        fio.setAttribute('x2', String(lugar.fio[0]));
+        fio.setAttribute('y2', String(lugar.fio[1]));
+      }
+    }
+  };
+  const ehMetro = (r: (typeof refs)[number]) => r.el.classList.contains('metro');
+  escrever(refs.filter((r) => !ehMetro(r)));
+  for (const texto of figura!.querySelectorAll<SVGTextElement>('[data-avenida-nome]')) {
+    const lugar = perto ? aoLongoDe(texto.dataset.avenidaNome!, escalaDosNomes, naTela, livreAqui, ocupadas) : null;
+    texto.toggleAttribute('data-oculto', !lugar);
+    if (lugar) texto.setAttribute('transform', `translate(${lugar.x} ${lugar.y}) rotate(${lugar.giro}) scale(${1 / escalaDosNomes})`);
+  }
+  escrever(refs.filter(ehMetro));
+  for (const el of todos<HTMLElement>('[data-regiao-nome]', figura!)) {
+    const [x, y] = naTela(Number(el.dataset.cx), Number(el.dataset.cy));
+    const meia = (el.dataset.regiaoNome!.length * 7.6 + 6) / 2;
+    const achado = passos.find(([dx, dy]) => {
+      const caixa = { x0: x + dx - meia, y0: y + dy - 10, x1: x + dx + meia, y1: y + dy + 3 };
+      return livreAqui(caixa) && ocupadas.push(caixa);
+    });
+    el.toggleAttribute('data-oculto', !achado);
+    if (!achado) continue;
+    el.style.setProperty('--x', `${Number(el.dataset.cx) + achado[0] / escalaDosNomes}px`);
+    el.style.setProperty('--y', `${Number(el.dataset.cy) + achado[1] / escalaDosNomes}px`);
+  }
+  svg.classList.remove('andando');
 }
-for (const b of todos('[data-vista-botao]', figura ?? document)) {
-  b.addEventListener('click', () => mudarVista(b.dataset.vistaBotao as typeof vista));
+/** Os desvios que o nome de uma regional pode dar até achar lugar, do menor para o maior. */
+const passos = [0, 9, -9, 18, -18, 28, -28]
+  .flatMap((dx) => [0, 9, -9, 18, -18, 28, -28].map((dy) => [dx, dy]))
+  .sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+
+/** Um trecho reto e livre da avenida para o nome dela, deitado ao longo dela. */
+function aoLongoDe(
+  nome: string,
+  zoom: number,
+  naTela: (x: number, y: number) => Ponto,
+  livreAqui: (c: Caixa) => boolean,
+  ocupadas: Caixa[],
+) {
+  const linha = figura!.querySelector<SVGPathElement>(`.referencias path[data-nome="${nome}"]`);
+  if (!linha) return null;
+  const meia = (nome.length * LETRA) / 2 / zoom;
+  const total = linha.getTotalLength();
+  // Do meio da avenida para as pontas.
+  const tentativas = Array.from({ length: 60 }, (_, i) => total / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (total / 60));
+  for (const s of tentativas) {
+    if (s - meia < 0 || s + meia > total) continue;
+    const [a, m, b] = [s - meia, s, s + meia].map((d) => linha.getPointAtLength(d));
+    // Numa curva, o nome sairia de cima da avenida.
+    if (Math.hypot((a.x + b.x) / 2 - m.x, (a.y + b.y) / 2 - m.y) * zoom > 3) continue;
+    if (Math.hypot(b.x - a.x, b.y - a.y) < meia * 1.9) continue;
+    const caixas = Array.from({ length: 12 }, (_, i) => {
+      const [x, y] = naTela(a.x + ((b.x - a.x) * i) / 11, a.y + ((b.y - a.y) * i) / 11);
+      return { x0: x - 4, y0: y - 5, x1: x + 4, y1: y + 5 };
+    });
+    if (!caixas.every(livreAqui)) continue;
+    ocupadas.push(...caixas);
+    const giro = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+    return { x: m.x, y: m.y, giro: giro > 90 ? giro - 180 : giro < -90 ? giro + 180 : giro };
+  }
+  return null;
 }
-// A bolha do Centro leva ao Contorno, que é o Centro de perto.
+
+/** O maior zoom em que cabem as casas das regiões escolhidas. Muitas, ou nenhuma: a BH toda. */
+function quadroDe(regioes: string[]): Quadro {
+  if (regioes.length === 0) return inteira;
+  return enquadrar(
+    casasNoMapa.filter((c) => regioes.includes(c.el.dataset.regional ?? '')).map((c) => [c.x0, c.y0]),
+    LARGURA,
+    ALTURA,
+  );
+}
+
+// Os nomes dependem do tamanho do mapa na tela, que com a gaveta fechada é zero.
+if (svg) new ResizeObserver(() => svg.clientWidth && !svg.classList.contains('andando') && chegar()).observe(svg);
+
+// A bolha do Centro leva a ele de perto.
 const bolha = figura?.querySelector<SVGGElement>('.bolha-centro');
-bolha?.addEventListener('click', () => mudarVista('contorno'));
+bolha?.addEventListener('click', verOCentro);
 bolha?.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   e.preventDefault();
-  mudarVista('contorno');
+  verOCentro();
 });
 
-let regiaoNaTela = '';
-/** Na BH inteira, a regional escolhida (aqui, nos botões ou no chip) ganha o zoom; sem ela, a cidade toda. */
-function seguirRegiao() {
-  const regiao = regiaoEscolhida();
-  if (regiao === regiaoNaTela) return;
-  regiaoNaTela = regiao;
-  if (vista === 'cidade') irPara(regiao ? caixaDaRegiao(regiao) : inteira);
+let regioesNaTela: string[] | null = null;
+/** As regiões escolhidas (no mapa, nos botões ou no chip) ganham o zoom. */
+function seguirRegioes() {
+  const regioes = regioesEscolhidas();
+  if (regioes === regioesNaTela) return;
+  regioesNaTela = regioes;
+  irPara(quadroDe(regioes));
 }
 
 document.addEventListener('keydown', (e) => {
@@ -270,16 +414,13 @@ addEventListener('resize', esconder);
 
 // A semana no mapa --------------------------------------------------------------------------------
 // Uma régua de sete dias embaixo do mapa, com quantas casas têm programa em cada um (os filtros de
-// agora, fora o do dia). Passar por um dia acende só as casas dele; o botão de tocar passa a semana
-// inteira, um dia por vez, e o clique escolhe o dia na agenda, como o "Hoje" e o calendário.
+// agora, fora o do dia). Passar por um dia acende só as casas dele, e o clique escolhe o dia na
+// agenda, como o "Hoje" e o calendário.
 
 const regua = figura?.querySelector<HTMLElement>('.mapa-semana');
 const botoesDoDia = regua ? todos<HTMLButtonElement>('[data-semana-dia]', regua) : [];
-const passar = regua?.querySelector<HTMLButtonElement>('[data-semana-passar]');
 /** O dia que a régua mostra no mapa agora, de 0 (hoje) a 6; -1 é nenhum. */
 let diaNaTela = -1;
-let passando = 0;
-const PASSO = 900;
 
 const diasDaRegua = () => (figura?.dataset.dias ?? '').split(',').filter(Boolean);
 function nomes() {
@@ -301,46 +442,15 @@ function verDia(k: number) {
   contar();
 }
 
-function parar() {
-  clearTimeout(passando);
-  passando = 0;
-  passar?.setAttribute('aria-pressed', 'false');
-}
-
-function passarASemana(k = 0) {
-  passar?.setAttribute('aria-pressed', 'true');
-  verDia(k);
-  // No último dia, espera um pouco mais e volta para o mapa de agora.
-  passando = window.setTimeout(() => {
-    if (k < 6) return passarASemana(k + 1);
-    parar();
-    verDia(-1);
-  }, k < 6 ? PASSO : PASSO * 2);
-}
-
-passar?.addEventListener('click', () => {
-  if (passando) {
-    parar();
-    verDia(-1);
-  } else {
-    esconder();
-    passarASemana();
-  }
-});
-
 for (const botao of botoesDoDia) {
   const k = Number(botao.dataset.semanaDia);
-  const entrar = () => {
-    parar();
-    verDia(k);
-  };
+  const entrar = () => verDia(k);
   botao.addEventListener('pointerenter', entrar);
   botao.addEventListener('focus', entrar);
-  botao.addEventListener('pointerleave', () => !passando && verDia(-1));
-  botao.addEventListener('blur', () => !passando && verDia(-1));
+  botao.addEventListener('pointerleave', () => verDia(-1));
+  botao.addEventListener('blur', () => verDia(-1));
   // O clique escolhe o dia na agenda; de novo, tira. Hoje é o "Hoje" dos filtros.
   botao.addEventListener('click', () => {
-    parar();
     const quando = k === 0 ? 'hoje' : diasDaRegua()[k];
     verODia(botao.getAttribute('aria-pressed') === 'true' ? '' : quando);
   });
@@ -364,6 +474,7 @@ function pintarRegua() {
     if (k === 1) {
       nomeNaRegua.innerHTML = `<span class="por-extenso">${nome.curto}</span><span class="abreviado">${nomeDoDia(dias[1], '', '').curto}</span>`;
     } else nomeNaRegua.textContent = nome.curto;
+    botao.classList.toggle('sem-nada', n === 0);
     botao.classList.toggle('fds', [0, 6].includes(new Date(`${dias[k]}T12:00:00Z`).getUTCDay()));
     botao.setAttribute('aria-label', `${nome.comData}: ${n} ${n === 1 ? 'casa' : 'casas'} com programa`);
     const escolhido = k === 0 ? quando === 'hoje' || quando === dias[0] : quando === dias[k];
@@ -384,7 +495,7 @@ function contar() {
   const casas = `${total} ${total === '1' ? 'casa' : 'casas'}`;
   // A bolha do Centro conta as casas de dentro da avenida que acendem com os filtros (ou no dia
   // que a régua mostra).
-  const deDentro = todos('.vista-cidade .casa.de-dentro', figura);
+  const deDentro = todos('.casa.de-dentro', figura);
   const naBolha = (diaNaTela >= 0
     ? deDentro.filter((c) => c.classList.contains('no-dia'))
     : deDentro.filter((c) => !c.classList.contains('apagada'))
@@ -401,6 +512,12 @@ function contar() {
   const comHoje = Number(hoje) > 0 ? ` · <b>${hoje}</b> com programa ${nomeDoAnel().semData}` : '';
   // Sem "com programa" na conta das acesas: o mapa também acende as casas que só têm a programação
   // do mês no portal.
+  const regioes = regioesEscolhidas();
+  if (regioes.length > 0) {
+    const nomeDelas = regioes.length > 3 ? `${regioes.length} regiões` : regioes.join(' + ');
+    conta.innerHTML = `<b>${acesas} ${acesas === '1' ? 'casa' : 'casas'}</b> em ${nomeDelas}${comHoje}`;
+    return;
+  }
   conta.innerHTML =
     filtrado === 'true'
       ? `<b>${acesas}</b> de ${casas} nestes filtros${comHoje}`
@@ -508,7 +625,7 @@ function atualizar() {
   }
   pintarRegua();
   contar();
-  seguirRegiao();
+  seguirRegioes();
   const nome = casaDoMapa();
   if (painel && !nome) painel.hidden = true;
   if (nome) abrirPainel(nome);

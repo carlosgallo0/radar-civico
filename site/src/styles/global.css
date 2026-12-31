@@ -47,6 +47,8 @@
   /* O que fica preso no alto da tela. */
   --fixo: calc(var(--topo) + var(--barra));
   --tira: 76px;
+  /* A tira dos filtros da Agenda, que acompanha a rolagem na Cultura. */
+  --tira-da-agenda: 48px;
   /* A escala da página (ver o zoom logo abaixo); as medidas em vh se dividem por ela para valer a tela toda. */
   --z: 1;
   /* As cores dos épicos: tons longe dos das faixas (magenta, azul royal, amarelo) para não parecer
@@ -4087,7 +4089,7 @@ i.rotina {
   }
   .agenda-lado .calendario {
     position: sticky;
-    top: calc(var(--fixo) + 20px);
+    top: calc(var(--fixo) + var(--tira-da-agenda) + 12px);
   }
 }
 .calendario {
@@ -5031,6 +5033,103 @@ i.rotina {
 .parte-agenda .tipos {
   margin-top: 12px;
 }
+/* A tira: os filtros da Agenda numa linha só, presa embaixo da barra, da Agenda até o fim das Casas.
+   Tem altura zero, para não abrir espaço, e a cor da faixa, para se ler como parte dela. */
+.agenda-e-casas {
+  --lado-do-miolo: clamp(20px, 4vw, 64px);
+  position: relative;
+}
+@media (max-width: 760px) {
+  .agenda-e-casas {
+    --lado-do-miolo: 16px;
+  }
+}
+.tira-da-agenda {
+  position: sticky;
+  top: var(--fixo);
+  z-index: 3;
+  height: 0;
+  margin-bottom: -12px; /* o espaço da grade entre as gavetas */
+}
+.tira-da-agenda > div {
+  position: absolute;
+  inset: 0 calc(-1 * var(--lado-do-miolo)) auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--tira-da-agenda);
+  padding-inline: var(--lado-do-miolo);
+  border-bottom: 1px solid var(--linha);
+  background: var(--campo);
+  box-shadow: 0 6px 14px -10px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -10px;
+  transition:
+    opacity 0.18s,
+    translate 0.18s,
+    visibility 0.18s;
+}
+.tira-da-agenda.na-tela > div {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+}
+.tira-da-agenda nav {
+  flex: none;
+  display: flex;
+  gap: 14px;
+  padding-right: 14px;
+  border-right: 1px solid var(--linha);
+}
+.tira-da-agenda nav button {
+  padding: 4px 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--fraca);
+  font: 600 16px/1.2 var(--titulos);
+}
+.tira-da-agenda nav [aria-current] {
+  border-color: var(--tom);
+  color: var(--tinta);
+}
+.tira-filtros {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Quando não cabe, a linha rola de lado, e a ponta se apaga para dizer que há mais. */
+  padding-right: 28px;
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+.tira-filtros .botoes {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0;
+}
+.tira-filtros .dias button,
+.tira-filtros .tipos > * {
+  flex: none;
+  min-height: 32px;
+  padding: 2px 9px;
+  border-width: 1.5px;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tira-filtros .casa-escolhida {
+  order: -1; /* a casa e a região escolhidas, logo depois do dia */
+}
+.gaveta[data-gaveta='cultura-onde'],
+#agenda .agenda-grade {
+  scroll-margin-top: calc(var(--fixo) + var(--tira-da-agenda) + 12px);
+}
 /* A hora do dia mora no próprio calendário. */
 .turnos button {
   min-height: 36px;
@@ -5161,47 +5260,22 @@ i.rotina {
 }
 @media (min-width: 1000px) {
   .onde {
-    grid-template-columns: minmax(340px, 1fr) minmax(0, 1.3fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .mapa-casas {
+  /* As regionais: apagadas e, as escolhidas, um tom mais forte, também no escuro. */
+  --terra: light-dark(#fff6d6, #251c08);
+  --terra-acesa: light-dark(#ffeaae, #463610);
   margin: 0;
   padding: 10px 10px 12px;
   border: 1px solid var(--linha);
   border-radius: 16px;
   background: var(--cartao);
 }
-/* Em cima do mapa: quantas casas acendem, a troca de vista e as regiões, que também filtram. */
-.mapa-topo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-  margin: 2px 4px 8px;
-}
-.mapa-vistas {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--campo);
-}
-.mapa-vistas button {
-  padding: 4px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--fraca);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.mapa-vistas button[aria-pressed='true'] {
-  background: var(--tom);
-  color: var(--sobre-tom);
-}
+/* Em cima do mapa: quantas casas acendem e as regiões, que se somam e também filtram. */
 .mapa-conta {
-  margin: 0;
+  margin: 2px 4px 8px;
   color: var(--fraca);
   font-size: 14px;
 }
@@ -5259,71 +5333,58 @@ i.rotina {
   width: 100%;
   height: auto;
 }
-/* As duas vistas no mesmo SVG: uma some enquanto a outra aparece. A escondida não recebe foco. */
-.mapa-casas .vista {
-  transition: opacity 0.35s, visibility 0.35s;
-}
-.mapa-casas svg[data-vista='contorno'] .vista-cidade,
-.mapa-casas svg[data-vista='cidade'] .vista-contorno {
-  opacity: 0;
-  visibility: hidden;
-}
-.mapa-casas figcaption .so-cidade,
-.mapa-casas:has(svg[data-vista='cidade']) figcaption .so-contorno {
+.mapa-casas svg [data-oculto] {
   display: none;
 }
-.mapa-casas:has(svg[data-vista='cidade']) figcaption .so-cidade {
-  display: inline;
-}
-/* A BH inteira: as regionais, a avenida pequena e as casas, que encolhem por fora (--f) e, no zoom,
+/* As regionais, a avenida pequena e as casas, que encolhem por fora (--f) e, no zoom,
    crescem devagar (--k). As de dentro da avenida só aparecem de perto; de longe, a bolha do Centro. */
-.vista-cidade .regiao {
-  fill: var(--foto-clara);
+.mapa-casas .regiao {
+  fill: var(--terra);
   stroke: var(--linha);
   stroke-width: 1.2;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
   transition: fill 0.2s, opacity 0.2s;
 }
-.vista-cidade .regiao:hover,
-.vista-cidade .regiao[aria-pressed='true'] {
-  fill: var(--campo);
+.mapa-casas .regiao:hover,
+.mapa-casas .regiao[aria-pressed='true'] {
+  fill: var(--terra-acesa);
   stroke: var(--tom);
 }
 .mapa-casas svg.realce-regiao .regiao:not(.na-regiao) {
   opacity: 0.45;
 }
-.vista-cidade .avenida-cidade {
+.mapa-casas .referencias .avenida {
   fill: none;
   stroke: var(--tom);
   stroke-width: 1.6;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
-.vista-cidade .casa,
-.vista-cidade .bolha-centro {
+.mapa-casas .casa,
+.mapa-casas .bolha-centro {
   transform: translate(var(--x), var(--y)) scale(calc(var(--f) * var(--k, 1)));
 }
-.vista-cidade .regiao-nome {
+.mapa-casas .regiao-nome {
   transform: translate(var(--x), var(--y)) scale(var(--iz, 1));
   transition: opacity 0.3s;
 }
-.mapa-casas svg.perto .vista-cidade .regiao-nome {
+.mapa-casas svg.perto .regiao-nome {
   opacity: 0.55;
 }
-.vista-cidade .casa.de-dentro {
+.mapa-casas .casa.de-dentro {
   display: none;
 }
-.mapa-casas svg.perto .vista-cidade .casa.de-dentro {
+.mapa-casas svg.perto .casa.de-dentro {
   display: inline;
 }
-.mapa-casas svg.perto .vista-cidade .bolha-centro {
+.mapa-casas svg.perto .bolha-centro {
   display: none;
 }
-.vista-cidade .regiao-nome {
+.mapa-casas .regiao-nome {
   pointer-events: none;
 }
-.vista-cidade .regiao-nome text {
+.mapa-casas .regiao-nome text {
   fill: var(--fraca);
   font-family: var(--titulos);
   font-size: 10px;
@@ -5332,14 +5393,8 @@ i.rotina {
   text-anchor: middle;
   text-transform: uppercase;
   paint-order: stroke;
-  stroke: var(--foto-clara);
+  stroke: var(--terra);
   stroke-width: 3px;
-}
-.vista-cidade .regiao-nome .n {
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
 }
 /* Os pontos de referência: embaixo das casas, sem clique, numa cor que não disputa com elas. */
 .mapa-casas .referencias {
@@ -5379,7 +5434,7 @@ i.rotina {
   font-size: 8.5px;
   font-style: italic;
   paint-order: stroke;
-  stroke: var(--foto-clara);
+  stroke: var(--terra);
   stroke-width: 2.5px;
   stroke-linejoin: round;
 }
@@ -5404,18 +5459,16 @@ i.rotina {
   text-anchor: middle;
   stroke: light-dark(#cfe2f3, #1e3d63);
 }
-.vista-cidade .ref,
-.vista-cidade .lagoa-nome {
+.mapa-casas .ref,
+.mapa-casas .lagoa-nome {
   transform: translate(var(--x), var(--y)) scale(var(--iz, 1));
 }
 /* De longe, só as linhas, os pontos de fora do Centro e o nome da lagoa; de perto, os pontos ganham
-   nome e os de dentro da avenida aparecem. */
-.vista-cidade .ref text,
-.vista-cidade .ref.de-dentro {
+   nome (onde couber, em scripts/mapa-casas.ts) e os de dentro da avenida aparecem. */
+.mapa-casas .ref.de-dentro {
   display: none;
 }
-.mapa-casas svg.perto .vista-cidade .ref text,
-.mapa-casas svg.perto .vista-cidade .ref.de-dentro {
+.mapa-casas svg.perto .ref.de-dentro {
   display: inline;
 }
 .mapa-casas .ref-legenda {
@@ -5429,49 +5482,46 @@ i.rotina {
   vertical-align: -0.05em;
   overflow: visible;
 }
-.vista-cidade .bolha-centro {
+.mapa-casas .bolha-centro {
   cursor: pointer;
   outline: none;
 }
-.vista-cidade .bolha-centro circle {
+.mapa-casas .bolha-centro circle {
   fill: var(--lombo);
   stroke: var(--tom);
   stroke-width: 1.5;
 }
-.vista-cidade .bolha-centro:hover circle,
-.vista-cidade .bolha-centro:focus-visible circle {
+.mapa-casas .bolha-centro:hover circle,
+.mapa-casas .bolha-centro:focus-visible circle {
   stroke-width: 3;
 }
-.vista-cidade .bolha-centro text {
+.mapa-casas .bolha-centro text {
   fill: var(--sobre-lombo);
   font: 600 13px var(--titulos);
   text-anchor: middle;
   dominant-baseline: middle;
 }
-.vista-cidade .bolha-centro .legenda {
+.mapa-casas .bolha-centro .legenda {
   fill: var(--tom);
   font-size: 10px;
   paint-order: stroke;
-  stroke: var(--foto-clara);
+  stroke: var(--terra);
   stroke-width: 3px;
 }
-.mapa-casas .avenida {
-  fill: var(--foto-clara);
-  stroke: var(--tom);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-.mapa-casas .rotulo {
-  fill: var(--fraca);
-  font-size: 12px;
-}
-.mapa-casas .guia line {
+.mapa-casas .guia {
   stroke: var(--fraca);
-  stroke-width: 0.8;
-  opacity: 0.7;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.6;
 }
-.mapa-casas .guia circle {
-  fill: var(--fraca);
+/* Enquanto o mapa anda, os nomes somem; parado, voltam onde houver lugar. */
+.mapa-casas .guias,
+.mapa-casas .referencias text {
+  transition: opacity 0.2s;
+}
+.mapa-casas svg.andando :is(.guias, .referencias text) {
+  opacity: 0;
+  transition: none;
 }
 .mapa-casas .casa {
   cursor: pointer;
@@ -5505,26 +5555,6 @@ i.rotina {
 .mapa-casas svg.realce-regiao .guia {
   opacity: 0.1;
 }
-/* O nome das regiões de fora da avenida, na faixa: clica e filtra. */
-.mapa-casas .regiao-rotulo {
-  fill: var(--fraca);
-  font-family: var(--titulos);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-anchor: middle;
-  text-transform: uppercase;
-  opacity: 0.75;
-  cursor: pointer;
-  paint-order: stroke;
-  stroke: var(--cartao);
-  stroke-width: 3px;
-}
-.mapa-casas .regiao-rotulo:hover,
-.mapa-casas .regiao-rotulo[aria-pressed='true'] {
-  fill: var(--tom);
-  opacity: 1;
-}
 /* Tem programa hoje: um anel em volta. */
 .mapa-casas .anel {
   fill: none;
@@ -5550,14 +5580,12 @@ i.rotina {
   transition: opacity 0.25s;
 }
 .mapa-semana {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  margin: 6px 4px 2px;
+  margin: 8px 0 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--linha);
 }
 .mapa-semana ol {
   display: grid;
-  flex: 1;
   grid-template-columns: repeat(7, 1fr);
   gap: 3px;
   margin: 0;
@@ -5595,6 +5623,9 @@ i.rotina {
   transform-origin: bottom;
   transition: transform 0.3s, background 0.2s;
 }
+.mapa-semana .sem-nada {
+  opacity: 0.5;
+}
 .mapa-semana .fds .semana-barra i {
   background: color-mix(in srgb, var(--tom) 45%, var(--linha));
 }
@@ -5627,29 +5658,6 @@ i.rotina {
 }
 .mapa-semana [data-semana-dia][aria-pressed='true'] {
   box-shadow: inset 0 0 0 1.5px var(--tom);
-}
-.mapa-semana .semana-passar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-bottom: 8px;
-  border-radius: 50%;
-  background: var(--tom);
-  color: var(--sobre-tom);
-}
-.mapa-semana .semana-passar svg {
-  width: 12px;
-  height: 12px;
-  fill: currentColor;
-}
-.mapa-semana .semana-passar .pausar,
-.mapa-semana .semana-passar[aria-pressed='true'] .tocar {
-  display: none;
-}
-.mapa-semana .semana-passar[aria-pressed='true'] .pausar {
-  display: inline;
 }
 .mapa-hoje {
   display: inline-block;
@@ -5739,7 +5747,7 @@ i.rotina {
 @media (min-width: 1000px) {
   .mapa-casas {
     position: sticky;
-    top: calc(var(--fixo) + 20px);
+    top: calc(var(--fixo) + var(--tira-da-agenda) + 12px);
   }
 }
 /* O painel da casa escolhida, em cima da lista: a agenda dela sem sair do mapa. */

@@ -1,6 +1,6 @@
 # 0021. Mapa das casas: o Contorno esquemático e a tabela das casas
 
-**Data:** 30/12/2026
+**Data:** 30/12/2026. Desde 31/12/2026 o mapa tem uma vista só, a BH inteira, sem o Contorno nem o botão de tocar a semana ([abaixo](#uma-vista-só-com-as-regiões-somadas-31122026))
 
 ## Contexto
 
@@ -74,3 +74,14 @@ Uma régua de sete dias embaixo do mapa, de hoje em diante, com uma barra e o n�
 - **O botão de tocar** passa a semana inteira, um dia a cada 0,9 s, e volta ao mapa de agora: dá para ver o fim de semana se espalhando pela cidade.
 - **O clique** escolhe o dia na agenda (o de hoje é o mesmo "Hoje" dos filtros); de novo, tira. Com um dia escolhido, o anel passa a ser daquele dia, e a legenda e o balão dizem qual ("tem programa na segunda").
 - No celular, o "Amanhã" vira o dia da semana, para caber.
+
+## Uma vista só, com as regiões somadas (31/12/2026)
+
+O dono achou a BH inteira muito melhor que o Contorno e pediu para ficar só com ela, começar no Centro, somar regiões e tirar o botão de tocar a semana.
+
+- **O Contorno saiu da página.** O que ele tinha de bom passou para a BH inteira: as siglas grandes do Centro (o mapa já começa perto dele), os nomes das praças e avenidas que desviam das casas e a linha fina até o ponto real de quem saiu do lugar. O que se perde: ver de uma vez o Centro grande e as casas de fora em volta dele, na direção do bairro. O desenho dele continua no `contorno.json` e no `pipeline/contorno.py`; o componente está no histórico do git.
+- **As regiões se somam.** Cada botão, ou a regional no mapa, entra e sai da soma; "BH toda" tira todas. O mapa vai para o maior zoom em que cabem as casas das regiões escolhidas, com margem (`enquadrar`, em `site/src/lib/mapaCasas.ts`), e, a cada zoom, refaz o arranjo das casas que encostam e procura de novo o lugar dos nomes. O que não acha lugar fica sem nome. Quando o zoom fica pequeno demais para as casas de dentro da avenida, volta a bolha do Centro.
+- **Hipercentro e Centro-Sul de início, sem filtrar a agenda.** O começo só aproxima o mapa: filtrar esconderia metade da programação de quem nem chegou nele. A primeira escolha da pessoa passa a filtrar a agenda, e o chip "Só em…" aparece; tirar o chip volta ao começo.
+- **A casa de outra região** soma a região dela ao mapa, e a região sai junto com a casa.
+- **A régua da semana** ficou só com os dias: passar mostra, clicar escolhe.
+- **Os filtros acompanham a rolagem.** Quando os da Agenda saem da tela, voltam numa linha só, presa embaixo da barra dos épicos, na cor da faixa: "Agenda | Casas" (diz onde se está e leva até lá), o dia, a casa e as regiões escolhidas, "Só grátis" e os tipos. Vale da Agenda ao fim das Casas; nas notícias, que esses filtros não mexem, some. São os mesmos botões, em duas cópias (`FiltrosDaAgenda.astro`), e o `filtros.ts` marca as duas.
