@@ -31,6 +31,7 @@ def test_catalogo_valido():
         "cmbh_vereadores",
         "almg_composicao",
         "camara_composicao",
+        "camara_votacoes",
         "senado_composicao",
         "dom_bh",
         "sejusp",

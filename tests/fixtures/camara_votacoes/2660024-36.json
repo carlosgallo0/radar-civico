@@ -1,0 +1,41 @@
+{
+ "dados": {
+  "efeitosRegistrados": [],
+  "proposicoesAfetadas": [
+   {
+    "id": 2660024,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2660024",
+    "siglaTipo": "PLP",
+    "codTipo": 140,
+    "numero": 321,
+    "ano": 2026,
+    "ementa": "Altera a Lei Complementar n° 214, de 16 de janeiro de 2025, que institui o Imposto sobre Bens e Serviços (IBS), a Contribuição Social sobre Bens e Serviços (CBS) e o Imposto Seletivo (IS), cria o Comitê Gestor do IBS e altera a legislação tributária, para elevar o crédito presumido de IBS e CBS nas aquisições de resíduos sólidos de coletores incentivados e instituir diferimento do IBS e da CBS no fornecimento de resíduos sólidos e de serviços por eles realizados para contribuintes do regime regular.",
+    "dataApresentacao": "2026-11-25T17:36"
+   }
+  ],
+  "id": "2660024-36",
+  "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2660024-36",
+  "data": "2026-12-15",
+  "dataHoraRegistro": "2026-12-15T20:19:58",
+  "siglaOrgao": "PLEN",
+  "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/180",
+  "idOrgao": 180,
+  "uriEvento": "https://dadosabertos.camara.leg.br/api/v2/eventos/85757",
+  "idEvento": 85757,
+  "descricao": "Rejeitada a Emenda de Plenário n. 8. Sim: 115; Não: 161; Total: 276.",
+  "aprovacao": 0,
+  "descUltimaAberturaVotacao": "Votação do DTQ 1 (AVANTE): Destaque da Emenda de Plenário n. 8. (161, II).",
+  "dataHoraUltimaAberturaVotacao": "2026-12-15T20:13:26",
+  "ultimaApresentacaoProposicao": {
+   "dataHoraRegistro": "2026-12-15T19:37:24",
+   "descricao": "Parecer às Emendas de Plenário proferido pelo Relator Dep. Arnaldo Jardim (CIDADANIA/SP) pela:\r\n• Comissão de Finanças e Tributação, que conclui pela adequação financeira e orçamentária de todas as Emendas de Plenário; e, no mérito, por sua rejeição.\r\n• Comissão de Constituição e Justiça e de Cidadania, que conclui pela constitucionalidade, juridicidade e boa técnica legislativa de todas as Emendas de Plenário.",
+   "uriProposicaoCitada": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2665815"
+  }
+ },
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2660024-36"
+  }
+ ]
+}

@@ -234,6 +234,18 @@ fontes:
     onda: V3
     ativo: true
 
+  - id: camara_votacoes
+    nome: Câmara dos Deputados (votações nominais)
+    url: https://dadosabertos.camara.leg.br
+    tipo: api
+    pilares: [politica]
+    instancia: br
+    coleta: "API de dados abertos: as votações nominais do plenário desde a última coleta, com o voto de cada deputado e a orientação de cada bancada, inclusive a do Governo. Três acessos por votação, no máximo 30 por rodada (ver docs/pesquisa_blocos_congresso.md)."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: V3
+    ativo: true
+
   - id: senado
     nome: Senado
     url: https://www25.senado.leg.br/web/atividade/materias
