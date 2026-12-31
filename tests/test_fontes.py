@@ -32,6 +32,7 @@ def test_catalogo_valido():
         "almg_composicao",
         "camara_composicao",
         "camara_votacoes",
+        "senado_votacoes",
         "senado_composicao",
         "dom_bh",
         "sejusp",
