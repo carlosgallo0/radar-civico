@@ -10,7 +10,8 @@ def test_catalogo_valido():
         "brasil_de_fato_mg", "agencia_brasil", "agencia_minas", "almg", "cmbh_noticias",
         "agenda_bh", "eventos_licenciados", "centros_culturais",
         "cineart", "palacio_artes", "belas_artes", "cinema_minas",
-        "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma",
+        "cine_santa_tereza", "clube_de_jazz", "cafe_com_letras", "teatro_feluma", "ccbb_bh",
+        "espaco_do_conhecimento",
         "cmbh", "camara_deputados", "senado",
         "brazil_journal", "metro_quadrado", "pbh_obras", "pbh_noticias", "pbh_temas", "nobel",
         "inmet", "trata_brasil", "abes", "manuelzao", "cbh_velhas",
@@ -35,7 +36,7 @@ def test_catalogo_valido():
         "sejusp",
         "indicadores_bh",
         "rua_bh",
-        "inmet_historico",
+        "inmet_historico", "ana_sar",
     }  # fmt: skip
 
 

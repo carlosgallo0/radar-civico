@@ -9,12 +9,13 @@ from collections import defaultdict
 from collections.abc import Callable
 from typing import Any
 
-from connectors.copasa import SISTEMA
+from connectors.ana_sar import SISTEMA
 from connectors.inmet_historico import PAGINA as DADOS_HISTORICOS
 from pipeline.contas import POPULACAO
 
 # As fontes que só servem ao painel.
-FONTES = ("sejusp", "copasa", "inmet_historico", "indicadores_bh", "rua_bh")
+# Nos reservatórios, vale a última: a ANA no lugar da Copasa, que não atende o GitHub.
+FONTES = ("sejusp", "copasa", "ana_sar", "inmet_historico", "indicadores_bh", "rua_bh")
 # Quantos anos de calor o cartão mostra.
 ANOS_DE_CALOR = 3
 
@@ -45,9 +46,14 @@ def crimes(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def reservatorios(payload: dict[str, Any]) -> dict[str, Any]:
-    """O nível do sistema e o de cada reservatório, no dia mais novo."""
-    niveis = dict(payload["niveis"])
-    return {"dia": payload["dia"], "sistema": niveis.pop(SISTEMA), "reservatorios": niveis}
+    """O nível do sistema e o de cada reservatório, no dia mais novo e um ano antes."""
+
+    def separar(dia: dict[str, Any]) -> dict[str, Any]:
+        niveis = dict(dia["niveis"])
+        return {"dia": dia["dia"], "sistema": niveis.pop(SISTEMA), "reservatorios": niveis}
+
+    antes = payload.get("ha_um_ano")
+    return {**separar(payload), "ha_um_ano": separar(antes) if antes else None}
 
 
 def calor(linhas: list[dict[str, Any]]) -> dict[str, Any]:

@@ -195,6 +195,26 @@ def test_juntar_casas_sem_repetir(mudancas, repetido):
     assert len(cultura.juntar_casas(cidade, da_casa)) == (1 if repetido else 2)
 
 
+def test_temporada_que_a_casa_e_a_cidade_trazem():
+    comum = {"local": "Centro Cultural Banco do Brasil - CCBB", "fim": "2027-02-01"}
+    cidade = evento(
+        titulo="Teatro para bebês: Para Ninar o Mundo", inicio=None, hora="10:00", gratis=True,
+        **comum,
+    )  # fmt: skip
+    casa = evento(
+        titulo="Para Ninar o Mundo – teatro para bebês", inicio="2026-12-06", hora="11:00",
+        dias=[0, 6], **comum,
+    )  # fmt: skip
+    prontos = [cultura.preparar_eventos([linha], HOJE) for linha in (cidade, casa)]
+    [junto] = cultura.juntar_casas(*prontos)
+    assert junto["titulo"] == "Teatro para bebês: Para Ninar o Mundo"
+    assert (junto["inicio"], junto["hora"], junto["dias"]) == ("2026-12-06", "11:00", [0, 6])
+    assert not junto["gratis"]
+
+    outra = cultura.preparar_eventos([evento(titulo="Outra peça", inicio=None, **comum)], HOJE)
+    assert len(cultura.juntar_casas(outra, prontos[1])) == 2
+
+
 def preparado(**mudancas):
     return {
         "titulo": "Peça", "categoria": "teatro", "inicio": "2026-12-10", "fim": "2026-12-10",

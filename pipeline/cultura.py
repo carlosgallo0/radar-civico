@@ -56,7 +56,8 @@ _GRUPOS = {
     "rua": r"^(?:Rua|Av\.?|Avenida|Praça|Parque|Aglomerado|Alameda|Viaduto (?!das Artes))\b",
     "teatros": r"Teatro|Theatro|^Palácio das Artes$|Sala Minas Gerais|Sesc Palladium|Sesiminas"
     r"|Conservatório|Auditório",
-    "museus": r"Museu|Galeria|Gerdau|Biblioteca|Palácio da Liberdade|Est[úu]dio",
+    "museus": r"Museu|Galeria|Gerdau|Biblioteca|Palácio da Liberdade|Est[úu]dio"
+    r"|Espaço do Conhecimento",
     "shows": r"\b(?:Jazz|Café|Bar|Gastrobar|Pub|Cervejaria|Lounge|Club|Clube|Hall|Rock|Arena"
     r"|Mineirinho|Minascentro|Expominas|Serraria|Distrital|Autêntica|Buri|Sapucaí|Buffet"
     r"|Recepções|Restaurante|Praia)\b",
@@ -255,9 +256,34 @@ def eventos_a_mao(entradas: list[dict[str, Any]], hoje: date) -> list[dict[str, 
 def juntar_casas(
     eventos: list[dict[str, Any]], das_casas: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Acrescenta os eventos das casas que a agenda da cidade não trouxe."""
-    novos = [e for e in das_casas if not any(_mesmo_evento(e, outro) for outro in eventos)]
-    return sorted(eventos + novos, key=_ordem)
+    """Acrescenta os eventos das casas que a agenda da cidade não trouxe.
+
+    Na temporada que as duas trazem, a hora, os dias e o preço são os que a casa diz."""
+    juntos, novos = list(eventos), []
+    for e in das_casas:
+        repetidos = [i for i, outro in enumerate(eventos) if _mesma_temporada(e, outro)]
+        for i in repetidos if e["hora"] else []:
+            juntos[i] = {
+                **juntos[i],
+                "inicio": juntos[i]["inicio"] or e["inicio"],
+                **{campo: e[campo] for campo in ("hora", "dias", "gratis")},
+            }
+        if not repetidos and not any(_mesmo_evento(e, outro) for outro in eventos):
+            novos.append(e)
+    return sorted(juntos + novos, key=_ordem)
+
+
+def _mesma_temporada(da_casa: dict[str, Any], outro: dict[str, Any]) -> bool:
+    """Vários dias na mesma casa, com um nome dentro do outro. As agendas nem sempre concordam
+    no começo da temporada: basta que os dias se cruzem."""
+    if da_casa["casa"] != outro["casa"] or not da_casa["inicio"] or not outro["fim"]:
+        return False
+    if da_casa["fim"] <= da_casa["inicio"] or da_casa["inicio"] > outro["fim"]:
+        return False
+    if (outro["inicio"] or "") > da_casa["fim"]:
+        return False
+    um, dois = set(_palavras(da_casa["titulo"])), set(_palavras(outro["titulo"]))
+    return um <= dois or dois <= um
 
 
 def _mesmo_evento(a: dict[str, Any], b: dict[str, Any]) -> bool:

@@ -11,6 +11,7 @@ from pydantic import BaseModel, BeforeValidator
 from connectors.agenda_bh import ConectorAgendaBH
 from connectors.almg import ConectorAlmg
 from connectors.almg_composicao import ConectorAlmgComposicao
+from connectors.ana_sar import ConectorAnaSar
 from connectors.base import Conector
 from connectors.bcb import ConectorBcb
 from connectors.camara_composicao import ConectorCamaraComposicao
@@ -122,6 +123,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "indicadores_bh": ConectorIndicadoresBH,
         "rua_bh": ConectorRuaBH,
         "copasa": ConectorCopasa,
+        "ana_sar": ConectorAnaSar,
         "inmet_historico": ConectorInmetHistorico,
     }
     if fonte.id in proprios:
