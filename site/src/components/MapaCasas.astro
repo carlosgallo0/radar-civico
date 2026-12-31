@@ -6,7 +6,7 @@
 // em scripts/mapa-casas.ts.
 import desenho from '../lib/contorno.json';
 import { nomeDoGrupo, plural, type Grupo } from '../lib/dados';
-import { arranjar, marcaDa, type Ponto } from '../lib/mapaCasas';
+import { arranjar, dentro as dentroDe, marcaDa, type Ponto } from '../lib/mapaCasas';
 
 interface Props {
   /** As casas da gaveta, com o número de programas; 0 é a casa que só tem o link da programação. */
@@ -45,9 +45,57 @@ const papel = (c: (typeof marcas)[number]): Record<string, string> =>
     : { role: 'button', tabindex: '0', 'aria-pressed': 'false', 'data-casa-botao': c.nome };
 /** Onde fica o balão, em % do quadro: o SVG e o balão crescem juntos, em qualquer escala. */
 const em = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
+
+// As regiões: um botão para cada uma, das que têm mais casas para as que têm menos; no mapa, o nome
+// das de fora da avenida, na direção do meio delas (pipeline/contorno.py).
+const porRegiao = new Map<string, number>();
+for (const c of marcas) if (c.regional) porRegiao.set(c.regional, (porRegiao.get(c.regional) ?? 0) + 1);
+const regioes = [...porRegiao].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
+// O nome não pode ficar embaixo de uma casa: anda pela faixa, para fora, para dentro ou de lado,
+// até achar um lugar livre, sem passar por cima da avenida nem de outro nome.
+type Caixa = { x0: number; y0: number; x1: number; y1: number };
+const caixaDe = (nome: string, x: number, y: number): Caixa => {
+  const meia = (nome.length * 7.6 + 6) / 2;
+  return { x0: x - meia, y0: y - 10, x1: x + meia, y1: y + 3 };
+};
+const toca = (c: Caixa, x: number, y: number, r: number) =>
+  Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)) < r + 1.5;
+const [cx, cy] = desenho.centro as Ponto;
+const postos: Caixa[] = [];
+const passos = [0, 6, -6, 12, -12, 18, -18, 24, -24, 30, -30, 38, -38];
+const rotulos = desenho.regioes
+  .filter((r) => porRegiao.has(r.nome))
+  .map((r) => {
+    const comprimento = Math.hypot(r.x - cx, r.y - cy);
+    const [ux, uy] = [(r.x - cx) / comprimento, (r.y - cy) / comprimento];
+    const lugares = passos.flatMap((radial) => passos.map((lado) => [radial, lado]));
+    lugares.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+    for (const [radial, lado] of lugares) {
+      const x = r.x + ux * radial - uy * lado;
+      const y = r.y + uy * radial + ux * lado;
+      const c = caixaDe(r.nome, x, y);
+      if (c.x0 < 2 || c.x1 > desenho.largura - 2 || c.y0 < 2 || c.y1 > desenho.altura - 2) continue;
+      if (marcas.some((m) => toca(c, m.x, m.y, m.r))) continue;
+      if (anel.some(([ax, ay]) => toca(c, ax, ay, 2)) || dentroDe([x, y], anel)) continue;
+      if (postos.some((o) => o.x0 < c.x1 && c.x0 < o.x1 && o.y0 < c.y1 && c.y0 < o.y1)) continue;
+      postos.push(c);
+      return { nome: r.nome, x: Math.round(x), y: Math.round(y) };
+    }
+    return { nome: r.nome, x: r.x, y: r.y };
+  });
 ---
 
 <figure class="mapa-casas">
+  <p class="mapa-conta" data-mapa-conta aria-live="polite">{plural(marcas.length, 'casa', 'casas')} no mapa</p>
+  <div class="mapa-regioes" role="group" aria-label="Ver só uma região">
+    {
+      regioes.map(([nome, n]) => (
+        <button type="button" data-regiao-botao={nome} aria-pressed="false">
+          {nome} <b data-regiao-conta={nome}>{n}</b>
+        </button>
+      ))
+    }
+  </div>
   <div class="mapa-quadro">
   <svg
     viewBox={`0 0 ${desenho.largura} ${desenho.altura}`}
@@ -56,6 +104,13 @@ const em = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
   >
     <path d={desenho.contorno} class="avenida" />
     <text x={rotuloX + 10} y={rotuloY + 4} class="rotulo">Av. do Contorno</text>
+    {
+      rotulos.map((r) => (
+        <text x={r.x} y={r.y} class="regiao-rotulo" data-regiao-botao={r.nome} aria-hidden="true">
+          {r.nome}
+        </text>
+      ))
+    }
     {
       marcas
         .filter((c) => c.guia)
@@ -75,6 +130,9 @@ const em = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
           class={`casa ${c.marca}`}
           data-casa={c.nome}
           data-bairro={[c.bairro, c.regional].filter(Boolean).join(' · ') || undefined}
+          data-regional={c.regional}
+          data-endereco={'endereco' in c ? c.endereco : undefined}
+          data-url={c.url ?? undefined}
           data-n={c.n}
           data-grupo={nomeDoGrupo[c.grupo]}
           data-grupo-id={c.grupo}

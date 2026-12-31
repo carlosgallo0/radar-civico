@@ -21,6 +21,7 @@ from connectors.http import ClienteEducado
 from pipeline.bacias import ler_json, linhas, simplificar
 
 SAIDA = Path(__file__).resolve().parents[1] / "site/src/lib/contorno.json"
+REGIOES = Path(__file__).with_name("regioes.json")
 AVENIDA = (
     "https://bhmap.pbh.gov.br/v2/api/idebhgeo/wfs?service=WFS&version=2.0.0&request=GetFeature"
     "&outputFormat=application/json&typeNames=ide_bhgeo:LOGRADOURO&CQL_FILTER="
@@ -180,8 +181,39 @@ def caminho(anel: list[Ponto]) -> str:
     return "M" + " ".join(f"{x:.1f} {y:.1f}" for x, y in anel) + "Z"
 
 
+#: As regionais que cobrem a área da avenida não ganham nome na faixa: o mapa já é delas.
+DO_CENTRO = {"centro-sul", "hipercentro"}
+#: Onde fica o nome da regional na faixa, de 0 (na avenida) a 1 (na borda do quadro).
+NA_FAIXA = 0.45
+
+
+def rotulos(regioes: dict[str, Any], proj: Projecao, anel: list[Ponto], meio: Ponto) -> list[dict]:
+    """O nome de cada regional de fora na faixa, na direção do meio dela: "a Pampulha é para lá"."""
+    saida_ = []
+    for chave, regiao in regioes.items():
+        if chave in DO_CENTRO:
+            continue
+        maior = max(regiao["aneis"], key=len)
+        alvo = centro([proj(tuple(p)) for p in maior])
+        vx, vy = alvo[0] - meio[0], alvo[1] - meio[1]
+        comprimento = math.hypot(vx, vy)
+        direcao = (vx / comprimento, vy / comprimento)
+        avenida = saida(meio, direcao, anel)
+        borda = (meio[0] + direcao[0] * avenida, meio[1] + direcao[1] * avenida)
+        t = ate_a_borda(borda, direcao, RESPIRO) * NA_FAIXA
+        x, y = borda[0] + direcao[0] * t, borda[1] + direcao[1] * t
+        nome = "-".join(w.capitalize() for w in chave.split("-")).replace(
+            "Venda-Nova", "Venda Nova"
+        )
+        saida_.append({"nome": nome, "x": round(x, 1), "y": round(y, 1)})
+    return sorted(saida_, key=lambda r: r["nome"])
+
+
 def desenho(
-    partes_utm: list[list[Ponto]], casas: list[dict[str, Any]], extraido_em: str
+    partes_utm: list[list[Ponto]],
+    casas: list[dict[str, Any]],
+    extraido_em: str,
+    regioes: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """O que o site precisa: o traçado da avenida e o ponto de cada casa no quadro."""
     anel_utm = encadear(partes_utm)
@@ -200,7 +232,7 @@ def desenho(
         else:
             x, y = na_borda(p, anel, meio, proj.escala)
         casa = {"nome": c["nome"], "x": x, "y": y, "dentro": de_dentro}
-        casa |= {k: c[k] for k in ("sigla", "bairro", "regional") if c.get(k)}
+        casa |= {k: c[k] for k in ("sigla", "bairro", "regional", "endereco") if c.get(k)}
         no_mapa.append(casa)
     return {
         "fonte": "BHMap, Prefeitura de Belo Horizonte (Avenida do Contorno e base de endereços)",
@@ -210,6 +242,7 @@ def desenho(
         "contorno": caminho(anel),
         "pontos": [[round(x, 1), round(y, 1)] for x, y in anel],
         "centro": [round(meio[0], 1), round(meio[1], 1)],
+        "regioes": rotulos(regioes, proj, anel, meio) if regioes else [],
         "casas": no_mapa,
         # As que ficam fora de propósito (outra cidade, não é um lugar): o site não as conta
         # como casa nova sem lugar.
@@ -223,6 +256,7 @@ def pedacos(camada: dict[str, Any]) -> list[list[Ponto]]:
 
 
 def gravar(cliente: ClienteEducado, casas: list[dict[str, Any]], extraido_em: str) -> dict:
-    dados = desenho(pedacos(ler_json(cliente.obter(AVENIDA))), casas, extraido_em)
+    regioes = json.loads(REGIOES.read_text("utf-8"))["regioes"]
+    dados = desenho(pedacos(ler_json(cliente.obter(AVENIDA))), casas, extraido_em, regioes)
     SAIDA.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), "utf-8")
     return dados

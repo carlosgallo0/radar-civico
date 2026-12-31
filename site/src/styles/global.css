@@ -4859,6 +4859,58 @@ i.rotina {
   border-radius: 16px;
   background: var(--cartao);
 }
+/* Em cima do mapa: quantas casas acendem com os filtros e as regiões, que também filtram. */
+.mapa-conta {
+  margin: 2px 4px 8px;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.mapa-conta b {
+  color: var(--tinta);
+  font-weight: 600;
+}
+.mapa-regioes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 6px;
+  padding: 0 2px;
+}
+/* No celular, uma linha que rola de lado, em vez de quatro. */
+@media (max-width: 699px) {
+  .mapa-regioes {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+.mapa-regioes button {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mapa-regioes button b {
+  margin-left: 2px;
+  color: var(--fraca);
+  font-weight: 600;
+}
+.mapa-regioes button:hover {
+  border-color: var(--tom);
+}
+.mapa-regioes button[aria-pressed='true'] {
+  border-color: var(--tom);
+  background: var(--tom);
+  color: var(--sobre-tom);
+}
+.mapa-regioes button[aria-pressed='true'] b {
+  color: inherit;
+}
 .mapa-quadro {
   position: relative;
 }
@@ -4896,6 +4948,7 @@ i.rotina {
 }
 /* Passar o mouse, focar ou escolher: a casa cresce um pouco e ganha borda grossa. */
 .mapa-casas .casa:hover .fundo,
+.mapa-casas .casa.realce .fundo,
 .mapa-casas .casa:focus-visible .fundo,
 .mapa-casas .casa[aria-pressed='true'] .fundo {
   scale: 1.18;
@@ -4910,6 +4963,31 @@ i.rotina {
 .mapa-casas .casa.apagada:not([aria-pressed='true']),
 .mapa-casas .guia.apagada {
   opacity: 0.18;
+}
+/* Passando por uma região, as outras somem um pouco. */
+.mapa-casas svg.realce-regiao .casa:not(.na-regiao),
+.mapa-casas svg.realce-regiao .guia {
+  opacity: 0.1;
+}
+/* O nome das regiões de fora da avenida, na faixa: clica e filtra. */
+.mapa-casas .regiao-rotulo {
+  fill: var(--fraca);
+  font-family: var(--titulos);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  text-transform: uppercase;
+  opacity: 0.75;
+  cursor: pointer;
+  paint-order: stroke;
+  stroke: var(--cartao);
+  stroke-width: 3px;
+}
+.mapa-casas .regiao-rotulo:hover,
+.mapa-casas .regiao-rotulo[aria-pressed='true'] {
+  fill: var(--tom);
+  opacity: 1;
 }
 /* Tem programa hoje: um anel em volta. */
 .mapa-casas .anel {
@@ -5011,6 +5089,130 @@ i.rotina {
     position: sticky;
     top: calc(var(--fixo) + 20px);
   }
+}
+/* O painel da casa escolhida, em cima da lista: a agenda dela sem sair do mapa. */
+.casa-painel {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: var(--cartao);
+  box-shadow: inset 0 0 0 2px var(--tom);
+}
+.casa-painel[hidden] {
+  display: none;
+}
+.casa-painel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.casa-painel-grupo {
+  color: var(--fraca);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.casa-painel-fechar {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--fraca);
+  font-size: 16px;
+  cursor: pointer;
+}
+.casa-painel-fechar:hover {
+  background: var(--campo);
+  color: var(--tinta);
+}
+.casa-painel h4 {
+  margin: 0;
+  font: 600 21px/1.2 var(--titulos);
+}
+.casa-painel-onde {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 0;
+  color: var(--fraca);
+  font-size: 14px;
+}
+.casa-painel-onde a {
+  color: inherit;
+}
+.casa-painel-conta {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.casa-painel-programas {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.casa-painel-programas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--linha);
+}
+.casa-painel-programas .quando {
+  flex: none;
+  min-width: 92px;
+  color: var(--fraca);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.casa-painel-programas .quando.hoje {
+  color: var(--tom);
+  font-weight: 600;
+}
+.casa-painel-programas a {
+  flex: 1 1 180px;
+  color: var(--tinta);
+  font-weight: 500;
+}
+.casa-painel-programas .gratis {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--tom);
+  color: var(--sobre-tom);
+  font-size: 12px;
+  font-weight: 600;
+}
+.casa-painel-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 6px 0 0;
+}
+.casa-painel-acoes button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tom);
+  color: var(--sobre-tom);
+  font-weight: 600;
+  cursor: pointer;
+}
+.casa-painel-acoes a {
+  color: var(--tom);
+  font-weight: 500;
+}
+.casa-painel [hidden] {
+  display: none;
+}
+/* A casa da lista acende junto com a do mapa. */
+.casas-grade li:has(.realce),
+.casas-mais .botoes button.realce {
+  box-shadow: inset 0 0 0 2px var(--linha);
 }
 .casas-grade {
   display: grid;

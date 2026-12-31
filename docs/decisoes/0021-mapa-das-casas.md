@@ -36,3 +36,12 @@ A base é `docs/casas.yaml`, feita por `pipeline/mapa_casas.py` (à mão, quando
 - **Apagar pelos filtros:** a cada filtragem, `scripts/filtros.ts` conta, casa por casa, o que passa pelos filtros de agora sem contar a casa escolhida, para as outras não apagarem por isso. A casa sem nada fica apagada, mas no lugar. As que só têm o link apagam com qualquer filtro que não seja o grupo delas.
 - **O anel de hoje** marca a casa com programa de dia marcado hoje, também dentro dos filtros. A exposição aberta todo dia não conta, a não ser no dia em que abre; senão, metade dos museus teria anel todo dia.
 - **O balão** (`scripts/mapa-casas.ts`) mostra o nome, o bairro e a regional, quanto passa pelos filtros e quanto é hoje, o grupo e o que o clique faz. Ele fica em cima da casa, ou embaixo quando falta espaço no alto, e nunca sai do quadro.
+
+## O mapa vivo (30/12/2026)
+
+O dono achou o mapa estático: clicar numa casa levava para a agenda, e o mapa sumia da tela.
+
+- **O painel da casa** abre em cima da lista, sem sair do mapa: o grupo, o bairro e a regional, o endereço com link para o OpenStreetMap, quanto passa pelos filtros, os próximos cinco programas e o botão "Ver na agenda", que desce até ela. O clique continua sendo o "Só em…": a agenda já está filtrada quando a pessoa desce. A gaveta fica parada debaixo do dedo, mesmo com a agenda acima mudando de altura.
+- **As regiões filtram**: um botão para cada regional, com o número de casas acesas, e o nome das regionais de fora na faixa, na direção do meio de cada uma (`pipeline/contorno.py`, a partir do `pipeline/regioes.json`). Passar o mouse acende só as casas dela; clicar vira o chip "Região" junto dos filtros da agenda, que vale para a agenda toda. Escolher uma casa de outra região tira a região.
+- **A conta em cima do mapa** muda com os filtros ("14 de 97 casas com programa nestes filtros · 2 com programa hoje"), e a lista e o mapa se acendem juntos ao passar o mouse.
+- **O que ficou para depois** está no backlog, item Cultura do Mapa de BH: BH inteira em escala, zoom, pontos de referência, a semana no mapa, o calor por regional e o celular.
