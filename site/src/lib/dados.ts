@@ -306,12 +306,18 @@ export interface SerieDaCidade {
   anos: PorAno;
   preliminar: boolean;
 }
+/** O nível do sistema e o de cada reservatório num dia, em %. */
+export interface NivelDosReservatorios {
+  dia: string;
+  sistema: number;
+  reservatorios: Record<string, number>;
+}
 /** Os números do painel dos épicos que têm conector próprio. */
 export interface NumerosDoPainel {
   assassinatos?: SerieDeCrimes;
   roubos?: SerieDeCrimes;
-  /** Nível do Sistema Paraopeba e de cada reservatório, em %. */
-  reservatorios?: { dia: string; sistema: number; reservatorios: Record<string, number>; url: string };
+  /** O Sistema Paraopeba, no último dia medido e um ano antes. */
+  reservatorios?: NivelDosReservatorios & { ha_um_ano?: NivelDosReservatorios | null; url: string };
   /** As séries da cidade que a Prefeitura publica; os nomes estão em connectors/indicadores_bh.py. */
   cidade?: {
     series: Record<string, SerieDaCidade | undefined>;

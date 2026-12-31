@@ -87,7 +87,7 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 - [ ] 🟡 **Coleta mais rápida**: entre 5 e 30 minutos por rodada. Ver quais fontes tomam o tempo (esperas do robots.txt, páginas lidas uma a uma, quedas por tempo esgotado) e o que pode correr em paralelo
 - [ ] 🟡 **Site mais rápido**: cache de dependências e das fotos, e não montar quando o radar.json não mudou
 - [ ] 🟢 **Fontes que pararam**: ~~`gasto_bh`~~ (voltou em 21/12, com o portal da Prefeitura); `almg` e `almg_noticias` desde 18/12 ([127](https://github.com/carlosgallo0/radar-civico/issues/127), [128](https://github.com/carlosgallo0/radar-civico/issues/128)); BHAZ nunca ([55](https://github.com/carlosgallo0/radar-civico/issues/55)). São quedas por tempo esgotado, menos a BHAZ. Tentar de novo alguns minutos depois; hoje, quando só elas estão na vez, a coleta inteira sai em vermelho
-- [ ] 🟡 **Fontes que não atendem fora do Brasil** (**novo**, 21/12/2026): o site da Copasa e o da Sejusp derrubam a conexão vinda do GitHub (ConnectTimeout), e daqui funcionam. A Sejusp passou para o portal `dados.mg.gov.br`, que atende; a Copasa ficou desligada, e o cartão "Água guardada" mostra o número conferido à mão. Pode ser a mesma causa das quedas da `almg` e da `almg_noticias`. Saída possível: rodar essas fontes de uma máquina no Brasil, o que pede conta nova (decisão do dono)
+- [ ] 🟡 **Fontes que não atendem fora do Brasil** (**novo**, 21/12/2026): o site da Copasa e o da Sejusp derrubam a conexão vinda do GitHub (ConnectTimeout), e daqui funcionam. A Sejusp passou para o portal `dados.mg.gov.br`, que atende; a Copasa ficou desligada, e o cartão "Água guardada" passou a ler a ANA (`ana_sar`, 30/12/2026). Pode ser a mesma causa das quedas da `almg` e da `almg_noticias`. Saída possível: rodar essas fontes de uma máquina no Brasil, o que pede conta nova (decisão do dono)
 - [ ] 🟢 **Notícias sem hora** (**novo**, 16/12): parte das fontes informa só o dia, e a notícia fica gravada como 0h. Não conferido no banco; distorce a conta de horários e, talvez, a janela de 24 horas
 - [ ] Uma vez por ano: atualizar a população em `pipeline/contas.py`
 
@@ -102,7 +102,12 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
 - [ ] 🔴 **Infográficos por épico** (a fila nova está em [Próximos passos](#visualizações-adicionais-dos-épicos-30122026)):
-  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md), sobre o [mapa de BH](#3-mapa-de-bh)
+  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais e o caminho da água ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
+    - [ ] 🟡 **Qualidade da água dos rios**: o esgoto que chega ao Arrudas e ao Onça, pelas coletas do Igam desde 1997
+    - [ ] 🟢 **Data-base do índice de salubridade** no placar das bacias: confirmar no Plano Municipal de Saneamento
+    - [ ] 🟢 **Chuva do mês contra a média**, pelo Inmet
+    - [ ] 🟢 **Rios que outras cidades recuperaram**, no repertório de casos: Madri (Madrid Río) e o Drenurbs, da própria BH, a conferir
+    - [ ] 🟢 **COMUSA e CBH Rio das Velhas** na agenda de Política
   - Direito à cidade: regiões mais e menos afetadas pelo transporte; tempo médio de deslocamento por região de moradia; distância de casa ao trabalho, com mapa de calor de onde se mora e onde se trabalha. A Pesquisa Origem e Destino da RMBH é a candidata a fonte
   - Conviver na cidade: as [ideias dos edifícios](ideias/edificios.md), sobre o mapa de BH
   - Os outros ganham os seus quando houver os indicadores
