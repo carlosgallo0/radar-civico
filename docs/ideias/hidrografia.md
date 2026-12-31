@@ -23,7 +23,7 @@ As coordenadas vêm em SIRGAS 2000 / UTM 23S (EPSG:31983). Os textos de algumas 
 **Dois números que saem só dessa base** (contas minhas, a conferir antes de publicar):
 
 - BH tem cerca de **900 km de cursos d'água** cadastrados. **30% correm em canal fechado**, debaixo de avenidas, e só 29% em leito natural. Outros 30% estão como "não cadastrado", então a parte escondida pode ser maior.
-- Pelo ISA, **cerca de 260 mil pessoas moram onde o esgoto não é interceptado**, ou seja, não chega a uma estação de tratamento. Desses, 128 mil não têm rede coletora; os outros 132 mil têm, mas ela cai no córrego. (Corrigido em 26/12/2026: a primeira versão somava as 128 mil por fora. Na Prefeitura, "sem interceptação" inclui quem não tem rede.) As bacias com mais gente nessa situação são as dos córregos Bonsucesso (31 mil), Nado (23 mil) e Embira (18 mil). A soma das bacias dá 2,5 milhões de habitantes, mais do que o Censo 2022 conta (2,3 milhões). Isso sugere que o índice usa uma projeção, e a data-base precisa ser conferida no Plano Municipal de Saneamento 2024–2027.
+- Pelo ISA, **cerca de 260 mil pessoas moram onde o esgoto não é interceptado**, ou seja, não chega a uma estação de tratamento. Desses, 128 mil não têm rede coletora; os outros 132 mil têm, mas ela cai no córrego. (Corrigido em 26/12/2026: a primeira versão somava as 128 mil por fora. Na Prefeitura, "sem interceptação" inclui quem não tem rede.) As bacias com mais gente nessa situação são as dos córregos Bonsucesso (31 mil), Nado (23 mil) e Embira (18 mil). A soma das bacias dá 2,5 milhões de habitantes, mais do que o Censo 2022 conta (2,3 milhões). **Corrigido em 30/12/2026:** a camada do BHMap ainda tem os índices do Plano de 2020. O Plano 2024–2027, com o Censo de 2022, dá **146 mil pessoas** sem o esgoto na estação, 88 mil delas sem rede, e as bacias com mais gente assim são a do Embira (18 mil), as do Onça, somadas, e a do Jatobá (8 mil).
 
 **Outras bases:**
 
@@ -31,7 +31,7 @@ As coordenadas vêm em SIRGAS 2000 / UTM 23S (EPSG:31983). Os textos de algumas 
 |---|---|---|---|
 | IDE-Sisema (Semad/MG), camada `ide_0603_mg_ete_pto` | As ETEs licenciadas de Minas, com município, fase e situação da licença | WFS em `geoserver.meioambiente.mg.gov.br/IDE/ows`, GeoJSON | Funciona. São 416 ETEs, 4 em BH, **sem nome**: o nome e a capacidade precisam vir de outro lugar |
 | SINISA (Ministério das Cidades), sucessor do SNIS | Água, esgoto, perdas e investimento por município e prestador, uma vez por ano | Planilhas `.xlsx` e `.zip` na página do SINISA; permite reproduzir citando a fonte | **Ligado em 30/12/2026** (`pipeline/sinisa.py`). Dados de 2025, publicados em 18/12/2026 |
-| Igam, "dados primários de qualidade das águas" | IQA e outros índices nos pontos do Projeto Águas de Minas, desde 1997. Pontos trimestrais, e mensais na calha do Rio das Velhas | Serviço em mg.gov.br e Portal InfoHidro | O site abre; falta achar o arquivo dos dados |
+| Igam, "dados primários de qualidade das águas" | IQA e outros índices nos pontos do Projeto Águas de Minas, desde 1997. Pontos trimestrais, e mensais na calha do Rio das Velhas | Serviço em mg.gov.br e Portal InfoHidro | **No ar** (31/12/2026): as planilhas estão no [repositório do Igam](http://www.repositorioigam.meioambiente.mg.gov.br/handle/123456789/405). Trazem a DBO, e não o IQA pronto |
 | ANA, SAR (acompanhamento de reservatórios) | Volume dos reservatórios do Sistema Paraopeba (Rio Manso, Serra Azul, Vargem das Flores) | `ana.gov.br/sar`, com planilhas | **Ligado em 30/12/2026** (`connectors/ana_sar.py`): API aberta, volume diário, com um ou dois dias de atraso |
 | ANA, telemetria e HidroWeb | Nível e vazão de estações fluviométricas | Webservice | A lista de estações não respondeu no tempo; a API nova do HidroWeb pede cadastro |
 | Copasa no COMUSA | Vazão das ETEs Arrudas e Onça, ampliação da Onça, monitoramento dos rios que recebem o esgoto | Atas e apresentações em PDF na página do Conselho Municipal de Saneamento, no site da Prefeitura | Leitura manual. Os números variam entre documentos (ver abaixo) |
@@ -107,7 +107,7 @@ As reuniões do COMUSA e as plenárias do CBH Rio das Velhas (já ligado) entram
 
 ## Cuidados
 
-- **Datas:** o ISA não traz a data-base na camada, e a população somada passa a do Censo. Publicar com "segundo o Plano Municipal de Saneamento", depois de conferir o ano.
+- **Datas:** a camada do ISA no BHMap não traz data, e era a de 2020. Os números vêm do texto do Plano (`docs/isa_bacias_2024.csv`).
 - **Os números da Copasa variam.** Vale a ata 158 do COMUSA (janeiro de 2024), onde a própria Copasa informa: ETE Arrudas com média de 2.500 l/s e capacidade de 3.375 l/s; ETE Onça com média de 2.147 l/s. O governo do Estado fala em 1.800 l/s na Onça, que iria a 2.700 l/s com a ampliação. O TCE suspendeu essa licitação em abril de 2026, e até 29/12/2026 não achei decisão final. Cada número entra com a data e o documento.
 - **Licença vencida?** Na camada do estado, uma ETE de BH aparece com "licença válida até 24/07/2026". A camada foi revisada em 2023: antes de virar notícia, é preciso conferir a situação atual.
 - **Nada de contornar:** a Arsae falhou na verificação do certificado e ficou de fora. A API nova do HidroWeb pede cadastro, e criar conta é com o dono.

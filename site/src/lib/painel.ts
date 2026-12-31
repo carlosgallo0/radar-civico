@@ -4,6 +4,7 @@
 // reservatórios, calor, contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
 // sempre com data e link, até ganharem conector.
 import * as agua from './bacias';
+import * as rios from './qualidadeDaAgua';
 import * as sinisa from './sinisa';
 import { DIAS, riosNasNoticias } from './riosNasNoticias';
 import { epicos, radar, type Numero, type PorAno, type SerieDaCidade, type SerieDeCrimes } from './dados';
@@ -56,8 +57,8 @@ export interface Indicador {
   cuidado?: string;
   /** Um dos mapas da água (MapaBacias.astro). */
   mapa?: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes' | 'noticias';
-  /** Os quadros do Sinisa: as capitais (Capitais.astro) e o caminho da água (CaminhoDaAgua.astro). */
-  quadro?: 'capitais' | 'caminho';
+  /** Os quadros da água: Capitais.astro, CaminhoDaAgua.astro e EsgotoNosRios.astro. */
+  quadro?: 'capitais' | 'caminho' | 'qualidade';
 }
 export interface PainelDoEpico {
   epico: string;
@@ -954,12 +955,24 @@ const fixos: Record<string, Indicador> = {
     nome: 'Esgoto que não chega à estação',
     valor: agua.mil(agua.totais.foraDaEstacao),
     diz: 'moradores têm o esgoto despejado nos córregos, sem passar por estação de tratamento',
-    compara: `${agua.mil(agua.totais.semRede)} não têm rede; os outros ${agua.mil(agua.totais.foraDaEstacao - agua.totais.semRede)} têm, mas ela cai no córrego. Mais gente assim: ${agua.piores(3).join(', ')}.`,
-    quando: `índice sem data, lido em ${agua.extraidoEm}`,
-    fonte: 'BHMap, índice de salubridade por bacia',
-    url: 'https://bhmap.pbh.gov.br/',
+    compara: `${agua.mil(agua.totais.semRede)} não têm rede; os outros ${agua.mil(agua.totais.foraDaEstacao - agua.totais.semRede)} têm, mas ela cai no córrego. Em 2004, eram 41% dos moradores; agora, ${Math.round((100 * agua.totais.foraDaEstacao) / agua.totais.populacao)}%. Mais gente assim: ${agua.piores(3).join(', ')}.`,
+    quando: `dados de ${agua.plano.ano}, com o Censo de 2022`,
+    fonte: agua.plano.nome,
+    url: agua.plano.url,
     mapa: 'bacias',
-    cuidado: `Somadas, as bacias têm ${agua.mil(agua.totais.populacao)} de moradores, mais que os 2,3 milhões do Censo de 2022: o índice usa outra base.`,
+    cuidado: 'Conta aproximada: a Prefeitura publica a porcentagem de cada bacia, e não o número de moradores.',
+  },
+  'esgoto-nos-rios': {
+    id: 'esgoto-nos-rios',
+    nome: 'Esgoto no Arrudas e no Onça',
+    valor: `${rios.resumo.acima} de ${rios.resumo.coletas}`,
+    diz: `coletas perto da foz, de ${rios.resumo.de} a ${rios.resumo.ate}, passaram do limite de matéria orgânica, que vem sobretudo do esgoto`,
+    quadro: 'qualidade',
+    compara: `No Rio das Velhas, antes de receber os dois, ${rios.resumo.antes.acima || 'nenhuma'} das ${rios.resumo.antes.coletas} coletas do período passou do limite de lá, que é mais rígido. A medida é a DBO, o oxigênio que a matéria orgânica consome da água.`,
+    cuidado: 'São quatro coletas por ano, e a chuva muda o resultado. Os dois ribeirões também recebem esgoto de Contagem.',
+    quando: `coletas de ${rios.primeiroAno} a ${rios.ultimoAno}`,
+    fonte: 'Igam, Águas de Minas',
+    url: rios.url,
   },
   estacoes: {
     id: 'estacoes',
@@ -978,11 +991,11 @@ const fixos: Record<string, Indicador> = {
     valor: agua.mil(agua.totais.naMancha),
     diz: 'moradores vivem dentro da mancha de inundação dos córregos',
     compara: `No mapa, as áreas com risco de inundação: ${agua.inundacao.km2.toLocaleString('pt-BR')} km², ${Math.round(100 * agua.inundacao.parte)}% da cidade.`,
-    quando: `dados sem data, lidos em ${agua.extraidoEm}`,
-    fonte: 'BHMap, índice por bacia e áreas de risco',
-    url: 'https://bhmap.pbh.gov.br/',
+    quando: `dados de ${agua.plano.ano}; áreas lidas em ${agua.extraidoEm}`,
+    fonte: agua.plano.nome,
+    url: agua.plano.url,
     mapa: 'inundacao',
-    cuidado: 'A conta de moradores e o desenho vêm de duas camadas diferentes da Prefeitura.',
+    cuidado: 'O desenho vem de outra base da Prefeitura, o BHMap, e pode não bater com a conta de moradores.',
   },
   nascentes: {
     id: 'nascentes',
@@ -1411,7 +1424,7 @@ const desenho: Record<string, { subtemas: Record<string, Peca[]> }> = {
   },
   saneamento_clima: {
     subtemas: {
-      saneamento: ['esgoto', 'capitais', 'caminho-da-agua', aguaPerdida, 'esgoto-bacia', 'estacoes', reciclagem],
+      saneamento: ['esgoto', 'capitais', 'caminho-da-agua', aguaPerdida, 'esgoto-bacia', 'estacoes', 'esgoto-nos-rios', reciclagem],
       clima: [aguaGuardada, riosNoNoticiario, inundacao, 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
     },
   },

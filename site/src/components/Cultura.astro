@@ -1,72 +1,17 @@
 ---
-// A faixa de Cultura em gavetas, como a de Política (docs/backlog.md):
-//   Para sair (fechada, com as fotos em faixas; aberta, até cinco programas, os de hoje primeiro)
-//   → a agenda de 3 meses em três gavetas: Quando (meia gaveta, aberta: as listas; fechada,
-//   ainda mostra o calendário e os filtros, que valem para as três), Programas (aberta: cinema e
-//   temporadas, fechados) e Onde (as casas) → Prêmios (no Mundo) → Notícias, abertas, por assunto.
+// A faixa de Cultura em gavetas, como a de Política (docs/backlog.md): Agenda (meia gaveta, aberta:
+// os filtros, o calendário e as listas; fechada, os próximos programas no lugar delas) → Casas →
+// Prêmios (no Mundo) → Notícias, abertas, por assunto.
 import Agenda from './Agenda.astro';
+import Casas from './Casas.astro';
 import Gaveta from './Gaveta.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
 import Premios from './Premios.astro';
 import { cannes } from '../lib/cannes';
-import { imagemDoEvento } from '../lib/fotos';
-import { cartela, hoje, horaCurta, nomeDaCategoria, plural, radar, type Categoria, type Evento } from '../lib/dados';
+import { ehLugar, radar } from '../lib/dados';
 
 const { eventos } = radar;
-const DESTAQUES = 5;
-
-const somar = (dia: string, n: number) => {
-  const d = new Date(`${dia}T12:00:00-03:00`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
-const fimDosDestaques = somar(hoje, 3);
-
-// Para sair: o que tem dia marcado nos próximos 4 dias, sem aviso de cancelado.
-// Os de hoje vêm primeiro; depois, um de cada tipo, primeiro os de graça e os com foto,
-// para a amostra mostrar a variedade. Com menos tipos que lugares, completa com os seguintes da fila.
-// O critério ainda vai ser discutido; por ora, até cinco.
-const candidatos = eventos
-  .filter((e) => e.secao === 'dia' && e.inicio && e.inicio >= hoje && e.inicio <= fimDosDestaques && !e.atencao)
-  .sort(
-    (a, b) =>
-      Number(b.inicio === hoje) - Number(a.inicio === hoje) ||
-      Number(b.gratis) - Number(a.gratis) ||
-      Number(!!b.foto) - Number(!!a.foto) ||
-      a.inicio!.localeCompare(b.inicio!) ||
-      (a.hora ?? '').localeCompare(b.hora ?? ''),
-  );
-const destaques: Evento[] = [];
-const tipos = new Set<Categoria>();
-for (const e of candidatos) {
-  if (destaques.length === DESTAQUES) break;
-  if (tipos.has(e.categoria)) continue;
-  destaques.push(e);
-  tipos.add(e.categoria);
-}
-for (const e of candidatos) {
-  if (destaques.length === DESTAQUES) break;
-  if (!destaques.includes(e)) destaques.push(e);
-}
-destaques.sort((a, b) => a.inicio!.localeCompare(b.inicio!) || (a.hora ?? '').localeCompare(b.hora ?? ''));
-// A foto de cada um, uma vez só: a escolha da foto geral conta quantas vezes cada uma já saiu.
-const comFoto = destaques.map((e) => ({ e, imagem: imagemDoEvento(e) }));
-const nosProximos = candidatos.length;
-const deGraca = candidatos.filter((e) => e.gratis).length;
-const deHoje = candidatos.filter((e) => e.inicio === hoje).length;
-const soHoje = destaques.every((e) => e.inicio === hoje);
-
-// Onde: as casas com mais programas, para a pista da gaveta.
-const porCasa = new Map<string, number>();
-for (const e of eventos) {
-  if (e.casa && !/^(Rua|Av|Avenida|Alameda|Redes)\b/.test(e.casa)) porCasa.set(e.casa, (porCasa.get(e.casa) ?? 0) + 1);
-}
-const maisCasas = [...porCasa].sort((a, b) => b[1] - a[1]).map(([nome]) => nome);
-
-const quandoE = (e: Evento) => {
-  const c = cartela(e.inicio!);
-  return `${e.inicio === hoje ? 'hoje' : `${c.semana} ${c.numero}/${e.inicio!.slice(5, 7)}`}${e.hora && e.hora !== '00:01' ? `, ${horaCurta(e.hora)}` : ''}`;
-};
+const comPrograma = new Set(eventos.filter((e) => e.secao !== 'programacao' && ehLugar(e.casa)).map((e) => e.casa));
 
 const [nobel] = radar.nobel;
 const [palma] = cannes.premios;
@@ -74,98 +19,19 @@ const [palma] = cannes.premios;
 
 <div class="gavetas" data-gavetas>
   {
-    destaques.length > 0 && (
-      <Gaveta id="cultura-sair" tipo="Para sair" onde="bh">
-        <Fragment slot="titulo">{soHoje ? 'Hoje' : deHoje > 0 ? 'Hoje e nos próximos dias' : 'Nos próximos dias'}</Fragment>
-        <Fragment slot="pista">
-          <span class="pista-frase">
-            {deHoje > 0 && (
-              <>
-                <b>{plural(deHoje, 'programa', 'programas')} hoje</b>;{' '}
-              </>
-            )}
-            {plural(nosProximos, 'programa', 'programas')} com dia marcado até {cartela(fimDosDestaques).semana},{' '}
-            {deGraca} de graça.
-          </span>
-          <span class="faixas-sair so-fechada" aria-hidden="true">
-            {comFoto.map(({ e, imagem }) => (
-              <span class="sair-item" title={`${nomeDaCategoria[e.categoria]}: ${e.titulo}`}>
-                <span class="faixa-sair">
-                  {imagem && (
-                    <img src={imagem.mini} alt="" loading="lazy" decoding="async" style={`--corte:${imagem.corte.toFixed(2)}`} />
-                  )}
-                </span>
-                {/* Embaixo, o título inteiro se couber numa linha; se não, o tipo (e o "grátis"); o script escolhe. */}
-                <span class="sair-legenda" data-legenda-sair>
-                  <span data-mostra="titulo">{e.titulo}</span>
-                  {e.gratis && <span data-mostra="tipo">{nomeDaCategoria[e.categoria]} · grátis</span>}
-                  <span data-mostra="categoria">{nomeDaCategoria[e.categoria]}</span>
-                </span>
-              </span>
-            ))}
-          </span>
-        </Fragment>
-        <div class="assuntos destaques">
-          {comFoto.map(({ e, imagem }) => (
-            <article class="assunto programa" data-categoria={e.categoria}>
-              {imagem && (
-                <figure class="programa-foto" title={imagem.credito}>
-                  <img src={imagem.grande} alt="" loading="lazy" decoding="async" style={`--corte:${imagem.corte.toFixed(2)}`} />
-                </figure>
-              )}
-              <p class="programa-tipo">
-                <span class="pilula">{nomeDaCategoria[e.categoria]}</span>
-                {e.gratis && <span class="selo">Grátis</span>}
-              </p>
-              <h4>
-                <a href={e.url} target="_blank" rel="noopener">
-                  {e.titulo}
-                </a>
-              </h4>
-              <small>
-                <b>{quandoE(e)}</b>
-                {e.casa && <span>{e.casa}</span>}
-              </small>
-            </article>
-          ))}
-        </div>
-      </Gaveta>
-    )
-  }
-
-  {
     eventos.length > 0 && (
-      <Gaveta id="cultura-agenda" tipo="Agenda" onde="bh" meia aberta>
-        <Fragment slot="titulo">Quando</Fragment>
-        <Fragment slot="pista">
-          <span class="pista-frase so-fechada">
-            Abra para ver as listas: <b data-conta="lista-marcados" /> com dia marcado e{' '}
-            <b data-conta="lista-cartaz" /> em cartaz.
-          </span>
-        </Fragment>
-        <Agenda parte="quando" />
+      <Gaveta id="cultura-agenda" onde="bh" meia aberta>
+        <Fragment slot="titulo">Agenda</Fragment>
+        <Agenda />
       </Gaveta>
-      <Gaveta id="cultura-programas" tipo="Agenda" onde="bh" aberta>
-        <Fragment slot="titulo">Programas</Fragment>
+      <Gaveta id="cultura-onde" onde="bh">
+        <Fragment slot="titulo">Casas</Fragment>
         <Fragment slot="pista">
           <span class="pista-frase">
-            O que pede um jeito próprio de ver: <b data-conta="lista-sessoes" /> sessões de cinema com dia e hora,{' '}
-            <b data-conta="lista-independentes" /> filmes nos independentes, <b data-conta="lista-redes" /> nos
-            outros cinemas e <b data-conta="lista-carnaval" /> ensaios de carnaval.
+            <b>{comPrograma.size}</b> com programa
           </span>
         </Fragment>
-        <Agenda parte="programas" />
-      </Gaveta>
-      <Gaveta id="cultura-onde" tipo="Agenda" onde="bh">
-        <Fragment slot="titulo">Onde</Fragment>
-        <Fragment slot="pista">
-          <span class="pista-frase">
-            <b>{plural(porCasa.size, 'casa', 'casas')}</b> com programa na agenda
-            {maisCasas.length >= 3 && <>; as que mais têm: {maisCasas.slice(0, 3).join(', ')}</>}. Escolha uma
-            para ver só o que ela oferece.
-          </span>
-        </Fragment>
-        <Agenda parte="onde" />
+        <Casas />
       </Gaveta>
     )
   }
@@ -187,5 +53,3 @@ const [palma] = cannes.premios;
 
   <GavetaDeNoticias eixo="cultura" id="cultura-noticias" />
 </div>
-
-<script src="../scripts/legendas-sair.ts"></script>

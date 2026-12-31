@@ -26,6 +26,7 @@ from connectors.cmbh_comissoes import ConectorCmbhComissoes
 from connectors.cmbh_plenario import ConectorCmbhPlenario
 from connectors.cmbh_vereadores import ConectorCmbhVereadores
 from connectors.copasa import ConectorCopasa
+from connectors.culturaliza import ConectorCulturaliza
 from connectors.dom_bh import ConectorDomBH
 from connectors.emendas_mg import ConectorEmendasMG
 from connectors.emendas_pix import ConectorEmendasPix
@@ -107,6 +108,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "agenda_bh": ConectorAgendaBH,
         "eventos_licenciados": ConectorEventosLicenciados,
         "centros_culturais": ConectorCentrosCulturais,
+        "culturaliza": ConectorCulturaliza,
         "cineart": ConectorCineart,
         "palacio_artes": ConectorPalacioArtes,
         "cine_santa_tereza": ConectorCineSantaTereza,

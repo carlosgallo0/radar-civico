@@ -15,6 +15,7 @@ import {
   type Tom,
 } from './juizo';
 import { br, contasBH, daCidade, firme, numero, obraAntes, painel, type Indicador } from './painel';
+import * as rios from './qualidadeDaAgua';
 import * as sinisa from './sinisa';
 
 export const ADR_DO_VEREDITO =
@@ -138,6 +139,17 @@ const regras: Record<string, Regra> = {
   },
   'esgoto-bacia': { titulo: () => `O esgoto de ${agua.mil(agua.totais.foraDaEstacao)} moradores ainda cai nos córregos` },
   estacoes: { titulo: 'O esgoto de BH vai para o Arrudas e o Onça' },
+  'esgoto-nos-rios': {
+    titulo: (i) => `Desde ${rios.resumo.de}, Arrudas e Onça passaram do limite da lei em ${i.valor} coletas`,
+    juizo: () => {
+      const [arrudas, onca] = rios.RIOS.map((r) => r.periodos.at(-1)!.meio);
+      const limite = rios.RIOS[0]!.limite;
+      return {
+        ...daMeta(Math.max(arrudas!, onca!), limite, 'menos', rios.escrever, true),
+        porque: `o limite da lei é ${limite} mg/L; o valor do meio das coletas é ${rios.escrever(arrudas!)} no Arrudas e ${rios.escrever(onca!)} no Onça.`,
+      };
+    },
+  },
   reciclagem: {
     titulo: (i, j) =>
       j?.tom === 'alerta' ? `A reciclagem não sai do ${br(Number(ultimo(i)?.valor ?? 1))}%` : `${i.valor} do lixo das casas é reciclado`,
