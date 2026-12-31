@@ -126,7 +126,14 @@ def test_titulo(nome, bairro, esperado):
 
 
 def _evento(titulo, inicio, fim, *regioes_):
-    return {"titulo": titulo, "inicio": inicio, "fim": fim, "hora": None, "regioes": [*regioes_]}
+    return {
+        "titulo": titulo,
+        "inicio": inicio,
+        "fim": fim,
+        "hora": None,
+        "casa": None,
+        "regioes": [*regioes_],
+    }
 
 
 def test_a_agenda_vale_mais_que_a_licenca():

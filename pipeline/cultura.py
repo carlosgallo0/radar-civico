@@ -276,7 +276,7 @@ def _mesma_temporada(da_casa: dict[str, Any], outro: dict[str, Any]) -> bool:
 
 def _mesmo_evento(a: dict[str, Any], b: dict[str, Any]) -> bool:
     """Mesma casa e mesmo dia, com a mesma hora ou um título dentro do outro."""
-    if (a["casa"], a["inicio"]) != (b["casa"], b["inicio"]):
+    if not a["casa"] or (a["casa"], a["inicio"]) != (b["casa"], b["inicio"]):
         return False
     um, outro = simplificar(a["titulo"]), simplificar(b["titulo"])
     return (a["hora"] is not None and a["hora"] == b["hora"]) or um in outro or outro in um
@@ -285,10 +285,14 @@ def _mesmo_evento(a: dict[str, Any], b: dict[str, Any]) -> bool:
 def juntar_por_nome(
     eventos: list[dict[str, Any]], outros: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Acrescenta os licenciados e as atividades dos centros que nenhuma agenda trouxe.
+    """Acrescenta os do guia, dos centros e os licenciados que nenhuma agenda trouxe.
 
     Quando a agenda traz o mesmo, vale o dela, que tem descrição e página."""
-    novos = [e for e in outros if not any(_mesmo_role(e, outro) for outro in eventos)]
+    novos = [
+        e
+        for e in outros
+        if not any(_mesmo_role(e, outro) or _mesmo_evento(e, outro) for outro in eventos)
+    ]
     return sorted(eventos + novos, key=_ordem)
 
 
