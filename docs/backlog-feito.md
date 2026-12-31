@@ -12,6 +12,18 @@ Itens concluídos que saíram do [backlog](backlog.md) em 20/12/2026, com o text
 - **Mercosul**, revisto em 15/12/2026. Não é órgão brasileiro e a LAI não vale. O robots.txt libera, mas o site responde com um desafio de JavaScript (Cloudflare) a qualquer página e ao feed. Segue pela MercoPress, como já estava
 - **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`), começando pelas emendas de deputados estaduais (15/12/2026): quem indicou, para qual cidade e entidade, para quê e quanto já foi pago, em BH e em Minas. Outros conjuntos que valem um conector: voos oficiais do governador, viagens e diárias, convênios
 
+## Meu território (30/12/2026)
+
+Quem lê diz o bairro, ou clica no mapa, e os cinco épicos mostram os números daquele pedaço da cidade ao lado dos de BH. Uma escolha só para a página inteira: fica no endereço (`?territorio=L4`) e no navegador da pessoa, sem sair do aparelho.
+
+- **Onde está**: a página `/meu-territorio/`, o painel da capa e as fichas dos épicos. Nascer em BH segue o mesmo filtro
+- **Os números**: 12, mais as obras da Prefeitura. Texto, ponta boa e cuidado de cada um em `site/src/lib/territorio.ts`; contas e frases em `site/src/lib/noTerritorio.ts`, com teste
+- **Regras**: diferença de até 5% é "parecido"; taxa de poucos casos (bebês, homicídio de jovens) usa a média de cinco anos; favela e renda descrevem, não dão nota; sem comparação com o passado quando a conta mudou no caminho (tudo a pé, em 2023)
+- **Ficaram de fora**: creche, pobreza do CadÚnico e coleta seletiva, porque o dado por território não é confiável
+- **Bairro dividido**: mostra o território com mais moradores e oferece os outros
+- **Próximos mapas** podem ouvir o evento `territorio` (`site/src/scripts/territorio/estado.ts`)
+- **Cuidado**: na capa, a classe `.eixo` é das três faixas; usá-la em outro lugar derruba a navegação
+
 ## "Para ver melhor": os quadros dos épicos (30/12/2026)
 
 Cinco desenhos que respondem ao clique, no painel de números e nas fichas ([lista e fila](ideias/visualizacoes-adicionais.md)). Definições em `site/src/lib/quadros.ts`, desenhos em `site/src/components/quadros`.

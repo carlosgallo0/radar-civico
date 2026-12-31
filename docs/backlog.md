@@ -16,7 +16,7 @@ Fila decidida pelo dono. O detalhe, as fontes e os cuidados estão em [visualiza
 
 - **Início da fila**
   - [x] 🟢 Três contagens da violência, Calendário do calor, Sua parte da dívida, Relógio da cesta básica e Nascer em BH (30/12/2026), em "Para ver melhor", no painel e nas fichas
-  - [ ] 🟡 **Meu território**: um clique filtra todos os épicos pelos 40 territórios
+  - [x] 🟡 **Meu território** (30/12/2026): `/meu-territorio/`, no painel e nas fichas
   - [ ] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular
   - [ ] 🟡 **Um dia de BH, de ônibus**
   - [ ] 🟡 **Quantos empregos cabem em uma hora**
@@ -116,10 +116,9 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 
 **Dados da Prefeitura nos épicos** (**novo**, 30/12/2026; [levantamento](epicos/dados-da-prefeitura.md))
 
-Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizações-adicionais-dos-épicos-30122026)**: P4 é Meu território, P5 é Prometido × entregue, P6 é Um dia de BH, de ônibus, e P8 serve a Onde a sua renda compra. `pipeline/territorios.py` já traz o mapa e a série dos bebês.
+Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizações-adicionais-dos-épicos-30122026)**: P4 é Meu território (no ar), P5 é Prometido × entregue, P6 é Um dia de BH, de ônibus, e P8 serve a Onde a sua renda compra. `pipeline/territorios.py` traz o mapa, 12 números e as obras por território.
 
-- [ ] 🟢 **Recorte por regional e território** nos cartões que já têm série (o resto do P1 e do P2, no ar desde 30/12/2026, está em [feito](backlog-feito.md)). Vai com o P4
-- [ ] 🟡 **P4. "Meu território"**: mapa dos 40 territórios e do Hipercentro, com nome de bairro. Um clique mostra aquele lugar em todos os épicos, ao lado da cidade. É o filtro que os outros mapas reaproveitam
+- [ ] 🟢 **Recorte por regional** nos cartões que já têm série (o resto do P1 e do P2, no ar desde 30/12/2026, está em [feito](backlog-feito.md)). Por território já dá, em Meu território
 - [ ] 🟡 **P5. Prometido × entregue**: as metas do plano plurianual, uma a uma, com a justificativa oficial, e a situação das obras no mapa
 - [ ] 🟡 **P6. Um dia de BH, de ônibus**: a matriz de origem e destino por hora. Somar por hexágono e esconder os que têm pouca gente
 - [ ] 🟡 **P7. Do que BH reclama**: as manifestações da Ouvidoria por serviço, mês e regional

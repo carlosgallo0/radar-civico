@@ -6,6 +6,8 @@ import Pagina from '../../layouts/Pagina.astro';
 import IconeEpico from '../../components/IconeEpico.astro';
 import Indicador from '../../components/Indicador.astro';
 import Quadros from '../../components/quadros/Quadros.astro';
+import Escolha from '../../components/territorio/Escolha.astro';
+import Numeros from '../../components/territorio/Numeros.astro';
 import { diaEAno, instancias, nomeDaFonte, quando } from '../../lib/dados';
 import { fichas, LEIS, POR_SUBTEMA, type Ficha } from '../../lib/fichas';
 import { comoEscolhemos } from '../../lib/painel';
@@ -59,6 +61,14 @@ const notas: Record<string, string> = {
       </section>
     )
   }
+
+  <section class="ficha-bloco" aria-labelledby="no-territorio">
+    <h2 id="no-territorio">No seu território <span>o mesmo épico, no seu pedaço da cidade</span></h2>
+    <Escolha />
+    <div class="ficha-territorio">
+      <Numeros epico={epico.id} />
+    </div>
+  </section>
 
   {
     quadrosDe(epico.id).length > 0 && (
