@@ -58,8 +58,8 @@ _GRUPOS = {
     r"|Conservatório|Auditório",
     "museus": r"Museu|Galeria|Gerdau|Biblioteca|Palácio da Liberdade|Est[úu]dio"
     r"|Espaço do Conhecimento",
-    "shows": r"\b(?:Jazz|Café|Bar|Gastrobar|Pub|Cervejaria|Lounge|Club|Clube|Hall|Rock|Arena"
-    r"|Mineirinho|Minascentro|Expominas|Serraria|Distrital|Autêntica|Buri|Sapucaí|Buffet"
+    "shows": r"^A Obra$|\b(?:Jazz|Café|Bar|Gastrobar|Pub|Cervejaria|Lounge|Club|Clube|Hall|Rock"
+    r"|Arena|Mineirinho|Minascentro|Expominas|Serraria|Distrital|Autêntica|Buri|Sapucaí|Buffet"
     r"|Recepções|Restaurante|Praia)\b",
     "centros": r"Centro|CCBB|Casa Fiat|Casa do Baile|Plug Minas|^Sesc\b|Viaduto das Artes|Cultura",
 }

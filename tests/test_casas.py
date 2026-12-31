@@ -161,3 +161,15 @@ def test_espaco_do_conhecimento_junta_as_sessoes_do_dia():
         "15h A Lua e o Zodíaco (comentada) · 16h O Segredo do Foguete de Papelão"
     )
     assert {aviao.payload["inicio"], outro_dia.payload["inicio"]} == {"2027-01-07"}
+
+
+def test_a_obra():
+    reveillon, danca, show = coletar("a_obra")  # a quarta caixa repete a primeira
+    assert reveillon.url == "https://www.aobra.com.br/#2026-12-31"  # "31 de domingo | Quinta"
+    assert reveillon.payload["titulo"] == "Réveillon da Obra"
+    assert reveillon.payload["descricao"] == (
+        "Gil Radiola e Seu Muniz · 80s, 90s, Hits, Rock & Pop · R$ 50"
+    )
+    assert (danca.payload["inicio"], danca.payload["hora"]) == ("2027-01-02", "22:00")
+    assert show.payload["titulo"] == "Show Churrus + Festa Paradise"
+    assert [r.payload["formato"] for r in (reveillon, danca, show)] == ["festa", "festa", "show"]

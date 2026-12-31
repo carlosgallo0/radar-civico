@@ -4,7 +4,7 @@ Testadas em 11/12/2026, com o leitor do projeto e respeitando o robots.txt. **O 
 
 ## Cultura além do Portal BH (30/12/2026)
 
-Análise de 284 eventos do Portal Belo Horizonte coletados entre 10 e 30/12/2026. As fontes "prontas" responderam 200 num teste feito na nuvem do GitHub. No mesmo dia entraram os eventos licenciados, os centros culturais e a região de cada rolê ([ADR 0021](decisoes/0021-regiao-de-cada-role.md)).
+Análise de 284 eventos do Portal Belo Horizonte coletados entre 10 e 30/12/2026. As fontes "prontas" responderam 200 num teste feito na nuvem do GitHub. No mesmo dia entraram os eventos licenciados, os centros culturais e a região de cada rolê ([ADR 0021](decisoes/0021-regiao-de-cada-role.md)); em seguida, o CCBB, o Espaço do Conhecimento UFMG, o Culturaliza BH e A Obra.
 
 ### O diagnóstico
 

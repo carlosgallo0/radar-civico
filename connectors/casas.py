@@ -14,6 +14,7 @@ from selectolax.lexbor import LexborNode as Node
 
 from connectors.base import Item, RawItem
 from connectors.datas import BRASILIA, dia_mais_perto, dias_da_semana
+from connectors.eventos_licenciados import capitalizar
 from connectors.feeds import LIMITE_LINHA_FINA, texto_limpo
 from connectors.http import ClienteEducado
 from connectors.imagens import Foto, foto_do_bloco
@@ -300,6 +301,36 @@ def _planetario(inicio: date, sessoes: list[tuple[str | None, str]]) -> dict:
     }
 
 
+_DATA_DA_OBRA = re.compile(r"(\d{1,2}) de (\w+) \| (\w+)(?: \| (.+))?")
+_HORA_E_NOME = re.compile(r"(?:(\d{1,2}[:h]\d{0,2})\s+)?(.+)")
+
+
+def ler_a_obra(html: HTMLParser) -> list[dict]:
+    """ "08 de Janeiro | Sexta | R$ 30" e "22:00 SHOW CHURRUS + FESTA PARADISE"."""
+    hoje = datetime.now(BRASILIA).date()
+    eventos = {}
+    for bloco in html.css(".box"):  # a página repete os primeiros em outra faixa
+        quando = _DATA_DA_OBRA.match(_texto(bloco, ".data") or "")
+        inicio = dia_mais_perto(int(quando[1]), quando[2], quando[3], hoje) if quando else None
+        titulo = _texto(bloco, "h2")
+        if not inicio or not titulo:
+            continue
+        hora, nome = _HORA_E_NOME.match(titulo).groups()
+        preco = quando[4]
+        detalhes = [t for p in bloco.css("p, td") if (t := texto_limpo(p.text()))]
+        detalhes = [d for d in detalhes if not re.search(r"ingresso|promo", d, re.I)]
+        eventos[inicio, nome] = {
+            "titulo": capitalizar(nome) if nome.isupper() else nome,
+            "descricao": texto_limpo(" · ".join([*detalhes, preco or ""]), LIMITE_LINHA_FINA),
+            "inicio": inicio.isoformat(),
+            "hora": _hora(hora),
+            "formato": "show" if nome.lower().startswith("show") else "festa",
+            "gratis": bool(re.search(r"gr[áa]tis|gratuit|free|franca", preco or "", re.I)),
+            "link": "/",
+        }
+    return list(eventos.values())
+
+
 _HORA_NO_TEXTO = re.compile(r"\d{1,2}(?:h|:\d{2})(?:\d{2})?")
 
 
@@ -343,5 +374,10 @@ CASAS = {
         "pagina": "https://www.ufmg.br/espacodoconhecimento/programacao/",
         "local": "Espaço do Conhecimento UFMG\nPraça da Liberdade, 700 - Funcionários",
         "ler": ler_espaco_do_conhecimento,
+    },
+    "a_obra": {
+        "pagina": "https://www.aobra.com.br/",
+        "local": "A Obra\nRua Rio Grande do Norte, 1168 - Funcionários",
+        "ler": ler_a_obra,
     },
 }
