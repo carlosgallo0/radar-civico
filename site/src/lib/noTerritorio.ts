@@ -32,14 +32,6 @@ export function situacao(n: Numero, v: number): Situacao {
   if (!n.melhor) return acima ? 'acima' : 'abaixo';
   return acima === (n.melhor === 'alto') ? 'melhor' : 'pior';
 }
-const DIZ: Record<Situacao, string> = {
-  melhor: 'Melhor que a cidade',
-  pior: 'Pior que a cidade',
-  acima: 'Acima da cidade',
-  abaixo: 'Abaixo da cidade',
-  igual: 'Parecido com a cidade',
-};
-
 /** "o mais alto", "o 2º mais baixo": o lugar na fila, contado da ponta mais perto. */
 export function lugar(n: Numero, v: number) {
   const todos = Object.values(n.valores);
@@ -52,27 +44,36 @@ export function lugar(n: Numero, v: number) {
   return `o ${antes + 1}º mais ${ponta}`;
 }
 
-/** A frase de comparação: o veredito, que vai em destaque, e o resto. */
-export function comparar(n: Numero, t: string): [string, string] {
+/** O que só aparece ao abrir o número: o lugar na fila e como era. */
+export function detalhar(n: Numero, t: string) {
   const v = n.valores[t];
-  if (v === undefined) return ['', `Sem dado para este território. Em BH, ${escrever(n, n.bh)}.`];
+  if (v === undefined) return '';
   const antes = n.antes?.valores[t];
-  return [
-    DIZ[situacao(n, v)],
-    `, que tem ${escrever(n, n.bh)}. É ${lugar(n, v)} entre ${Object.keys(n.valores).length} territórios.` +
-      (antes === undefined ? '' : ` ${n.antes!.quando}, era ${escrever(n, antes)}.`),
-  ];
+  const frase = lugar(n, v);
+  return (
+    `${frase[0].toUpperCase()}${frase.slice(1)} entre ${Object.keys(n.valores).length} territórios.` +
+    (antes === undefined ? '' : ` ${n.antes!.quando}, era ${escrever(n, antes)}.`)
+  );
 }
 
-/** Quantos números são melhores e piores que os da cidade. */
-export function placar(numeros: Numero[], t: string) {
-  const conta = { melhor: 0, pior: 0, igual: 0 };
+export type Grupo = 'pior' | 'melhor' | 'igual' | 'situar' | 'sem';
+/** Os números separados pelo que dizem do território; em cada grupo, primeiro o que mais foge da cidade. */
+export function agrupar(numeros: Numero[], t: string) {
+  const grupos: Record<Grupo, Numero[]> = { pior: [], melhor: [], igual: [], situar: [], sem: [] };
   for (const n of numeros) {
     const v = n.valores[t];
-    if (v === undefined || !n.melhor) continue;
-    conta[situacao(n, v) as keyof typeof conta]++;
+    if (v === undefined) grupos.sem.push(n);
+    else if (!n.melhor) grupos.situar.push(n);
+    else grupos[situacao(n, v) as 'pior' | 'melhor' | 'igual'].push(n);
   }
-  return conta;
+  /** Quantos territórios estão mais longe da cidade do que este, para o mesmo lado (de 0 a 1). */
+  const longe = (n: Numero) => {
+    const v = n.valores[t];
+    const todos = Object.values(n.valores);
+    return todos.filter((x) => (v > n.bh ? x > v : x < v)).length / todos.length;
+  };
+  for (const g of ['pior', 'melhor'] as const) grupos[g].sort((a, b) => longe(a) - longe(b));
+  return grupos;
 }
 
 const FAIXAS = 5;
@@ -104,33 +105,9 @@ export function contarObras(o: Obras, t: string) {
   const partes = [
     em_obra.length > 0 && `Em andamento: ${lista(em_obra)}.`,
     paradas.length > 0 && `Paradas: ${lista(paradas)}.`,
-    `Na cidade, são ${o.bh.em_obra} em andamento e ${o.bh.paradas} paradas.`,
   ];
   return {
-    ...(em_obra.length + paradas.length
-      ? {
-          valor: `${em_obra.length} e ${paradas.length}`,
-          diz: 'obras da Prefeitura em andamento e paradas, nessa ordem',
-        }
-      : { valor: 'Nenhuma', diz: 'obra da Prefeitura em andamento nem parada' }),
-    detalhe: partes.filter(Boolean).join(' '),
+    valor: `${em_obra.length} e ${paradas.length}`,
+    detalhe: partes.filter(Boolean).join(' ') || 'Nenhuma obra em andamento nem parada.',
   };
-}
-
-/** Para achar o bairro sem ligar para acento, maiúscula ou espaço a mais. */
-export const simples = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-/** O bairro digitado: igual ou, se só um começar assim, esse. */
-export function acharBairro(bairros: string[], digitado: string): string | undefined {
-  const alvo = simples(digitado);
-  if (!alvo) return undefined;
-  const igual = bairros.find((b) => simples(b) === alvo);
-  if (igual) return igual;
-  const comecam = bairros.filter((b) => simples(b).startsWith(alvo));
-  return comecam.length === 1 ? comecam[0] : undefined;
 }

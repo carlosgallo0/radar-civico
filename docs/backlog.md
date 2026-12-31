@@ -16,7 +16,7 @@ Fila decidida pelo dono. O detalhe, as fontes e os cuidados estão em [visualiza
 
 - **Início da fila**
   - [x] 🟢 Três contagens da violência, Calendário do calor, Sua parte da dívida, Relógio da cesta básica e Nascer em BH (30/12/2026), em "Para ver melhor", no painel e nas fichas
-  - [x] 🟡 **Meu território** (30/12/2026): `/meu-territorio/`, no painel e nas fichas
+  - [x] 🟡 **Meu território** (30/12/2026): `/meu-territorio/`, com link no painel e nas fichas
   - [ ] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular
   - [ ] 🟡 **Um dia de BH, de ônibus**
   - [ ] 🟡 **Quantos empregos cabem em uma hora**

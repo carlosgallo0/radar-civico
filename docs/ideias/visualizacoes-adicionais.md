@@ -13,7 +13,7 @@ Desenhos que contam o que um número só não conta: no espaço, no tempo ou com
 | ✅ | **Sua parte da dívida** | Orçamento e gestão | No ar em 30/12/2026. Faltam os juros por morador e a série no tempo (E19) |
 | ✅ | **Relógio da cesta básica** | Orçamento e gestão | No ar em 30/12/2026. O preço é conferido à mão |
 | ✅ | **Nascer em BH** | Redes humanas | No ar em 30/12/2026. É a primeira peça do "Meu território" |
-| ✅ | **Meu território** | Todos | No ar em 30/12/2026, em `/meu-territorio/`, no painel e nas fichas |
+| ✅ | **Meu território** | Todos | No ar em 30/12/2026, em `/meu-territorio/` |
 | 🟡 | **Escolas que surpreendem** | Redes humanas | Falta achar a renda dos alunos por escola |
 | 🟡 | **Um dia de BH, de ônibus** | Direito à cidade | Dado aberto e mensal |
 | 🟡 | **Quantos empregos cabem em uma hora** | Direito à cidade | Dado aberto, de 2019 |
