@@ -104,7 +104,6 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 - [ ] 🔴 **Infográficos por épico** (a fila nova está em [Próximos passos](#visualizações-adicionais-dos-épicos-30122026)):
   - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais e o caminho da água ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
     - [ ] 🟡 **Qualidade da água dos rios**: o esgoto que chega ao Arrudas e ao Onça, pelas coletas do Igam desde 1997
-    - [ ] 🟢 **Data-base do índice de salubridade** no placar das bacias: confirmar no Plano Municipal de Saneamento
     - [ ] 🟢 **Chuva do mês contra a média**, pelo Inmet
     - [ ] 🟢 **Rios que outras cidades recuperaram**, no repertório de casos: Madri (Madrid Río) e o Drenurbs, da própria BH, a conferir
     - [ ] 🟢 **COMUSA e CBH Rio das Velhas** na agenda de Política

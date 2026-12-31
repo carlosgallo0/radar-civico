@@ -13,8 +13,7 @@ def carregar(nome: str) -> dict:
 
 
 def contem(b: dict) -> bool:
-    # Uma bacia tem um a mais sem rede do que fora da estação: arredondamento da Prefeitura.
-    return b["sem_rede"] - 1 <= b["fora_da_estacao"] <= b["populacao"]
+    return b["sem_rede"] <= b["fora_da_estacao"] <= b["populacao"]
 
 
 def test_simplificar_tira_o_ponto_quase_alinhado_e_guarda_a_curva():
@@ -91,7 +90,7 @@ def test_montar_com_as_camadas_do_bhmap():
         "nascentes": {"features": [feicao("Point", [x, y], ID_NASCENTE=1)]},
         "notas": {"features": []},
     }
-    dados = bacias.montar(camadas, bacias.ler_estacoes(), "2026-12-26")
+    dados = bacias.montar(camadas, bacias.ler_estacoes(), bacias.ler_indices(), "2026-12-26")
     assert dados["area_km2"] == 1.0 and dados["divisa"].startswith("M")
     assert dados["inundacao"]["km2"] == 0.2
 
@@ -111,9 +110,23 @@ def test_montar_com_as_camadas_do_bhmap():
     assert canais["sem_cadastro"] == {"canal": "sem_cadastro", "km": 0.0, "d": ""}
 
 
+def test_os_indices_somam_o_que_o_plano_publica():
+    """A tabela 4.3 do Plano dá o total da cidade; a nossa transcrição tem de chegar nele."""
+    indices = bacias.ler_indices().values()
+    pop = sum(i["populacao"] for i in indices)
+    assert len(indices) == 98
+    assert pop == pytest.approx(2_315_560, abs=10)
+    for coluna, da_cidade in {"coleta": 0.962, "interceptacao": 0.937, "isa": 0.919}.items():
+        media = sum(i["populacao"] * i[coluna] for i in indices) / pop
+        assert media == pytest.approx(da_cidade, abs=0.001), coluna
+
+
 def test_o_json_do_site_esta_coerente():
     dados = json.loads((bacias.SAIDA).read_text("utf-8"))
     assert len(dados["bacias"]) == 98
+    # Os números são os do Plano, e não os da camada do BHMap, que ainda são os de 2020.
+    assert sum(b["fora_da_estacao"] for b in dados["bacias"]) == pytest.approx(146_300, abs=100)
+    assert dados["plano"] == bacias.PLANO
     assert all(contem(b) for b in dados["bacias"])
     assert {r["canal"] for r in dados["rios"]} == {"natural", "aberto", "fechado", "sem_cadastro"}
     # A lista de estações mudou? Rode `python -m pipeline.bacias` para o mapa acompanhar.
