@@ -187,7 +187,8 @@ const pequenas = mapa.estacoes.filter((e) => !e.vazao_ls);
     }
     {
       tipo === 'estacoes' && (
-        <Fragment>
+        <details class="mapa-lista">
+          <summary>Quanto cada estação trata, e de onde vem a água</summary>
           <ul class="mapa-estacoes">
             {comNumero.map((e) => (
               <li>
@@ -219,7 +220,7 @@ const pequenas = mapa.estacoes.filter((e) => !e.vazao_ls);
               {mapa.agua_fonte.fonte}
             </a>, {mapa.agua_fonte.quando}.
           </span>
-        </Fragment>
+        </details>
       )
     }
   </figcaption>

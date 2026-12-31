@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -30,3 +31,27 @@ casos:
     )
     with pytest.raises(ValueError, match="subtema"):
         casos.ler(arquivo)
+
+
+def test_resultado_sem_link_e_recusado(tmp_path: Path):
+    arquivo = tmp_path / "casos.yaml"
+    arquivo.write_text(
+        """
+casos:
+  - {id: x, cidade: A, pais: B, quando: "2000", titulo: T, problema: P, solucao: S,
+     epico: redes_humanas, fonte: F, url: "https://a.b", resultado: "caiu 10%"}
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="resultado"):
+        casos.ler(arquivo)
+
+
+def test_os_casos_citados_no_painel_existem():
+    leitura = (casos.CASOS.parent.parent / "site/src/lib/leitura.ts").read_text("utf-8")
+    citados = {
+        c
+        for lista in re.findall(r"casos: \[([^\]]+)\]", leitura)
+        for c in re.findall(r"'(\w+)'", lista)
+    }
+    assert citados and citados <= {c["id"] for c in casos.para_o_site()}

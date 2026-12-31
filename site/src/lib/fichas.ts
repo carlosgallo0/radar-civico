@@ -2,6 +2,7 @@
 // pelos três fluxos de Kingdon: problemas (notícias), soluções (casos de outras cidades) e
 // política (leis e projetos). Os números vêm do painel (painel.ts), com data e link.
 import { casos, epicos, radar, type Epico, type Lei, type MarcaDeEpico, type Noticia } from './dados';
+import { aberturaDe, leisDeBH, type Abertura, type LeiDoSubtema } from './leitura';
 import { painel, type Indicador } from './painel';
 
 /** O endereço da ficha: "/epicos/direito-a-cidade/". */
@@ -10,6 +11,7 @@ export const fichaDoEpico = (id: string) => `/epicos/${id.replaceAll('_', '-')}/
 /** Quantas notícias aparecem em cada subtema, e quantas leis no fim. */
 export const POR_SUBTEMA = 5;
 export const LEIS = 6;
+const LEIS_DO_SUBTEMA = 2;
 
 const marca = (item: { epicos?: MarcaDeEpico[] }, epico: string) =>
   item.epicos?.find((m) => m.epico === epico);
@@ -49,18 +51,22 @@ function fontesDos(indicadores: Indicador[]): FonteDosNumeros[] {
 
 export interface Ficha {
   epico: Epico;
-  principal?: Indicador;
+  /** O veredito e os números que abrem o épico. */
+  abertura?: Abertura;
   subtemas: {
     id: string;
     nome: string;
     indicadores: Indicador[];
     total: number;
     noticias: Noticia[];
+    casos: typeof casos;
+    leis: LeiDoSubtema[];
   }[];
   /** Quantas notícias do épico há no radar, com ou sem subtema. */
   noticias: number;
   leis: Lei[];
   totalDeLeis: number;
+  /** Os casos sem subtema; os outros ficam ao lado do problema deles. */
   casos: typeof casos;
   fontes: FonteDosNumeros[];
 }
@@ -68,22 +74,26 @@ export interface Ficha {
 export function montarFicha(epico: Epico): Ficha {
   const p = painel.find((x) => x.epico === epico.id);
   const doEpico = radar.noticias.filter((n) => marca(n, epico.id));
+  const abertura = aberturaDe(epico.id);
+  const doRepertorio = casos.filter((c) => c.epico === epico.id);
   const subtemas = epico.subtemas.map((s) => ({
     id: s.id,
     nome: s.nome,
-    indicadores: p?.subtemas.find((x) => x.id === s.id)?.indicadores ?? [],
+    indicadores: abertura?.outros.find((x) => x.id === s.id)?.indicadores ?? [],
     ...doSubtema(doEpico, epico.id, s.id),
+    casos: doRepertorio.filter((c) => c.subtema === s.id),
+    leis: leisDeBH(epico.id, LEIS_DO_SUBTEMA, s.id),
   }));
   const leis = leisDo(epico.id);
-  const indicadores = [...(p ? [p.principal] : []), ...subtemas.flatMap((s) => s.indicadores)];
+  const indicadores = p?.subtemas.flatMap((s) => s.indicadores) ?? [];
   return {
     epico,
-    principal: p?.principal,
+    abertura,
     subtemas,
     noticias: doEpico.length,
     leis: leis.slice(0, LEIS),
     totalDeLeis: leis.length,
-    casos: casos.filter((c) => c.epico === epico.id),
+    casos: doRepertorio.filter((c) => !c.subtema),
     fontes: fontesDos(indicadores),
   };
 }

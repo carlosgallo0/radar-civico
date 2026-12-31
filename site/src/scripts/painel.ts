@@ -22,7 +22,18 @@ function mostrar(epico: string, foco = false) {
   localStorage.setItem(CHAVE, epico);
 }
 
-for (const aba of abas) aba.addEventListener('click', () => mostrar(aba.dataset.painelAba!));
+/** Quem escolheu foi a pessoa: os casos de outras cidades acompanham (Casos.astro). */
+function escolher(epico: string, foco = false) {
+  mostrar(epico, foco);
+  document.dispatchEvent(new CustomEvent('aba-do-painel', { detail: epico }));
+}
+
+for (const aba of abas) aba.addEventListener('click', () => escolher(aba.dataset.painelAba!));
+
+// "BH em um minuto": a linha clicada diz em que épico o painel abre. A gaveta abre sozinha.
+for (const linha of todos('[data-minuto]')) {
+  linha.addEventListener('click', () => escolher(linha.dataset.minuto!));
+}
 
 // Setas, Home e End andam entre as abas, como pede o padrão de abas.
 abas[0]?.parentElement?.addEventListener('keydown', (e) => {
@@ -30,7 +41,7 @@ abas[0]?.parentElement?.addEventListener('keydown', (e) => {
   const ir = { ArrowRight: agora + 1, ArrowLeft: agora - 1, Home: 0, End: abas.length - 1 }[e.key];
   if (ir === undefined) return;
   e.preventDefault();
-  mostrar(abas[(ir + abas.length) % abas.length].dataset.painelAba!, true);
+  escolher(abas[(ir + abas.length) % abas.length].dataset.painelAba!, true);
 });
 
 document.addEventListener('epico', (e) => {

@@ -4,7 +4,10 @@
 // fluxos de Kingdon, explicados em "Como o Radar pensa".
 import Pagina from '../../layouts/Pagina.astro';
 import IconeEpico from '../../components/IconeEpico.astro';
+import CasoNoCartao from '../../components/CasoNoCartao.astro';
 import Indicador from '../../components/Indicador.astro';
+import OQueBHFaz from '../../components/OQueBHFaz.astro';
+import Veredito from '../../components/Veredito.astro';
 import Quadros from '../../components/quadros/Quadros.astro';
 import Atalho from '../../components/territorio/Atalho.astro';
 import { diaEAno, instancias, nomeDaFonte, quando } from '../../lib/dados';
@@ -53,10 +56,15 @@ const notas: Record<string, string> = {
   </header>
 
   {
-    f.principal && (
-      <section class="ficha-bloco ficha-principal" aria-labelledby="principal">
-        <h2 id="principal">O número que resume</h2>
-        <Indicador i={f.principal} grande />
+    f.abertura && (
+      <section class="ficha-bloco ficha-abertura" aria-labelledby="resumo">
+        <h2 id="resumo">Como está BH</h2>
+        <Veredito a={f.abertura} />
+        <div class:list={['painel-essenciais', `de-${f.abertura.essenciais.length}`]}>
+          {f.abertura.essenciais.map((i) => (
+            <Indicador i={i} />
+          ))}
+        </div>
       </section>
     )
   }
@@ -75,10 +83,10 @@ const notas: Record<string, string> = {
   }
 
   <section class="ficha-bloco" aria-labelledby="problemas">
-    <h2 id="problemas">Problemas <span>o que os números e as notícias contam</span></h2>
+    <h2 id="problemas">Problemas e soluções <span>por subtema</span></h2>
     <p class="sub">
-      {f.noticias} notícias do épico no radar, de BH+, Minas, do Brasil e do mundo. Em cada subtema, os números
-      dele e as {POR_SUBTEMA} notícias mais novas.
+      {f.noticias} notícias do épico no radar, de BH+, Minas, do Brasil e do mundo. Em cada subtema, os outros
+      números, as {POR_SUBTEMA} notícias mais novas, quem já enfrentou o problema e o que BH está fazendo.
     </p>
     {
       f.subtemas.map((s) => (
@@ -112,38 +120,46 @@ const notas: Record<string, string> = {
               <p class="sub">Nenhuma notícia deste subtema no radar agora.</p>
             )}
           </div>
+          {(s.casos.length > 0 || s.leis.length > 0) && (
+            <div class="ficha-saidas">
+              {s.casos.length > 0 && (
+                <div class="ficha-quem">
+                  <h4>Quem já enfrentou isso</h4>
+                  {s.casos.map((c) => (
+                    <details>
+                      <summary>
+                        <span>
+                          <b>{c.cidade}</b>: {c.titulo}
+                        </span>
+                      </summary>
+                      <CasoNoCartao c={c} />
+                    </details>
+                  ))}
+                </div>
+              )}
+              <OQueBHFaz leis={s.leis} de={s.nome} />
+            </div>
+          )}
         </section>
       ))
     }
   </section>
 
-  <section class="ficha-bloco" aria-labelledby="solucoes">
-    <h2 id="solucoes">Soluções <span>o que outras cidades já fizeram</span></h2>
-    {
-      f.casos.length > 0 ? (
+  {
+    f.casos.length > 0 && (
+      <section class="ficha-bloco" aria-labelledby="solucoes">
+        <h2 id="solucoes">Mais soluções <span>que cabem no épico inteiro</span></h2>
         <ul class="ficha-casos">
           {f.casos.map((c) => (
             <li>
-              <p class="ficha-onde">
-                <b>{c.cidade}</b>
-                {c.pais !== c.cidade ? `, ${c.pais}` : ''} · {c.quando}
-              </p>
               <h3>{c.titulo}</h3>
-              <p class="problema">
-                <span>Problema:</span> {c.problema}
-              </p>
-              <p>{c.solucao}</p>
-              <a href={c.url} target="_blank" rel="noopener">
-                Fonte: {c.fonte}
-              </a>
+              <CasoNoCartao c={c} />
             </li>
           ))}
         </ul>
-      ) : (
-        <p class="sub">Ainda não há caso deste épico no repertório.</p>
-      )
-    }
-  </section>
+      </section>
+    )
+  }
 
   <section class="ficha-bloco" aria-labelledby="politica">
     <h2 id="politica">Política <span>leis e projetos que mudam regras</span></h2>

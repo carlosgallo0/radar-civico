@@ -179,7 +179,7 @@ function pintarCaixa([x, y, w, h]: Caixa) {
   // As casas crescem devagar com o zoom: de perto, maiores; nunca do tamanho da regional.
   svg.style.setProperty('--k', String(1 / Math.sqrt(zoom)));
   // Os nomes das regionais ficam do mesmo tamanho em qualquer zoom.
-  svg.style.setProperty('--z', String(1 / zoom));
+  svg.style.setProperty('--iz', String(1 / zoom));
   svg.classList.toggle('perto', zoom >= PERTO);
   caixa = [x, y, w, h];
 }

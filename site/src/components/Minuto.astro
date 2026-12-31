@@ -1,0 +1,19 @@
+---
+// "BH em um minuto": o veredito de cada épico, à vista com o painel ainda fechado. Clicar numa
+// linha abre o painel já naquele épico (scripts/painel.ts).
+import IconeEpico from './IconeEpico.astro';
+import { aberturasDoPainel } from '../lib/leitura';
+---
+
+<span class="minuto so-fechada" data-onde="bh">
+  {
+    aberturasDoPainel.map((a) => (
+      <span class="minuto-linha" data-minuto={a.epico} style={`--cor: var(--epico-${a.epico})`}>
+        <IconeEpico epico={a.epico} />
+        <span>
+          <b>{a.nome}</b> {a.veredito}
+        </span>
+      </span>
+    ))
+  }
+</span>
