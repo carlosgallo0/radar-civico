@@ -4,6 +4,7 @@
 // reservatórios, calor, contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
 // sempre com data e link, até ganharem conector.
 import * as agua from './bacias';
+import * as rios from './qualidadeDaAgua';
 import * as sinisa from './sinisa';
 import { DIAS, riosNasNoticias } from './riosNasNoticias';
 import { epicos, radar, type Numero, type PorAno, type SerieDaCidade, type SerieDeCrimes } from './dados';
@@ -56,8 +57,8 @@ export interface Indicador {
   cuidado?: string;
   /** Um dos mapas da água (MapaBacias.astro). */
   mapa?: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes' | 'noticias';
-  /** Os quadros do Sinisa: as capitais (Capitais.astro) e o caminho da água (CaminhoDaAgua.astro). */
-  quadro?: 'capitais' | 'caminho';
+  /** Os quadros da água: Capitais.astro, CaminhoDaAgua.astro e EsgotoNosRios.astro. */
+  quadro?: 'capitais' | 'caminho' | 'qualidade';
 }
 export interface PainelDoEpico {
   epico: string;
@@ -961,6 +962,18 @@ const fixos: Record<string, Indicador> = {
     mapa: 'bacias',
     cuidado: 'Conta aproximada: a Prefeitura publica a porcentagem de cada bacia, e não o número de moradores.',
   },
+  'esgoto-nos-rios': {
+    id: 'esgoto-nos-rios',
+    nome: 'Esgoto no Arrudas e no Onça',
+    valor: `${rios.resumo.acima} de ${rios.resumo.coletas}`,
+    diz: `coletas perto da foz, de ${rios.resumo.de} a ${rios.resumo.ate}, passaram do limite de matéria orgânica, que vem sobretudo do esgoto`,
+    quadro: 'qualidade',
+    compara: `No Rio das Velhas, antes de receber os dois, ${rios.resumo.antes.acima || 'nenhuma'} das ${rios.resumo.antes.coletas} coletas do período passou do limite de lá, que é mais rígido. A medida é a DBO, o oxigênio que a matéria orgânica consome da água.`,
+    cuidado: 'São quatro coletas por ano, e a chuva muda o resultado. Os dois ribeirões também recebem esgoto de Contagem.',
+    quando: `coletas de ${rios.primeiroAno} a ${rios.ultimoAno}`,
+    fonte: 'Igam, Águas de Minas',
+    url: rios.url,
+  },
   estacoes: {
     id: 'estacoes',
     nome: 'Para onde vai o esgoto',
@@ -1411,7 +1424,7 @@ const desenho: Record<string, { subtemas: Record<string, Peca[]> }> = {
   },
   saneamento_clima: {
     subtemas: {
-      saneamento: ['esgoto', 'capitais', 'caminho-da-agua', aguaPerdida, 'esgoto-bacia', 'estacoes', reciclagem],
+      saneamento: ['esgoto', 'capitais', 'caminho-da-agua', aguaPerdida, 'esgoto-bacia', 'estacoes', 'esgoto-nos-rios', reciclagem],
       clima: [aguaGuardada, riosNoNoticiario, inundacao, 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
     },
   },

@@ -249,7 +249,7 @@ O Radar deve citar organizações e lugares com fonte, nunca pessoas. E não cha
 - **Ruas sem bueiro:** 35,8% dos domicílios de BH, contra 4,0% em Curitiba e 36,8% no Brasil (Censo 2022, tabela 9584). Forte para o infográfico da água.
 - **Verde protegido por morador:** 25,98 m² em 2023 ([PBH](https://prefeitura.pbh.gov.br/noticias/bh-e-segunda-cidade-mais-verde-do-pais)). Inclui áreas que não são parque aberto, e a média esconde os bairros sem nada.
 - **Gases do efeito estufa:** 1,601 tonelada por morador em 2021 ([inventário da PBH](https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/meio-ambiente/inventariofinal.pdf)). Dado velho.
-- **Água dos ribeirões:** onde o Arrudas entra no Rio das Velhas, a qualidade foi ruim em todas as medições do período analisado pelo [Estado de Minas](https://www.em.com.br/gerais/2026/05/7427084-de-poluido-a-purificado-o-papel-dos-afluentes-nas-aguas-do-sao-francisco.html). Não localizei a série do Igam num endereço que o robô alcance.
+- **Água dos ribeirões:** onde o Arrudas entra no Rio das Velhas, a qualidade foi ruim em todas as medições do período analisado pelo [Estado de Minas](https://www.em.com.br/gerais/2026/05/7427084-de-poluido-a-purificado-o-papel-dos-afluentes-nas-aguas-do-sao-francisco.html). A série do Igam, desde 1997, está no [repositório dele](http://www.repositorioigam.meioambiente.mg.gov.br/handle/123456789/405) e no painel desde 31/12/2026: de 2021 a 2025, 35 de 40 coletas na foz do Arrudas e do Onça passaram do limite de matéria orgânica.
 
 ### Em disputa: os dois lados
 

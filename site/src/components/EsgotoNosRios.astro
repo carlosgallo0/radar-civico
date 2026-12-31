@@ -1,0 +1,90 @@
+---
+// O esgoto na foz do Arrudas e do Onça: um ponto por coleta do Igam, o valor do meio de cada
+// cinco anos e o limite da lei. Embaixo, a tabela. As contas estão em lib/qualidadeDaAgua.ts.
+import { escrever, primeiroAno, RIOS, TETO, ultimoAno } from '../lib/qualidadeDaAgua';
+
+const LARGURA = 300;
+const ALTURA = 110;
+const anos = ultimoAno + 1 - primeiroAno;
+/** Onde cai um momento, em anos com fração: 2025,5 é o meio de 2025. */
+const x = (ano: number) => ((ano - primeiroAno) / anos) * LARGURA;
+const y = (v: number) => ALTURA - (v / TETO) * ALTURA;
+const noAno = (dia: string) => {
+  const [a, m, d] = dia.split('-').map(Number) as [number, number, number];
+  return a + (m - 1 + d / 31) / 12;
+};
+const data = (dia: string) => dia.split('-').reverse().join('/');
+const periodo = (p: { de: number; ate: number }) => `${p.de} a ${p.ate}`;
+---
+
+<div class="esgoto-rios">
+  <p>Matéria orgânica na água, em mg/L: quanto mais esgoto, maior.</p>
+  {
+    RIOS.map((r) => {
+      const [primeiro, ultimo] = [r.periodos[0]!, r.periodos.at(-1)!];
+      return (
+        <figure>
+          <figcaption>
+            {r.nome}
+            <span>perto da foz no Rio das Velhas</span>
+          </figcaption>
+          <svg viewBox={`0 -4 ${LARGURA} ${ALTURA + 8}`} aria-hidden="true">
+            <line class="base" x1="0" x2={LARGURA} y1={ALTURA} y2={ALTURA} />
+            {r.coletas.map((c) => (
+              <circle cx={x(noAno(c.dia)).toFixed(1)} cy={y(c.valor).toFixed(1)} r="2.4">
+                <title>{`${data(c.dia)}: ${escrever(c.valor)} mg/L`}</title>
+              </circle>
+            ))}
+            {r.periodos.map((p) => (
+              <line class="meio" x1={x(p.de) + 1} x2={x(p.ate + 1) - 1} y1={y(p.meio)} y2={y(p.meio)}>
+                <title>{`${periodo(p)}, valor do meio: ${escrever(p.meio)} mg/L`}</title>
+              </line>
+            ))}
+            <line class="limite" x1="0" x2={LARGURA} y1={y(r.limite)} y2={y(r.limite)} />
+          </svg>
+          <p class="esgoto-rios-pontas">
+            <span>
+              {periodo(primeiro)}: <b>{escrever(primeiro.meio)}</b>
+            </span>
+            <span>
+              {periodo(ultimo)}: <b>{escrever(ultimo.meio)}</b>
+            </span>
+          </p>
+        </figure>
+      );
+    })
+  }
+  <p class="esgoto-rios-legenda">
+    <span class="ponto">uma coleta</span>
+    <span class="meio">valor do meio de cada período</span>
+    <span class="limite">limite da lei, {RIOS[0]!.limite} mg/L</span>
+  </p>
+  <details>
+    <summary>Ver período por período</summary>
+    {
+      RIOS.map((r) => (
+        <table>
+          <caption>{r.nome}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Período</th>
+              <th scope="col">Valor do meio</th>
+              <th scope="col">Acima do limite</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.periodos.map((p) => (
+              <tr>
+                <th scope="row">{periodo(p)}</th>
+                <td>{escrever(p.meio)} mg/L</td>
+                <td>
+                  {p.acima} de {p.coletas}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))
+    }
+  </details>
+</div>
