@@ -129,3 +129,41 @@ def test_o_desenho_do_site_tem_o_endereco_e_o_nome_das_regionais_de_fora():
         "Venda Nova",
     }
     assert sum(1 for c in desenho["casas"] if c.get("endereco")) > 90
+
+
+def test_a_bh_inteira_cabe_no_quadro_de_norte_para_cima_e_poe_cada_casa_no_lugar():
+    def quadrado(x0, y0, lado):
+        return {
+            "moradores": 1000,
+            "aneis": [[[x0, y0], [x0 + lado, y0], [x0 + lado, y0 + lado], [x0, y0 + lado]]],
+        }
+
+    regioes = {"venda-nova": quadrado(0, 10000, 10000), "barreiro": quadrado(0, 0, 10000)}
+    avenida = [(4000, 4000), (6000, 4000), (6000, 6000), (4000, 6000)]
+    casas = [
+        {"nome": "No meio", "utm": [5000, 5000]},
+        {"nome": "Ao norte", "utm": [5000, 15000]},
+        {"nome": "Sem lugar", "utm": [5000, 5000], "fora_do_mapa": True},
+        {"nome": "Sem endereço"},
+    ]
+    c = contorno.cidade(avenida, regioes, casas)
+    assert [r["nome"] for r in c["regioes"]] == ["Barreiro", "Venda Nova"]
+    norte, sul = c["regioes"][1], c["regioes"][0]
+    assert norte["y"] < sul["y"]  # o norte fica em cima
+    for r in c["regioes"]:
+        x0, y0, x1, y1 = r["caixa"]
+        assert contorno.MARGEM - 0.1 <= x0 < x1 <= contorno.LARGURA - contorno.MARGEM + 0.1
+        assert contorno.MARGEM - 0.1 <= y0 < y1 <= contorno.ALTURA - contorno.MARGEM + 0.1
+    assert {k["nome"]: k["dentro"] for k in c["casas"]} == {"No meio": True, "Ao norte": False}
+    meio = next(k for k in c["casas"] if k["nome"] == "No meio")
+    assert math.dist((meio["x"], meio["y"]), c["centro"]) < 1
+    assert c["metros_por_unidade"] == round(20000 / (contorno.ALTURA - 2 * contorno.MARGEM), 1)
+
+
+def test_o_desenho_do_site_tem_a_bh_inteira():
+    cidade = json.loads(contorno.SAIDA.read_text(encoding="utf-8"))["cidade"]
+    assert len(cidade["regioes"]) == 10
+    assert len(cidade["casas"]) > 90
+    assert 20 < sum(c["dentro"] for c in cidade["casas"]) < len(cidade["casas"]) / 2
+    for c in cidade["casas"]:
+        assert 0 < c["x"] < contorno.LARGURA and 0 < c["y"] < contorno.ALTURA

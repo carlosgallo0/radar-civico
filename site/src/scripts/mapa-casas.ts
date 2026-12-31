@@ -1,10 +1,11 @@
 // O mapa das casas (gaveta Onde), do lado da página: o balão, o painel da casa escolhida, a conta
 // em cima do mapa e o realce entre o mapa, a lista e as regiões. As contas vêm de filtros.ts, que
 // pinta o mapa (data-passa e data-hoje em cada casa; data-acesas e data-hoje no mapa); o clique de
-// cada casa é o mesmo dos botões da lista, o "Só em…".
+// cada casa é o mesmo dos botões da lista, o "Só em…". Duas vistas no mesmo SVG: o Contorno, fora de
+// escala, e a BH inteira, em escala, com zoom na regional escolhida.
 import { textoDaAgenda } from '../lib/mapaCasas';
-import { pegar, todos } from './dom';
-import { aoFiltrar, casaDoMapa, programasDaCasa, tirarCasa } from './filtros';
+import { escala, pegar, todos } from './dom';
+import { aoFiltrar, casaDoMapa, programasDaCasa, regiaoEscolhida, tirarCasa } from './filtros';
 
 const figura = document.querySelector<HTMLElement>('.mapa-casas');
 const quadro = document.querySelector<HTMLElement>('.mapa-quadro');
@@ -19,7 +20,14 @@ const FOLGA = 8;
 const NO_PAINEL = 5;
 
 const marcas = todos<HTMLElement>('.mapa-casas .casa');
-const marcaDe = new Map(marcas.map((m) => [m.dataset.casa!, m]));
+/** Cada casa tem uma marca em cada vista. */
+const marcasDe = new Map<string, HTMLElement[]>();
+for (const m of marcas) marcasDe.set(m.dataset.casa!, [...(marcasDe.get(m.dataset.casa!) ?? []), m]);
+let vista: 'contorno' | 'cidade' = 'contorno';
+/** A marca da casa na vista que está na tela. */
+const marcaDe = (nome: string) =>
+  marcasDe.get(nome)?.find((m) => m.closest(`.vista-${vista}`)) ?? marcasDe.get(nome)?.[0];
+const regioesDaCidade = [...document.querySelectorAll<SVGPathElement>('.vista-cidade .regiao')];
 /** Os botões da lista ao lado do mapa, pelo nome da casa. */
 const naLista = new Map(
   todos<HTMLElement>('.onde .casas-lista [data-casa-botao]').map((b) => [b.dataset.casaBotao!, b]),
@@ -35,26 +43,52 @@ function acao(casa: HTMLElement) {
 
 // O balão ---------------------------------------------------------------------------------------
 
-function mostrar(casa: HTMLElement) {
+/** Escreve o balão e o põe em cima (ou embaixo) do que está na tela, onde quer que esteja o zoom. */
+function balaoEm(alvo: Element, linhas: [string, string, string, string]) {
   if (!quadro || !balao) return;
-  const d = casa.dataset;
-  const n = Number(d.n);
-  pegar('strong', balao).textContent = d.casa ?? '';
-  pegar('[data-balao="bairro"]', balao).textContent = d.bairro ?? '';
-  pegar('[data-balao="agenda"]', balao).textContent = textoDaAgenda(n, Number(d.passa ?? n), Number(d.hoje ?? 0));
-  pegar('small', balao).textContent = [d.grupo, acao(casa)].filter(Boolean).join(' · ');
+  const [titulo, onde, agenda, rodape] = linhas;
+  pegar('strong', balao).textContent = titulo;
+  pegar('[data-balao="bairro"]', balao).textContent = onde;
+  pegar('[data-balao="agenda"]', balao).textContent = agenda;
+  pegar('small', balao).textContent = rodape;
   balao.hidden = false;
-  // Tudo na escala da página (offset* e client*), que no computador vai a 80%.
+  // As caixas da tela vêm na escala da tela; o balão mora na da página (no computador, 80%).
+  const z = escala();
+  const q = quadro.getBoundingClientRect();
+  const c = alvo.getBoundingClientRect();
   const largura = quadro.clientWidth;
-  const altura = quadro.clientHeight;
-  const x = (parseFloat(d.x!) / 100) * largura;
-  const y = (parseFloat(d.y!) / 100) * altura;
-  const r = (parseFloat(d.r!) / 100) * altura;
+  const x = (c.x + c.width / 2 - q.x) / z;
+  const y = (c.y + c.height / 2 - q.y) / z;
+  const r = Math.min(c.width, c.height) / 2 / z;
   const { offsetWidth: w, offsetHeight: h } = balao;
   // Em cima da casa; sem espaço no alto, embaixo. Nunca para fora do quadro dos lados.
   const acima = y - r - FOLGA - h;
   balao.style.top = `${acima >= 0 ? acima : y + r + FOLGA}px`;
   balao.style.left = `${Math.min(Math.max(x - w / 2, 0), largura - w)}px`;
+}
+
+function mostrar(casa: HTMLElement) {
+  const d = casa.dataset;
+  const n = Number(d.n);
+  balaoEm(casa.querySelector('.fundo') ?? casa, [
+    d.casa ?? '',
+    d.bairro ?? '',
+    textoDaAgenda(n, Number(d.passa ?? n), Number(d.hoje ?? 0)),
+    [d.grupo, acao(casa)].filter(Boolean).join(' · '),
+  ]);
+}
+
+const milhares = (n: number) => `${Math.round(n / 1000).toLocaleString('pt-BR')} mil moradores`;
+function mostrarRegiao(regiao: SVGPathElement) {
+  const nome = regiao.dataset.regiao!;
+  const casas = Number(figura?.querySelector(`[data-regiao-conta="${nome}"]`)?.textContent ?? 0);
+  const verbo = toque.matches ? 'Toque' : 'Clique';
+  balaoEm(regiao, [
+    nome,
+    regiao.dataset.moradores ? milhares(Number(regiao.dataset.moradores)) : '',
+    casas ? `${casas} ${casas === 1 ? 'casa' : 'casas'} com programa nestes filtros` : 'Nenhuma casa com programa nestes filtros',
+    regiao.getAttribute('aria-pressed') === 'true' ? `${verbo} de novo para ver a BH inteira` : `${verbo} para ver de perto`,
+  ]);
 }
 
 function esconder() {
@@ -63,7 +97,7 @@ function esconder() {
 
 /** A casa em destaque no mapa e na lista, ao mesmo tempo. */
 function realcar(nome: string, sim: boolean) {
-  marcaDe.get(nome)?.classList.toggle('realce', sim);
+  for (const m of marcasDe.get(nome) ?? []) m.classList.toggle('realce', sim);
   naLista.get(nome)?.classList.toggle('realce', sim);
 }
 
@@ -97,11 +131,12 @@ for (const casa of marcas) {
 
 // Passar pela lista acende a casa no mapa, com o balão.
 for (const [nome, botao] of naLista) {
-  const casa = marcaDe.get(nome);
-  if (!casa) continue;
+  if (!marcasDe.has(nome)) continue;
   botao.addEventListener('pointerenter', () => {
     realcar(nome, true);
-    mostrar(casa);
+    const casa = marcaDe(nome)!;
+    // A casa de dentro da avenida, de longe, está escondida na bolha do Centro.
+    if (casa.getBoundingClientRect().width > 0) mostrar(casa);
   });
   botao.addEventListener('pointerleave', () => {
     realcar(nome, false);
@@ -115,8 +150,104 @@ for (const botao of todos<HTMLElement>('.mapa-casas [data-regiao-botao]')) {
   botao.addEventListener('pointerenter', () => {
     svg?.classList.add('realce-regiao');
     for (const m of marcas) m.classList.toggle('na-regiao', m.dataset.regional === regiao);
+    for (const r of regioesDaCidade) r.classList.toggle('na-regiao', r.dataset.regiao === regiao);
+    if (botao instanceof SVGPathElement) mostrarRegiao(botao);
   });
-  botao.addEventListener('pointerleave', () => svg?.classList.remove('realce-regiao'));
+  botao.addEventListener('pointerleave', () => {
+    svg?.classList.remove('realce-regiao');
+    if (botao instanceof SVGPathElement) esconder();
+  });
+}
+
+// As vistas e o zoom ----------------------------------------------------------------------------
+
+const LARGURA = Number(svg?.viewBox.baseVal.width ?? 560);
+const ALTURA = Number(svg?.viewBox.baseVal.height ?? 460);
+/** A partir de quanto zoom as casas de dentro da avenida aparecem, no lugar da bolha do Centro. */
+const PERTO = 2;
+const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+type Caixa = [number, number, number, number];
+const inteira: Caixa = [0, 0, LARGURA, ALTURA];
+let caixa: Caixa = inteira;
+let animacao = 0;
+
+function pintarCaixa([x, y, w, h]: Caixa) {
+  if (!svg) return;
+  svg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  const zoom = LARGURA / w;
+  // As casas crescem devagar com o zoom: de perto, maiores; nunca do tamanho da regional.
+  svg.style.setProperty('--k', String(1 / Math.sqrt(zoom)));
+  // Os nomes das regionais ficam do mesmo tamanho em qualquer zoom.
+  svg.style.setProperty('--z', String(1 / zoom));
+  svg.classList.toggle('perto', zoom >= PERTO);
+  caixa = [x, y, w, h];
+}
+
+/** A caixa da regional, com folga, na proporção do quadro; o zoom para em 8 vezes. */
+function caixaDaRegiao(nome: string): Caixa {
+  const regiao = regioesDaCidade.find((r) => r.dataset.regiao === nome);
+  if (!regiao) return inteira;
+  const [x0, y0, x1, y1] = regiao.dataset.caixa!.split(' ').map(Number);
+  const folga = 1.15;
+  let w = Math.max((x1 - x0) * folga, LARGURA / 8);
+  let h = Math.max((y1 - y0) * folga, ALTURA / 8);
+  if (w / h > LARGURA / ALTURA) h = (w * ALTURA) / LARGURA;
+  else w = (h * LARGURA) / ALTURA;
+  return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h];
+}
+
+function irPara(alvo: Caixa) {
+  cancelAnimationFrame(animacao);
+  esconder();
+  // O mapa anda debaixo do mouse: o realce de quem estava embaixo dele não vale mais.
+  svg?.classList.remove('realce-regiao');
+  if (semMovimento.matches) return pintarCaixa(alvo);
+  const de = caixa;
+  const inicio = performance.now();
+  const passo = (agora: number) => {
+    // O primeiro quadro pode vir com a hora de antes do início (aba em segundo plano): de 0 a 1.
+    const t = Math.min(1, Math.max(0, (agora - inicio) / 450));
+    const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    pintarCaixa(de.map((v, i) => v + (alvo[i] - v) * e) as Caixa);
+    if (t < 1) animacao = requestAnimationFrame(passo);
+  };
+  animacao = requestAnimationFrame(passo);
+}
+
+function mudarVista(nova: typeof vista) {
+  if (!svg) return;
+  vista = nova;
+  svg.dataset.vista = nova;
+  for (const b of todos('[data-vista-botao]', figura!)) b.setAttribute('aria-pressed', String(b.dataset.vistaBotao === nova));
+  esconder();
+  // O Contorno é um desenho só; a BH inteira abre na regional escolhida, se houver.
+  if (nova === 'contorno') {
+    cancelAnimationFrame(animacao);
+    pintarCaixa(inteira);
+  } else {
+    pintarCaixa(inteira);
+    if (regiaoEscolhida()) irPara(caixaDaRegiao(regiaoEscolhida()));
+  }
+}
+for (const b of todos('[data-vista-botao]', figura ?? document)) {
+  b.addEventListener('click', () => mudarVista(b.dataset.vistaBotao as typeof vista));
+}
+// A bolha do Centro leva ao Contorno, que é o Centro de perto.
+const bolha = figura?.querySelector<SVGGElement>('.bolha-centro');
+bolha?.addEventListener('click', () => mudarVista('contorno'));
+bolha?.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  mudarVista('contorno');
+});
+
+let regiaoNaTela = '';
+/** Na BH inteira, a regional escolhida (aqui, nos botões ou no chip) ganha o zoom; sem ela, a cidade toda. */
+function seguirRegiao() {
+  const regiao = regiaoEscolhida();
+  if (regiao === regiaoNaTela) return;
+  regiaoNaTela = regiao;
+  if (vista === 'cidade') irPara(regiao ? caixaDaRegiao(regiao) : inteira);
 }
 
 document.addEventListener('keydown', (e) => {
@@ -132,6 +263,11 @@ function contar() {
   if (!figura || !conta) return;
   const { acesas = '0', total = '0', hoje = '0', filtrado } = figura.dataset;
   const casas = `${total} ${total === '1' ? 'casa' : 'casas'}`;
+  // A bolha do Centro conta as casas de dentro da avenida que acendem com os filtros.
+  const naBolha = todos('.vista-cidade .casa.de-dentro:not(.apagada)', figura).length;
+  const contaDaBolha = figura.querySelector('[data-bolha-conta]');
+  if (contaDaBolha) contaDaBolha.textContent = String(naBolha);
+  bolha?.classList.toggle('apagada', naBolha === 0);
   const comHoje = Number(hoje) > 0 ? ` · <b>${hoje}</b> com programa hoje` : '';
   conta.innerHTML =
     filtrado === 'true' || acesas !== total
@@ -164,7 +300,7 @@ const ordem = (d: DOMStringMap, hoje: string) =>
 
 function abrirPainel(nome: string) {
   if (!painel) return;
-  const casa = marcaDe.get(nome);
+  const casa = marcaDe(nome);
   const botao = naLista.get(nome);
   const d = casa?.dataset ?? {};
   const hoje = hojeISO();
@@ -239,6 +375,7 @@ function atualizar() {
     antes = null;
   }
   contar();
+  seguirRegiao();
   const nome = casaDoMapa();
   if (painel && !nome) painel.hidden = true;
   if (nome) abrirPainel(nome);
@@ -254,7 +391,7 @@ atualizar();
 painel?.querySelector('[data-painel-fechar]')?.addEventListener('click', () => {
   const nome = casaDoMapa();
   tirarCasa();
-  (marcaDe.get(nome) ?? naLista.get(nome))?.focus({ preventScroll: true });
+  (marcaDe(nome) ?? naLista.get(nome))?.focus({ preventScroll: true });
 });
 painel?.querySelector('[data-painel-agenda]')?.addEventListener('click', () => {
   const agenda = pegar('#agenda');

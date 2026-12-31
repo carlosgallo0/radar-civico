@@ -6,6 +6,9 @@ real, na mesma ampliação. As de fora vão para a faixa entre a avenida e a bor
 direção certa: quanto mais longe da avenida, mais perto da borda, numa escala que comprime a
 distância (Santa Tereza fica junto da avenida, a Pampulha perto da borda).
 
+A segunda vista, `cidade`, é a BH inteira em escala: o contorno das dez regionais
+(`pipeline/regioes.json`), a avenida pequena no meio e cada casa no ponto real, no mesmo quadro.
+
 Grava `site/src/lib/contorno.json`. O site afasta as casas que encostam e liga cada uma ao seu
 ponto por uma linha fina, na montagem, porque o tamanho de cada casa muda com a agenda
 (site/src/lib/mapaCasas.ts, ADR 0021). Roda junto com `pipeline.mapa_casas`.
@@ -187,6 +190,69 @@ DO_CENTRO = {"centro-sul", "hipercentro"}
 NA_FAIXA = 0.45
 
 
+def nome_da_regiao(chave: str) -> str:
+    """'centro-sul' → 'Centro-Sul', 'venda-nova' → 'Venda Nova', como na base de endereços."""
+    nome = "-".join(w.capitalize() for w in chave.split("-"))
+    return nome.replace("Venda-Nova", "Venda Nova")
+
+
+#: Na vista da cidade, a folga entre a BH e a borda do quadro, e a do traço simplificado.
+MARGEM = 10
+TOLERANCIA_CIDADE = 0.5
+
+
+def cidade(anel_utm: list[Ponto], regioes: dict[str, Any], casas: list[dict[str, Any]]) -> dict:
+    """A BH inteira em escala, no mesmo quadro: as regionais, a avenida e as casas no lugar."""
+    todos = [tuple(p) for r in regioes.values() for anel in r["aneis"] for p in anel]
+    xs, ys = [p[0] for p in todos], [p[1] for p in todos]
+    escala = min(
+        (LARGURA - 2 * MARGEM) / (max(xs) - min(xs)), (ALTURA - 2 * MARGEM) / (max(ys) - min(ys))
+    )
+    mx, my = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+
+    def proj(p: Ponto) -> Ponto:
+        return (LARGURA / 2 + (p[0] - mx) * escala, ALTURA / 2 - (p[1] - my) * escala)
+
+    def traco(anel: list[Ponto], tolerancia: float) -> list[Ponto]:
+        projetado = [proj(tuple(p)) for p in anel]
+        return simplificar(projetado + projetado[:1], tolerancia)[:-1]
+
+    saida_regioes = []
+    for chave, regiao in sorted(regioes.items()):
+        aneis = [traco(a, TOLERANCIA_CIDADE) for a in regiao["aneis"]]
+        rx, ry = centro(max(aneis, key=len))
+        pontos = [p for a in aneis for p in a]
+        caixa = [min(p[0] for p in pontos), min(p[1] for p in pontos)]
+        caixa += [max(p[0] for p in pontos), max(p[1] for p in pontos)]
+        saida_regioes.append(
+            {
+                "nome": nome_da_regiao(chave),
+                "moradores": regiao.get("moradores"),
+                "caminho": " ".join(caminho(a) for a in aneis),
+                "x": round(rx, 1),
+                "y": round(ry, 1),
+                "caixa": [round(v, 1) for v in caixa],
+            }
+        )
+    avenida = traco(anel_utm, 0.2)
+    no_mapa = []
+    for c in casas:
+        if not c.get("utm") or c.get("fora_do_mapa"):
+            continue
+        x, y = proj(tuple(c["utm"]))
+        de_dentro = dentro((x, y), avenida)
+        no_mapa.append({"nome": c["nome"], "x": round(x, 1), "y": round(y, 1), "dentro": de_dentro})
+    meio = centro(avenida)
+    return {
+        "metros_por_unidade": round(1 / escala, 1),
+        "regioes": saida_regioes,
+        "contorno": caminho(avenida),
+        "pontos": [[round(x, 1), round(y, 1)] for x, y in avenida],
+        "centro": [round(meio[0], 1), round(meio[1], 1)],
+        "casas": no_mapa,
+    }
+
+
 def rotulos(regioes: dict[str, Any], proj: Projecao, anel: list[Ponto], meio: Ponto) -> list[dict]:
     """O nome de cada regional de fora na faixa, na direção do meio dela: "a Pampulha é para lá"."""
     saida_ = []
@@ -202,10 +268,7 @@ def rotulos(regioes: dict[str, Any], proj: Projecao, anel: list[Ponto], meio: Po
         borda = (meio[0] + direcao[0] * avenida, meio[1] + direcao[1] * avenida)
         t = ate_a_borda(borda, direcao, RESPIRO) * NA_FAIXA
         x, y = borda[0] + direcao[0] * t, borda[1] + direcao[1] * t
-        nome = "-".join(w.capitalize() for w in chave.split("-")).replace(
-            "Venda-Nova", "Venda Nova"
-        )
-        saida_.append({"nome": nome, "x": round(x, 1), "y": round(y, 1)})
+        saida_.append({"nome": nome_da_regiao(chave), "x": round(x, 1), "y": round(y, 1)})
     return sorted(saida_, key=lambda r: r["nome"])
 
 
@@ -244,6 +307,7 @@ def desenho(
         "centro": [round(meio[0], 1), round(meio[1], 1)],
         "regioes": rotulos(regioes, proj, anel, meio) if regioes else [],
         "casas": no_mapa,
+        "cidade": cidade(anel_utm, regioes, casas) if regioes else None,
         # As que ficam fora de propósito (outra cidade, não é um lugar): o site não as conta
         # como casa nova sem lugar.
         "fora": sorted(c["nome"] for c in casas if c.get("fora_do_mapa")),

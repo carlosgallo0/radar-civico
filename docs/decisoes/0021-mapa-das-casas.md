@@ -45,3 +45,12 @@ O dono achou o mapa estático: clicar numa casa levava para a agenda, e o mapa s
 - **As regiões filtram**: um botão para cada regional, com o número de casas acesas, e o nome das regionais de fora na faixa, na direção do meio de cada uma (`pipeline/contorno.py`, a partir do `pipeline/regioes.json`). Passar o mouse acende só as casas dela; clicar vira o chip "Região" junto dos filtros da agenda, que vale para a agenda toda. Escolher uma casa de outra região tira a região.
 - **A conta em cima do mapa** muda com os filtros ("14 de 97 casas com programa nestes filtros · 2 com programa hoje"), e a lista e o mapa se acendem juntos ao passar o mouse.
 - **O que ficou para depois** está no backlog, item Cultura do Mapa de BH: BH inteira em escala, zoom, pontos de referência, a semana no mapa, o calor por regional e o celular.
+
+## A BH inteira (30/12/2026)
+
+A segunda vista, pelo botão "BH inteira" em cima do mapa: as dez regionais da prefeitura em escala (`pipeline/regioes.json`, 71 m por unidade do desenho), a avenida pequena no meio e cada casa no lugar real, de norte para cima. `pipeline/contorno.py` grava a vista no bloco `cidade` do `contorno.json`, na mesma rodada do desenho do Contorno.
+
+- **As casas encolhem por fora** (a mesma marca, `MarcaDaCasa.astro`, com `scale`), para caber nas regionais. As de dentro da avenida, 35, não cabem na escala da cidade: viram a bolha do Centro, com o número das que acendem, e a bolha leva à vista do Contorno.
+- **O clique numa regional dá zoom nela e filtra**: o mesmo chip "Região" dos botões. O zoom anima o `viewBox` (450 ms; sem animação para quem pede menos movimento) e para em oito vezes. De perto, as casas crescem devagar (1/√zoom), os nomes das regionais ficam do mesmo tamanho e as casas de dentro da avenida aparecem no lugar da bolha. Tirar a região volta para a cidade inteira.
+- **O balão da regional** diz os moradores, quantas casas acendem nos filtros e o que o clique faz. O balão das casas agora se posiciona pela caixa da marca na tela, o que vale em qualquer zoom.
+- Cada casa tem uma marca em cada vista: as contas (`filtros.ts`) contam cada casa uma vez.
