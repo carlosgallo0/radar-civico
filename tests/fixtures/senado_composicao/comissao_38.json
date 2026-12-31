@@ -1,0 +1,741 @@
+{
+"ComissoesCongressoNacional": {
+"noNamespaceSchemaLocation": "https://legis.senado.leg.br/dadosabertos/dados/cn/ComissoesCongressoNacionalv3.xsd",
+"Metadados": {
+"Versao": "30/12/2026 15:29:19",
+"VersaoServico": "3"
+},
+"Colegiados": {
+"Colegiado": [
+{
+"CodigoColegiado": "38",
+"NomeColegiado": "Comissão de Assuntos Econômicos",
+"SiglaColegiado": "CAE",
+"DataInicio": "01/01/1900",
+"QuantidadesMembros": {
+"Distribuicao": {
+"Senadores": "54",
+"SenadoresTitulares": "27",
+"SenadoresSuplentes": "27"
+}
+},
+"Cargos": {
+"Cargo": [
+{
+"TipoCargo": "PRESIDENTE",
+"CodigoCargo": "1",
+"NomeParlamentar": "Senador Renan Calheiros",
+"CodigoParlamentar": "70",
+"Bancada": "(MDB-AL)",
+"ObservacaoCargo": "6"
+},
+{
+"TipoCargo": "VICE-PRESIDENTE",
+"CodigoCargo": "2",
+"NomeParlamentar": "Senador Laércio Oliveira",
+"CodigoParlamentar": "4811",
+"Bancada": "(PP-SE)",
+"ObservacaoCargo": "17"
+}
+]
+},
+"MembrosBlocoSF": {
+"PartidoBloco": [
+{
+"UnidadePartidaria": "Bloco Parlamentar Democracia",
+"NumeroMembros": "16",
+"PartidosBloco": {
+"Partidos": [
+{
+"SiglaPartido": "MDB"
+},
+{
+"SiglaPartido": "PSDB"
+},
+{
+"SiglaPartido": "PODE"
+},
+{
+"SiglaPartido": "UNIÃO"
+}
+]
+},
+"MembrosSF": {
+"Membro": [
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Eduardo Braga",
+"CodigoParlamentar": "4994",
+"SiglaUf": "AM",
+"Partido": "MDB",
+"TipoVaga": "Titular",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "VAGO",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Renan Calheiros",
+"CodigoParlamentar": "70",
+"SiglaUf": "AL",
+"Partido": "MDB",
+"TipoVaga": "Titular",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Efraim Filho",
+"CodigoParlamentar": "4642",
+"SiglaUf": "PB",
+"Partido": "PL",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Renan Filho",
+"CodigoParlamentar": "5207",
+"SiglaUf": "AL",
+"Partido": "MDB",
+"TipoVaga": "Titular",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Jader Barbalho",
+"CodigoParlamentar": "35",
+"SiglaUf": "PA",
+"Partido": "MDB",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Alessandro Vieira",
+"CodigoParlamentar": "5982",
+"SiglaUf": "SE",
+"Partido": "MDB",
+"TipoVaga": "Titular",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senadora Soraya Thronicke",
+"CodigoParlamentar": "5988",
+"SiglaUf": "MS",
+"Partido": "PSB",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Alan Rick",
+"CodigoParlamentar": "5672",
+"SiglaUf": "AC",
+"Partido": "REPUBLICANOS",
+"TipoVaga": "Titular",
+"NumeroOrdem": "5",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Veneziano Vital do Rêgo",
+"CodigoParlamentar": "5748",
+"SiglaUf": "PB",
+"Partido": "MDB",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "5",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senadora Professora Dorinha Seabra",
+"CodigoParlamentar": "5386",
+"SiglaUf": "TO",
+"Partido": "UNIÃO",
+"TipoVaga": "Titular",
+"NumeroOrdem": "6",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Marcio Bittar",
+"CodigoParlamentar": "285",
+"SiglaUf": "AC",
+"Partido": "PL",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "6",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "VAGO",
+"TipoVaga": "Titular",
+"NumeroOrdem": "7",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Giordano",
+"CodigoParlamentar": "6008",
+"SiglaUf": "SP",
+"Partido": "PODE",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "7",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Plínio Valério",
+"CodigoParlamentar": "5502",
+"SiglaUf": "AM",
+"Partido": "PSDB",
+"TipoVaga": "Titular",
+"NumeroOrdem": "8",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Democracia",
+"NomeParlamentar": "Senador Oriovisto Guimarães",
+"CodigoParlamentar": "5924",
+"SiglaUf": "PR",
+"Partido": "PSDB",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "8",
+"OrigemParlamentar": "Senado"
+}
+]
+}
+},
+{
+"UnidadePartidaria": "Bloco Parlamentar da Resistência Democrática",
+"NumeroMembros": "12",
+"PartidosBloco": {
+"Partidos": [
+{
+"SiglaPartido": "PSB"
+},
+{
+"SiglaPartido": "PSD"
+}
+]
+},
+"MembrosSF": {
+"Membro": [
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Jorge Kajuru",
+"CodigoParlamentar": "5895",
+"SiglaUf": "GO",
+"Partido": "PSB",
+"TipoVaga": "Titular",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Cid Gomes",
+"CodigoParlamentar": "5973",
+"SiglaUf": "CE",
+"Partido": "PSB",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Irajá",
+"CodigoParlamentar": "5385",
+"SiglaUf": "TO",
+"Partido": "PSD",
+"TipoVaga": "Titular",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Otto Alencar",
+"CodigoParlamentar": "5523",
+"SiglaUf": "BA",
+"Partido": "PSD",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Carlos Viana",
+"CodigoParlamentar": "5990",
+"SiglaUf": "MG",
+"Partido": "PSD",
+"TipoVaga": "Titular",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Omar Aziz",
+"CodigoParlamentar": "5525",
+"SiglaUf": "AM",
+"Partido": "PSD",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Lucas Barreto",
+"CodigoParlamentar": "5926",
+"SiglaUf": "AP",
+"Partido": "PSD",
+"TipoVaga": "Titular",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Nelsinho Trad",
+"CodigoParlamentar": "5985",
+"SiglaUf": "MS",
+"Partido": "PSD",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Vanderlan Cardoso",
+"CodigoParlamentar": "5899",
+"SiglaUf": "GO",
+"Partido": "PSD",
+"TipoVaga": "Titular",
+"NumeroOrdem": "5",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senadora Daniella Ribeiro",
+"CodigoParlamentar": "5998",
+"SiglaUf": "PB",
+"Partido": "PP",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "5",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Sérgio Petecão",
+"CodigoParlamentar": "4560",
+"SiglaUf": "AC",
+"Partido": "PSD",
+"TipoVaga": "Titular",
+"NumeroOrdem": "6",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar da Resistência Democrática",
+"NomeParlamentar": "Senador Fernando Dueire",
+"CodigoParlamentar": "5917",
+"SiglaUf": "PE",
+"Partido": "PSD",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "6",
+"OrigemParlamentar": "Senado"
+}
+]
+}
+},
+{
+"UnidadePartidaria": "Bloco Parlamentar Vanguarda",
+"NumeroMembros": "10",
+"PartidosBloco": {
+"Partidos": [
+{
+"SiglaPartido": "PL"
+},
+{
+"SiglaPartido": "NOVO"
+},
+{
+"SiglaPartido": "AVANTE"
+}
+]
+},
+"MembrosSF": {
+"Membro": [
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senador Izalci Lucas",
+"CodigoParlamentar": "4770",
+"SiglaUf": "DF",
+"Partido": "PL",
+"TipoVaga": "Titular",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senador Magno Malta",
+"CodigoParlamentar": "631",
+"SiglaUf": "ES",
+"Partido": "PL",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senador Rogerio Marinho",
+"CodigoParlamentar": "4694",
+"SiglaUf": "RN",
+"Partido": "PL",
+"TipoVaga": "Titular",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senador Jaime Bagattoli",
+"CodigoParlamentar": "6340",
+"SiglaUf": "RO",
+"Partido": "PL",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senador Jorge Seif",
+"CodigoParlamentar": "6342",
+"SiglaUf": "SC",
+"Partido": "PL",
+"TipoVaga": "Titular",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senadora Dra. Eudócia",
+"CodigoParlamentar": "5906",
+"SiglaUf": "AL",
+"Partido": "PSDB",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senador Wilder Morais",
+"CodigoParlamentar": "5070",
+"SiglaUf": "GO",
+"Partido": "PL",
+"TipoVaga": "Titular",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senador Eduardo Girão",
+"CodigoParlamentar": "5976",
+"SiglaUf": "CE",
+"Partido": "NOVO",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senador Wellington Fagundes",
+"CodigoParlamentar": "1173",
+"SiglaUf": "MT",
+"Partido": "PL",
+"TipoVaga": "Titular",
+"NumeroOrdem": "5",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Vanguarda",
+"NomeParlamentar": "Senador Eduardo Gomes",
+"CodigoParlamentar": "3777",
+"SiglaUf": "TO",
+"Partido": "PL",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "5",
+"OrigemParlamentar": "Senado"
+}
+]
+}
+},
+{
+"UnidadePartidaria": "Bloco Parlamentar Pelo Brasil",
+"NumeroMembros": "8",
+"PartidosBloco": {
+"Partidos": [
+{
+"SiglaPartido": "PDT"
+},
+{
+"SiglaPartido": "PT"
+}
+]
+},
+"MembrosSF": {
+"Membro": [
+{
+"ProprietarioVaga": "Bloco Parlamentar Pelo Brasil",
+"NomeParlamentar": "Senador Randolfe Rodrigues",
+"CodigoParlamentar": "5012",
+"SiglaUf": "AP",
+"Partido": "PT",
+"TipoVaga": "Titular",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Pelo Brasil",
+"NomeParlamentar": "Senadora Teresa Leitão",
+"CodigoParlamentar": "6338",
+"SiglaUf": "PE",
+"Partido": "PT",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Pelo Brasil",
+"NomeParlamentar": "Senador Camilo Santana",
+"CodigoParlamentar": "6336",
+"SiglaUf": "CE",
+"Partido": "PT",
+"TipoVaga": "Titular",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Pelo Brasil",
+"NomeParlamentar": "Senador Paulo Paim",
+"CodigoParlamentar": "825",
+"SiglaUf": "RS",
+"Partido": "PT",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Pelo Brasil",
+"NomeParlamentar": "Senador Rogério Carvalho",
+"CodigoParlamentar": "5352",
+"SiglaUf": "SE",
+"Partido": "PT",
+"TipoVaga": "Titular",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Pelo Brasil",
+"NomeParlamentar": "Senador Jaques Wagner",
+"CodigoParlamentar": "581",
+"SiglaUf": "BA",
+"Partido": "PT",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Pelo Brasil",
+"NomeParlamentar": "Senadora Leany Lemos",
+"CodigoParlamentar": "5977",
+"SiglaUf": "DF",
+"Partido": "PSB",
+"TipoVaga": "Titular",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Pelo Brasil",
+"NomeParlamentar": "Senador Weverton",
+"CodigoParlamentar": "5411",
+"SiglaUf": "MA",
+"Partido": "PDT",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+}
+]
+}
+},
+{
+"UnidadePartidaria": "Bloco Parlamentar Aliança",
+"NumeroMembros": "8",
+"PartidosBloco": {
+"Partidos": [
+{
+"SiglaPartido": "PP"
+},
+{
+"SiglaPartido": "REPUBLICANOS"
+}
+]
+},
+"MembrosSF": {
+"Membro": [
+{
+"ProprietarioVaga": "Bloco Parlamentar Aliança",
+"NomeParlamentar": "Senador Ciro Nogueira",
+"CodigoParlamentar": "739",
+"SiglaUf": "PI",
+"Partido": "PP",
+"TipoVaga": "Titular",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Aliança",
+"NomeParlamentar": "Senador Esperidião Amin",
+"CodigoParlamentar": "22",
+"SiglaUf": "SC",
+"Partido": "PP",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "1",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Aliança",
+"NomeParlamentar": "Senador Laércio Oliveira",
+"CodigoParlamentar": "4811",
+"SiglaUf": "SE",
+"Partido": "PP",
+"TipoVaga": "Titular",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Aliança",
+"NomeParlamentar": "Senadora Tereza Cristina",
+"CodigoParlamentar": "5736",
+"SiglaUf": "MS",
+"Partido": "PP",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "2",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Aliança",
+"NomeParlamentar": "Senador Hamilton Mourão",
+"CodigoParlamentar": "6341",
+"SiglaUf": "RS",
+"Partido": "REPUBLICANOS",
+"TipoVaga": "Titular",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Aliança",
+"NomeParlamentar": "Senadora Damares Alves",
+"CodigoParlamentar": "6335",
+"SiglaUf": "DF",
+"Partido": "REPUBLICANOS",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "3",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Aliança",
+"NomeParlamentar": "Senador Angelo Coronel",
+"CodigoParlamentar": "5967",
+"SiglaUf": "BA",
+"Partido": "REPUBLICANOS",
+"TipoVaga": "Titular",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+},
+{
+"ProprietarioVaga": "Bloco Parlamentar Aliança",
+"NomeParlamentar": "Senador Luis Carlos Heinze",
+"CodigoParlamentar": "1186",
+"SiglaUf": "RS",
+"Partido": "PP",
+"TipoVaga": "Suplente",
+"NumeroOrdem": "4",
+"OrigemParlamentar": "Senado"
+}
+]
+}
+},
+{
+"UnidadePartidaria": "Bloco Parlamentar PSDB/PPB",
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"UnidadePartidaria": "Bloco Parlamentar União e Força",
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"UnidadePartidaria": "Bloco de Apoio ao Governo",
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"UnidadePartidaria": "Bloco de Oposição",
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"UnidadePartidaria": "CIDADANIA",
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"UnidadePartidaria": "Liderança Parlamentar da Minoria",
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"UnidadePartidaria": "PSB",
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"UnidadePartidaria": "PSD",
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"UnidadePartidaria": "PSOL",
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"PartidosBloco": {},
+"MembrosSF": {}
+},
+{
+"PartidosBloco": {},
+"MembrosSF": {}
+}
+]
+},
+"TipoColegiado": {
+"TipoColegiado": "Comissão Permanente",
+"SiglaCasa": "SF",
+"CodigoTipo": "21"
+}
+}
+]
+}
+}
+}

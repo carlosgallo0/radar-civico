@@ -1,0 +1,14 @@
+{
+"deputado": {
+"id": 12193,
+"nome": "Adalclever Lopes",
+"partido": "PV",
+"sexo": "M",
+"situacao": "Em exercício",
+"inicioSituacao": {
+"@class": "sql-timestamp",
+"$": "2025-02-03"
+},
+"tipoMandato": "Efetivo"
+}
+}

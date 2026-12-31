@@ -3,7 +3,7 @@
 // Sem filtro, os cartões do meio (assuntos ou épicos); com filtro, a lista inteira, que é a que
 // os filtros mexem.
 import { pegar, todos } from './dom';
-import { aoFiltrar, assuntoEscolhido, escolherAssunto, escolherEpico, recomecar } from './filtros';
+import { aoFiltrar, assuntoEscolhido, escolherAssunto } from './filtros';
 
 const gavetas = todos<HTMLDetailsElement>('[data-gaveta]');
 const busca = pegar<HTMLInputElement>('#busca');
@@ -91,15 +91,6 @@ for (const todas of todos<HTMLDetailsElement>('[data-todas]')) {
         onde: botao.closest<HTMLElement>('[data-onde]')!.dataset.onde!,
         noticias: new Set(botao.dataset.noticias!.split(' ')),
       });
-      irParaALista();
-    });
-  }
-  // Num épico: o mesmo que o botão dele no chapéu, que filtra as três faixas. Mas sem a animação:
-  // ela filtra depois, e a rolagem iria para onde a lista estava antes de os cartões sumirem.
-  for (const botao of todos('[data-ver-epico]', gaveta)) {
-    botao.addEventListener('click', () => {
-      escolherEpico(botao.dataset.verEpico!);
-      recomecar({ animar: false });
       irParaALista();
     });
   }

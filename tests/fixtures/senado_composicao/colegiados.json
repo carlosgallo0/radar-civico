@@ -1,0 +1,29 @@
+{
+"ListaColegiados": {
+"Colegiados": {
+"Colegiado": [
+{
+"Codigo": "38",
+"Sigla": "CAE",
+"Nome": "Comissão de Assuntos Econômicos",
+"SiglaCasa": "SF",
+"SiglaTipoColegiado": "PERMANENTE"
+},
+{
+"Codigo": "1664",
+"Sigla": "CMO",
+"Nome": "Comissão Mista de Planos, Orçamentos Públicos e Fiscalização",
+"SiglaCasa": "CN",
+"SiglaTipoColegiado": "PERM"
+},
+{
+"Codigo": "2805",
+"Sigla": "CPIPED",
+"Nome": "CPI da Pedofilia - 2026",
+"SiglaCasa": "SF",
+"SiglaTipoColegiado": "CPI"
+}
+]
+}
+}
+}

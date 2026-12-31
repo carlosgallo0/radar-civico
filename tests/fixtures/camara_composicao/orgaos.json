@@ -1,0 +1,17 @@
+{
+"dados": [
+{
+"id": 2003,
+"sigla": "CCJC",
+"nome": "Comissão de Constituição e Justiça e de Cidadania",
+"codTipoOrgao": 2
+},
+{
+"id": 2006,
+"sigla": "CDU",
+"nome": "Comissão de Desenvolvimento Urbano",
+"codTipoOrgao": 2
+}
+],
+"links": []
+}

@@ -1,0 +1,266 @@
+{
+"dados": [
+{
+"id": 157130,
+"nome": "Túlio Gadêlha",
+"siglaPartido": "PSD",
+"siglaUf": "PE",
+"titulo": "Titular",
+"dataInicio": "2026-04-22",
+"dataFim": null
+},
+{
+"id": 220576,
+"nome": "Alfredo Gaspar",
+"siglaPartido": "PL",
+"siglaUf": "AL",
+"titulo": "Titular",
+"dataInicio": "2026-04-22",
+"dataFim": null
+},
+{
+"id": 178946,
+"nome": "Soraya Santos",
+"siglaPartido": "PL",
+"siglaUf": "RJ",
+"titulo": "Suplente",
+"dataInicio": "2026-04-22",
+"dataFim": null
+},
+{
+"id": 178929,
+"nome": "Diego Garcia",
+"siglaPartido": "UNIÃO",
+"siglaUf": "PR",
+"titulo": "Suplente",
+"dataInicio": "2026-04-22",
+"dataFim": null
+},
+{
+"id": 204436,
+"nome": "Isnaldo Bulhões Jr.",
+"siglaPartido": "MDB",
+"siglaUf": "AL",
+"titulo": "Suplente",
+"dataInicio": "2026-04-22",
+"dataFim": null
+},
+{
+"id": 220691,
+"nome": "Diego Coronel",
+"siglaPartido": "REPUBLIC",
+"siglaUf": "BA",
+"titulo": "Suplente",
+"dataInicio": "2026-04-22",
+"dataFim": null
+},
+{
+"id": 204485,
+"nome": "Luiz Carlos Motta",
+"siglaPartido": "PL",
+"siglaUf": "SP",
+"titulo": "Suplente",
+"dataInicio": "2026-04-22",
+"dataFim": null
+},
+{
+"id": 220594,
+"nome": "Coronel Assis",
+"siglaPartido": "PL",
+"siglaUf": "MT",
+"titulo": "Titular",
+"dataInicio": "2026-04-23",
+"dataFim": null
+},
+{
+"id": 98057,
+"nome": "Lafayette de Andrada",
+"siglaPartido": "PL",
+"siglaUf": "MG",
+"titulo": "Suplente",
+"dataInicio": "2026-04-23",
+"dataFim": null
+},
+{
+"id": 204395,
+"nome": "Pedro Lupion",
+"siglaPartido": "REPUBLIC",
+"siglaUf": "PR",
+"titulo": "Suplente",
+"dataInicio": "2026-05-04",
+"dataFim": null
+},
+{
+"id": 220585,
+"nome": "Mersinho Lucena",
+"siglaPartido": "PSD",
+"siglaUf": "PB",
+"titulo": "Titular",
+"dataInicio": "2026-05-05",
+"dataFim": null
+},
+{
+"id": 204557,
+"nome": "Sidney Leite",
+"siglaPartido": "PSD",
+"siglaUf": "AM",
+"titulo": "Suplente",
+"dataInicio": "2026-05-05",
+"dataFim": null
+},
+{
+"id": 220648,
+"nome": "Marangoni",
+"siglaPartido": "PODE",
+"siglaUf": "SP",
+"titulo": "Titular",
+"dataInicio": "2026-05-06",
+"dataFim": null
+},
+{
+"id": 220685,
+"nome": "Paulo Litro",
+"siglaPartido": "UNIÃO",
+"siglaUf": "PR",
+"titulo": "Suplente",
+"dataInicio": "2026-05-20",
+"dataFim": null
+},
+{
+"id": 123086,
+"nome": "Átila Lira",
+"siglaPartido": "PP",
+"siglaUf": "PI",
+"titulo": "Suplente",
+"dataInicio": "2026-05-26",
+"dataFim": null
+},
+{
+"id": 204566,
+"nome": "Marreca Filho",
+"siglaPartido": "PODE",
+"siglaUf": "MA",
+"titulo": "Titular",
+"dataInicio": "2026-06-08",
+"dataFim": null
+},
+{
+"id": 72442,
+"nome": "Felipe Carreras",
+"siglaPartido": "PSB",
+"siglaUf": "PE",
+"titulo": "Titular",
+"dataInicio": "2026-06-10",
+"dataFim": null
+},
+{
+"id": 220668,
+"nome": "Maria Arraes",
+"siglaPartido": "PSB",
+"siglaUf": "PE",
+"titulo": "Suplente",
+"dataInicio": "2026-06-10",
+"dataFim": null
+},
+{
+"id": 204481,
+"nome": "Dr. Jaziel",
+"siglaPartido": "PL",
+"siglaUf": "CE",
+"titulo": "Suplente",
+"dataInicio": "2026-06-10",
+"dataFim": null
+},
+{
+"id": 204541,
+"nome": "Eduardo Bismarck",
+"siglaPartido": "PV",
+"siglaUf": "CE",
+"titulo": "Suplente",
+"dataInicio": "2026-06-16",
+"dataFim": null
+},
+{
+"id": 220686,
+"nome": "Duarte Jr.",
+"siglaPartido": "AVANTE",
+"siglaUf": "MA",
+"titulo": "Suplente",
+"dataInicio": "2026-07-08",
+"dataFim": null
+},
+{
+"id": 178963,
+"nome": "Covatti Filho",
+"siglaPartido": "PP",
+"siglaUf": "RS",
+"titulo": "Titular",
+"dataInicio": "2026-08-11",
+"dataFim": null
+},
+{
+"id": 204464,
+"nome": "Talíria Petrone",
+"siglaPartido": "PSOL",
+"siglaUf": "RJ",
+"titulo": "Suplente",
+"dataInicio": "2026-08-12",
+"dataFim": null
+},
+{
+"id": 220547,
+"nome": "Marcos Pollon",
+"siglaPartido": "PL",
+"siglaUf": "MS",
+"titulo": "Titular",
+"dataInicio": "2026-09-01",
+"dataFim": null
+},
+{
+"id": 204512,
+"nome": "Delegado Marcelo Freitas",
+"siglaPartido": "UNIÃO",
+"siglaUf": "MG",
+"titulo": "Suplente",
+"dataInicio": "2026-09-01",
+"dataFim": null
+},
+{
+"id": 220529,
+"nome": "Gilson Daniel",
+"siglaPartido": "PODE",
+"siglaUf": "ES",
+"titulo": "Suplente",
+"dataInicio": "2026-09-01",
+"dataFim": null
+},
+{
+"id": 73486,
+"nome": "Pompeo de Mattos",
+"siglaPartido": "PDT",
+"siglaUf": "RS",
+"titulo": "Suplente",
+"dataInicio": "2026-09-01",
+"dataFim": null
+},
+{
+"id": 220574,
+"nome": "Cabo Gilberto Silva",
+"siglaPartido": "PL",
+"siglaUf": "PB",
+"titulo": "Suplente",
+"dataInicio": "2026-11-25",
+"dataFim": null
+},
+{
+"id": 220667,
+"nome": "Pedro Campos",
+"siglaPartido": "PSB",
+"siglaUf": "PE",
+"titulo": "Titular",
+"dataInicio": "2026-12-03",
+"dataFim": null
+}
+],
+"links": []
+}

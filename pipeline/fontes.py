@@ -10,8 +10,10 @@ from pydantic import BaseModel, BeforeValidator
 
 from connectors.agenda_bh import ConectorAgendaBH
 from connectors.almg import ConectorAlmg
+from connectors.almg_composicao import ConectorAlmgComposicao
 from connectors.base import Conector
 from connectors.bcb import ConectorBcb
+from connectors.camara_composicao import ConectorCamaraComposicao
 from connectors.camara_deputados import ConectorCamaraDeputados
 from connectors.casas import CASAS, ConectorCasa
 from connectors.centros_culturais import ConectorCentrosCulturais
@@ -40,6 +42,7 @@ from connectors.nytimes import ConectorNytimes
 from connectors.palacio_artes import ConectorPalacioArtes
 from connectors.sejusp import ConectorSejusp
 from connectors.senado import ConectorSenado
+from connectors.senado_composicao import ConectorSenadoComposicao
 from connectors.siconfi import ConectorSiconfi
 
 CATALOGO = Path(__file__).parent.parent / "docs" / "fontes_iniciais.yaml"
@@ -90,6 +93,7 @@ def ativas(fontes: list[Fonte]) -> list[Fonte]:
 def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
     proprios = {
         "almg": ConectorAlmg,
+        "almg_composicao": ConectorAlmgComposicao,
         "cmbh": ConectorCmbh,
         "cmbh_plenario": ConectorCmbhPlenario,
         "cmbh_comissoes": ConectorCmbhComissoes,
@@ -97,6 +101,8 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "dom_bh": ConectorDomBH,
         "camara_deputados": ConectorCamaraDeputados,
         "senado": ConectorSenado,
+        "camara_composicao": ConectorCamaraComposicao,
+        "senado_composicao": ConectorSenadoComposicao,
         "agenda_bh": ConectorAgendaBH,
         "eventos_licenciados": ConectorEventosLicenciados,
         "centros_culturais": ConectorCentrosCulturais,

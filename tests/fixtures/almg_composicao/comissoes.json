@@ -1,0 +1,50 @@
+{
+"list": [
+{
+"id": 1,
+"nome": "Administração Pública",
+"tipoComissao": {
+"id": 1,
+"descricao": "Comissão Permanente",
+"comissaoDeliberacao": "S",
+"comissaoSuplente": "S"
+},
+"dataInicio": "1990-06-07",
+"email": "administracao.publica@almg.gov.br",
+"diaReuniao": 3,
+"horaReuniao": "14:00",
+"nomeCompleto": "Comissão de Administração Pública",
+"nomeReduzido": "Administração Pública",
+"playlist": "PLUCq_zFD6m5oQ_s-_etKPuK-ATbUCGUt9",
+"tagLocalizacao": 400
+},
+{
+"id": 162,
+"nome": "Abastecimento",
+"tipoComissao": {
+"id": 1,
+"descricao": "Comissão Permanente",
+"comissaoDeliberacao": "S",
+"comissaoSuplente": "S"
+},
+"dataInicio": "1985-07-02",
+"dataTermino": "1990-06-06",
+"nomeCompleto": "Comissão de Abastecimento",
+"nomeReduzido": "Abastecimento"
+},
+{
+"id": 1271,
+"nome": "Comissão Especial Indicações Fucam, FHA, Ipem, Conselho Estadual de Educação, Jucemg, FJP, IPSM, Lemg e IMA",
+"tipoComissao": {
+"id": 2,
+"descricao": "Comissão Especial",
+"comissaoDeliberacao": "S",
+"comissaoSuplente": "S"
+},
+"dataInicio": "2025-05-06",
+"nomeCompleto": "Comissão Especial Indicações Fucam, FHA, Ipem, Conselho Estadual de Educação, Jucemg, FJP, IPSM, Lemg e IMA",
+"playlist": "PLUCq_zFD6m5qapwK1JNzQrUu4AHqLVy1P",
+"tagLocalizacao": 977
+}
+]
+}

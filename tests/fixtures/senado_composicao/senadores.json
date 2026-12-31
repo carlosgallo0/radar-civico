@@ -1,0 +1,3959 @@
+{
+"ListaParlamentarEmExercicio": {
+"Parlamentares": {
+"Parlamentar": [
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5672",
+"CodigoPublicoNaLegAtual": "800",
+"NomeParlamentar": "Alan Rick",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+"SiglaPartidoParlamentar": "REPUBLICANOS",
+"UfParlamentar": "AC",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "596",
+"UfParlamentar": "AC",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3028",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5982",
+"CodigoPublicoNaLegAtual": "829",
+"NomeParlamentar": "Alessandro Vieira",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5982.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5982",
+"SiglaPartidoParlamentar": "MDB",
+"UfParlamentar": "SE",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "559",
+"UfParlamentar": "SE",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2888",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6358",
+"CodigoPublicoNaLegAtual": "920",
+"NomeParlamentar": "Ana Paula Lobato",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6358.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6358",
+"SiglaPartidoParlamentar": "PSB",
+"UfParlamentar": "MA",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "602",
+"UfParlamentar": "MA",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3111",
+"DataInicio": "2026-10-06"
+},
+{
+"CodigoExercicio": "3057",
+"DataInicio": "2024-02-21",
+"DataFim": "2026-07-30",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+},
+{
+"CodigoExercicio": "3038",
+"DataInicio": "2023-02-02",
+"DataFim": "2024-01-31",
+"SiglaCausaAfastamento": "RET",
+"DescricaoCausaAfastamento": "Retorno do titular"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5967",
+"CodigoPublicoNaLegAtual": "832",
+"NomeParlamentar": "Angelo Coronel",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5967.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5967",
+"SiglaPartidoParlamentar": "REPUBLICANOS",
+"UfParlamentar": "BA",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "554",
+"UfParlamentar": "BA",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2889",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6009",
+"CodigoPublicoNaLegAtual": "902",
+"NomeParlamentar": "Astronauta Marcos Pontes",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6009.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6009",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "SP",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "617",
+"UfParlamentar": "SP",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3017",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "4639",
+"CodigoPublicoNaLegAtual": "877",
+"NomeParlamentar": "Beto Faro",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4639.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/4639",
+"SiglaPartidoParlamentar": "PT",
+"UfParlamentar": "PA",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "604",
+"UfParlamentar": "PA",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3020",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6336",
+"CodigoPublicoNaLegAtual": "805",
+"NomeParlamentar": "Camilo Santana",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6336.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6336",
+"SiglaPartidoParlamentar": "PT",
+"UfParlamentar": "CE",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "598",
+"UfParlamentar": "CE",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3102",
+"DataInicio": "2026-04-02"
+},
+{
+"CodigoExercicio": "3083",
+"DataInicio": "2025-02-01",
+"DataFim": "2025-02-03",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3050",
+"DataInicio": "2023-12-12",
+"DataFim": "2023-12-13",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3035",
+"DataInicio": "2023-02-01",
+"DataFim": "2023-02-02",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6295",
+"CodigoPublicoNaLegAtual": "945",
+"NomeParlamentar": "Carlos Fávaro",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6295.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6295",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "MT",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "592",
+"UfParlamentar": "MT",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3100",
+"DataInicio": "2026-03-31"
+},
+{
+"CodigoExercicio": "3098",
+"DataInicio": "2026-03-27",
+"DataFim": "2026-03-30",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3092",
+"DataInicio": "2025-11-13",
+"DataFim": "2025-11-14",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3084",
+"DataInicio": "2025-02-01",
+"DataFim": "2025-02-02",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3079",
+"DataInicio": "2024-12-18",
+"DataFim": "2024-12-22",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3077",
+"DataInicio": "2024-12-03",
+"DataFim": "2024-12-04",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3048",
+"DataInicio": "2023-12-12",
+"DataFim": "2023-12-20",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3046",
+"DataInicio": "2023-11-22",
+"DataFim": "2023-11-23",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3088",
+"DataInicio": "2023-02-01",
+"DataFim": "2023-02-02",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "2993",
+"DataInicio": "2022-10-06",
+"DataFim": "2023-01-01",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "2960",
+"DataInicio": "2020-12-15",
+"DataFim": "2022-06-07",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5936",
+"CodigoPublicoNaLegAtual": "949",
+"NomeParlamentar": "Carlos Portinho",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5936.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5936",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "RJ",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "545",
+"UfParlamentar": "RJ",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2959",
+"DataInicio": "2020-11-03"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5990",
+"CodigoPublicoNaLegAtual": "843",
+"NomeParlamentar": "Carlos Viana",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5990.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5990",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "MG",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "563",
+"UfParlamentar": "MG",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3073",
+"DataInicio": "2024-11-16"
+},
+{
+"CodigoExercicio": "2892",
+"DataInicio": "2019-02-01",
+"DataFim": "2024-07-17",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "470",
+"CodigoPublicoNaLegAtual": "815",
+"NomeParlamentar": "Chico Rodrigues",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador470.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/470",
+"SiglaPartidoParlamentar": "PSB",
+"UfParlamentar": "RR",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "577",
+"UfParlamentar": "RR",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2965",
+"DataInicio": "2021-02-18"
+},
+{
+"CodigoExercicio": "2905",
+"DataInicio": "2019-02-01",
+"DataFim": "2020-10-20",
+"SiglaCausaAfastamento": "LP ",
+"DescricaoCausaAfastamento": "Licença Particular"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5973",
+"CodigoPublicoNaLegAtual": "825",
+"NomeParlamentar": "Cid Gomes",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5973.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5973",
+"UrlPaginaParticular": "https://cidgomes.com.br/",
+"SiglaPartidoParlamentar": "PSB",
+"UfParlamentar": "CE",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "556",
+"UfParlamentar": "CE",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3006",
+"DataInicio": "2023-01-04"
+},
+{
+"CodigoExercicio": "2953",
+"DataInicio": "2020-04-11",
+"DataFim": "2022-09-05",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+},
+{
+"CodigoExercicio": "2895",
+"DataInicio": "2019-02-01",
+"DataFim": "2019-12-11",
+"SiglaCausaAfastamento": "LP ",
+"DescricaoCausaAfastamento": "Licença Particular"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "739",
+"CodigoPublicoNaLegAtual": "811",
+"NomeParlamentar": "Ciro Nogueira",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador739.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/739",
+"UrlPaginaParticular": "http://cironogueira.com.br",
+"SiglaPartidoParlamentar": "PP",
+"UfParlamentar": "PI",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "524",
+"UfParlamentar": "PI",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3117",
+"DataInicio": "2026-12-21"
+},
+{
+"CodigoExercicio": "3004",
+"DataInicio": "2022-12-30",
+"DataFim": "2026-12-10",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "2896",
+"DataInicio": "2019-02-01",
+"DataFim": "2021-07-27",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6337",
+"CodigoPublicoNaLegAtual": "873",
+"NomeParlamentar": "Cleitinho",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6337.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6337",
+"SiglaPartidoParlamentar": "REPUBLICANOS",
+"UfParlamentar": "MG",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "603",
+"UfParlamentar": "MG",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3034",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "475",
+"CodigoPublicoNaLegAtual": "867",
+"NomeParlamentar": "Confúcio Moura",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador475.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/475",
+"UrlPaginaParticular": "https://senadorconfucio.com.br/",
+"SiglaPartidoParlamentar": "MDB",
+"UfParlamentar": "RO",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "575",
+"UfParlamentar": "RO",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2974",
+"DataInicio": "2022-01-25"
+},
+{
+"CodigoExercicio": "2897",
+"DataInicio": "2019-02-01",
+"DataFim": "2021-09-24",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6335",
+"CodigoPublicoNaLegAtual": "866",
+"NomeParlamentar": "Damares Alves",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6335.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6335",
+"SiglaPartidoParlamentar": "REPUBLICANOS",
+"UfParlamentar": "DF",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "599",
+"UfParlamentar": "DF",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3018",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5998",
+"CodigoPublicoNaLegAtual": "820",
+"NomeParlamentar": "Daniella Ribeiro",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5998.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5998",
+"SiglaPartidoParlamentar": "PP",
+"UfParlamentar": "PB",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "565",
+"UfParlamentar": "PB",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2964",
+"DataInicio": "2021-01-22"
+},
+{
+"CodigoExercicio": "2898",
+"DataInicio": "2019-02-01",
+"DataFim": "2020-09-23",
+"SiglaCausaAfastamento": "LP ",
+"DescricaoCausaAfastamento": "Licença Particular"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "3830",
+"CodigoPublicoNaLegAtual": "834",
+"NomeParlamentar": "Davi Alcolumbre",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador3830.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/3830",
+"SiglaPartidoParlamentar": "UNIÃO",
+"UfParlamentar": "AP",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "618",
+"UfParlamentar": "AP",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3021",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5793",
+"CodigoPublicoNaLegAtual": "893",
+"NomeParlamentar": "Dr. Hiran",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5793.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5793",
+"SiglaPartidoParlamentar": "PP",
+"UfParlamentar": "RR",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "611",
+"UfParlamentar": "RR",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3027",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5906",
+"CodigoPublicoNaLegAtual": "907",
+"NomeParlamentar": "Dra. Eudócia",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5906.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5906",
+"SiglaPartidoParlamentar": "PSDB",
+"UfParlamentar": "AL",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "537",
+"UfParlamentar": "AL",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3081",
+"DataInicio": "2024-12-29"
+},
+{
+"CodigoExercicio": "2978",
+"DataInicio": "2022-05-24",
+"DataFim": "2022-09-21",
+"SiglaCausaAfastamento": "RET",
+"DescricaoCausaAfastamento": "Retorno do titular"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "4994",
+"CodigoPublicoNaLegAtual": "802",
+"NomeParlamentar": "Eduardo Braga",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4994.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/4994",
+"SiglaPartidoParlamentar": "MDB",
+"UfParlamentar": "AM",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "521",
+"UfParlamentar": "AM",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2893",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5976",
+"CodigoPublicoNaLegAtual": "826",
+"NomeParlamentar": "Eduardo Girão",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5976.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5976",
+"UrlPaginaParticular": "https://www.eduardogirao.com.br/home",
+"SiglaPartidoParlamentar": "NOVO",
+"UfParlamentar": "CE",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "557",
+"UfParlamentar": "CE",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3115",
+"DataInicio": "2026-12-09"
+},
+{
+"CodigoExercicio": "2920",
+"DataInicio": "2019-02-01",
+"DataFim": "2026-08-09",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "3777",
+"CodigoPublicoNaLegAtual": "872",
+"NomeParlamentar": "Eduardo Gomes",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador3777.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/3777",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "TO",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "568",
+"UfParlamentar": "TO",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2998",
+"DataInicio": "2022-11-11"
+},
+{
+"CodigoExercicio": "2947",
+"DataInicio": "2019-08-15",
+"DataFim": "2022-07-18",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)",
+"DataLeitura": "2019-08-15"
+},
+{
+"CodigoExercicio": "2894",
+"DataInicio": "2019-02-01",
+"DataFim": "2019-07-12",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício",
+"DataLeitura": "2019-07-12"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "4642",
+"CodigoPublicoNaLegAtual": "878",
+"NomeParlamentar": "Efraim Filho",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4642.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/4642",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "PB",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "605",
+"UfParlamentar": "PB",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3071",
+"DataInicio": "2024-10-18"
+},
+{
+"CodigoExercicio": "3009",
+"DataInicio": "2023-02-01",
+"DataFim": "2024-06-19",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5718",
+"CodigoPublicoNaLegAtual": "806",
+"NomeParlamentar": "Eliziane Gama",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5718.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5718",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "MA",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "542",
+"UfParlamentar": "MA",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3069",
+"DataInicio": "2024-10-17"
+},
+{
+"CodigoExercicio": "2900",
+"DataInicio": "2019-02-01",
+"DataFim": "2024-07-16",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "22",
+"CodigoPublicoNaLegAtual": "882",
+"NomeParlamentar": "Esperidião Amin",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador22.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/22",
+"SiglaPartidoParlamentar": "PP",
+"UfParlamentar": "SC",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "572",
+"UfParlamentar": "SC",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2901",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5953",
+"CodigoPublicoNaLegAtual": "835",
+"NomeParlamentar": "Fabiano Contarato",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5953.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5953",
+"SiglaPartidoParlamentar": "PT",
+"UfParlamentar": "ES",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "548",
+"UfParlamentar": "ES",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2902",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5917",
+"CodigoPublicoNaLegAtual": "923",
+"NomeParlamentar": "Fernando Dueire",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5917.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5917",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "PE",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "526",
+"UfParlamentar": "PE",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3058",
+"DataInicio": "2023-09-04"
+},
+{
+"CodigoExercicio": "3000",
+"DataInicio": "2022-12-07",
+"DataFim": "2023-09-04",
+"SiglaCausaAfastamento": "RET",
+"DescricaoCausaAfastamento": "Retorno do titular"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "345",
+"CodigoPublicoNaLegAtual": "856",
+"NomeParlamentar": "Flávio Arns",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador345.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/345",
+"UrlPaginaParticular": "http://www.flavioarns.com.br",
+"SiglaPartidoParlamentar": "PSB",
+"UfParlamentar": "PR",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "540",
+"UfParlamentar": "PR",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2903",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5894",
+"CodigoPublicoNaLegAtual": "841",
+"NomeParlamentar": "Flávio Bolsonaro",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5894.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5894",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "RJ",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "532",
+"UfParlamentar": "RJ",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2904",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6008",
+"CodigoPublicoNaLegAtual": "935",
+"NomeParlamentar": "Giordano",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6008.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6008",
+"SiglaPartidoParlamentar": "PODE",
+"UfParlamentar": "SP",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "570",
+"UfParlamentar": "SP",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2966",
+"DataInicio": "2021-03-31"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6341",
+"CodigoPublicoNaLegAtual": "894",
+"NomeParlamentar": "Hamilton Mourão",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6341.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6341",
+"SiglaPartidoParlamentar": "REPUBLICANOS",
+"UfParlamentar": "RS",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "612",
+"UfParlamentar": "RS",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3033",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5008",
+"CodigoPublicoNaLegAtual": "824",
+"NomeParlamentar": "Humberto Costa",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5008.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5008",
+"UrlPaginaParticular": "http://www.senadorhumberto.com.br/",
+"SiglaPartidoParlamentar": "PT",
+"UfParlamentar": "PE",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "525",
+"UfParlamentar": "PE",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2907",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5385",
+"CodigoPublicoNaLegAtual": "883",
+"NomeParlamentar": "Irajá",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5385.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5385",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "TO",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "567",
+"UfParlamentar": "TO",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2908",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6010",
+"CodigoPublicoNaLegAtual": "914",
+"NomeParlamentar": "Ivete da Silveira",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6010.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6010",
+"SiglaPartidoParlamentar": "MDB",
+"UfParlamentar": "SC",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "571",
+"UfParlamentar": "SC",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3074",
+"DataInicio": "2024-11-30"
+},
+{
+"CodigoExercicio": "3003",
+"DataInicio": "2022-12-30",
+"DataFim": "2024-08-01",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+},
+{
+"CodigoExercicio": "2989",
+"DataInicio": "2022-08-24",
+"DataFim": "2022-12-20",
+"SiglaCausaAfastamento": "RET",
+"DescricaoCausaAfastamento": "Retorno do titular"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "4770",
+"CodigoPublicoNaLegAtual": "851",
+"NomeParlamentar": "Izalci Lucas",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4770.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/4770",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "DF",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "552",
+"UfParlamentar": "DF",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2909",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "35",
+"CodigoPublicoNaLegAtual": "932",
+"NomeParlamentar": "Jader Barbalho",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador35.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/35",
+"UrlPaginaParticular": "http://jaderbarbalho.com.br/",
+"SiglaPartidoParlamentar": "MDB",
+"UfParlamentar": "PA",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "528",
+"UfParlamentar": "PA",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2910",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6340",
+"CodigoPublicoNaLegAtual": "891",
+"NomeParlamentar": "Jaime Bagattoli",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6340.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6340",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "RO",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "610",
+"UfParlamentar": "RO",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3026",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "581",
+"CodigoPublicoNaLegAtual": "833",
+"NomeParlamentar": "Jaques Wagner",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador581.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/581",
+"UrlPaginaParticular": "https://pt-br.facebook.com/jaqueswagneroficial/",
+"SiglaPartidoParlamentar": "PT",
+"UfParlamentar": "BA",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "555",
+"UfParlamentar": "BA",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2911",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "4531",
+"CodigoPublicoNaLegAtual": "837",
+"NomeParlamentar": "Jayme Campos",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4531.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/4531",
+"UrlPaginaParticular": "https://jaymecamposmt.com.br/",
+"SiglaPartidoParlamentar": "UNIÃO",
+"UfParlamentar": "MT",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "553",
+"UfParlamentar": "MT",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2987",
+"DataInicio": "2022-07-30"
+},
+{
+"CodigoExercicio": "2913",
+"DataInicio": "2019-02-01",
+"DataFim": "2022-04-06",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5895",
+"CodigoPublicoNaLegAtual": "863",
+"NomeParlamentar": "Jorge Kajuru",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5895.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5895",
+"SiglaPartidoParlamentar": "PSB",
+"UfParlamentar": "GO",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "533",
+"UfParlamentar": "GO",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2914",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6342",
+"CodigoPublicoNaLegAtual": "897",
+"NomeParlamentar": "Jorge Seif",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6342.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6342",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "SC",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "613",
+"UfParlamentar": "SC",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3109",
+"DataInicio": "2026-09-02"
+},
+{
+"CodigoExercicio": "3024",
+"DataInicio": "2023-02-01",
+"DataFim": "2026-05-05",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6369",
+"CodigoPublicoNaLegAtual": "931",
+"NomeParlamentar": "Jussara Lima",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6369.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6369",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "PI",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "607",
+"UfParlamentar": "PI",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3114",
+"DataInicio": "2026-11-25"
+},
+{
+"CodigoExercicio": "3106",
+"DataInicio": "2026-05-06",
+"DataFim": "2026-11-19",
+"SiglaCausaAfastamento": "RET",
+"DescricaoCausaAfastamento": "Retorno do titular"
+},
+{
+"CodigoExercicio": "3086",
+"DataInicio": "2025-02-03",
+"DataFim": "2026-04-28",
+"SiglaCausaAfastamento": "RET",
+"DescricaoCausaAfastamento": "Retorno do titular"
+},
+{
+"CodigoExercicio": "3053",
+"DataInicio": "2023-12-14",
+"DataFim": "2025-02-01",
+"SiglaCausaAfastamento": "RET",
+"DescricaoCausaAfastamento": "Retorno do titular"
+},
+{
+"CodigoExercicio": "3041",
+"DataInicio": "2023-02-06",
+"DataFim": "2023-12-12",
+"SiglaCausaAfastamento": "RET",
+"DescricaoCausaAfastamento": "Retorno do titular"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "4811",
+"CodigoPublicoNaLegAtual": "900",
+"NomeParlamentar": "Laércio Oliveira",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4811.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/4811",
+"UrlPaginaParticular": "https://www.laerciooliveira.com.br/",
+"SiglaPartidoParlamentar": "PP",
+"UfParlamentar": "SE",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "614",
+"UfParlamentar": "SE",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3025",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5977",
+"CodigoPublicoNaLegAtual": "810",
+"NomeParlamentar": "Leany Lemos",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5977.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5977",
+"SiglaPartidoParlamentar": "PSB",
+"UfParlamentar": "DF",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "558",
+"UfParlamentar": "DF",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3112",
+"DataInicio": "2026-10-06"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5926",
+"CodigoPublicoNaLegAtual": "905",
+"NomeParlamentar": "Lucas Barreto",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5926.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5926",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "AP",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "543",
+"UfParlamentar": "AP",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2955",
+"DataInicio": "2020-04-20"
+},
+{
+"CodigoExercicio": "2921",
+"DataInicio": "2019-02-01",
+"DataFim": "2019-12-16",
+"SiglaCausaAfastamento": "LS ",
+"DescricaoCausaAfastamento": "Licença saúde",
+"DataLeitura": "2019-12-17"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "1186",
+"CodigoPublicoNaLegAtual": "860",
+"NomeParlamentar": "Luis Carlos Heinze",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador1186.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/1186",
+"SiglaPartidoParlamentar": "PP",
+"UfParlamentar": "RS",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "574",
+"UfParlamentar": "RS",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3068",
+"DataInicio": "2024-08-07"
+},
+{
+"CodigoExercicio": "2919",
+"DataInicio": "2019-02-01",
+"DataFim": "2024-04-08",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "631",
+"CodigoPublicoNaLegAtual": "869",
+"NomeParlamentar": "Magno Malta",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador631.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/631",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "ES",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "600",
+"UfParlamentar": "ES",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3011",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5376",
+"CodigoPublicoNaLegAtual": "847",
+"NomeParlamentar": "Mara Gabrilli",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5376.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5376",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "SP",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "569",
+"UfParlamentar": "SP",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2922",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "742",
+"CodigoPublicoNaLegAtual": "813",
+"NomeParlamentar": "Marcelo Castro",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador742.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/742",
+"SiglaPartidoParlamentar": "MDB",
+"UfParlamentar": "PI",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "539",
+"UfParlamentar": "PI",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2923",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "285",
+"CodigoPublicoNaLegAtual": "849",
+"NomeParlamentar": "Marcio Bittar",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador285.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/285",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "AC",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "536",
+"UfParlamentar": "AC",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2994",
+"DataInicio": "2022-10-15"
+},
+{
+"CodigoExercicio": "2924",
+"DataInicio": "2019-02-01",
+"DataFim": "2022-05-31",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5422",
+"CodigoPublicoNaLegAtual": "868",
+"NomeParlamentar": "Marcos Rogério",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5422.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5422",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "RO",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "576",
+"UfParlamentar": "RO",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3042",
+"DataInicio": "2023-06-12"
+},
+{
+"CodigoExercicio": "2926",
+"DataInicio": "2019-02-01",
+"DataFim": "2022-12-14",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5942",
+"CodigoPublicoNaLegAtual": "862",
+"NomeParlamentar": "Marcos do Val",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5942.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5942",
+"SiglaPartidoParlamentar": "AVANTE",
+"UfParlamentar": "ES",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "547",
+"UfParlamentar": "ES",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2925",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5985",
+"CodigoPublicoNaLegAtual": "858",
+"NomeParlamentar": "Nelsinho Trad",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5985.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5985",
+"UrlPaginaParticular": "https://www.nelsinhotrad.com.br/",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "MS",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "560",
+"UfParlamentar": "MS",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2927",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5525",
+"CodigoPublicoNaLegAtual": "803",
+"NomeParlamentar": "Omar Aziz",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5525.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5525",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "AM",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "619",
+"UfParlamentar": "AM",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3031",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5924",
+"CodigoPublicoNaLegAtual": "857",
+"NomeParlamentar": "Oriovisto Guimarães",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5924.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5924",
+"UrlPaginaParticular": "http://www.oriovistoguimaraes.com.br/",
+"SiglaPartidoParlamentar": "PSDB",
+"UfParlamentar": "PR",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "541",
+"UfParlamentar": "PR",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2928",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5523",
+"CodigoPublicoNaLegAtual": "831",
+"NomeParlamentar": "Otto Alencar",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5523.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5523",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "BA",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "622",
+"UfParlamentar": "BA",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3030",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "825",
+"CodigoPublicoNaLegAtual": "859",
+"NomeParlamentar": "Paulo Paim",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador825.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/825",
+"UrlPaginaParticular": "http://www.senadorpaim.com.br/",
+"SiglaPartidoParlamentar": "PT",
+"UfParlamentar": "RS",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "523",
+"UfParlamentar": "RS",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2929",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5502",
+"CodigoPublicoNaLegAtual": "801",
+"NomeParlamentar": "Plínio Valério",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5502.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5502",
+"SiglaPartidoParlamentar": "PSDB",
+"UfParlamentar": "AM",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "573",
+"UfParlamentar": "AM",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2906",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5386",
+"CodigoPublicoNaLegAtual": "917",
+"NomeParlamentar": "Professora Dorinha Seabra",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5386.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5386",
+"SiglaPartidoParlamentar": "UNIÃO",
+"UfParlamentar": "TO",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "615",
+"UfParlamentar": "TO",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3022",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5012",
+"CodigoPublicoNaLegAtual": "827",
+"NomeParlamentar": "Randolfe Rodrigues",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5012.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5012",
+"UrlPaginaParticular": "https://www.facebook.com/randolferodrigues",
+"SiglaPartidoParlamentar": "PT",
+"UfParlamentar": "AP",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "522",
+"UfParlamentar": "AP",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2930",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "70",
+"CodigoPublicoNaLegAtual": "875",
+"NomeParlamentar": "Renan Calheiros",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador70.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/70",
+"UrlPaginaParticular": "https://www.renancalheiros.com.br/",
+"SiglaPartidoParlamentar": "MDB",
+"UfParlamentar": "AL",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "527",
+"UfParlamentar": "AL",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2992",
+"DataInicio": "2022-10-01"
+},
+{
+"CodigoExercicio": "2917",
+"DataInicio": "2019-02-01",
+"DataFim": "2022-06-02",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5207",
+"CodigoPublicoNaLegAtual": "804",
+"NomeParlamentar": "Renan Filho",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5207.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5207",
+"SiglaPartidoParlamentar": "MDB",
+"UfParlamentar": "AL",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "597",
+"UfParlamentar": "AL",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3101",
+"DataInicio": "2026-04-01"
+},
+{
+"CodigoExercicio": "3049",
+"DataInicio": "2023-12-12",
+"DataFim": "2023-12-20",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+},
+{
+"CodigoExercicio": "3014",
+"DataInicio": "2023-02-01",
+"DataFim": "2023-02-02",
+"SiglaCausaAfastamento": "AFO",
+"DescricaoCausaAfastamento": "Afastamento do exercício"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5257",
+"CodigoPublicoNaLegAtual": "898",
+"NomeParlamentar": "Renzo Braz",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
+"SiglaPartidoParlamentar": "PP",
+"UfParlamentar": "MG",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "562",
+"UfParlamentar": "MG",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3110",
+"DataInicio": "2026-09-30"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6025",
+"CodigoPublicoNaLegAtual": "927",
+"NomeParlamentar": "Roberta Acioly",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6025.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6025",
+"SiglaPartidoParlamentar": "REPUBLICANOS",
+"UfParlamentar": "RR",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "578",
+"UfParlamentar": "RR",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "1º Suplente",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3097",
+"DataInicio": "2026-03-11"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "4694",
+"CodigoPublicoNaLegAtual": "887",
+"NomeParlamentar": "Rogerio Marinho",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4694.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/4694",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "RN",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "616",
+"UfParlamentar": "RN",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3070",
+"DataInicio": "2024-10-18"
+},
+{
+"CodigoExercicio": "3016",
+"DataInicio": "2023-02-01",
+"DataFim": "2024-06-19",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5352",
+"CodigoPublicoNaLegAtual": "830",
+"NomeParlamentar": "Rogério Carvalho",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5352.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5352",
+"SiglaPartidoParlamentar": "PT",
+"UfParlamentar": "SE",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "579",
+"UfParlamentar": "SE",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2933",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5322",
+"CodigoPublicoNaLegAtual": "840",
+"NomeParlamentar": "Romário",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5322.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5322",
+"UrlPaginaParticular": "http://romario.org/",
+"SiglaPartidoParlamentar": "S/Partido",
+"UfParlamentar": "RJ",
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "620",
+"UfParlamentar": "RJ",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3103",
+"DataInicio": "2026-04-10"
+},
+{
+"CodigoExercicio": "3029",
+"DataInicio": "2023-02-01",
+"DataFim": "2025-12-09",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6331",
+"CodigoPublicoNaLegAtual": "886",
+"NomeParlamentar": "Sergio Moro",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6331.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6331",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "PR",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "608",
+"UfParlamentar": "PR",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3015",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5988",
+"CodigoPublicoNaLegAtual": "854",
+"NomeParlamentar": "Soraya Thronicke",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5988.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5988",
+"SiglaPartidoParlamentar": "PSB",
+"UfParlamentar": "MS",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "561",
+"UfParlamentar": "MS",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2937",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5959",
+"CodigoPublicoNaLegAtual": "817",
+"NomeParlamentar": "Styvenson Valentim",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5959.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5959",
+"SiglaPartidoParlamentar": "PODE",
+"UfParlamentar": "RN",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Sim",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "550",
+"UfParlamentar": "RN",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2899",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "4560",
+"CodigoPublicoNaLegAtual": "850",
+"NomeParlamentar": "Sérgio Petecão",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4560.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/4560",
+"UrlPaginaParticular": "http://www.petecao.com.br/",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "AC",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "520",
+"UfParlamentar": "AC",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2997",
+"DataInicio": "2022-11-04"
+},
+{
+"CodigoExercicio": "2935",
+"DataInicio": "2019-02-01",
+"DataFim": "2022-07-06",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "6338",
+"CodigoPublicoNaLegAtual": "879",
+"NomeParlamentar": "Teresa Leitão",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador6338.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/6338",
+"SiglaPartidoParlamentar": "PT",
+"UfParlamentar": "PE",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "606",
+"UfParlamentar": "PE",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3019",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5736",
+"CodigoPublicoNaLegAtual": "876",
+"NomeParlamentar": "Tereza Cristina",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5736.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5736",
+"UrlPaginaParticular": "https://terezacristinams.com.br/",
+"SiglaPartidoParlamentar": "PP",
+"UfParlamentar": "MS",
+"Bloco": {
+"CodigoBloco": "346",
+"NomeBloco": "Bloco Parlamentar Aliança",
+"NomeApelido": "BLALIANÇA",
+"DataCriacao": "2023-03-20"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "595",
+"UfParlamentar": "MS",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3012",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5899",
+"CodigoPublicoNaLegAtual": "864",
+"NomeParlamentar": "Vanderlan Cardoso",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5899.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5899",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "GO",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "538",
+"UfParlamentar": "GO",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3091",
+"DataInicio": "2025-10-30"
+},
+{
+"CodigoExercicio": "2938",
+"DataInicio": "2019-02-01",
+"DataFim": "2025-07-01",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5748",
+"CodigoPublicoNaLegAtual": "821",
+"NomeParlamentar": "Veneziano Vital do Rêgo",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5748.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5748",
+"SiglaPartidoParlamentar": "MDB",
+"UfParlamentar": "PB",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "564",
+"UfParlamentar": "PB",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2963",
+"DataInicio": "2021-01-22"
+},
+{
+"CodigoExercicio": "2939",
+"DataInicio": "2019-02-01",
+"DataFim": "2020-09-23",
+"SiglaCausaAfastamento": "LP ",
+"DescricaoCausaAfastamento": "Licença Particular"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "1173",
+"CodigoPublicoNaLegAtual": "842",
+"NomeParlamentar": "Wellington Fagundes",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador1173.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/1173",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "MT",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "621",
+"UfParlamentar": "MT",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3072",
+"DataInicio": "2024-10-28"
+},
+{
+"CodigoExercicio": "3045",
+"DataInicio": "2023-11-03",
+"DataFim": "2024-06-11",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+},
+{
+"CodigoExercicio": "3032",
+"DataInicio": "2023-02-01",
+"DataFim": "2023-07-05",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5411",
+"CodigoPublicoNaLegAtual": "808",
+"NomeParlamentar": "Weverton",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5411.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5411",
+"SiglaPartidoParlamentar": "PDT",
+"UfParlamentar": "MA",
+"Bloco": {
+"CodigoBloco": "359",
+"NomeBloco": "Bloco Parlamentar Pelo Brasil",
+"NomeApelido": "BLPBR",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Sim"
+},
+"Mandato": {
+"CodigoMandato": "529",
+"UfParlamentar": "MA",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2995",
+"DataInicio": "2022-11-04"
+},
+{
+"CodigoExercicio": "2940",
+"DataInicio": "2019-02-01",
+"DataFim": "2022-07-06",
+"SiglaCausaAfastamento": "LCS",
+"DescricaoCausaAfastamento": "Licença com convocação de suplente (sup 120 dias)"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5070",
+"CodigoPublicoNaLegAtual": "870",
+"NomeParlamentar": "Wilder Morais",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5070.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5070",
+"UrlPaginaParticular": "https://www.wildermorais.com.br/",
+"SiglaPartidoParlamentar": "PL",
+"UfParlamentar": "GO",
+"Bloco": {
+"CodigoBloco": "357",
+"NomeBloco": "Bloco Parlamentar Vanguarda",
+"NomeApelido": "BLVANG",
+"DataCriacao": "2025-02-03"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "601",
+"UfParlamentar": "GO",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "58",
+"DataInicio": "2027-02-01",
+"DataFim": "2031-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "3023",
+"DataInicio": "2023-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "5783",
+"CodigoPublicoNaLegAtual": "818",
+"NomeParlamentar": "Zenaide Maia",
+"SexoParlamentar": "Feminino",
+"FormaTratamento": "Senadora ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5783.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5783",
+"SiglaPartidoParlamentar": "PSD",
+"UfParlamentar": "RN",
+"Bloco": {
+"CodigoBloco": "335",
+"NomeBloco": "Bloco Parlamentar da Resistência Democrática",
+"NomeApelido": "BLPRD",
+"DataCriacao": "2023-02-01"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "551",
+"UfParlamentar": "RN",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2941",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+},
+{
+"IdentificacaoParlamentar": {
+"CodigoParlamentar": "3806",
+"CodigoPublicoNaLegAtual": "836",
+"NomeParlamentar": "Zequinha Marinho",
+"SexoParlamentar": "Masculino",
+"FormaTratamento": "Senador ",
+"UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador3806.jpg",
+"UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/3806",
+"SiglaPartidoParlamentar": "PODE",
+"UfParlamentar": "PA",
+"Bloco": {
+"CodigoBloco": "358",
+"NomeBloco": "Bloco Parlamentar Democracia",
+"NomeApelido": "BLDEM",
+"DataCriacao": "2025-02-18"
+},
+"MembroMesa": "Não",
+"MembroLideranca": "Não"
+},
+"Mandato": {
+"CodigoMandato": "566",
+"UfParlamentar": "PA",
+"PrimeiraLegislaturaDoMandato": {
+"NumeroLegislatura": "56",
+"DataInicio": "2019-02-01",
+"DataFim": "2023-01-31"
+},
+"SegundaLegislaturaDoMandato": {
+"NumeroLegislatura": "57",
+"DataInicio": "2023-02-01",
+"DataFim": "2027-01-31"
+},
+"DescricaoParticipacao": "Titular",
+"Exercicios": {
+"Exercicio": [
+{
+"CodigoExercicio": "2916",
+"DataInicio": "2019-02-01"
+}
+]
+}
+}
+}
+]
+}
+}
+}
