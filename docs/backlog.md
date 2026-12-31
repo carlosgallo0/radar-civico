@@ -213,7 +213,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 - [ ] **Resumo da cultura**: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
 - [ ] 🟡 **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar
 - [ ] 🟢 **Filtro por região**: cada rolê já traz a região no `radar.json` (`regioes`, `bairro`, `municipio`), pelas 9 regionais e o Hipercentro ([ADR 0021](decisoes/0021-regiao-de-cada-role.md)). Falta o filtro na agenda e, no mapa da cultura, a contagem por região
-- [ ] 🟢 **Diversificar a agenda** ([análise](fontes_ideias.md)): os eventos licenciados e a programação dos centros culturais já entram. Faltam Culturaliza BH e as casas com agenda própria: A Obra, Espaço do Conhecimento UFMG, Cine Theatro Brasil e CCBB
+- [ ] 🟢 **Diversificar a agenda** ([análise](fontes_ideias.md)): já entram os eventos licenciados, os centros culturais, o CCBB, o Espaço do Conhecimento UFMG e o guia do Culturaliza BH. Falta o Cine Theatro Brasil. A Obra ficou de fora por enquanto, com o leitor pronto no PR 238
 - [ ] Separar jazz, choro, concerto e MPB dentro de música; trilha de forró e danças
 - [ ] Cultura de Minas e do Brasil: festivais, discos, datas comemorativas; editais
 - [ ] 🔴 **Carrossel semanal por e-mail** (**novo**, 20/12/2026): toda quinta, depois da Coleta das 11h, o robô escolhe os rolês, monta as imagens do Instagram (1080×1350) e os stories (1080×1920) e manda um e-mail ao dono com tudo e a legenda pronta, com os @ das casas. Começa só por Cultura. Envio pelo Resend (grátis), com `RESEND_API_KEY` no GitHub Secrets; disparo por `workflow_run` da Coleta, porque o Worker já usa os 5 crons
