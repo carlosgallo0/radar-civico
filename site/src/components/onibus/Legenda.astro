@@ -1,0 +1,32 @@
+---
+// Cheio ou vazado: a mesma chave do mapa, na página e no quadro.
+---
+
+<p class="on-legenda" data-on-legenda>
+  <span><i class="on-cheio"></i> ganhou gente</span>
+  <span><i></i> perdeu gente</span>
+</p>
+
+<style>
+  .on-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    font-size: 15px;
+  }
+  .on-legenda[hidden] {
+    display: none;
+  }
+  i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid var(--tinta);
+    border-radius: 50%;
+  }
+  .on-cheio {
+    border-color: var(--cor);
+    background: var(--cor);
+  }
+</style>

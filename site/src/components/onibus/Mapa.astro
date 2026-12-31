@@ -1,0 +1,64 @@
+---
+// A cidade em hexágonos, na hora em que o Centro está mais cheio. Cheio é quem ganhou gente;
+// vazado, quem perdeu; a área é quanta gente. O script da página troca a hora e a pergunta.
+import { tamanho } from '../../lib/contaDeOnibus';
+import { CHEIO, contorno, lugares, pico } from '../../lib/onibus';
+import { desenho, territorios } from '../../lib/territorio';
+
+// Os maiores por último, para não sumirem debaixo dos vizinhos.
+const ordem = lugares
+  .map((l, i) => ({ ...l, i, v: l.saldo[pico] }))
+  .sort((a, b) => a.v - b.v);
+---
+
+<svg
+  class="on-mapa"
+  viewBox={`-6 -6 ${desenho.largura + 12} ${desenho.altura + 12}`}
+  role="img"
+  aria-label="Mapa de Belo Horizonte: de dia, as pessoas saem das bordas e enchem o Centro."
+>
+  <g>{territorios.map((t) => <path d={t.d} class="on-area" />)}</g>
+  {
+    ordem.map((l) => (
+      <g transform={`translate(${l.x} ${l.y})`} data-on-lugar={l.i}>
+        <path d={contorno} class="on-alvo" />
+        <path d={contorno} class:list={['on-hex', { saiu: l.v < 0 }]} style={`--t:${tamanho(l.v, CHEIO)}`} />
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .on-mapa {
+    display: block;
+    width: 100%;
+    max-height: 600px;
+  }
+  .on-area {
+    fill: color-mix(in oklab, var(--tinta) 5%, var(--papel));
+    stroke: color-mix(in oklab, var(--tinta) 14%, var(--papel));
+    stroke-width: 0.5px;
+  }
+  .on-alvo {
+    fill: transparent;
+  }
+  .on-hex {
+    fill: var(--cor);
+    stroke: var(--papel);
+    stroke-width: 0.6px;
+    vector-effect: non-scaling-stroke;
+    transform: scale(var(--t));
+    transition: transform 0.35s ease-out;
+    pointer-events: none;
+  }
+  .on-hex.saiu {
+    fill: var(--papel);
+    stroke: var(--tinta);
+    stroke-width: 1.3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .on-hex {
+      transition: none;
+    }
+  }
+</style>

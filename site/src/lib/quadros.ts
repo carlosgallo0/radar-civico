@@ -4,11 +4,13 @@
 import base from './calor.json';
 import mapa from './territorios.json';
 import { deCada10 } from './contaDeMetas';
-import { radar } from './dados';
+import { diaEAno, radar } from './dados';
 import * as plano from './metas';
+import { da } from './contaDeOnibus';
+import * as onibus from './onibus';
 
 export interface Quadro {
-  id: 'contagens' | 'calor' | 'divida' | 'cesta' | 'metas' | 'bebes';
+  id: 'onibus' | 'contagens' | 'calor' | 'divida' | 'cesta' | 'metas' | 'bebes';
   epico: string;
   titulo: string;
   /** O que olhar, em uma ou duas frases. */
@@ -121,6 +123,16 @@ const ultimas = Object.values(bebes.territorios)
 const vezes = Math.round(Math.max(...ultimas) / Math.min(...ultimas));
 
 const todos: (Quadro | null)[] = [
+  {
+    id: 'onibus',
+    epico: 'direito_a_cidade',
+    titulo: 'Para onde BH vai quando acorda?',
+    texto: `Às ${onibus.horaDoPico}, o Centro, a Savassi e o Lourdes têm ${Math.round(onibus.noPico / 1000)} mil pessoas a mais do que de madrugada, só com quem veio de ônibus. Quem sai ${da(onibus.longe.nome)} anda ${onibus.vezes} vezes mais que quem sai ${da(onibus.perto.nome)}.`,
+    fontes: [{ nome: 'Prefeitura de BH, matriz de origem e destino', url: onibus.url }],
+    quando: diaEAno(onibus.dia),
+    metodo:
+      'Hexágono cheio ganhou gente desde as 3h; vazado, perdeu. A área é quanta gente. Só viagens com cartão. Conta do Democa.',
+  },
   {
     id: 'contagens',
     epico: 'direito_a_cidade',

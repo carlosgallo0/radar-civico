@@ -12,6 +12,17 @@ Itens concluídos que saíram do [backlog](backlog.md) em 20/12/2026, com o text
 - **Mercosul**, revisto em 15/12/2026. Não é órgão brasileiro e a LAI não vale. O robots.txt libera, mas o site responde com um desafio de JavaScript (Cloudflare) a qualquer página e ao feed. Segue pela MercoPress, como já estava
 - **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`), começando pelas emendas de deputados estaduais (15/12/2026): quem indicou, para qual cidade e entidade, para quê e quanto já foi pago, em BH e em Minas. Outros conjuntos que valem um conector: voos oficiais do governador, viagens e diárias, convênios
 
+## Um dia de BH, de ônibus (31/12/2026)
+
+Quem chega e quem sai de cada pedaço da cidade, hora a hora, e para onde cada região vai de manhã: `/dia-de-onibus/`. Às 13h de uma quarta comum, o Centro, a Savassi e o Lourdes têm 53 mil pessoas a mais do que às 3h. A viagem da manhã que sai de Venda Nova tem 10,9 km; a que sai do Centro-Sul, 3,4 km. O Barreiro é a única região onde mais viagens ficam do que vão para o Centro-Sul.
+
+- **O dado**: a matriz da bilhetagem, dia útil de 2/12/2026, antes da greve de 11/12. Outubro e novembro dão o mesmo retrato. A Prefeitura já junta as baldeações: cada linha é uma viagem inteira
+- **LGPD**: o arquivo tem um código por cartão, e `pipeline.onibus` nem o pede. Só saem somas, em hexágonos de uns 900 metros; lugar com menos de 50 embarques e chegadas no dia, e caminho com menos de 10 viagens, não aparecem
+- **O mapa**: hexágono cheio ganhou gente desde as 3h, vazado perdeu, e a área é quanta gente. A hora é a do embarque
+- **Cuidados**: só viagem com cartão (dinheiro, carro, moto e a pé ficam de fora); o destino é estimativa da Prefeitura; a distância é em linha reta, a do meio da lista; "sai de" não é "mora em"
+- **Atualizar**: `uv run python -m pipeline.onibus`, quando valer a pena. Com data, escolhe o dia: greve, feriado e férias enganam
+- **Onde mexer**: dados em `pipeline/onibus.py`; contas e frases em `site/src/lib/contaDeOnibus.ts`, com teste
+
 ## Prometido × entregue (31/12/2026)
 
 O que a Prefeitura prometeu para o ano e o que entregou, meta por meta: `/prometido-entregue/`. Em 2025, 281 de 470 metas cumpridas (60%); em 2021, 39%.
