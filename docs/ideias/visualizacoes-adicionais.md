@@ -14,10 +14,10 @@ Desenhos que contam o que um número só não conta: no espaço, no tempo ou com
 | ✅ | **Relógio da cesta básica** | Orçamento e gestão | No ar em 30/12/2026. O preço é conferido à mão |
 | ✅ | **Nascer em BH** | Redes humanas | No ar em 30/12/2026. É a primeira peça do "Meu território" |
 | ✅ | **Meu território** | Todos | No ar em 30/12/2026, em `/meu-territorio/` |
+| ✅ | **Prometido × entregue** | Orçamento e gestão | No ar em 31/12/2026, em `/prometido-entregue/`. Atualizar em fevereiro |
 | 🟡 | **Escolas que surpreendem** | Redes humanas | Falta achar a renda dos alunos por escola |
 | 🟡 | **Um dia de BH, de ônibus** | Direito à cidade | Dado aberto e mensal |
 | 🟡 | **Quantos empregos cabem em uma hora** | Direito à cidade | Dado aberto, de 2019 |
-| 🟡 | **Prometido × entregue** | Orçamento e gestão | Dado aberto, a cada quatro meses |
 | 🟢 | **Porta giratória do emprego** | IA e trabalho | Espera o arquivo do Caged, que o dono baixa |
 
 ## Meio da fila
@@ -52,8 +52,6 @@ O **Mapa da cultura** está sendo feito na faixa de Cultura e não entra nesta f
 **Um dia de BH, de ônibus.** Hexágonos que enchem e esvaziam com a hora; clicar mostra para onde as pessoas dali vão. [Matriz da bilhetagem](https://ckan.pbh.gov.br/dataset/matriz-origem-destino), todo mês, com a hora da origem. Quase 700 mil viagens por dia útil em setembro de 2025; 31% terminam no Centro-Sul ou no Hipercentro. Não vê carro, moto nem quem vai a pé. O arquivo tem um código por cartão: publicar só somas, e esconder os lugares com pouca gente (LGPD).
 
 **Quantos empregos cabem em uma hora.** Clicar onde se mora acende o que dá para alcançar. [Ipea, 2019](https://www.ipea.gov.br/acessooportunidades/dados/). O arquivo do país tem 450 MB: uma carga só, guardando BH.
-
-**Prometido × entregue.** Um quadradinho por meta do [plano plurianual](https://ckan.pbh.gov.br/dataset/ppag-monitoramento), com a justificativa oficial no clique. De 1.096 metas comparáveis, 333 estavam em zero até agosto de 2026, mas parte pode ter prazo só em dezembro. O BHMap tem 1.631 obras, 56 paralisadas.
 
 **Porta giratória do emprego.** Duas correntes por setor, quem entra e quem sai, mês a mês. O Caged por cidade só existe no Google Drive, que fecha a porta ao robô, e por FTP, que não passa pelo `connectors/http.py`. O caminho é o dono baixar a tabela pela issue do mês. Só publicar se o desenho ficar bom.
 
