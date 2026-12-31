@@ -306,15 +306,33 @@ const programasPorCasa = new Map<string, HTMLElement[]>();
 export const programasDaCasa = (casa: string) => programasPorCasa.get(casa) ?? [];
 export const casaDoMapa = () => escolha.casa;
 export const regiaoEscolhida = () => escolha.regiao;
+export const quandoEscolhido = () => escolha.quando;
+
+/** Os sete dias da régua da semana embaixo do mapa, de hoje em diante. */
+export const diasDaSemana = () => Array.from({ length: 7 }, (_, i) => daquiA(i));
+/** O dia do anel: o escolhido na agenda, se for um dia só; senão, hoje. */
+export function diaDoAnel() {
+  const { quando } = escolha;
+  return /^\d{4}-\d\d-\d\d$/.test(quando) ? quando : diaDe(new Date());
+}
+/** O anel e a régua contam o que tem dia: a exposição aberta todo dia só conta no dia em que abre,
+ * e o que o calendário não pinta (em cartaz sem os dias) não conta. */
+const temProgramaEm = (d: DOMStringMap, dia: string) =>
+  !!d.inicio && (d.categoria !== 'exposicoes' || d.inicio === dia) && noIntervalo(d, [dia, dia], true);
 
 /** Cada casa do mapa com quanto tem com os filtros de agora (fora a casa e a região escolhidas, que
- * não apagam as outras por si) e quanto disso tem dia marcado hoje. Sem nada, ou fora da região, a
- * casa apaga; com algo hoje, ganha o anel. As contas vão para o mapa (data-*), que escreve o resto. */
+ * não apagam as outras por si) e quanto disso tem dia marcado no dia do anel (hoje, ou o dia
+ * escolhido). Sem nada, ou fora da região, a casa apaga; com algo no dia, ganha o anel. A régua da
+ * semana conta cada um dos sete dias com os mesmos filtros, fora o do dia. As contas vão para o mapa
+ * (data-*), que escreve o resto. */
 function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   if (marcasDoMapa.length === 0) return;
-  const hoje = diaDe(new Date());
+  const anel = diaDoAnel();
+  const semana = diasDaSemana();
+  const hoje = semana[0];
   const passa = new Map<string, number>();
   const deHoje = new Map<string, number>();
+  const porDia = semana.map(() => new Map<string, number>());
   const somar = (conta: Map<string, number>, casa: string) => conta.set(casa, (conta.get(casa) ?? 0) + 1);
   programasPorCasa.clear();
   for (const i of doTipo('evento')) {
@@ -324,11 +342,11 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
       somar(passa, casa);
       programasPorCasa.set(casa, [...(programasPorCasa.get(casa) ?? []), i.el]);
     }
-    // O anel é para o que tem dia: a exposição aberta todo dia só conta no dia em que abre, e o
-    // que o calendário não pinta (em cartaz sem os dias) não conta.
     const d = i.el.dataset;
-    const temDia = !!d.inicio && (d.categoria !== 'exposicoes' || d.inicio === hoje);
-    if (temDia && !comecou(i) && noIntervalo(d, [hoje, hoje], true)) somar(deHoje, casa);
+    // Hoje, o que já começou não conta para o anel nem para a régua.
+    const jaComecou = comecou(i);
+    if (temProgramaEm(d, anel) && !(anel === hoje && jaComecou)) somar(deHoje, casa);
+    semana.forEach((dia, k) => temProgramaEm(d, dia) && !(k === 0 && jaComecou) && somar(porDia[k], casa));
   }
   // Os filmes das salas de rua contam para acender, não para o anel: em cartaz não diz o dia.
   for (const i of doTipo('filme')) {
@@ -342,6 +360,7 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   const porRegiao: Record<string, number> = {};
   let acesas = 0;
   let comHoje = 0;
+  const casasPorDia = semana.map(() => 0);
   // Cada casa aparece nas duas vistas (Contorno e BH inteira): conta-se uma vez.
   const contadas = new Set<string>();
   for (const marca of marcasDoMapa) {
@@ -357,7 +376,12 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
       if (n > 0) porRegiao[regional] = (porRegiao[regional] ?? 0) + 1;
       acesas += Number(acesa);
       comHoje += Number(temHoje);
+      if (naRegiao(casa, escolha.regiao)) porDia.forEach((conta, k) => (casasPorDia[k] += Number(conta.has(casa))));
     }
+    // Na régua, a casa acende nos dias em que tem programa, com os filtros de agora fora o do dia.
+    marca.dataset.semana = porDia
+      .map((conta) => (naRegiao(casa, escolha.regiao) ? (conta.get(casa) ?? 0) : 0))
+      .join(',');
     marca.dataset.passa = String(acesa ? n : 0);
     marca.dataset.hoje = String(acesa ? (deHoje.get(casa) ?? 0) : 0);
     marca.classList.toggle('apagada', !acesa);
@@ -367,6 +391,9 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   const figura = marcasDoMapa[0].closest<HTMLElement>('.mapa-casas')!;
   figura.dataset.acesas = String(acesas);
   figura.dataset.hoje = String(comHoje);
+  figura.dataset.anel = anel;
+  figura.dataset.semana = casasPorDia.join(',');
+  figura.dataset.dias = semana.join(',');
   figura.dataset.total = String(contadas.size);
   figura.dataset.filtrado = String(quantosFiltrosDaAgenda(comBusca) > 0);
   for (const conta of todos('[data-regiao-conta]', figura)) {

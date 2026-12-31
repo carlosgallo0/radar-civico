@@ -342,11 +342,29 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
     <small></small>
   </div>
   </div>
+  <div class="mapa-semana" role="group" aria-label="A semana no mapa: as casas que têm programa em cada dia">
+    <button type="button" class="semana-passar" data-semana-passar aria-pressed="false" aria-label="Ver a semana passar no mapa" title="Ver a semana passar">
+      <svg viewBox="0 0 10 10" aria-hidden="true"><path class="tocar" d="M2.5 1.2L8.8 5L2.5 8.8z" /><path class="pausar" d="M2.2 1.5h2v7h-2zM5.8 1.5h2v7h-2z" /></svg>
+    </button>
+    <ol>
+      {
+        Array.from({ length: 7 }, (_, k) => (
+          <li>
+            <button type="button" data-semana-dia={k} aria-pressed="false">
+              <span class="semana-barra" aria-hidden="true"><i /></span>
+              <b data-semana-conta>0</b>
+              <small data-semana-nome />
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
   <figcaption>
-    <span class="ref-legenda" aria-hidden="true"><svg viewBox="-4 -4 8 8"><path d={icone.praca} /></svg> praça <svg viewBox="-4 -4 8 8"><path d={icone.lugar} /></svg> lugar <svg viewBox="-4 -4 8 8" class="metro"><circle r="2.6" /></svg> metrô.</span>
+    <span class="ref-legenda" aria-hidden="true"><svg viewBox="-4 -4 8 8"><path d={icone.praca} /></svg> praça <svg viewBox="-4 -4 8 8"><path d={icone.lugar} /></svg> lugar <svg viewBox="-4 -4 8 8" class="metro"><circle r="2.6" /></svg> metrô.</span>{' '}
     <span class="so-contorno">Fora de escala.</span>{' '}
     <span class="so-cidade">Clique numa regional para ver de perto.</span>{' '}
-    <span class="mapa-hoje" aria-hidden="true"></span> tem programa hoje.
+    <span class="mapa-hoje" aria-hidden="true"></span> tem programa <span data-dia-do-anel>hoje</span>.
   </figcaption>
 </figure>
 

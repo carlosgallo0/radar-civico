@@ -65,3 +65,12 @@ Para a pessoa se achar antes de achar a casa. Tudo vem do BHMap (`pipeline/refer
 - **A Lagoa da Pampulha** (`LAGOA_PAMPULHA`): o maior polígono, o espelho d'água.
 
 Ficam embaixo das casas, sem clique, numa cor que não disputa com elas, e a legenda diz o que é cada ícone. No Contorno entra só o que fica dentro da avenida (as linhas cortadas nela, porque fora dela a escala das casas não é a do mapa). O nome de cada ponto procura um lado livre em volta dele e, sem lado livre (o Cine Theatro Brasil fica em cima da Praça Sete), vai mais longe, com uma linha fina até o ponto. O das avenidas procura um trecho livre ao longo delas. Na BH inteira, de longe, só as linhas, os ícones e o nome da lagoa; de perto, os pontos ganham nome e os de dentro da avenida aparecem.
+
+## A semana no mapa (31/12/2026)
+
+Uma régua de sete dias embaixo do mapa, de hoje em diante, com uma barra e o número de casas que têm programa em cada dia. A conta é a mesma do anel de hoje (o que tem dia marcado; a exposição aberta todo dia só conta no dia em que abre), com os filtros de agora fora o do dia, e respeita a região escolhida. O fim de semana tem a barra num tom mais forte.
+
+- **Passar por um dia** acende só as casas dele, com o anel, e a conta em cima do mapa diz "15 casas têm programa amanhã". Na BH inteira, a bolha do Centro conta as do dia.
+- **O botão de tocar** passa a semana inteira, um dia a cada 0,9 s, e volta ao mapa de agora: dá para ver o fim de semana se espalhando pela cidade.
+- **O clique** escolhe o dia na agenda (o de hoje é o mesmo "Hoje" dos filtros); de novo, tira. Com um dia escolhido, o anel passa a ser daquele dia, e a legenda e o balão dizem qual ("tem programa na segunda").
+- No celular, o "Amanhã" vira o dia da semana, para caber.

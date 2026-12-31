@@ -5535,6 +5535,122 @@ i.rotina {
 .mapa-casas .casa.hoje .anel {
   opacity: 1;
 }
+/* A régua da semana: passando por um dia, só as casas dele ficam acesas, com o anel. */
+.mapa-casas svg.na-semana .casa:not(.no-dia),
+.mapa-casas svg.na-semana .guia {
+  opacity: 0.12;
+}
+.mapa-casas svg.na-semana .casa.no-dia {
+  opacity: 1;
+}
+.mapa-casas svg.na-semana .casa.no-dia .anel {
+  opacity: 1;
+}
+.mapa-casas .casa {
+  transition: opacity 0.25s;
+}
+.mapa-semana {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 6px 4px 2px;
+}
+.mapa-semana ol {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mapa-semana button {
+  border: 0;
+  background: none;
+  color: var(--fraca);
+  font: inherit;
+  cursor: pointer;
+}
+.mapa-semana [data-semana-dia] {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 4px 0 3px;
+  border-radius: 8px;
+  line-height: 1.1;
+}
+.mapa-semana .semana-barra {
+  display: block;
+  width: 60%;
+  max-width: 26px;
+  height: 26px;
+  margin-bottom: 3px;
+}
+.mapa-semana .semana-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--linha);
+  transform: scaleY(max(var(--altura, 0), 0.06));
+  transform-origin: bottom;
+  transition: transform 0.3s, background 0.2s;
+}
+.mapa-semana .fds .semana-barra i {
+  background: color-mix(in srgb, var(--tom) 45%, var(--linha));
+}
+.mapa-semana b {
+  color: var(--tinta);
+  font-size: 12px;
+}
+.mapa-semana small {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.mapa-semana .abreviado {
+  display: none;
+}
+@media (max-width: 480px) {
+  .mapa-semana .por-extenso {
+    display: none;
+  }
+  .mapa-semana .abreviado {
+    display: inline;
+  }
+}
+.mapa-semana [data-semana-dia]:hover,
+.mapa-semana [data-semana-dia].na-tela {
+  background: var(--campo);
+}
+.mapa-semana [data-semana-dia].na-tela .semana-barra i,
+.mapa-semana [data-semana-dia][aria-pressed='true'] .semana-barra i {
+  background: var(--tom);
+}
+.mapa-semana [data-semana-dia][aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--tom);
+}
+.mapa-semana .semana-passar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--tom);
+  color: var(--sobre-tom);
+}
+.mapa-semana .semana-passar svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+.mapa-semana .semana-passar .pausar,
+.mapa-semana .semana-passar[aria-pressed='true'] .tocar {
+  display: none;
+}
+.mapa-semana .semana-passar[aria-pressed='true'] .pausar {
+  display: inline;
+}
 .mapa-hoje {
   display: inline-block;
   width: 11px;

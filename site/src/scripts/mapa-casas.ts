@@ -3,9 +3,17 @@
 // pinta o mapa (data-passa e data-hoje em cada casa; data-acesas e data-hoje no mapa); o clique de
 // cada casa é o mesmo dos botões da lista, o "Só em…". Duas vistas no mesmo SVG: o Contorno, fora de
 // escala, e a BH inteira, em escala, com zoom na regional escolhida.
-import { textoDaAgenda } from '../lib/mapaCasas';
+import { nomeDoDia, textoDaAgenda } from '../lib/mapaCasas';
 import { escala, pegar, todos } from './dom';
-import { aoFiltrar, casaDoMapa, programasDaCasa, regiaoEscolhida, tirarCasa } from './filtros';
+import {
+  aoFiltrar,
+  casaDoMapa,
+  programasDaCasa,
+  quandoEscolhido,
+  regiaoEscolhida,
+  tirarCasa,
+  verODia,
+} from './filtros';
 import { abrirGavetaDe } from './gavetas';
 
 const figura = document.querySelector<HTMLElement>('.mapa-casas');
@@ -71,10 +79,13 @@ function balaoEm(alvo: Element, linhas: [string, string, string, string]) {
 function mostrar(casa: HTMLElement) {
   const d = casa.dataset;
   const n = Number(d.n);
+  // Com um dia na tela (a régua da semana), o balão conta aquele dia; senão, o do anel.
+  const noDia = diaNaTela >= 0 ? Number(d.semana?.split(',')[diaNaTela] ?? 0) : Number(d.hoje ?? 0);
+  const dia = diaNaTela >= 0 ? nomes()[diaNaTela].semData : nomeDoAnel().semData;
   balaoEm(casa.querySelector('.fundo') ?? casa, [
     d.casa ?? '',
     d.bairro ?? '',
-    textoDaAgenda(n, Number(d.passa ?? n), Number(d.hoje ?? 0)),
+    textoDaAgenda(n, Number(d.passa ?? n), noDia, dia),
     [d.grupo, acao(casa)].filter(Boolean).join(' · '),
   ]);
 }
@@ -257,6 +268,113 @@ document.addEventListener('keydown', (e) => {
 // Com a tela de outro tamanho, a posição do balão já não vale.
 addEventListener('resize', esconder);
 
+// A semana no mapa --------------------------------------------------------------------------------
+// Uma régua de sete dias embaixo do mapa, com quantas casas têm programa em cada um (os filtros de
+// agora, fora o do dia). Passar por um dia acende só as casas dele; o botão de tocar passa a semana
+// inteira, um dia por vez, e o clique escolhe o dia na agenda, como o "Hoje" e o calendário.
+
+const regua = figura?.querySelector<HTMLElement>('.mapa-semana');
+const botoesDoDia = regua ? todos<HTMLButtonElement>('[data-semana-dia]', regua) : [];
+const passar = regua?.querySelector<HTMLButtonElement>('[data-semana-passar]');
+/** O dia que a régua mostra no mapa agora, de 0 (hoje) a 6; -1 é nenhum. */
+let diaNaTela = -1;
+let passando = 0;
+const PASSO = 900;
+
+const diasDaRegua = () => (figura?.dataset.dias ?? '').split(',').filter(Boolean);
+function nomes() {
+  const dias = diasDaRegua();
+  return dias.map((dia) => nomeDoDia(dia, dias[0], dias[1]));
+}
+function nomeDoAnel() {
+  const dias = diasDaRegua();
+  return nomeDoDia(figura?.dataset.anel ?? dias[0] ?? '', dias[0], dias[1]);
+}
+
+function verDia(k: number) {
+  diaNaTela = k;
+  svg?.classList.toggle('na-semana', k >= 0);
+  for (const m of marcas) {
+    m.classList.toggle('no-dia', k >= 0 && Number(m.dataset.semana?.split(',')[k] ?? 0) > 0);
+  }
+  for (const b of botoesDoDia) b.classList.toggle('na-tela', Number(b.dataset.semanaDia) === k);
+  contar();
+}
+
+function parar() {
+  clearTimeout(passando);
+  passando = 0;
+  passar?.setAttribute('aria-pressed', 'false');
+}
+
+function passarASemana(k = 0) {
+  passar?.setAttribute('aria-pressed', 'true');
+  verDia(k);
+  // No último dia, espera um pouco mais e volta para o mapa de agora.
+  passando = window.setTimeout(() => {
+    if (k < 6) return passarASemana(k + 1);
+    parar();
+    verDia(-1);
+  }, k < 6 ? PASSO : PASSO * 2);
+}
+
+passar?.addEventListener('click', () => {
+  if (passando) {
+    parar();
+    verDia(-1);
+  } else {
+    esconder();
+    passarASemana();
+  }
+});
+
+for (const botao of botoesDoDia) {
+  const k = Number(botao.dataset.semanaDia);
+  const entrar = () => {
+    parar();
+    verDia(k);
+  };
+  botao.addEventListener('pointerenter', entrar);
+  botao.addEventListener('focus', entrar);
+  botao.addEventListener('pointerleave', () => !passando && verDia(-1));
+  botao.addEventListener('blur', () => !passando && verDia(-1));
+  // O clique escolhe o dia na agenda; de novo, tira. Hoje é o "Hoje" dos filtros.
+  botao.addEventListener('click', () => {
+    parar();
+    const quando = k === 0 ? 'hoje' : diasDaRegua()[k];
+    verODia(botao.getAttribute('aria-pressed') === 'true' ? '' : quando);
+  });
+}
+
+/** As barras, os números e os nomes da régua, com os filtros de agora. */
+function pintarRegua() {
+  if (!figura || !regua) return;
+  const contas = (figura.dataset.semana ?? '').split(',').map(Number);
+  const maior = Math.max(1, ...contas);
+  const dias = diasDaRegua();
+  const quando = quandoEscolhido();
+  nomes().forEach((nome, k) => {
+    const botao = botoesDoDia[k];
+    if (!botao) return;
+    const n = contas[k] ?? 0;
+    botao.style.setProperty('--altura', String(n / maior));
+    pegar('[data-semana-conta]', botao).textContent = String(n);
+    // "Amanhã" não cabe na régua do celular: lá, o dia da semana, como os outros.
+    const nomeNaRegua = pegar('[data-semana-nome]', botao);
+    if (k === 1) {
+      nomeNaRegua.innerHTML = `<span class="por-extenso">${nome.curto}</span><span class="abreviado">${nomeDoDia(dias[1], '', '').curto}</span>`;
+    } else nomeNaRegua.textContent = nome.curto;
+    botao.classList.toggle('fds', [0, 6].includes(new Date(`${dias[k]}T12:00:00Z`).getUTCDay()));
+    botao.setAttribute('aria-label', `${nome.comData}: ${n} ${n === 1 ? 'casa' : 'casas'} com programa`);
+    const escolhido = k === 0 ? quando === 'hoje' || quando === dias[0] : quando === dias[k];
+    botao.setAttribute('aria-pressed', String(escolhido));
+  });
+  const legenda = figura.querySelector('[data-dia-do-anel]');
+  if (legenda) legenda.textContent = nomeDoAnel().semData;
+  // Com o filtro mudando no meio, o dia na tela se repinta com as contas novas.
+  if (diaNaTela >= 0) verDia(diaNaTela);
+}
+
 // A conta em cima do mapa -------------------------------------------------------------------------
 
 function contar() {
@@ -264,13 +382,25 @@ function contar() {
   if (!figura || !conta) return;
   const { acesas = '0', total = '0', hoje = '0', filtrado } = figura.dataset;
   const casas = `${total} ${total === '1' ? 'casa' : 'casas'}`;
-  // A bolha do Centro conta as casas de dentro da avenida que acendem com os filtros.
-  const naBolha = todos('.vista-cidade .casa.de-dentro:not(.apagada)', figura).length;
+  // A bolha do Centro conta as casas de dentro da avenida que acendem com os filtros (ou no dia
+  // que a régua mostra).
+  const deDentro = todos('.vista-cidade .casa.de-dentro', figura);
+  const naBolha = (diaNaTela >= 0
+    ? deDentro.filter((c) => c.classList.contains('no-dia'))
+    : deDentro.filter((c) => !c.classList.contains('apagada'))
+  ).length;
   const contaDaBolha = figura.querySelector('[data-bolha-conta]');
   if (contaDaBolha) contaDaBolha.textContent = String(naBolha);
   bolha?.classList.toggle('apagada', naBolha === 0);
-  const comHoje = Number(hoje) > 0 ? ` · <b>${hoje}</b> com programa hoje` : '';
-  // Sem "com programa": o mapa também acende as casas que só têm a programação do mês no portal.
+  if (diaNaTela >= 0) {
+    const n = Number((figura.dataset.semana ?? '').split(',')[diaNaTela] ?? 0);
+    const quem = n === 1 ? 'casa tem' : 'casas têm';
+    conta.innerHTML = `<b>${n}</b> ${quem} programa ${nomes()[diaNaTela].comData}`;
+    return;
+  }
+  const comHoje = Number(hoje) > 0 ? ` · <b>${hoje}</b> com programa ${nomeDoAnel().semData}` : '';
+  // Sem "com programa" na conta das acesas: o mapa também acende as casas que só têm a programação
+  // do mês no portal.
   conta.innerHTML =
     filtrado === 'true'
       ? `<b>${acesas}</b> de ${casas} nestes filtros${comHoje}`
@@ -376,6 +506,7 @@ function atualizar() {
     scrollBy({ top: onde.getBoundingClientRect().top - antes, behavior: 'instant' });
     antes = null;
   }
+  pintarRegua();
   contar();
   seguirRegiao();
   const nome = casaDoMapa();
