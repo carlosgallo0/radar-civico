@@ -1,7 +1,19 @@
 // node --test (Node 24 lê o .ts direto). O arranjo das casas no mapa da gaveta Onde.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arranjar, dentro, distanciaDaAvenida, marcaDa, nomeDoDia, textoDaAgenda } from '../src/lib/mapaCasas.ts';
+import {
+  A_PE,
+  RAIO_A_PE,
+  arranjar,
+  dentro,
+  distanciaDaAvenida,
+  marcaDa,
+  minutosAPe,
+  nomeDoDia,
+  semAcento,
+  textoDaAgenda,
+  utmDe,
+} from '../src/lib/mapaCasas.ts';
 
 const QUADRADO = [
   [180, 130],
@@ -92,4 +104,17 @@ test('nomeDoDia: hoje, amanhã e os outros dias com artigo e data', () => {
     comData: 'no sábado, 2/1',
   });
   assert.equal(nomeDoDia('2027-01-04', hoje, amanha).comData, 'na segunda, 4/1');
+});
+
+test('utmDe: o GPS da Praça Sete cai a poucos metros do ponto do BHMap', () => {
+  // O meio da Praça Sete na camada PRACA do BHMap, em UTM 23 S: 611087, 7797129.
+  const [leste, norte] = utmDe(-19.91906, -43.93857);
+  assert.ok(Math.hypot(leste - 611087, norte - 7797129) < 20);
+});
+
+test('15 minutos a pé: 80 m por minuto, ruas 30% mais longas que a linha reta', () => {
+  assert.equal(minutosAPe(RAIO_A_PE), A_PE.minutos);
+  assert.equal(minutosAPe(0), 1);
+  assert.equal(minutosAPe(1000), 16);
+  assert.equal(semAcento(' Santa Inês '), 'santa ines');
 });

@@ -36,3 +36,28 @@ test('41 cadeiras: a do meio fica no alto, a 21ª da esquerda', () => {
   assert.ok(meio.length >= 1);
   assert.ok(meio.some((c) => c.i === 20));
 });
+
+test('pilhas: coluna mais larga quando a mais alta não cabe', async () => {
+  const { arrumarPilhas } = await import('../src/lib/hemiciclo.ts');
+  // A Câmara dos Deputados por partido: 21 colunas, até 18 mulheres e 79 homens.
+  const camara = arrumarPilhas([{ acima: 18, abaixo: 79 }], { larguraDaColuna: 30, altura: 218, passoMaximo: 14 });
+  assert.equal(camara.largura, 4);
+  assert.ok(camara.passo > 6 && camara.passo < 7);
+  // Uma casa pequena fica com uma bolinha de largura e o passo das cadeiras.
+  const pequena = arrumarPilhas([{ acima: 3, abaixo: 8 }], { larguraDaColuna: 40, altura: 218, passoMaximo: 14 });
+  assert.deepEqual([pequena.largura, pequena.passo], [1, 14]);
+});
+
+test('pilhas: cada linha centrada na coluna', async () => {
+  const { lugarNaPilha } = await import('../src/lib/hemiciclo.ts');
+  // 6 bolinhas em linhas de 4: a primeira linha com 4, a segunda com 2, as duas no meio.
+  assert.deepEqual(
+    [0, 3, 4, 5].map((k) => lugarNaPilha(k, 6, 4)),
+    [
+      { linha: 0, deslocamento: -1.5 },
+      { linha: 0, deslocamento: 1.5 },
+      { linha: 1, deslocamento: -0.5 },
+      { linha: 1, deslocamento: 0.5 },
+    ],
+  );
+});

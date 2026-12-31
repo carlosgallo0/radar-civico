@@ -253,6 +253,8 @@ def cidade(
     meio = centro(avenida)
     return {
         "metros_por_unidade": round(1 / escala, 1),
+        # Para o site pôr no mapa o ponto do aparelho (UTM 23 S, SIRGAS 2000), no "perto de mim".
+        "projecao": {"meio": [round(mx, 1), round(my, 1)], "escala": round(escala, 7)},
         "regioes": saida_regioes,
         "contorno": caminho(avenida),
         "pontos": [[round(x, 1), round(y, 1)] for x, y in avenida],

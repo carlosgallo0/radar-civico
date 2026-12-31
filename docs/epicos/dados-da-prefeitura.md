@@ -42,7 +42,7 @@ Os 49 por território, por épico: Direito à cidade 16, Saneamento e clima 8, R
 | Cultura perto de casa | Pesquisa única de 2024 | 26,6% das casas têm equipamento cultural público ou gratuito a 10 minutos a pé, por território: de zero a 98,5% |
 | Mapa da cultura | Faltavam as coordenadas | 57 equipamentos públicos e 8.762 eventos autorizados com localização. As casas privadas continuam faltando |
 | Mercado imobiliário e bairros | Outro projeto | ITBI por mês, até novembro de 2026; população e casas por bairro em 2010 e 2022 |
-| Qual o problema de cada região | Sem fonte | Ouvidoria: 45 mil manifestações de janeiro a novembro de 2026, com serviço e, em parte, regional |
+| Qual o problema de cada região | Sem fonte | Ouvidoria: 45 mil manifestações de janeiro a novembro de 2026, com serviço e, em parte, regional. **No ar desde 31/12/2026**, em Do que BH mais reclama |
 
 ## O que continua sem resposta
 

@@ -6,6 +6,7 @@ import {
   liderancas, maisVotadosPorCelula, mediana, nomeProprio, projecao, type Eleicao,
 } from './eleicoes';
 import { corDe, partido } from './partidos';
+import { compactar, concentracao, porCelula, type Votavel } from './votosDoCandidato';
 
 export const LARGURA = 600;
 
@@ -65,7 +66,7 @@ export function cartoesDe(id: string) {
     fatia: c.fatia,
     mais: top[i].map(([sq, votos]) => {
       const x = m.votos.candidatos[sq];
-      return { nome: nomeProprio(x.nome), partido: x.partido, eleito: x.situacao === 'eleito', votos };
+      return { nome: nomeProprio(x.nome), partido: x.partido, eleito: x.situacao === 'eleito', genero: x.genero, votos };
     }),
   }));
 }
@@ -75,4 +76,41 @@ export function coresDe(id: string) {
   const m = mapaDe(id);
   const siglas = new Set(Object.values(m.votos.candidatos).map((c) => c.partido));
   return Object.fromEntries([...siglas].map((s) => [s, corDe(s).cor]));
+}
+
+/**
+ * O modo Candidato: todos os candidatos e partidos, com os votos de cada célula, para a página
+ * buscar quando alguém escolhe um nome. Vem junto a referência dos eleitos: quanto da votação
+ * deles saiu dos 10% de células mais fortes (a mediana).
+ */
+export function candidatosDe(id: string) {
+  const m = mapaDe(id);
+  const n = m.celulas.length;
+  const candidatos: Votavel[] = Object.values(m.votos.candidatos).map((c) => ({
+    id: c.numero,
+    tipo: 'candidato',
+    nome: nomeProprio(c.nome),
+    partido: c.partido,
+    situacao: c.situacao,
+    genero: c.genero,
+    total: c.votos.reduce((t, [, q]) => t + q, 0),
+    v: compactar(c.votos),
+  }));
+  const partidos: Votavel[] = Object.entries(m.votos.partidos).map(([sigla, votos]) => ({
+    id: sigla,
+    tipo: 'partido',
+    nome: partido(sigla)?.nome ?? sigla,
+    partido: sigla,
+    total: votos.reduce((t, [, q]) => t + q, 0),
+    v: compactar(votos),
+  }));
+  const eleitos = candidatos.filter((c) => c.situacao === 'eleito');
+  return {
+    validos: m.votos.validos,
+    lista: [...partidos, ...candidatos].sort((a, b) => b.total - a.total),
+    eleitos: {
+      n: eleitos.length,
+      concentracao: mediana(eleitos.map((c) => concentracao(porCelula(c.v, n)).fatia)),
+    },
+  };
 }

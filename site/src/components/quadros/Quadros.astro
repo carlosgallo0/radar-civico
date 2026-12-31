@@ -10,6 +10,7 @@ import MapaDoOnibus from '../onibus/Mapa.astro';
 import { quadrosDe } from '../../lib/quadros';
 import CalendarioDoCalor from './CalendarioDoCalor.astro';
 import NascerEmBH from './NascerEmBH.astro';
+import Reclamacoes from './Reclamacoes.astro';
 import RelogioDaCesta from './RelogioDaCesta.astro';
 import SuaParteDaDivida from './SuaParteDaDivida.astro';
 import TresContagens from './TresContagens.astro';
@@ -49,6 +50,7 @@ const lista = quadrosDe(Astro.props.epico);
           </p>
         </>
       )}
+      {q.id === 'reclamacoes' && <Reclamacoes />}
       {q.id === 'bebes' && <NascerEmBH />}
     </article>
   ))

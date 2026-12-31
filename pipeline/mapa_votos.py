@@ -290,6 +290,8 @@ class Candidato:
     numero: str
     partido: str
     situacao: str
+    # "f" ou "m", do TSE: o site escreve "eleita" e "eleito".
+    genero: str = ""
 
 
 def ler_candidatos(
@@ -314,6 +316,7 @@ def ler_candidatos(
             else "suplente"
             if situacao == "SUPLENTE"
             else "não eleito",
+            genero=linha.get("DS_GENERO", "").strip().lower()[:1],
         )
     return candidatos, siglas
 
@@ -382,6 +385,7 @@ def votos_json(
                 "numero": candidatos[sq].numero,
                 "partido": candidatos[sq].partido,
                 "situacao": candidatos[sq].situacao,
+                "genero": candidatos[sq].genero,
                 "votos": _pares(contagem),
             }
             for sq, contagem in sorted(apuracao.candidatos.items())

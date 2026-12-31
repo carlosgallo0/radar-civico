@@ -9,12 +9,14 @@
 //   (Esquerda, Centro, Direita) e uma linha tracejada entre eles, numa curva suave que passa
 //   entre as cadeiras de cada fileira.
 // - As pilhas são outro desenho: colunas lado a lado, umas cadeiras em cima da linha e outras
-//   embaixo (mulheres e homens, por partido). Embaixo, duas pílulas com o total de cada lado (o
-//   da coluna, com o mouse nela); clicar numa filtra, como a legenda.
+//   embaixo (mulheres e homens, por partido). Coluna com gente demais fica mais larga, com
+//   várias bolinhas por linha; se nem assim as bolinhas ficam legíveis, valem as colunas
+//   `juntas` (na Câmara dos Deputados, uma por campo). Embaixo, duas pílulas com o total de cada
+//   lado (o da coluna, com o mouse nela); clicar numa filtra, como a legenda.
 // - "Tamanho" troca o tamanho das bolinhas (votos, projetos): área proporcional ao valor. Cada
 //   botão liga e desliga; desligado, todas ficam do mesmo tamanho.
 // - Os data-* de cada cadeira conversam com a LegendaAtiva da mesma área.
-import { hemiciclo, raioDaCadeira } from '../../lib/hemiciclo';
+import { arrumarPilhas, hemiciclo, lugarNaPilha, raioDaCadeira } from '../../lib/hemiciclo';
 
 export interface Cadeira {
   id: string;
@@ -45,10 +47,18 @@ export interface Agrupamento {
   faixas?: Faixa[];
 }
 
+export interface ColunaDePilhas {
+  id: string;
+  acima: string[];
+  abaixo: string[];
+}
+
 export interface Pilhas {
   id: string;
   rotulo: string;
-  colunas: { id: string; acima: string[]; abaixo: string[] }[];
+  colunas: ColunaDePilhas[];
+  /** Menos colunas, mais largas, para quando as de `colunas` deixam a bolinha pequena demais. */
+  juntas?: { colunas: ColunaDePilhas[]; faixas?: Faixa[] };
   /** O nome de quem fica em cima e embaixo, no singular e no plural. */
   acima: [string, string];
   abaixo: [string, string];
@@ -209,33 +219,46 @@ const arcos = (a: Agrupamento) => {
 
 
 // Pilhas: colunas da esquerda para a direita, umas cadeiras em cima da linha, outras embaixo.
+// Abaixo deste passo (em unidades do SVG, umas 9 de 700 de largura) a bolinha some na tela.
+const PASSO_LEGIVEL = 9;
 const pilhado = (() => {
   if (!pilhas) return null;
-  const cols = pilhas.colunas;
   const xIni = -(ESCALA + folga);
-  const dx = (2 * (ESCALA + folga)) / cols.length;
-  const maxA = Math.max(1, ...cols.map((c) => c.acima.length));
-  const maxB = Math.max(1, ...cols.map((c) => c.abaixo.length));
   const livre = altura - (topo + 52) - 46;
-  const passo = Math.min(Math.min(raio, dx * 0.42) * 2 + 3, livre / (maxA + maxB));
-  const rP = (passo - 3) / 2;
-  const linha = y0 + topo + 52 + maxA * passo;
+  const passoMaximo = raio * 2 + 3;
+  const arrumar = (cols: ColunaDePilhas[]) => {
+    const dx = (2 * (ESCALA + folga)) / cols.length;
+    const conta = cols.map((c) => ({ acima: c.acima.length, abaixo: c.abaixo.length }));
+    return { cols, dx, ...arrumarPilhas(conta, { larguraDaColuna: dx, altura: livre, passoMaximo }) };
+  };
+  let arrumado = arrumar(pilhas.colunas);
+  let faixasDasPilhas = pilhas.faixas ?? [];
+  if (arrumado.passo < PASSO_LEGIVEL && pilhas.juntas) {
+    arrumado = arrumar(pilhas.juntas.colunas);
+    faixasDasPilhas = pilhas.juntas.faixas ?? [];
+  }
+  const { cols, dx, passo, largura: porLinha, linhasAcima, linhasAbaixo } = arrumado;
+  // A folga entre bolinhas acompanha o tamanho: 3 nas grandes, menos nas pequenas.
+  const rP = passo / 2 - Math.min(1.5, passo * 0.12);
+  const linha = y0 + topo + 52 + linhasAcima * passo;
   const em = new Map<string, { xy: string; coluna: string; lado: string }>();
   cols.forEach((c, j) => {
-    const x = xIni + (j + 0.5) * dx;
-    c.acima.forEach((id_, k) =>
-      em.set(id_, { xy: [n2(x), n2(linha - 2 - rP - k * passo), n2(rP / raio)].join(','), coluna: c.id, lado: 'acima' }),
-    );
-    c.abaixo.forEach((id_, k) =>
-      em.set(id_, { xy: [n2(x), n2(linha + 2 + rP + k * passo), n2(rP / raio)].join(','), coluna: c.id, lado: 'abaixo' }),
-    );
+    const meio = xIni + (j + 0.5) * dx;
+    const por = (lista: string[], lado: 'acima' | 'abaixo') =>
+      lista.forEach((id_, k) => {
+        const { linha: l, deslocamento } = lugarNaPilha(k, lista.length, porLinha);
+        const y = lado === 'acima' ? linha - 2 - passo / 2 - l * passo : linha + 2 + passo / 2 + l * passo;
+        em.set(id_, { xy: [n2(meio + deslocamento * passo), n2(y), n2(rP / raio)].join(','), coluna: c.id, lado });
+      });
+    por(c.acima, 'acima');
+    por(c.abaixo, 'abaixo');
   });
   const nA = cols.reduce((s, c) => s + c.acima.length, 0);
   const nB = cols.reduce((s, c) => s + c.abaixo.length, 0);
   const pct = (n: number) => `${Math.round((n / (nA + nB)) * 100)}%`;
   const nome = ([um, varios]: [string, string], n: number) => (n === 1 ? um : varios);
   let j = 0;
-  const colchetes = (pilhas.faixas ?? []).map((f) => {
+  const colchetes = faixasDasPilhas.map((f) => {
     const de = xIni + j * dx + 3;
     j += f.n;
     const ate = xIni + j * dx - 3;
@@ -246,8 +269,8 @@ const pilhado = (() => {
     linha: n2(linha),
     xIni: n2(xIni),
     xFim: n2(-xIni),
-    yA: n2(linha - maxA * passo - 12),
-    yB: n2(linha + maxB * passo + 22),
+    yA: n2(linha - linhasAcima * passo - 12),
+    yB: n2(linha + linhasAbaixo * passo + 22),
     yColchete: n2(y0 + topo - 4),
     textoA: `${nome(pilhas.acima, nA)[0].toUpperCase()}${nome(pilhas.acima, nA).slice(1)} ${nA} · ${pct(nA)}`,
     textoB: `${nome(pilhas.abaixo, nB)[0].toUpperCase()}${nome(pilhas.abaixo, nB).slice(1)} ${nB} · ${pct(nB)}`,

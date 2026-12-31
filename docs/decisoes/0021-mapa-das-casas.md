@@ -74,3 +74,12 @@ Uma régua de sete dias embaixo do mapa, de hoje em diante, com uma barra e o n�
 - **O botão de tocar** passa a semana inteira, um dia a cada 0,9 s, e volta ao mapa de agora: dá para ver o fim de semana se espalhando pela cidade.
 - **O clique** escolhe o dia na agenda (o de hoje é o mesmo "Hoje" dos filtros); de novo, tira. Com um dia escolhido, o anel passa a ser daquele dia, e a legenda e o balão dizem qual ("tem programa na segunda").
 - No celular, o "Amanhã" vira o dia da semana, para caber.
+
+## Perto de mim (31/12/2026)
+
+Em cima do mapa, "A 15 min a pé de": a pessoa escolhe um bairro (os 493 da camada `BAIRRO_POPULAR` do BHMap, pelo meio de cada um), uma estação do metrô ou um ponto de referência, ou aperta "Onde estou".
+
+- **A conta**: 15 minutos a 80 m por minuto, com as ruas 30% mais longas que a linha reta, dão uns 920 m em linha reta (`site/src/lib/mapaCasas.ts`). A distância sai da posição real da casa no quadro da BH inteira (71 m por unidade), não da posição arranjada para as casas não se encostarem.
+- **O filtro**: o "perto de" é uma região feita de casas, e segue o mesmo caminho da região. O chip vira "A pé de Santa Tereza", a agenda mostra só essas casas e as contas contam só elas. Escolher uma regional ou o ✕ do chip tira. Sem nenhuma casa a 15 minutos, o ponto fica no mapa, a agenda não muda e o aviso diz qual é a mais perto e a quantos minutos.
+- **O mapa** passa para a BH inteira, dá zoom em volta do ponto e desenha o círculo dos 15 minutos. A conta em cima diz quantas casas acendem e qual é a mais perto; o balão de cada casa diz quantos minutos se anda até ela.
+- **A localização do aparelho** só é pedida no clique do botão e fica no navegador: vira um ponto no desenho (`utmDe`, do WGS 84 para UTM 23 S, e a projeção que o `pipeline/contorno.py` grava no bloco `cidade`). Não vai para servidor nenhum nem fica guardada (LGPD).

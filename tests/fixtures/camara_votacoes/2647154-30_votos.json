@@ -1,0 +1,115 @@
+{
+ "dados": [
+  {
+   "tipoVoto": "Sim",
+   "dataRegistroVoto": "2026-12-15T20:41:46",
+   "deputado_": {
+    "id": 204559,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204559",
+    "nome": "Zé Neto",
+    "siglaPartido": "PT",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36844",
+    "siglaUf": "BA",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204559.jpg",
+    "email": "dep.zeneto@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Sim",
+   "dataRegistroVoto": "2026-12-15T20:41:43",
+   "deputado_": {
+    "id": 204515,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204515",
+    "nome": "André Janones",
+    "siglaPartido": "REDE",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36886",
+    "siglaUf": "MG",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204515.jpg",
+    "email": "dep.andrejanones@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Sim",
+   "dataRegistroVoto": "2026-12-15T20:41:35",
+   "deputado_": {
+    "id": 141456,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/141456",
+    "nome": "Jilmar Tatto",
+    "siglaPartido": "PT",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36844",
+    "siglaUf": "SP",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/141456.jpg",
+    "email": "dep.jilmartatto@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Não",
+   "dataRegistroVoto": "2026-12-15T20:41:55",
+   "deputado_": {
+    "id": 204378,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204378",
+    "nome": "Coronel Chrisóstomo",
+    "siglaPartido": "PL",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+    "siglaUf": "RO",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204378.jpg",
+    "email": "dep.coronelchrisostomo@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Não",
+   "dataRegistroVoto": "2026-12-15T20:41:48",
+   "deputado_": {
+    "id": 178937,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/178937",
+    "nome": "Altineu Côrtes",
+    "siglaPartido": "PL",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+    "siglaUf": "RJ",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/178937.jpg",
+    "email": "dep.altineucortes@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Abstenção",
+   "dataRegistroVoto": "2026-12-15T20:33:09",
+   "deputado_": {
+    "id": 74428,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/74428",
+    "nome": "Mendonça Filho",
+    "siglaPartido": "PL",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+    "siglaUf": "PE",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/74428.jpg",
+    "email": "dep.mendoncafilho@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Artigo 17",
+   "dataRegistroVoto": "2026-12-15T20:30:42",
+   "deputado_": {
+    "id": 160674,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/160674",
+    "nome": "Hugo Motta",
+    "siglaPartido": "REPUBLICANOS",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37908",
+    "siglaUf": "PB",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/160674.jpg",
+    "email": "dep.hugomotta@camara.leg.br"
+   }
+  }
+ ],
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2647154-30/votos"
+  }
+ ]
+}

@@ -162,3 +162,51 @@ export function nomeDoDia(dia: string, hoje: string, amanha: string) {
     comData: `${artigo} ${LONGOS[semana]}, ${data}`,
   };
 }
+
+// Perto de mim ------------------------------------------------------------------------------------
+
+/** 15 minutos a pé: a 80 m por minuto, com as ruas 30% mais longas que a linha reta. */
+export const A_PE = { minutos: 15, metrosPorMinuto: 80, desvio: 1.3 };
+export const minutosAPe = (metrosEmLinhaReta: number) =>
+  Math.max(1, Math.round((metrosEmLinhaReta * A_PE.desvio) / A_PE.metrosPorMinuto));
+/** Até onde, em linha reta, cabem os 15 minutos. */
+export const RAIO_A_PE = (A_PE.minutos * A_PE.metrosPorMinuto) / A_PE.desvio;
+
+/** Latitude e longitude (WGS 84, o GPS do aparelho) para UTM 23 S, a projeção do BHMap. O SIRGAS
+ * 2000 e o WGS 84 diferem em centímetros. */
+export function utmDe(lat: number, lon: number): Ponto {
+  const a = 6378137;
+  const f = 1 / 298.257223563;
+  const k0 = 0.9996;
+  const e2 = f * (2 - f);
+  const ep2 = e2 / (1 - e2);
+  const φ = (lat * Math.PI) / 180;
+  const λ = ((lon + 45) * Math.PI) / 180; // o meridiano central do fuso 23 é 45° O
+  const n = a / Math.sqrt(1 - e2 * Math.sin(φ) ** 2);
+  const t = Math.tan(φ) ** 2;
+  const c = ep2 * Math.cos(φ) ** 2;
+  const A = Math.cos(φ) * λ;
+  const [e4, e6] = [e2 * e2, e2 * e2 * e2];
+  const m =
+    a *
+    ((1 - e2 / 4 - (3 * e4) / 64 - (5 * e6) / 256) * φ -
+      ((3 * e2) / 8 + (3 * e4) / 32 + (45 * e6) / 1024) * Math.sin(2 * φ) +
+      ((15 * e4) / 256 + (45 * e6) / 1024) * Math.sin(4 * φ) -
+      ((35 * e6) / 3072) * Math.sin(6 * φ));
+  const leste =
+    500000 + k0 * n * (A + ((1 - t + c) * A ** 3) / 6 + ((5 - 18 * t + t * t + 72 * c - 58 * ep2) * A ** 5) / 120);
+  const norte =
+    10000000 +
+    k0 *
+      (m +
+        n *
+          Math.tan(φ) *
+          ((A * A) / 2 +
+            ((5 - t + 9 * c + 4 * c * c) * A ** 4) / 24 +
+            ((61 - 58 * t + t * t + 600 * c - 330 * ep2) * A ** 6) / 720));
+  return [leste, norte];
+}
+
+/** Sem acento e em minúsculas, para achar "santa ines" em "Santa Inês". */
+export const semAcento = (texto: string) =>
+  texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();

@@ -31,11 +31,13 @@ def test_catalogo_valido():
         "cmbh_vereadores",
         "almg_composicao",
         "camara_composicao",
+        "camara_votacoes",
         "senado_composicao",
         "dom_bh",
         "sejusp",
         "indicadores_bh",
         "rua_bh",
+        "ouvidoria_bh",
         "inmet_historico", "ana_sar",
     }  # fmt: skip
 
