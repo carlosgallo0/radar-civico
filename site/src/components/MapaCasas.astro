@@ -6,7 +6,7 @@
 // em scripts/mapa-casas.ts.
 import desenho from '../lib/contorno.json';
 import { nomeDoGrupo, plural, type Grupo } from '../lib/dados';
-import { arranjar, dentro as dentroDe, marcaDa, type Ponto } from '../lib/mapaCasas';
+import { A_PE, RAIO_A_PE, arranjar, dentro as dentroDe, marcaDa, type Ponto } from '../lib/mapaCasas';
 import MarcaDaCasa from './MarcaDaCasa.astro';
 
 interface Props {
@@ -179,6 +179,13 @@ const refsDaCidade = cidade.referencias!;
 const cidadeAnel = cidade.pontos as Ponto[];
 const pontosDaCidade = refsDaCidade.pontos.map((p) => ({ ...p, dentro: dentroDe([p.x, p.y], cidadeAnel) }));
 /** O desenho de cada tipo de ponto, centrado nele. */
+// Perto de mim: de onde a pessoa pode partir (os bairros, as estações e os pontos de referência,
+// no quadro da BH inteira) e o tamanho dos 15 minutos a pé no desenho.
+const lugaresAPe = [
+  ...refsDaCidade.pontos.map((p) => [p.tipo === 'metro' ? `Metrô ${p.nome}` : p.nome, p.x, p.y] as const),
+  ...refsDaCidade.bairros.map(([nome, x, y]) => [nome as string, x as number, y as number] as const),
+].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+const raioAPe = RAIO_A_PE / cidade.metros_por_unidade;
 const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-3.1 0z' } as Record<string, string>;
 ---
 
@@ -190,6 +197,27 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
       <button type="button" data-vista-botao="cidade" aria-pressed="false">BH inteira</button>
     </div>
   </div>
+  <form
+    class="mapa-perto"
+    role="search"
+    aria-label="Perto de mim"
+    data-metros={cidade.metros_por_unidade}
+    data-meio={cidade.projecao.meio.join(' ')}
+    data-escala={cidade.projecao.escala}
+    data-largura={desenho.largura}
+    data-altura={desenho.altura}
+  >
+    <label for="perto-de">A {A_PE.minutos} min a pé de</label>
+    <input id="perto-de" type="search" list="perto-lugares" placeholder="um bairro ou uma estação do metrô" autocomplete="off" enterkeyhint="go" />
+    <datalist id="perto-lugares">
+      {lugaresAPe.map(([nome, x, y]) => <option value={nome} data-x={x} data-y={y} />)}
+    </datalist>
+    <button type="button" data-perto-aqui title="A localização fica só neste navegador">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.6 4.6 0 0 0-4.6 4.6C3.4 9.6 8 14.5 8 14.5s4.6-4.9 4.6-8.4A4.6 4.6 0 0 0 8 1.5Zm0 6.4a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6Z" /></svg>
+      Onde estou
+    </button>
+    <p class="perto-aviso" data-perto-aviso aria-live="polite" hidden></p>
+  </form>
   <div class="mapa-regioes" role="group" aria-label="Ver só uma região">
     {
       regioes.map(([nome, n]) => (
@@ -308,6 +336,13 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
           ))
         }
       </g>
+      <g class="perto-raio" data-perto-raio aria-hidden="true">
+        <circle r={raioAPe.toFixed(2)} />
+        <g class="perto-origem">
+          <circle r="3.2" />
+          <text y="-7" data-perto-nome></text>
+        </g>
+      </g>
       {
         marcasDaCidade.map((c) => {
           const Marca = c.n === 0 && c.url ? 'a' : 'g';
@@ -316,6 +351,8 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
               {...dados(c)}
               class={`casa ${c.marca}${c.dentro ? ' de-dentro' : ''}`}
               style={naCidadeStyle(c.x, c.y, encolhe(c.rDaMarca))}
+              data-cx={c.x0}
+              data-cy={c.y0}
             >
               <MarcaDaCasa c={{ ...c, r: c.rDaMarca }} />
             </Marca>
