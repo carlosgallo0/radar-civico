@@ -2,7 +2,7 @@
 // a capa sai da tela. O dia é o de quem lê, em Brasília: a página pode ter sido montada ontem.
 import { diaDe } from './calendario';
 import { pegar, todos } from './dom';
-import { quantosNoDia, verODia } from './filtros';
+import { quantosHoje, verODia } from './filtros';
 import { abrirGavetaDe } from './gavetas';
 import { irPara } from './navegacao';
 
@@ -28,9 +28,9 @@ function contar(link: HTMLElement, n: number, um: string, varios: string, onde =
 let desenhado = '';
 function desenhar() {
   const hoje = diaDe(new Date());
-  if (hoje === desenhado) return;
-  desenhado = hoje;
-  const eventos = quantosNoDia(hoje);
+  const eventos = quantosHoje(hoje);
+  if (desenhado === `${hoje} ${eventos}`) return;
+  desenhado = `${hoje} ${eventos}`;
   const votos = votacoes[hoje] ?? 0;
   for (const resumo of resumos) {
     contar(pegar('[data-ver-hoje="eventos"]', resumo), eventos, 'evento', 'eventos');
@@ -47,7 +47,7 @@ function desenhar() {
   }
 }
 desenhar();
-setInterval(desenhar, 60_000); // vira à meia-noite com a página aberta
+setInterval(desenhar, 60_000); // o que começou sai da conta, e o dia vira à meia-noite
 
 for (const link of todos('[data-ver-hoje]')) {
   link.addEventListener('click', (e) => {
