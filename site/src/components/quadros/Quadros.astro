@@ -5,6 +5,8 @@
 import Saiba from '../Saiba.astro';
 import Fonte from '../graficos/Fonte.astro';
 import Anos from '../metas/Anos.astro';
+import LegendaDoOnibus from '../onibus/Legenda.astro';
+import MapaDoOnibus from '../onibus/Mapa.astro';
 import { quadrosDe } from '../../lib/quadros';
 import CalendarioDoCalor from './CalendarioDoCalor.astro';
 import NascerEmBH from './NascerEmBH.astro';
@@ -27,6 +29,15 @@ const lista = quadrosDe(Astro.props.epico);
         <Fonte fontes={q.fontes} metodo={`${q.quando[0].toUpperCase()}${q.quando.slice(1)}. ${q.metodo ?? ''}`} />
       </Saiba>
       <p class="quadro-texto">{q.texto}</p>
+      {q.id === 'onibus' && (
+        <>
+          <LegendaDoOnibus />
+          <MapaDoOnibus />
+          <p class="quadro-leva">
+            <a href="/dia-de-onibus/">Ver o dia passar, hora a hora</a>
+          </p>
+        </>
+      )}
       {q.id === 'contagens' && <TresContagens />}
       {q.id === 'calor' && <CalendarioDoCalor />}
       {q.id === 'divida' && <SuaParteDaDivida />}

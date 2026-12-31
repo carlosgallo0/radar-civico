@@ -1,0 +1,352 @@
+---
+// "Um dia de BH, de ônibus": o mapa enche e esvazia com a hora; a lista diz quem anda mais, e
+// tocar numa região mostra para onde ela vai de manhã.
+import Pagina from '../layouts/Pagina.astro';
+import Legenda from '../components/onibus/Legenda.astro';
+import Mapa from '../components/onibus/Mapa.astro';
+import { da } from '../lib/contaDeOnibus';
+import { diaEAno } from '../lib/dados';
+import {
+  dia,
+  horaDoPico,
+  inicio,
+  longe,
+  noPico,
+  paraONavegador,
+  perto,
+  pico,
+  porHora,
+  regioes,
+  url,
+  vezes,
+  viagens,
+} from '../lib/onibus';
+
+const maior = Math.max(...porHora);
+const km = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1 });
+const mil = (v: number) => Math.round(v / 1000).toLocaleString('pt-BR');
+---
+
+<Pagina
+  titulo="Um dia de BH, de ônibus"
+  descricao="De onde as pessoas saem e para onde vão de ônibus em Belo Horizonte, hora a hora, e quem anda mais."
+  cor="var(--epico-direito_a_cidade)"
+>
+  <header class="ficha-topo">
+    <h1>Um dia de BH, de ônibus</h1>
+    <p class="ficha-pergunta">Para onde a cidade vai quando acorda?</p>
+  </header>
+
+  <p class="on-resposta">
+    Às {horaDoPico}, o Centro, a Savassi e o Lourdes têm <b>{mil(noPico)} mil pessoas a mais</b> do que de
+    madrugada, só com quem veio de ônibus.
+  </p>
+
+  <div class="on" data-on>
+    <section aria-label="O mapa">
+      <div class="on-topo">
+        <p class="on-hora" data-on-hora aria-live="polite">{horaDoPico}</p>
+        <Legenda />
+      </div>
+      <div class="on-faixa">
+        <div class="on-tempo" data-on-tempo>
+          <button type="button" data-on-tocar>Ver o dia passar</button>
+          <div class="on-regua">
+            <div class="on-barras" aria-hidden="true">
+              {
+                porHora.map((n, i) => (
+                  <i class:list={{ agora: i === pico }} style={`height:${Math.round((100 * n) / maior)}%`} />
+                ))
+              }
+            </div>
+            <input
+              type="range"
+              min="0"
+              max={porHora.length - 1}
+              value={pico}
+              aria-label="Hora do dia"
+              aria-valuetext={horaDoPico}
+              data-on-regua
+            />
+            <p class="on-eixo" aria-hidden="true"><span>{inicio + 1}h</span><span>viagens por hora</span><span>24h</span></p>
+          </div>
+        </div>
+        <div class="on-destino" data-on-destino hidden>
+          <p data-on-vao aria-live="polite"></p>
+          <button type="button" data-on-voltar>Voltar ao dia todo</button>
+        </div>
+      </div>
+      <Mapa />
+      <p class="on-dica" data-on-dica>Toque no mapa para ver aonde vai quem sai dali.</p>
+    </section>
+
+    <section aria-labelledby="quem-anda">
+      <h2 id="quem-anda">
+        Quem sai {da(longe.nome)} anda {vezes} vezes mais que quem sai {da(perto.nome)}
+      </h2>
+      <p class="on-sub">Distância da viagem de manhã, em linha reta. Escolha uma região.</p>
+      <ul class="on-lista">
+        {
+          regioes.map((r) => (
+            <li>
+              <button type="button" data-on-regiao={r.nome} aria-pressed="false">
+                <span class="on-nome">
+                  {r.nome} <small data-on-minha hidden>sua região</small>
+                </span>
+                <span class="on-trilho" aria-hidden="true">
+                  <i style={`width:${(100 * r.km) / longe.km}%`} />
+                </span>
+                <span class="on-km">{km(r.km)} km</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+      <details class="on-metodo">
+        <summary>Como a conta é feita</summary>
+        <p>
+          São {mil(viagens)} mil viagens de {diaEAno(dia)}, uma quarta-feira comum, pagas com o cartão de ônibus
+          de BH. Quem paga em dinheiro ou vai de carro, moto ou a pé não aparece.
+        </p>
+        <p>
+          O mapa conta quem chegou menos quem saiu desde as {inicio}h, pela hora do embarque. O destino é uma
+          estimativa da Prefeitura, que já junta as baldeações. A distância é a do meio da lista: metade das
+          viagens até as 9h vai mais longe, metade vai mais perto.
+        </p>
+        <p>
+          Aqui só entram somas: nenhum cartão é acompanhado, e lugar com pouca gente fica de fora. Fonte: <a
+            href={url}
+            target="_blank"
+            rel="noopener">matriz de origem e destino, Prefeitura de BH</a
+          >.
+        </p>
+      </details>
+    </section>
+  </div>
+</Pagina>
+<script type="application/json" id="dados-do-onibus" is:inline set:html={JSON.stringify(paraONavegador)} />
+<script src="../scripts/onibus/tela.ts"></script>
+
+<style>
+  .on-resposta {
+    max-width: 46ch;
+    margin: 0 0 28px;
+    font: 500 30px/1.25 var(--titulos);
+    text-wrap: balance;
+  }
+  .on-resposta b {
+    color: var(--cor);
+    font-weight: 600;
+  }
+  .on {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px 64px;
+    align-items: start;
+  }
+  .on > section {
+    min-width: 0;
+    scroll-margin-top: calc(var(--topo) + 12px);
+  }
+  p {
+    margin: 0;
+  }
+  .on-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 20px;
+    margin-bottom: 8px;
+  }
+  .on-hora {
+    font: 600 34px/1.1 var(--titulos);
+    font-variant-numeric: tabular-nums;
+  }
+  .on :global([data-on-lugar]) {
+    cursor: pointer;
+  }
+  .on-dica {
+    min-height: 3em;
+    margin-top: 6px;
+    color: var(--fraca);
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .on-tempo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 20px;
+    align-items: center;
+  }
+  .on-tempo[hidden] {
+    display: none;
+  }
+  .on-faixa button {
+    min-height: 44px;
+    padding: 6px 18px;
+    border: 1px solid var(--cor);
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* A mesma altura nos dois modos: o mapa não pula. */
+  .on-faixa {
+    display: grid;
+    align-items: center;
+    min-height: 104px;
+    margin-bottom: 8px;
+  }
+  .on-destino {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 20px;
+    align-items: center;
+  }
+  .on-destino[hidden] {
+    display: none;
+  }
+  .on-destino p {
+    font-size: 19px;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .on-barras {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 44px;
+  }
+  .on-barras i {
+    flex: 1;
+    min-height: 1px;
+    border-radius: 2px 2px 0 0;
+    background: color-mix(in oklab, var(--tinta) 22%, var(--papel));
+  }
+  .on-barras i.agora {
+    background: var(--cor);
+  }
+  .on-regua input {
+    display: block;
+    width: 100%;
+    min-height: 32px;
+    margin: 0;
+    accent-color: var(--cor);
+  }
+  .on-eixo {
+    display: flex;
+    justify-content: space-between;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .on-sub {
+    margin: 8px 0 12px;
+    color: var(--fraca);
+  }
+  .on-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .on-lista li {
+    border-top: 1px solid var(--linha);
+  }
+  .on-lista li:last-child {
+    border-bottom: 1px solid var(--linha);
+  }
+  .on-lista button {
+    display: grid;
+    grid-template-columns: 11em minmax(0, 1fr) 4.6em;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .on-lista button:hover {
+    background: color-mix(in oklab, var(--cor) 8%, var(--papel));
+  }
+  .on-lista button[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--cor) 16%, var(--papel));
+    font-weight: 600;
+  }
+  .on-nome small {
+    color: var(--fraca);
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .on-trilho i {
+    display: block;
+    height: 10px;
+    border-radius: 0 4px 4px 0;
+    background: var(--cor);
+  }
+  .on-km {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .on-metodo {
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .on-metodo summary {
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .on-metodo p {
+    margin-bottom: 8px;
+  }
+  @media (max-width: 860px) {
+    .on {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .on-resposta {
+      font-size: 25px;
+    }
+    .on-faixa {
+      min-height: 158px;
+    }
+    .on-tempo,
+    .on-destino {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .on-faixa button {
+      justify-self: start;
+    }
+    .on-tempo button {
+      order: 1;
+    }
+    .on-lista button {
+      grid-template-columns: 7.2em minmax(0, 1fr) 4.4em;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .on-nome small {
+      display: block;
+    }
+  }
+</style>

@@ -36,7 +36,7 @@ Os 49 por território, por épico: Direito à cidade 16, Saneamento e clima 8, R
 
 | Pedido ou lacuna | Antes | Agora |
 | --- | --- | --- |
-| Mapa de calor de onde se mora e onde se trabalha | Só a pesquisa de 2012 | Matriz de origem e destino dos cartões de ônibus, por hexágono e hora, todo mês. Aproxima; não mede casa e trabalho, nem quem vai de carro, moto ou a pé |
+| Mapa de calor de onde se mora e onde se trabalha | Só a pesquisa de 2012 | Matriz de origem e destino dos cartões de ônibus, por hexágono e hora, todo mês. No ar em `/dia-de-onibus/`. Aproxima; não mede casa e trabalho, nem quem vai de carro, moto ou a pé |
 | Obras em andamento | 598, só as concluídas | 1.631 empreendimentos no BHMap (`EMPREENDIMENTOS_SUDECAP`), com situação: 60 em obra, 56 paralisados, 206 cancelados. **Seguem faltando valor e prazo** |
 | Prometido contra entregue | Planilha à mão | Metas do plano plurianual a cada 4 meses, com o previsto, o feito e a justificativa |
 | Cultura perto de casa | Pesquisa única de 2024 | 26,6% das casas têm equipamento cultural público ou gratuito a 10 minutos a pé, por território: de zero a 98,5% |
