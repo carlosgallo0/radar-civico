@@ -6,6 +6,8 @@
 #
 # Campos: id, cidade, pais, quando (texto curto), titulo (a solução, em poucas palavras),
 # problema, solucao, epico, subtema (opcional), fonte (nome) e url.
+# Opcionais: resultado (o que mudou, com número medido) e resultado_url, sempre juntos; bh (o que BH
+# já tem de parecido) e bh_url, idem. Caso sem resultado medido aparece no site como "ideia".
 
 versao: 1
 
@@ -23,6 +25,9 @@ casos:
     epico: direito_a_cidade
     fonte: World Future Council
     url: https://www.futurepolicy.org/food-and-water/belo-horizontes-food-security-policy/
+    resultado: >-
+      A morte de bebês caiu 70% entre meados dos anos 1990 e 2015, e a de crianças, 60%. O World Future Council credita parte disso à política.
+    resultado_url: https://www.futurepolicy.org/food-and-water/belo-horizontes-food-security-policy/
 
   - id: medellin_metrocable
     cidade: Medellín
@@ -37,6 +42,9 @@ casos:
     subtema: mobilidade
     fonte: ReVista (Universidade Harvard)
     url: https://revista.drclas.harvard.edu/medellins-low-carbon-metrocables
+    resultado: >-
+      De 2003 a 2008, os assassinatos caíram 66% mais nos bairros atendidos do que em bairros parecidos sem teleférico.
+    resultado_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3353133
 
   - id: curitiba_rit
     cidade: Curitiba
@@ -51,6 +59,9 @@ casos:
     subtema: mobilidade
     fonte: Wikipédia
     url: https://pt.wikipedia.org/wiki/Rede_Integrada_de_Transporte
+    bh: >-
+      BH tem o Move, do mesmo tipo, desde 2014.
+    bh_url: https://itdp.org/?p=2558
 
   - id: barcelona_superilles
     cidade: Barcelona
@@ -94,6 +105,9 @@ casos:
     subtema: moradia
     fonte: Wikipédia
     url: https://en.wikipedia.org/wiki/Gemeindebau
+    resultado: >-
+      Um em cada quatro moradores vive hoje num desses conjuntos.
+    resultado_url: https://www.wienerwohnen.at/dam/jcr:5168c464-cbe2-47bf-a8b5-51ef7d42ae0e/WW10720-Wiener-Gemeindebau-WEB-english.pdf
 
   - id: seul_cheonggyecheon
     cidade: Seul
@@ -108,6 +122,9 @@ casos:
     subtema: clima
     fonte: Development Asia (Banco Asiático de Desenvolvimento)
     url: https://www.development.asia/case-study/revitalizing-city-reviving-stream
+    resultado: >-
+      Junto ao rio faz de 3 a 6 graus menos que numa avenida paralela, e as espécies de plantas passaram de 62 a 308 até 2008.
+    resultado_url: https://landscapeperformance.org/case-study-briefs/cheonggyecheon-stream-restoration
 
   - id: singapura_newater
     cidade: Singapura
@@ -192,6 +209,9 @@ casos:
     subtema: conviver_cidade
     fonte: Unicef
     url: https://www.unicef.org/brazil/comunicados-de-imprensa/unicef-e-prefeitura-do-recife-apresentam-estudo-sobre-o-compaz
+    resultado: >-
+      Um estudo da UFPE achou menos mortes violentas no bairro de uma das unidades, mas não em todos os bairros atendidos.
+    resultado_url: https://repositorio.ufpe.br/bitstream/123456789/39824/1/DISSERTA%c3%87%c3%83O%20Rodrigo%20Ramos%20Silva%20R%c3%aago.pdf
 
   - id: sobral_alfabetizacao
     cidade: Sobral
@@ -201,12 +221,15 @@ casos:
     problema: Crianças chegando ao fim do ensino fundamental sem saber ler.
     solucao: >-
       A rede municipal pôs a alfabetização no centro, com avaliação frequente, material e
-      formação para professores, e manteve a política entre gestões. Saiu da lanterna para o
-      1º lugar do Ideb em 2017, e inspirou o programa de alfabetização do Ceará.
+      formação para professores, e manteve a política entre gestões. Inspirou o programa de
+      alfabetização do Ceará.
     epico: redes_humanas
     subtema: aprendizado_atencao
     fonte: Banco Mundial
     url: https://documents1.worldbank.org/curated/en/143291593675433703/pdf/%E2%80%8BAchieving-World-Class-Education-in-Adverse-Socioeconomic-Conditions-The-Case-of-Sobral-in-Brazil.pdf
+    resultado: >-
+      Era a 1.366ª rede do país no Ideb de 2005 e foi a 1ª em 2017.
+    resultado_url: https://documents1.worldbank.org/curated/en/143291593675433703/pdf/%E2%80%8BAchieving-World-Class-Education-in-Adverse-Socioeconomic-Conditions-The-Case-of-Sobral-in-Brazil.pdf
 
   - id: fortaleza_transito
     cidade: Fortaleza
@@ -216,12 +239,14 @@ casos:
     problema: Muitas mortes no trânsito.
     solucao: >-
       A cidade baixou a velocidade das avenidas, reforçou a fiscalização e passou a tratar
-      acidente como questão de saúde, com apoio da Iniciativa Bloomberg desde 2015. Em 2020,
-      anunciou queda de 50,3% nas mortes, a meta da ONU. Em 2024 elas voltaram a subir.
+      acidente como questão de saúde, com apoio da Iniciativa Bloomberg desde 2015.
     epico: direito_a_cidade
     subtema: mobilidade
     fonte: O Povo
     url: https://www.opovo.com.br/noticias/fortaleza/2020/01/16/fortaleza-reduz-em-50-3--mortes-no-transito-e-alcanca-meta-da-onu.html
+    resultado: >-
+      As mortes no trânsito caíram 50,3% até 2020, a meta da ONU. Em 2024, voltaram a subir.
+    resultado_url: https://www.opovo.com.br/noticias/fortaleza/2020/01/16/fortaleza-reduz-em-50-3--mortes-no-transito-e-alcanca-meta-da-onu.html
 
   - id: bogota_cuidado
     cidade: Bogotá
@@ -236,3 +261,55 @@ casos:
     epico: redes_humanas
     fonte: Prefeitura de Bogotá
     url: https://bogota.gov.co/mi-ciudad/mujer/en-ciudad-bolivar-inicia-primera-manzana-del-cuidado-de-america-latina
+
+  - id: campinas_perdas
+    cidade: Campinas
+    pais: Brasil
+    quando: desde 1994
+    titulo: Caça ao vazamento, ano após ano
+    problema: Mais de um terço da água tratada se perdia antes da torneira.
+    solucao: >-
+      A Sanasa, empresa de água da cidade, mantém há três décadas o mesmo programa de redução
+      de perdas na rede. Hoje usa também sensores para achar vazamento cedo.
+    epico: saneamento_clima
+    subtema: saneamento
+    fonte: Sanasa, em apresentação no SindusCon-SP
+    url: https://sindusconsp.com.br/wp-content/uploads/2026/05/09_Nayara-Paques-Water-positive-Sinduscon.pdf
+    resultado: >-
+      A perda caiu de 37,7% em 1994 para 16,6% em 2025. O número é da própria empresa.
+    resultado_url: https://sindusconsp.com.br/wp-content/uploads/2026/05/09_Nayara-Paques-Water-positive-Sinduscon.pdf
+
+  - id: liubliana_lixo
+    cidade: Liubliana
+    pais: Eslovênia
+    quando: desde 2002
+    titulo: Lixo separado, de porta em porta
+    problema: Quase todo o lixo ia para o aterro.
+    solucao: >-
+      A cidade começou pela coleta separada de papel, vidro e embalagem na rua e, quatro anos
+      depois, passou a buscar o lixo orgânico de porta em porta.
+    epico: saneamento_clima
+    subtema: saneamento
+    fonte: Governo da Eslovênia
+    url: https://slovenia.si/business-and-innovation/zero-waste-slovenia
+    resultado: >-
+      A reciclagem passou de 29,3% do lixo em 2008 para 68%, e o aterro recebe 80% menos.
+    resultado_url: https://slovenia.si/business-and-innovation/zero-waste-slovenia
+
+  - id: houston_moradia
+    cidade: Houston
+    pais: Estados Unidos
+    quando: desde 2011
+    titulo: Primeiro a casa, depois o resto
+    problema: Milhares de pessoas morando na rua e em abrigos.
+    solucao: >-
+      Governo e entidades se juntaram para dar primeiro uma moradia fixa e só depois cuidar de
+      emprego e tratamento, em vez de exigir isso antes.
+    epico: direito_a_cidade
+    subtema: moradia
+    fonte: Conselho federal dos EUA para pessoas sem casa (USICH)
+    url: https://www.usich.gov/news/usich-visits-houston-to-witness-62-drop-in-homelessness
+    resultado: >-
+      Eram cerca de 8.500 pessoas sem casa em 2011 e 3.325 em 2025, na região. O número parou de
+      cair em 2024.
+    resultado_url: https://defendernetwork.com/news/houston-homeless-count-2025/

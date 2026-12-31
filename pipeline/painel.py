@@ -21,7 +21,7 @@ ANOS_DE_CALOR = 3
 
 
 def crimes(payload: dict[str, Any]) -> dict[str, Any]:
-    """O último ano inteiro, o pior ano da série e o ano corrente contra o mesmo período antes."""
+    """Os anos inteiros, o último, o pior e o ano corrente contra o mesmo período antes."""
     ate_ano, ate_mes = (int(p) for p in payload["ate"].split("-"))
     meses = payload["meses"]
     inteiros = {int(ano): sum(m) for ano, m in meses.items() if len(m) == 12}
@@ -40,6 +40,7 @@ def crimes(payload: dict[str, Any]) -> dict[str, Any]:
         "total": inteiros[ano],
         "por_100_mil": round(inteiros[ano] / POPULACAO["bh"] * 100_000, 1),
         "pico": {"ano": pico, "total": inteiros[pico]},
+        "anos": [{"ano": a, "valor": inteiros[a]} for a in sorted(inteiros)],
         "parcial": parcial,
         "atualizado": payload.get("atualizado"),
     }

@@ -24,14 +24,7 @@ const passo = 100 / (ultimo.ano - primeiro.ano);
 
 <figure class="serie">
   <figcaption>
-    {serie.titulo}{
-      serie.fonte && (
-        <>
-          {' ('}
-          <a href={serie.fonte.url} target="_blank" rel="noopener">{serie.fonte.nome}</a>)
-        </>
-      )
-    }
+    {serie.titulo}
   </figcaption>
   <div class="serie-area" aria-hidden="true">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">

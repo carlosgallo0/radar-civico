@@ -1,0 +1,33 @@
+---
+// A frase que abre um épico, com a regra por trás no "?".
+import { ADR_DO_VEREDITO, lerNumero, type Abertura } from '../lib/leitura';
+import Saiba from './Saiba.astro';
+
+interface Props {
+  a: Abertura;
+}
+const { a } = Astro.props;
+---
+
+<div class="veredito">
+  <p>{a.veredito}</p>
+  <Saiba de={`o veredito de ${a.nome}`}>
+    <p>
+      É a leitura do Democa, tirada dos sinais dos cartões abaixo. Se um sinal muda, a frase muda. A
+      comparação no tempo é com 2019, o último ano antes da pandemia; menos de 5% de mudança é "parado".
+      <a href={ADR_DO_VEREDITO} target="_blank" rel="noopener">A regra inteira</a>.
+    </p>
+    <ul>
+      {
+        a.sinais.map((i) => {
+          const l = lerNumero(i);
+          return (
+            <li>
+              {i.nome}: {l.juizo?.porque}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </Saiba>
+</div>

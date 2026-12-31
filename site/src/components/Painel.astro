@@ -1,20 +1,26 @@
 ---
-// O painel dos épicos, dentro da gaveta de números: uma aba por épico, com o principal em
-// destaque e os outros por subtema. A aba acompanha o épico escolhido no chapéu (painel.ts).
+// O painel dos épicos, dentro da gaveta de números: uma aba por épico. Cada uma abre com o
+// veredito e os cinco números que contam a história; os outros ficam a um clique, por subtema.
+// A aba acompanha o épico escolhido no chapéu (painel.ts).
 import IconeEpico from './IconeEpico.astro';
 import Indicador from './Indicador.astro';
+import OQueBHFaz from './OQueBHFaz.astro';
+import Veredito from './Veredito.astro';
 import Quadros from './quadros/Quadros.astro';
 import Atalho from './territorio/Atalho.astro';
 import { fichaDoEpico } from '../lib/fichas';
-import { comoEscolhemos, painel } from '../lib/painel';
+import { aberturasDoPainel, leisDeBH } from '../lib/leitura';
+import { comoEscolhemos } from '../lib/painel';
 import { quadrosDe } from '../lib/quadros';
+
+const quantos = (outros: { indicadores: unknown[] }[]) => outros.reduce((s, o) => s + o.indicadores.length, 0);
 ---
 
 <div class="painel" data-painel data-onde="bh">
   <Atalho />
   <div class="painel-abas" role="tablist" aria-label="Épicos">
     {
-      painel.map((p, n) => (
+      aberturasDoPainel.map((p, n) => (
         <button
           type="button"
           role="tab"
@@ -31,7 +37,7 @@ import { quadrosDe } from '../lib/quadros';
     }
   </div>
   {
-    painel.map((p, n) => (
+    aberturasDoPainel.map((p, n) => (
       <section
         class="painel-epico"
         role="tabpanel"
@@ -41,26 +47,34 @@ import { quadrosDe } from '../lib/quadros';
         hidden={n !== 0}
         style={`--cor: var(--epico-${p.epico})`}
       >
-        <p class="painel-pergunta">{p.pergunta}</p>
-        <Indicador i={p.principal} grande />
-        <div class="painel-subtemas">
-          {p.subtemas.map((s) => (
-            <div class="painel-subtema">
-              <h4>
-                <IconeEpico epico={p.epico} subtema={s.id} /> {s.nome}
-              </h4>
-              {s.indicadores.map((i) => (
-                <Indicador i={i} />
-              ))}
-            </div>
+        <Veredito a={p} />
+        <div class:list={['painel-essenciais', `de-${p.essenciais.length}`]}>
+          {p.essenciais.map((i) => (
+            <Indicador i={i} />
           ))}
         </div>
+        <OQueBHFaz leis={leisDeBH(p.epico)} de={p.nome} />
         {quadrosDe(p.epico).length > 0 && (
           <div class="quadros">
             <h4>Para ver melhor</h4>
             <Quadros epico={p.epico} />
           </div>
         )}
+        <details class="painel-todos">
+          <summary>Ver os outros {quantos(p.outros)} números</summary>
+          <div class="painel-subtemas">
+            {p.outros.map((s) => (
+              <div class="painel-subtema">
+                <h4>
+                  <IconeEpico epico={p.epico} subtema={s.id} /> {s.nome}
+                </h4>
+                {s.indicadores.map((i) => (
+                  <Indicador i={i} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </details>
         <p class="painel-rodape">
           <a href={fichaDoEpico(p.epico)}>Ver a ficha de {p.nome}</a>: notícias, casos de outras cidades e leis do
           épico.
@@ -69,9 +83,10 @@ import { quadrosDe } from '../lib/quadros';
     ))
   }
   <p class="painel-rodape">
-    Números de BH, salvo quando dito. Os marcados <span class="vivo">ao vivo</span> se atualizam sozinhos; os
-    outros foram conferidos à mão e mostram a data. <a href={comoEscolhemos} target="_blank" rel="noopener"
-      >Como escolhemos cada um</a
+    Números de BH, salvo quando dito. O “?” de cada cartão conta como se mede e de onde vem. <a
+      href={comoEscolhemos}
+      target="_blank"
+      rel="noopener">Como escolhemos cada um</a
     > e <a href="/como-o-radar-pensa/">como o Radar pensa</a>.
   </p>
 </div>
