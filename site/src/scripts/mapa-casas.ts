@@ -87,7 +87,7 @@ function mostrarRegiao(regiao: SVGPathElement) {
   balaoEm(regiao, [
     nome,
     regiao.dataset.moradores ? milhares(Number(regiao.dataset.moradores)) : '',
-    casas ? `${casas} ${casas === 1 ? 'casa' : 'casas'} com programa nestes filtros` : 'Nenhuma casa com programa nestes filtros',
+    casas ? `${casas} ${casas === 1 ? 'casa' : 'casas'} nestes filtros` : 'Nenhuma casa nestes filtros',
     regiao.getAttribute('aria-pressed') === 'true' ? `${verbo} de novo para ver a BH inteira` : `${verbo} para ver de perto`,
   ]);
 }
@@ -270,9 +270,10 @@ function contar() {
   if (contaDaBolha) contaDaBolha.textContent = String(naBolha);
   bolha?.classList.toggle('apagada', naBolha === 0);
   const comHoje = Number(hoje) > 0 ? ` · <b>${hoje}</b> com programa hoje` : '';
+  // Sem "com programa": o mapa também acende as casas que só têm a programação do mês no portal.
   conta.innerHTML =
-    filtrado === 'true' || acesas !== total
-      ? `<b>${acesas}</b> de ${casas} com programa nestes filtros${comHoje}`
+    filtrado === 'true'
+      ? `<b>${acesas}</b> de ${casas} nestes filtros${comHoje}`
       : `<b>${casas}</b> no mapa${comHoje}`;
 }
 
