@@ -128,6 +128,22 @@ wheels = [
 ]
 
 [[package]]
+name = "inflate64"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/b8/647185beb51a0f508325ec173016a32e0e56ec3c5239a8449bde23a00964/inflate64-1.1.1.tar.gz", hash = "sha256:cad470c94419125685272faff1916dfea5b08fb3955ca3ffe04bfcd7f84e4d6e", size = 907042, upload-time = "2026-12-26T05:12:52.607Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5c/ce/14519b5b392c352463062f104448a025e23599453f105374beff333f27f7/inflate64-1.1.1-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:648aa31e4b56f57e086e7bca1d04c6175f48ff638e5911dc224b5163665d6e2c", size = 36761, upload-time = "2026-12-26T05:12:17.729Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/17/6da9c4618db199b89fb5c9803d189a64125d8a1c98644825f76e3148e290/inflate64-1.1.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:613eb371dd55595f8942e8ca1ce9b8df9f495c97dfe0e0b5a2ed45790615d332", size = 36782, upload-time = "2026-12-26T05:12:18.707Z" },
+    { url = "https://files.pythonhosted.org/packages/37/d9/2d7ccea43ee27b0b5fb42f13b670f3dea87206a48825fd40d056cf3d3937/inflate64-1.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d2fde1a5afea67e5dd2adc0904358bcdd9870b5fe3c8d5d266d6ca482a12abf0", size = 101571, upload-time = "2026-12-26T05:12:19.64Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/98/1943c69e1bd522dc50c35cb58e0c7070f2dcf07ec4122921eb33286f38cc/inflate64-1.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:527afd3d371858ada46dd0edc8ecfa0b581b5ee375bcca4ee037b891c49bdb45", size = 103107, upload-time = "2026-12-26T05:12:20.769Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/cd/2898a54506b046cdd71113635760f5333f56b5fb2835487453fb569f18f6/inflate64-1.1.1-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:be4d4ced5548670db1d5233d6e895ae65773a3f15bda172aa97bef62d019ebf1", size = 99465, upload-time = "2026-12-26T05:12:21.872Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/73/ef514ae902e99492062c0dce99cc60fc86465273f71b948c7ce42ae78774/inflate64-1.1.1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:4643ece030f43aefccbc7cbcbdcf34b8c3a892d2ae0bc40aa019504ebe0eb927", size = 102276, upload-time = "2026-12-26T05:12:22.931Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/d7/e60883b4eeb6cecd84c271251ac52122555273d7b38dc9b05b65a038af26/inflate64-1.1.1-cp312-cp312-win_amd64.whl", hash = "sha256:75d506c9e722afb5c31e32e31600c351c194605481532fa324b28919d59c8441", size = 35069, upload-time = "2026-12-26T05:12:24.012Z" },
+    { url = "https://files.pythonhosted.org/packages/04/f4/2e048c936c2a4729d3b80db18c685f5d0ecd5f1accddcd9ea92fd94aa722/inflate64-1.1.1-cp312-cp312-win_arm64.whl", hash = "sha256:c4107f4282eb457e5afd01510e2dfe1cfebb73e41512b5e9193145373dcdd63d", size = 34792, upload-time = "2026-12-26T05:12:24.893Z" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -368,6 +384,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "inflate64" },
     { name = "openpyxl" },
     { name = "pyproj" },
     { name = "pytest" },
@@ -391,6 +408,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "inflate64", specifier = ">=1.0" },
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pyproj", specifier = ">=3.7" },
     { name = "pytest", specifier = ">=8.3" },

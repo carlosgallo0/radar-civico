@@ -16,7 +16,7 @@ Desenhos que contam o que um número só não conta: no espaço, no tempo ou com
 | ✅ | **Meu território** | Todos | No ar em 30/12/2026, em `/meu-territorio/` |
 | ✅ | **Prometido × entregue** | Orçamento e gestão | No ar em 31/12/2026, em `/prometido-entregue/`. Atualizar em fevereiro |
 | ✅ | **Do que BH mais reclama** | Orçamento e gestão | No ar em 31/12/2026. O robô atualiza toda semana |
-| 🟡 | **Escolas que surpreendem** | Redes humanas | Falta achar a renda dos alunos por escola |
+| ✅ | **Escolas que surpreendem** | Redes humanas | No ar em 31/12/2026, em `/escolas-que-surpreendem/`. Atualizar quando sair o Enem novo |
 | ✅ | **Um dia de BH, de ônibus** | Direito à cidade | No ar em 31/12/2026, em `/dia-de-onibus/` |
 | 🟡 | **Quantos empregos cabem em uma hora** | Direito à cidade | Dado aberto, de 2019 |
 | 🟢 | **Porta giratória do emprego** | IA e trabalho | Espera o arquivo do Caged, que o dono baixa |
@@ -47,8 +47,6 @@ O **Mapa da cultura** está sendo feito na faixa de Cultura e não entra nesta f
 ## O que se sabe de cada uma
 
 **Meu território.** Um mapa dos 40 territórios que filtra todos os épicos. A Prefeitura publica 49 indicadores para cada um (bebês, escolas, dengue, moradia, pobreza, homicídio de jovens, esgoto), em geral ano a ano: [indicadores ODS](https://ckan.pbh.gov.br/dataset/indicadores-dos-objetivos-de-desenvolvimento-sustentavel-ods). `pipeline/territorios.py` já traz o desenho, os bairros e a série; um indicador novo é um código a mais em `INDICADORES`. O território escolhido já vai para a URL (`?territorio=L4`).
-
-**Escolas que surpreendem.** Cada escola é um ponto: renda dos alunos de um lado, nota do outro. As que ficam acima do esperado viram pauta de solução. Pedido do dono: pública e particular juntas. O Ideb 2025 por escola [está aberto](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados/2005-2025), mas por escola ele costuma cobrir só a rede pública; para as particulares, a candidata é a nota do Enem. Conferir as duas coisas. Nunca publicar a lista sem a renda ao lado.
 
 **Quantos empregos cabem em uma hora.** Clicar onde se mora acende o que dá para alcançar. [Ipea, 2019](https://www.ipea.gov.br/acessooportunidades/dados/). O arquivo do país tem 450 MB: uma carga só, guardando BH.
 

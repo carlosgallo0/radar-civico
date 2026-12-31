@@ -1,0 +1,160 @@
+---
+// Uma rede: cada escola é um ponto, a renda dos alunos para a direita e a nota para cima. A linha
+// é a nota que se espera para cada renda. As duas redes usam a mesma régua de nota.
+import { regua, resumo } from '../../lib/contaDeEscolas';
+import { daRede, escolas, grupos, historias, REDES, surpresas, type Rede } from '../../lib/escolas';
+
+interface Props {
+  rede: Rede;
+  /** Fora da página das escolas, o ponto leva a ela. */
+  leva?: boolean;
+}
+const { rede, leva } = Astro.props;
+const lista = daRede(rede);
+// Só leva nome a escola que tem a história contada na página.
+const comNome = historias.map((h) => h.escola).find((e) => e.grupo === rede);
+
+// Em duas linhas, quebrado no espaço mais perto do meio, para não passar por cima dos pontos.
+const palavras = comNome?.nome.split(' ') ?? [];
+const meio = [...palavras.keys()].reduce((a, b) => {
+  const sobra = (i: number) => Math.abs(palavras.slice(0, i).join(' ').length - palavras.slice(i).join(' ').length);
+  return sobra(b) < sobra(a) ? b : a;
+}, 0);
+const nome = [palavras.slice(0, meio).join(' '), palavras.slice(meio).join(' ')];
+
+const [L, A, ESQ] = [360, 340, 34];
+const notas = escolas.map((e) => e.nota);
+const [baixo, alto] = [Math.floor(Math.min(...notas) / 50) * 50, Math.ceil(Math.max(...notas) / 50) * 50];
+const rendas = lista.map((e) => e.renda);
+const folga = (Math.max(...rendas) - Math.min(...rendas)) * 0.04;
+const x = regua(Math.min(...rendas) - folga, Math.max(...rendas) + folga, L);
+const y = (v: number) => A - regua(baixo, alto, A)(v);
+const Ponto = leva ? 'a' : 'g';
+const linhas = Array.from({ length: (alto - baixo) / 50 + 1 }, (_, i) => baixo + 50 * i);
+const reta = grupos[rede].reta;
+// As que surpreendem por último, para ficarem por cima.
+const ordem = [...lista].sort((a, b) => Number(!!a.surpreende) - Number(!!b.surpreende));
+---
+
+<figure class="es-rede">
+  <figcaption>
+    <b>{REDES[rede].nome}</b>
+    <span>renda dos alunos em {REDES[rede].renda}</span>
+  </figcaption>
+  <svg
+    viewBox={`-${ESQ} -12 ${L + ESQ + 6} ${A + 40}`}
+    role="img"
+    aria-label={`${REDES[rede].nome}: quanto maior a renda dos alunos, maior a nota. ${surpresas(rede).length} escolas ficam bem acima da linha.`}
+  >
+    {
+      linhas.map((v) => (
+        <g>
+          <line x1="0" x2={L} y1={y(v)} y2={y(v)} class="es-grade" />
+          <text x="-6" y={y(v) + 4} text-anchor="end" class="es-eixo">
+            {v}
+          </text>
+        </g>
+      ))
+    }
+    <line x1={x(reta[0][0])} y1={y(reta[0][1])} x2={x(reta[1][0])} y2={y(reta[1][1])} class="es-reta" />
+    <text x="0" y={A + 22} class="es-eixo">← renda menor</text>
+    <text x={L} y={A + 22} text-anchor="end" class="es-eixo">renda maior →</text>
+    {
+      ordem.map((e) => (
+        <Ponto
+          href={leva ? `/escolas-que-surpreendem/?escola=${e.id}` : undefined}
+          tabindex={leva ? -1 : undefined}
+          transform={`translate(${x(e.renda)} ${y(e.nota)})`}
+          class:list={['es-escola', { 'es-surpresa': e.surpreende }]}
+          data-es={e.id}
+        >
+          <circle r="10" class="es-alvo" />
+          {e.grupo === 'especial' ? <path d="M0 -5.5L5.5 0L0 5.5L-5.5 0Z" /> : <circle r={e.surpreende ? 6 : 4} />}
+          <title>{`${e.nome}. ${resumo(e)}`}</title>
+        </Ponto>
+      ))
+    }
+    {
+      comNome && (
+        <text
+          x={x(comNome.renda)}
+          y={y(comNome.nota) - 12}
+          text-anchor={x(comNome.renda) > L * 0.6 ? 'end' : x(comNome.renda) < L * 0.3 ? 'start' : 'middle'}
+          class="es-nome"
+        >
+          {nome.map((linha, i) => (
+            <tspan x={x(comNome.renda)} dy={i ? 14 : -14}>
+              {linha}
+            </tspan>
+          ))}
+        </text>
+      )
+    }
+  </svg>
+</figure>
+
+<style>
+  .es-rede {
+    margin: 0;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin-bottom: 6px;
+  }
+  figcaption b {
+    font: 600 22px/1.2 var(--titulos);
+  }
+  figcaption span {
+    color: var(--fraca);
+    font-size: 14px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .es-grade {
+    stroke: color-mix(in oklab, var(--tinta) 10%, var(--papel));
+    stroke-width: 1px;
+  }
+  .es-reta {
+    stroke: var(--tinta);
+    stroke-width: 1.4px;
+    stroke-dasharray: 5 4;
+  }
+  .es-eixo {
+    fill: var(--fraca);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .es-nome {
+    fill: var(--tinta);
+    font-size: 12.5px;
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: var(--papel);
+    stroke-width: 3px;
+  }
+  .es-escola {
+    cursor: pointer;
+  }
+  .es-alvo {
+    fill: transparent;
+  }
+  .es-escola > :nth-child(2) {
+    fill: color-mix(in oklab, var(--tinta) 32%, var(--papel));
+    stroke: var(--papel);
+    stroke-width: 1px;
+  }
+  .es-surpresa > :nth-child(2) {
+    fill: var(--cor);
+  }
+  .es-escola:global(.es-escolhida) > :nth-child(2) {
+    stroke: var(--tinta);
+    stroke-width: 2.6px;
+  }
+</style>
