@@ -1,9 +1,10 @@
 """As bacias, os rios, as nascentes e as estações de BH, para os mapas do painel.
 
-Lê as camadas do WFS aberto da Prefeitura (BHMap, IDE-BHGEO): `ISA_BACIA` (o Índice de
-Salubridade Ambiental das 98 bacias), `CURSO_DAGUA` (os rios, com o tipo de canal),
+Lê as camadas do WFS aberto da Prefeitura (BHMap, IDE-BHGEO): `ISA_BACIA` (o desenho
+das 98 bacias), `CURSO_DAGUA` (os rios, com o tipo de canal),
 `LIMITE_MUNICIPIO`, `AREA_RISCO_INUNDACAO`, `NASCENTE`, `INDICE_QUALIDADE_NASCENTES` e
-`LAGOA_PAMPULHA`. Junta as estações de `docs/estacoes_agua.yaml`, simplifica os desenhos,
+`LAGOA_PAMPULHA`. Junta os índices de cada bacia (`docs/isa_bacias_2024.csv`, do Plano Municipal
+de Saneamento) e as estações de `docs/estacoes_agua.yaml`, simplifica os desenhos,
 projeta para o SVG e grava
 `site/src/lib/bacias.json`; os rios com nome, um a um, vão para `site/src/lib/rios.json`.
 
@@ -14,6 +15,7 @@ mudar (docs/ideias/hidrografia.md e ADR 0019).
 Uso: uv run python -m pipeline.bacias
 """
 
+import csv
 import json
 import math
 import re
@@ -32,6 +34,20 @@ RAIZ = Path(__file__).resolve().parents[1]
 SAIDA = RAIZ / "site/src/lib/bacias.json"
 SAIDA_RIOS = RAIZ / "site/src/lib/rios.json"
 ESTACOES = RAIZ / "docs/estacoes_agua.yaml"
+# A camada ISA_BACIA dá o desenho, mas os números dela são os do Plano de 2020 (a interceptação
+# soma 0,897; a população, 2,5 milhões). Os de agora vêm da tabela 4.2 do Plano 2024-2027, com o
+# Censo de 2022, transcrita em `docs/isa_bacias_2024.csv`. Saiu um Plano novo: trocar os dois.
+INDICES = RAIZ / "docs/isa_bacias_2024.csv"
+PLANO = {
+    "nome": "Plano Municipal de Saneamento 2024-2027",
+    "url": (
+        "https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/"
+        "obras-e-infraestrutura/volumei_textos-pms2024_2027.pdf"
+    ),
+    "ano": 2024,
+    # Texto do Plano, seção 5.1: moradores dentro das manchas de inundação.
+    "na_mancha": 51534,
+}
 WFS = (
     "https://bhmap.pbh.gov.br/v2/api/idebhgeo/wfs?service=WFS&version=2.0.0&request=GetFeature"
     "&outputFormat=application/json&typeNames=ide_bhgeo:{}"
@@ -308,23 +324,38 @@ def rios_com_nome(
     return sorted(prontos, key=lambda r: r["id"])
 
 
+def ler_indices(caminho_csv: Path = INDICES) -> dict[int, dict[str, float]]:
+    """Os índices do Plano, por código da bacia."""
+    with caminho_csv.open(encoding="utf-8", newline="") as arquivo:
+        return {
+            int(linha["codigo"]): {
+                c: float(linha[c]) for c in ("populacao", "coleta", "interceptacao", "isa")
+            }
+            for linha in csv.DictReader(arquivo)
+        }
+
+
 def montar(
-    camadas: dict[str, dict[str, Any]], estacoes: dict[str, Any], quando: str
+    camadas: dict[str, dict[str, Any]],
+    estacoes: dict[str, Any],
+    indices: dict[int, dict[str, float]],
+    quando: str,
 ) -> dict[str, Any]:
     isa, rios, limite = camadas["isa"], camadas["rios"], camadas["limite"]
     proj = Projecao(isa["features"])
     bacias = []
     for f in isa["features"]:
         p = f["properties"]
+        indice = indices[int(p["COD_BACIA"])]
+        pop = int(indice["populacao"])
         bacias.append(
             {
                 "nome": " ".join((p.get("NOME_BACIA") or "Sem nome").split()),
-                "populacao": int(p["POPULACAO_BACIA"]),
-                "sem_rede": int(p["POPULACAO_SEM_REDE_COLETORA"]),
+                "populacao": pop,
+                "sem_rede": round(pop * (1 - indice["coleta"])),
                 # Inclui quem não tem rede: sem rede, o esgoto também não chega à estação.
-                "fora_da_estacao": int(p["POPULACAO_SEM_INTERCEPTACAO"]),
-                "na_mancha": int(p["POPULACAO_MANCHA_INUNDACAO"]),
-                "isa": round(float(p["ISA"]), 3),
+                "fora_da_estacao": round(pop * (1 - indice["interceptacao"])),
+                "isa": indice["isa"],
                 "d": caminho(linhas(f["geometry"]), proj, fechar=True),
             }
         )
@@ -348,6 +379,7 @@ def montar(
         "fonte": "BHMap (IDE-BHGEO, Prefeitura de Belo Horizonte)",
         "url": "https://bhmap.pbh.gov.br/",
         "extraido_em": quando,
+        "plano": PLANO,
         "largura": proj.largura,
         "altura": proj.altura,
         "area_km2": round(area(limite["features"]), 1),
@@ -384,6 +416,7 @@ def main() -> None:
     dados = montar(
         camadas,
         ler_estacoes(),
+        ler_indices(),
         datetime.now(BRASILIA).date().isoformat(),
     )
     SAIDA.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), "utf-8")

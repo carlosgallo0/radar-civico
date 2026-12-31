@@ -43,7 +43,7 @@ export const totais = {
   populacao: soma((b) => b.populacao),
   semRede: soma((b) => b.sem_rede),
   foraDaEstacao: soma((b) => b.fora_da_estacao),
-  naMancha: soma((b) => b.na_mancha),
+  naMancha: mapa.plano.na_mancha,
 };
 
 /** As bacias com mais gente cujo esgoto não chega à estação, sem repetir o nome. */
@@ -73,6 +73,9 @@ export const nascentes = { total: mapa.nascentes.total, avaliadas: mapa.nascente
 export const esgotoNasGrandes = mapa.estacoes
   .filter((e) => e.tipo === 'grande')
   .reduce((t, e) => t + (e.vazao_ls ?? 0), 0);
+
+/** De onde vêm os moradores e o esgoto de cada bacia. */
+export const plano = mapa.plano;
 
 /** "2026-12-26" → "26/12/2026". */
 export const extraidoEm = mapa.extraido_em.split('-').reverse().join('/');
