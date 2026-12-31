@@ -95,3 +95,11 @@ O dono achou a BH inteira muito melhor que o Contorno e pediu para ficar só com
 - **O "A 15 min a pé de"** entra no lugar das regiões, e não se soma a elas: escolher uma regional, ou o ✕ do chip, o tira. Sem nenhuma casa a 15 minutos, o mapa mostra o ponto com "BH toda", sem filtrar.
 - **A régua da semana** ficou só com os dias: passar mostra, clicar escolhe.
 - **Os filtros acompanham a rolagem.** Quando os da Agenda saem da tela, voltam numa linha só, presa embaixo da barra dos épicos, na cor da faixa: "Agenda | Casas" (diz onde se está e leva até lá), o dia, a casa e as regiões escolhidas, "Só grátis" e os tipos. Vale da Agenda ao fim das Casas; nas notícias, que esses filtros não mexem, some. São os mesmos botões, em duas cópias (`FiltrosDaAgenda.astro`), e o `filtros.ts` marca as duas.
+
+## Zoom e arrasto (31/12/2026)
+
+- **Os gestos**: os botões + e − no canto do mapa (e o de voltar à BH inteira, quando há zoom), o Ctrl ou ⌘ com a roda, a pinça do trackpad e a dos dedos. Com zoom, o mapa se arrasta com o mouse ou com dois dedos. O zoom vai de 1 a 8 vezes, em volta do ponto debaixo do mouse ou do meio dos dedos, e o quadro não sai da cidade (`zoomEm` e `prender`, em `site/src/lib/mapaCasas.ts`).
+- **A página continua rolando**: a roda sozinha e um dedo só rolam a página, como nos mapas embutidos. No mapa, uma dica diz como aproximar ("Ctrl + roda", "Use dois dedos"). Sem isso, quem rola a gaveta Casas ficaria preso no mapa, que no celular ocupa a tela.
+- **O arrasto não é clique**: depois de arrastar, o soltar não escolhe a casa nem a regional que estava debaixo.
+- **Enquanto anda, só o quadro muda**. Parado, as casas se arranjam para o zoom novo e os nomes voltam onde houver lugar, pelo mesmo caminho do enquadramento das regiões.
+- **Um nível a mais de detalhe**: a partir de 4 vezes entram os nomes dos bairros (o meio de cada um, de `BAIRRO_POPULAR`), só onde não passam por cima de casa nem de outro nome. Os níveis de antes continuam: de longe, a bolha do Centro; de perto (2 vezes), as casas de dentro da avenida, as siglas e os pontos de referência.

@@ -5332,6 +5332,83 @@ i.rotina {
   display: block;
   width: 100%;
   height: auto;
+  /* Um dedo rola a página; dois movem e aproximam o mapa (a pinça é sempre dele). */
+  touch-action: pan-y;
+  user-select: none;
+}
+.mapa-quadro > svg.com-zoom {
+  cursor: grab;
+}
+.mapa-quadro > svg.arrastando,
+.mapa-quadro > svg.arrastando * {
+  cursor: grabbing;
+}
+/* Os botões do zoom, no canto do mapa, e a dica da roda, no meio dele. */
+.mapa-zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mapa-zoom button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 600 18px/1 var(--titulos);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.mapa-zoom button[hidden] {
+  display: none;
+}
+.mapa-zoom button:hover:not(:disabled) {
+  background: var(--campo);
+}
+.mapa-zoom button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.mapa-zoom button:focus-visible {
+  outline: 2px solid var(--tom);
+  outline-offset: 1px;
+}
+.mapa-zoom svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mapa-dica {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.7);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+}
+.mapa-dica[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  .mapa-zoom button {
+    width: 36px;
+    height: 36px;
+  }
 }
 .mapa-casas svg [data-oculto] {
   display: none;
@@ -5381,8 +5458,24 @@ i.rotina {
 .mapa-casas svg.perto .bolha-centro {
   display: none;
 }
-.mapa-casas .regiao-nome {
+.mapa-casas .regiao-nome,
+.mapa-casas .bairro-nome {
   pointer-events: none;
+}
+.mapa-casas .bairro-nome {
+  transform: translate(var(--x), var(--y)) scale(var(--iz, 1));
+}
+.mapa-casas .bairro-nome text {
+  fill: var(--fraca);
+  font-size: 7.5px;
+  font-style: italic;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--terra);
+  stroke-width: 2.5px;
+}
+.mapa-casas svg.andando .bairro-nome {
+  opacity: 0;
 }
 .mapa-casas .regiao-nome text {
   fill: var(--fraca);

@@ -4,7 +4,7 @@
 // cada casa é o mesmo dos botões da lista, o "Só em…". As regiões se somam, e a cada escolha o mapa se
 // enquadra nelas: o zoom, o arranjo das casas que encostam e o lugar dos nomes.
 import {
-  A_PE, LETRA, arranjar, colocarNomes, enquadrar, livre, minutosAPe, nomeDoDia, semAcento, textoDaAgenda, utmDe,
+  A_PE, LETRA, arranjar, colocarNomes, enquadrar, livre, prender, zoomEm, minutosAPe, nomeDoDia, semAcento, textoDaAgenda, utmDe,
   type Caixa, type Ponto, type Quadro,
 } from '../lib/mapaCasas';
 import { escala, pegar, todos } from './dom';
@@ -181,6 +181,9 @@ const LARGURA = Number(svg?.viewBox.baseVal.width ?? 560);
 const ALTURA = Number(svg?.viewBox.baseVal.height ?? 460);
 /** A partir de quanto zoom as casas de dentro da avenida aparecem, no lugar da bolha do Centro. */
 const ZOOM_PERTO = 2;
+/** E a partir de quanto os nomes dos bairros entram, onde houver lugar. */
+const ZOOM_BAIRROS = 4;
+const nomesDosBairros = todos<HTMLElement>('[data-bairro-nome]', figura ?? document);
 const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const inteira: Quadro = [0, 0, LARGURA, ALTURA];
 const anel: Ponto[] = JSON.parse(figura?.dataset.avenida ?? '[]');
@@ -229,7 +232,9 @@ function pintarQuadro([x, y, w, h]: Quadro) {
   // Os nomes ficam do mesmo tamanho em qualquer zoom.
   svg.style.setProperty('--iz', String(letra / zoom));
   svg.classList.toggle('perto', zoom >= ZOOM_PERTO);
+  svg.classList.toggle('com-zoom', zoom > 1.01);
   quadroAgora = [x, y, w, h];
+  pintarBotoesDeZoom(zoom);
 }
 function porCasa(c: (typeof casasNoMapa)[number], [x, y]: Ponto) {
   c.em = [x, y];
@@ -347,6 +352,20 @@ function chegar() {
     el.style.setProperty('--x', `${Number(el.dataset.cx) + achado[0] / escalaDosNomes}px`);
     el.style.setProperty('--y', `${Number(el.dataset.cy) + achado[1] / escalaDosNomes}px`);
   }
+  // Bem de perto, os bairros: no meio de cada um, só onde não passam por cima de nada.
+  const comBairros = zoom >= ZOOM_BAIRROS;
+  for (const el of nomesDosBairros) {
+    if (!comBairros) {
+      el.setAttribute('data-oculto', '');
+      continue;
+    }
+    const [x, y] = naTela(Number(el.dataset.cx), Number(el.dataset.cy));
+    const meia = (el.dataset.bairroNome!.length * LETRA * 0.9) / 2 + 2;
+    const caixa = { x0: x - meia, y0: y - 8, x1: x + meia, y1: y + 2 };
+    const cabeAqui = x > 0 && x < largura && y > 0 && y < altura && livreAqui(caixa);
+    if (cabeAqui) ocupadas.push(caixa);
+    el.toggleAttribute('data-oculto', !cabeAqui);
+  }
   svg.classList.remove('andando');
 }
 /** Os desvios que o nome de uma regional pode dar até achar lugar, do menor para o maior. */
@@ -426,6 +445,147 @@ document.addEventListener('keydown', (e) => {
 });
 // Com a tela de outro tamanho, a posição do balão já não vale.
 addEventListener('resize', esconder);
+
+// Zoom e arrasto ----------------------------------------------------------------------------------
+// Os botões + e −, o Ctrl (ou ⌘) com a roda, a pinça do trackpad e a dos dedos. Com zoom, o mapa se
+// arrasta com o mouse ou com dois dedos: um dedo só rola a página, como em qualquer lugar dela.
+// Enquanto anda, só o quadro muda; parado, as casas se arranjam e os nomes voltam (irPara).
+
+const PASSO_DO_ZOOM = 1.6;
+const dica = figura?.querySelector<HTMLElement>('[data-zoom-dica]');
+const prendido = (q: Quadro) => prender(q, LARGURA, ALTURA);
+
+function pintarBotoesDeZoom(zoom: number) {
+  const botao = (qual: string) => figura?.querySelector<HTMLButtonElement>(`[data-zoom="${qual}"]`);
+  const [mais, menos, toda] = [botao('mais'), botao('menos'), botao('inteira')];
+  if (mais) mais.disabled = zoom >= 7.99;
+  if (menos) menos.disabled = zoom <= 1.01;
+  if (toda) toda.hidden = zoom <= 1.01;
+}
+
+/** Um ponto da tela, no desenho, no quadro de agora. */
+function noDesenho(cx: number, cy: number, [x, y, w, h] = quadroAgora): Ponto {
+  const r = svg!.getBoundingClientRect();
+  return [x + ((cx - r.left) / r.width) * w, y + ((cy - r.top) / r.height) * h];
+}
+
+let assentar = 0;
+/** Um passo do gesto: o quadro na hora; o resto, quando o gesto parar. */
+function mexer(q: Quadro, esperar = 0) {
+  cancelAnimationFrame(animacao);
+  clearTimeout(assentar);
+  esconder();
+  svg?.classList.add('andando');
+  pintarQuadro(prendido(q));
+  if (esperar) assentar = window.setTimeout(() => irPara(quadroAgora), esperar);
+}
+
+for (const botao of todos<HTMLButtonElement>('[data-zoom]', figura ?? document)) {
+  botao.addEventListener('click', () => {
+    const [x, y, w, h] = quadroAgora;
+    const meio: Ponto = [x + w / 2, y + h / 2];
+    const qual = botao.dataset.zoom;
+    if (qual === 'inteira') return irPara(inteira);
+    irPara(zoomEm(quadroAgora, qual === 'mais' ? PASSO_DO_ZOOM : 1 / PASSO_DO_ZOOM, meio, LARGURA, ALTURA));
+  });
+}
+
+let dicaSome = 0;
+function darDica(texto: string) {
+  if (!dica) return;
+  dica.textContent = texto;
+  dica.hidden = false;
+  clearTimeout(dicaSome);
+  dicaSome = window.setTimeout(() => (dica.hidden = true), 1400);
+}
+svg?.addEventListener(
+  'wheel',
+  (e) => {
+    // A roda sozinha rola a página; com o Ctrl (ou ⌘, ou a pinça do trackpad, que vem com o Ctrl), zoom.
+    if (!e.ctrlKey && !e.metaKey) {
+      return darDica(`${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + roda para aproximar`);
+    }
+    e.preventDefault();
+    const passo = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    const fator = Math.min(2, Math.max(0.5, Math.exp(-passo * 0.0025)));
+    mexer(zoomEm(quadroAgora, fator, noDesenho(e.clientX, e.clientY), LARGURA, ALTURA), 220);
+  },
+  { passive: false },
+);
+
+// O arrasto e a pinça: cada passo compara os dedos de agora com os de antes.
+const dedos = new Map<number, Ponto>();
+let andou = 0;
+let arrastou = false;
+const meioDe = (pontos: Ponto[]): Ponto => [
+  pontos.reduce((s, p) => s + p[0], 0) / pontos.length,
+  pontos.reduce((s, p) => s + p[1], 0) / pontos.length,
+];
+const abertura = (pontos: Ponto[]) => (pontos.length < 2 ? 0 : Math.hypot(pontos[0][0] - pontos[1][0], pontos[0][1] - pontos[1][1]));
+
+svg?.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  dedos.set(e.pointerId, [e.clientX, e.clientY]);
+  if (dedos.size === 1) {
+    andou = 0;
+    arrastou = false;
+  }
+});
+svg?.addEventListener('pointermove', (e) => {
+  const antes = dedos.get(e.pointerId);
+  if (!antes) return;
+  const pontosAntes = [...dedos.values()];
+  dedos.set(e.pointerId, [e.clientX, e.clientY]);
+  const pontos = [...dedos.values()];
+  const pinca = pontos.length >= 2;
+  // Sem zoom e com um ponteiro só, não há o que arrastar.
+  if (!pinca && LARGURA / quadroAgora[2] <= 1.01) return;
+  andou += Math.hypot(e.clientX - antes[0], e.clientY - antes[1]);
+  // Um dedo só é da página; de lado (o que a página não rola), a dica dos dois dedos.
+  if (!pinca && e.pointerType === 'touch') {
+    if (andou > 24 && !arrastou) darDica('Use dois dedos para mover o mapa');
+    return;
+  }
+  if (!arrastou) {
+    if (andou < 5 && !pinca) return;
+    // Daqui em diante é arrasto, não clique: o mapa segura o ponteiro até soltar.
+    arrastou = true;
+    for (const id of dedos.keys()) {
+      try {
+        svg.setPointerCapture(id);
+      } catch {
+        // O ponteiro já saiu (ou nunca foi da tela): segue sem segurar.
+      }
+    }
+    svg.classList.add('arrastando');
+  }
+  const [a, b] = [meioDe(pontosAntes), meioDe(pontos)];
+  const r = svg.getBoundingClientRect();
+  const [x, y, w, h] = quadroAgora;
+  let q: Quadro = [x - ((b[0] - a[0]) / r.width) * w, y - ((b[1] - a[1]) / r.height) * h, w, h];
+  if (pinca && abertura(pontosAntes) > 0) {
+    q = zoomEm(q, abertura(pontos) / abertura(pontosAntes), noDesenho(b[0], b[1], q), LARGURA, ALTURA);
+  }
+  mexer(q);
+});
+function soltar(e: PointerEvent) {
+  if (!dedos.delete(e.pointerId) || dedos.size > 0) return;
+  svg?.classList.remove('arrastando');
+  if (arrastou) irPara(quadroAgora);
+}
+svg?.addEventListener('pointerup', soltar);
+svg?.addEventListener('pointercancel', soltar);
+// Depois de um arrasto, o soltar não é clique: nem na casa, nem na regional.
+svg?.addEventListener(
+  'click',
+  (e) => {
+    if (!arrastou) return;
+    arrastou = false;
+    e.preventDefault();
+    e.stopPropagation();
+  },
+  true,
+);
 
 // Perto de mim ------------------------------------------------------------------------------------
 // A pessoa escolhe um bairro, uma estação ou um ponto (ou pede a localização do aparelho, que fica só
