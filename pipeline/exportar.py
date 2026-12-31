@@ -33,6 +33,7 @@ from pipeline import (
     etiquetas,
     gasto,
     painel,
+    parlamentos,
     regioes,
     repetidas,
     rios,
@@ -306,6 +307,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         do_painel = [n for f in painel.FONTES for n in _versoes_atuais(cur, f)]
         vereadores = _versoes_atuais(cur, "cmbh_vereadores")
         comissoes = _versoes_atuais(cur, "cmbh_comissoes")
+        das_casas = {f: _versoes_atuais(cur, f) for f in parlamentos.FONTES}
         montado, partidos = ler_composicao(conn)
         diario = cur.execute(
             """
@@ -345,7 +347,20 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         partidos=partidos,
         licenciados=licenciados,
         centros=centros,
+        das_casas=das_casas,
     )
+
+
+def preparar_parlamentos(
+    das_casas: dict[str, list], leis: list[dict], partidos: composicao.Partidos | None
+) -> dict[str, Any]:
+    """Assembleia, Câmara dos Deputados e Senado. Se algo der errado, o resto do site sai igual."""
+    try:
+        return parlamentos.preparar(das_casas, leis, partidos or composicao.Partidos.carregar())
+    except Exception:
+        print("Assembleia, Câmara dos Deputados e Senado ficaram de fora", file=sys.stderr)
+        traceback.print_exc()
+        return {}
 
 
 def ler_composicao(conn: psycopg.Connection) -> tuple[dict, composicao.Partidos]:
@@ -429,6 +444,7 @@ def montar(
     partidos: composicao.Partidos | None = None,
     licenciados: list | None = None,
     centros: list | None = None,
+    das_casas: dict[str, list] | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
     noticias = legiveis(
@@ -503,6 +519,7 @@ def montar(
         "vereadores": da_camara["vereadores"],
         "partidos": cores,
         "composicao": composicoes,
+        "parlamentos": preparar_parlamentos(das_casas or {}, leis, partidos),
         "eventos": cultura.organizar(cultura.juntar_palacio(agenda, palacio, hoje), hoje),
         "regioes": regioes.catalogo(),
         "previsao": preparar_previsao(previsao, hoje),

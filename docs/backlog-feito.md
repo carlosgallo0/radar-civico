@@ -41,6 +41,7 @@ Cinco desenhos que respondem ao clique, no painel de números e nas fichas ([lis
 ## A água no painel (26 a 30/12/2026)
 
 - **Água** ([ideias](ideias/hidrografia.md), [ADR 0019](decisoes/0019-mapas-da-agua-em-svg.md)): seis mapas (bacias, rios escondidos, estações, inundação, nascentes e rios na notícia), o quadro das capitais no Sinisa e o caminho da água
+- **Água guardada, automática** (`connectors/ana_sar.py`): o volume dos três reservatórios pela ANA, no lugar da Copasa, que não atende o GitHub. A conta é a mesma da Copasa (81,3% nas duas em 28/12/2026), e o cartão compara com um ano antes
 - **Rios na notícia**: `pipeline/rios.py` acha no título e na linha fina os rios do cadastro da Prefeitura. "Serra" é bairro, "córrego da Serra" é rio. Das ocorrências, só as cheias: acidente com pessoa não acende o mapa. A Lagoa da Pampulha só conta quando o assunto é a água dela, não o show na orla
 
 ## Ficha do épico e "Como o Radar pensa" (26/12/2026)

@@ -67,3 +67,16 @@ def test_para_de_insistir_com_servidor_fora_do_ar(tmp_path):
     urls = [f"https://a.example/quebrada{i}.jpg" for i in range(20)]
     fotos.preparar(radar(*urls), tmp_path, ClienteFalso)
     assert len(ClienteFalso.pedidos) == fotos.FALHAS_SEGUIDAS
+
+
+def test_deputados_e_senadores_dentro_de_cada_casa(tmp_path):
+    dados = radar()
+    dados["parlamentos"] = {
+        "camara": {"membros": [{"foto": "https://camara.leg.br/1.jpg"}, {"foto": None}]},
+        "senado": {"membros": [{"foto": "https://senado.leg.br/quebrada.jpg"}]},
+    }
+    fotos.preparar(dados, tmp_path, ClienteFalso)
+    camara, sem_foto = dados["parlamentos"]["camara"]["membros"]
+    assert camara["foto"] == fotos.nome("https://camara.leg.br/1.jpg")
+    assert sem_foto["foto"] is None
+    assert dados["parlamentos"]["senado"]["membros"][0]["foto"] is None
