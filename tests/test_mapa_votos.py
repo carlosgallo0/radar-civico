@@ -134,7 +134,8 @@ def test_votos_por_celula(montado):
     assert dict(map(tuple, votos["partidos"]["PL"]))[ab] == 190
     fulano = votos["candidatos"]["1"]
     assert dict(map(tuple, fulano["votos"]))[ab] == 170
-    assert (fulano["partido"], fulano["situacao"]) == ("PL", "eleito")
+    assert (fulano["partido"], fulano["situacao"], fulano["genero"]) == ("PL", "eleito", "m")
+    assert votos["candidatos"]["2"]["genero"] == "f"
     assert votos["candidatos"]["3"]["situacao"] == "suplente"
     assert "4" not in votos["candidatos"]  # sem voto, sem linha
 

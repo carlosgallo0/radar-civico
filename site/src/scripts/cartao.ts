@@ -8,6 +8,7 @@
 //   mandar o link a alguém. O valor é data-cartao-valor (ou o id do cartão).
 // - Ao fixar e soltar, o elemento dispara "cartao:fixado" (detail: { id } ou { id: null }).
 // - Antes de abrir pelo link, dispara "cartao:revelar", para quem esconde partes da página.
+// - Quem muda um <template> depois chama renovar(), para o cartão aberto mudar junto.
 import { escala } from './dom';
 
 const GATILHO = '[data-cartao]';
@@ -118,6 +119,12 @@ export function fixar(el: HTMLElement | SVGElement, x?: number, y?: number) {
   caixa?.classList.add('fixado');
   guardarNaUrl(el, anterior);
   avisar(el, el.dataset.cartaoValor ?? el.dataset.cartao!);
+}
+
+/** O conteúdo dos <template> mudou (o mapa de votos escreve neles): mostra de novo o que está aberto. */
+export function renovar() {
+  mostrado = null;
+  if (caixa && !caixa.hidden && ativo) preencher(ativo);
 }
 
 export function soltar() {

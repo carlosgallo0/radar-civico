@@ -3,6 +3,10 @@
 // escola (ou escolas) de votação e o pedaço da cidade mais perto dela. A cor é do partido mais
 // votado ali; a força da cor é a fatia dele nos votos válidos.
 //
+// - "Mostrar": a cidade (o partido à frente em cada área) ou um candidato (ou partido), que a
+//   pessoa busca pelo nome: a fatia dele em cada área, numa escala de uma cor só, e ao lado os
+//   lugares onde teve mais votos e quanto a votação dele se concentra. Os votos de todos vêm de
+//   /eleicoes/<id>/candidatos.json, buscado só quando alguém abre o modo; fica na URL (?candidato=).
 // - "Ver como": o mapa ou um círculo por área, do tamanho do eleitorado.
 // - A legenda acende os lugares de um partido (scripts/destaque.ts) e pinta a escala de força.
 // - O cartão de cada área vem de /eleicoes/<id>/cartoes.json, buscado quando o mapa aparece
@@ -27,6 +31,8 @@ const primeiro = m.lideres[0];
 const caixa = `0 0 ${m.largura} ${m.altura}`;
 const ids = {
   celulas: `mapa-votos-${eleicao}-celulas`,
+  busca: `mapa-votos-${eleicao}-busca`,
+  opcoes: `mapa-votos-${eleicao}-opcoes`,
   empate: (c: number) => `mapa-votos-${eleicao}-empate-${c}`,
 };
 const preenchimento = (c: (typeof m.celulas)[number]) =>
@@ -48,12 +54,28 @@ const fim = `dos votos válidos (de ${pct(m.menorFatia)} a ${pct(m.maiorFatia)})
 const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
 ---
 
-<figure class="mapa-votos" data-destaque data-mapa-votos={eleicao} data-cartao-param="area" data-forma="mapa">
-  <p class="mapa-votos-frase">
+<figure
+  class="mapa-votos"
+  data-destaque
+  data-mapa-votos={eleicao}
+  data-cartao-param="area"
+  data-forma="mapa"
+  data-modo="cidade"
+  data-unidade={uma}
+>
+  <p class="mapa-votos-frase" data-so-modo="cidade">
     {abertura} <b>{primeiro.celulas}</b> {meio} <b>{pct(m.fatiaMediana)}</b> {fim}
+  </p>
+  <p class="mapa-votos-frase" data-so-modo="candidato" hidden>
+    Escolha um candidato ou partido para ver em que lugares da cidade ele foi votado.
   </p>
 
   <div class="mapa-votos-controles">
+    <div class="hemiciclo-grupo" role="group" aria-label="Mostrar">
+      <span>Mostrar</span>
+      <button type="button" aria-pressed="true" data-modo="cidade">Cidade</button>
+      <button type="button" aria-pressed="false" data-modo="candidato">Candidato</button>
+    </div>
     <div class="hemiciclo-grupo" role="group" aria-label="Ver como">
       <span>Ver como</span>
       <button type="button" aria-pressed="true" data-forma="mapa">Mapa</button>
@@ -62,6 +84,21 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
     <p class="mapa-votos-dica" data-dica-forma="circulos" hidden>
       Um círculo por {uma}, com a área proporcional ao eleitorado.
     </p>
+  </div>
+  <div class="mapa-votos-busca" data-so-modo="candidato" hidden>
+    <label class="mapa-votos-rotulo" for={ids.busca}>Candidato ou partido</label>
+    <input
+      id={ids.busca}
+      type="search"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="false"
+      aria-controls={ids.opcoes}
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Nome, número ou sigla"
+    />
+    <ul id={ids.opcoes} role="listbox" aria-label="Resultados da busca" hidden></ul>
   </div>
 
   <div class="mapa-votos-corpo">
@@ -119,7 +156,7 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
     </g>
   </svg>
 
-  <div class="mapa-votos-legendas">
+  <div class="mapa-votos-legendas" data-so-modo="cidade">
     <div>
       <p class="mapa-votos-rotulo">Partido mais votado, em quantas {varias}</p>
       <LegendaAtiva itens={itens} chave="partido" rotulo="Partido mais votado" param="votos" />
@@ -136,6 +173,17 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
           ))
         }
       </ol>
+    </div>
+  </div>
+
+  <div class="mapa-votos-candidato" data-so-modo="candidato" hidden>
+    <p class="mapa-votos-rotulo" data-carregando hidden>Carregando os votos…</p>
+    <div class="mapa-votos-escolhido" hidden>
+      <p class="mapa-votos-rotulo">Fatia dos votos válidos em cada {uma}</p>
+      <ol class="mapa-votos-escala" data-escala-candidato aria-label="Força da cor"></ol>
+      <p class="mapa-votos-concentracao"></p>
+      <p class="mapa-votos-rotulo">Onde teve mais votos</p>
+      <ol class="mapa-votos-fortes"></ol>
     </div>
   </div>
 
@@ -165,6 +213,10 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
 <style is:global>
   .mapa-votos {
     margin: 0;
+  }
+  /* As partes de um modo só somem no outro, mesmo as que têm display próprio. */
+  .mapa-votos [hidden] {
+    display: none;
   }
   .mapa-votos-frase {
     max-width: 62ch;
@@ -315,6 +367,171 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
   }
   .mapa-votos-escala .f3 {
     opacity: 0.8;
+  }
+  /* O modo Candidato: uma cor só, a do partido dele, mais forte onde ele teve mais votos. */
+  .mapa-votos[data-modo='candidato'] .mapa-votos-svg [data-grau] {
+    fill: var(--candidato) !important;
+  }
+  .mapa-votos[data-modo='candidato'] .mapa-votos-svg [data-grau='-1'] {
+    fill: var(--linha) !important;
+    fill-opacity: 0.45;
+  }
+  .mapa-votos[data-modo='candidato'] .mapa-votos-svg [data-grau='0'],
+  .mapa-votos-escala .g0 {
+    fill-opacity: 0.16;
+    opacity: 0.16;
+  }
+  .mapa-votos[data-modo='candidato'] .mapa-votos-svg [data-grau='1'],
+  .mapa-votos-escala .g1 {
+    fill-opacity: 0.34;
+    opacity: 0.34;
+  }
+  .mapa-votos[data-modo='candidato'] .mapa-votos-svg [data-grau='2'],
+  .mapa-votos-escala .g2 {
+    fill-opacity: 0.54;
+    opacity: 0.54;
+  }
+  .mapa-votos[data-modo='candidato'] .mapa-votos-svg [data-grau='3'],
+  .mapa-votos-escala .g3 {
+    fill-opacity: 0.76;
+    opacity: 0.76;
+  }
+  .mapa-votos[data-modo='candidato'] .mapa-votos-svg [data-grau='4'],
+  .mapa-votos-escala .g4 {
+    fill-opacity: 1;
+    opacity: 1;
+  }
+  .mapa-votos-escala .gz {
+    background: var(--linha);
+    opacity: 0.45;
+  }
+  [data-escala-candidato] i {
+    background: var(--candidato, var(--tinta));
+  }
+  .mapa-votos-candidato {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .mapa-votos-busca {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    max-width: 380px;
+    margin-bottom: 10px;
+  }
+
+  .mapa-votos-busca input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--linha);
+    border-radius: 6px;
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    font-size: 15px;
+  }
+  .mapa-votos-busca input:focus-visible {
+    outline: 2px solid var(--tinta);
+    outline-offset: 1px;
+  }
+  .mapa-votos-busca [role='listbox'] {
+    position: absolute;
+    z-index: 5;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: 320px;
+    margin: 2px 0 0;
+    padding: 4px 0;
+    overflow-y: auto;
+    border: 1px solid var(--linha);
+    border-radius: 6px;
+    background: var(--papel);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+    list-style: none;
+  }
+  .mapa-votos-busca [role='option'] {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: baseline;
+    padding: 6px 10px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .mapa-votos-busca [role='option'] i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  .mapa-votos-busca [role='option'] small,
+  .mapa-votos-fortes small {
+    color: var(--fraca);
+  }
+  .mapa-votos-busca [role='option'] b {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .mapa-votos-busca [role='option'][aria-selected='true'],
+  .mapa-votos-busca [role='option']:hover {
+    background: color-mix(in srgb, var(--tinta) 8%, transparent);
+  }
+  .mapa-votos-escolhido {
+    display: grid;
+    gap: 6px;
+  }
+  .mapa-votos-escolhido .mapa-votos-escala {
+    margin: 0 0 6px;
+  }
+  .mapa-votos-concentracao {
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .mapa-votos-fortes {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: forte;
+    font-size: 14px;
+  }
+  .mapa-votos-fortes li {
+    counter-increment: forte;
+  }
+  .mapa-votos-fortes button {
+    display: grid;
+    grid-template-columns: 1.6em minmax(0, 1fr) auto;
+    gap: 6px;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    border-top: 1px solid var(--linha);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .mapa-votos-fortes button::before {
+    content: counter(forte);
+    color: var(--fraca);
+    font-variant-numeric: tabular-nums;
+  }
+  .mapa-votos-fortes button:hover span,
+  .mapa-votos-fortes button[data-ativo] span {
+    text-decoration: underline;
+  }
+  .mapa-votos-fortes b {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .cartao-celula-candidato {
+    margin: 6px 0 0;
+    font-size: 13px;
   }
   .mapa-votos-aviso {
     max-width: 68ch;

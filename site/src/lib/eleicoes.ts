@@ -42,7 +42,7 @@ export interface Votos {
   partidos: Record<string, [number, number][]>;
   candidatos: Record<
     string,
-    { nome: string; numero: string; partido: string; situacao: string; votos: [number, number][] }
+    { nome: string; numero: string; partido: string; situacao: string; genero?: string; votos: [number, number][] }
   >;
 }
 
