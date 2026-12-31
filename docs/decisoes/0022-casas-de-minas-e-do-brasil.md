@@ -25,3 +25,11 @@ O plenário, as fichas e as comissões foram feitos para a Câmara de BH (ADR 00
 - Lideranças ficam para depois: a Câmara as publica numa lista de 3 mil cargos com o histórico inteiro, e as outras duas não as têm na API.
 - Telefone, e-mail, endereço e data de nascimento, que as fichas trazem, não são guardados (princípio 7).
 - Em 1º/2/2027 começa a legislatura nova nas três casas. Os conectores leem sempre quem está em exercício hoje, então a troca entra sozinha na rodada seguinte.
+
+## No site
+
+- A exportação (`pipeline/parlamentos.py`) põe as três casas em `radar.json → parlamentos`, com a sigla do site, as comissões de cada um e os projetos que cada um assina entre os que o Radar leu (uma amostra, e o site diz isso). Na comissão, o partido é o da lista de quem está em exercício: a Câmara corta a sigla em oito letras ali ("REPUBLIC").
+- Componentes genéricos, que recebem a casa: `PlenarioDaCasa` (o mesmo hemiciclo de BH, com maioria e três quintos, por bloco quando a casa publica), `Bancada` (plenário e fichas lado a lado, em esquerda, centro e direita), `ComissoesDaCasa` e `PistaDaBancada`. Os de BH (`PlenarioCamara`, `Vereadores`, `Comissoes`) continuam os mesmos por enquanto; passá-los para os genéricos é o passo seguinte.
+- Gavetas: em Minas, Deputados estaduais e Comissões; no Brasil, Deputados federais, Senadores e Comissões (as duas casas).
+- Na Câmara dos Deputados, as fichas são só da bancada de Minas (53); o plenário mostra os 513, e a legenda tem a caixa "Minas Gerais", que acende a bancada.
+- As fotos dos 671 entram aos poucos: o cache das fotos passa de uma montagem para a outra, e cada montagem baixa por até 5 minutos. Até lá, as iniciais.

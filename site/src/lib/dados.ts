@@ -308,12 +308,18 @@ export interface SerieDaCidade {
   anos: PorAno;
   preliminar: boolean;
 }
+/** O nível do sistema e o de cada reservatório num dia, em %. */
+export interface NivelDosReservatorios {
+  dia: string;
+  sistema: number;
+  reservatorios: Record<string, number>;
+}
 /** Os números do painel dos épicos que têm conector próprio. */
 export interface NumerosDoPainel {
   assassinatos?: SerieDeCrimes;
   roubos?: SerieDeCrimes;
-  /** Nível do Sistema Paraopeba e de cada reservatório, em %. */
-  reservatorios?: { dia: string; sistema: number; reservatorios: Record<string, number>; url: string };
+  /** O Sistema Paraopeba, no último dia medido e um ano antes. */
+  reservatorios?: NivelDosReservatorios & { ha_um_ano?: NivelDosReservatorios | null; url: string };
   /** As séries da cidade que a Prefeitura publica; os nomes estão em connectors/indicadores_bh.py. */
   cidade?: {
     series: Record<string, SerieDaCidade | undefined>;
@@ -530,6 +536,56 @@ export interface Composicao {
   }[];
 }
 
+/** Um deputado estadual, deputado federal ou senador (pipeline/parlamentos.py; ADR 0022). */
+export interface Parlamentar {
+  /** "camara-204549": único entre as casas. */
+  id: string;
+  nome: string;
+  url: string;
+  partido: string | null;
+  uf: string | null;
+  genero: 'feminino' | 'masculino' | null;
+  /** O nome da miniatura em /fotos/itens; vazio quando a montagem não baixou. */
+  foto: string | null;
+  credito: string;
+  condicao: 'titular' | 'suplente' | null;
+  desde: string | null;
+  bloco: string | null;
+  liderancas: string[];
+  comissoes: { id: string; nome: string; tipo: string; cargo: string | null; suplente: boolean }[];
+  /** Os projetos que assina, entre os que o Radar leu da casa: uma amostra. */
+  conta: { projetos: number };
+}
+
+export interface ComissaoDaCasa {
+  id: string;
+  sigla: string | null;
+  nome: string;
+  curto: string;
+  /** permanente, extraordinaria ou cpi. */
+  tipo: string;
+  url: string;
+  membros: { id: string | null; nome: string; partido: string | null; cargo: string | null; suplente: boolean; presidente: boolean }[];
+}
+
+/** Assembleia, Câmara dos Deputados ou Senado. */
+export interface Parlamento {
+  id: 'almg' | 'camara' | 'senado';
+  nome: string;
+  lugar: 'mg' | 'br';
+  /** O nome de quem senta lá, no singular e no plural. */
+  membro: [string, string];
+  cadeiras: number;
+  maioria: number;
+  /** O quórum de uma emenda à Constituição. */
+  tres_quintos: number;
+  lido_em: string;
+  url: string;
+  em_exercicio: number;
+  membros: Parlamentar[];
+  comissoes: ComissaoDaCasa[];
+}
+
 interface Radar {
   /** Câmara de BH: comissões e vereadores (pipeline/camara.py). */
   camara?: Camara;
@@ -537,6 +593,8 @@ interface Radar {
   /** As cores dos partidos (docs/partidos.yaml). */
   partidos?: { lista: Partido[]; sem_partido: { cor: string; cor_texto: string } };
   composicao?: { cmbh?: Composicao };
+  /** Assembleia, Câmara dos Deputados e Senado. */
+  parlamentos?: Partial<Record<Parlamento['id'], Parlamento>>;
   em_alta?: EmAlta;
   numeros?: Numero[];
   painel?: NumerosDoPainel;

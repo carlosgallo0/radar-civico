@@ -1,0 +1,41 @@
+---
+// O desenho de uma casa no mapa (MapaCasas.astro): o anel de hoje, o círculo e, conforme a marca, a
+// sigla ou o ícone do grupo. O tamanho é o da vista do Contorno; a vista da BH inteira reduz por fora.
+import type { Grupo } from '../lib/dados';
+import type { Marca } from '../lib/mapaCasas';
+
+interface Props {
+  c: { marca: Marca; r: number; sigla?: string; grupo: Grupo };
+}
+const { c } = Astro.props;
+---
+
+<circle class="anel" r={c.r + 3.5} />
+<circle class="fundo" r={c.r} />
+{c.marca === 'sigla' && (
+  <text y="0.35em" style={`font-size: ${Math.round(c.r * 0.8)}px`}>
+    {c.sigla}
+  </text>
+)}
+{c.marca === 'icone' &&
+  (c.grupo === 'teatros' ? (
+    <path class="glifo" d="M-4 3V0a4 4 0 0 1 8 0V3Z" />
+  ) : c.grupo === 'cinemas' ? (
+    <path class="glifo" d="M-2.3 -3.6L3.7 0L-2.3 3.6Z" />
+  ) : c.grupo === 'shows' ? (
+    <g class="glifo">
+      <circle cx="-1.2" cy="2.2" r="1.9" />
+      <path class="traco" d="M0.6 2.2V-3.8L3.6 -2.6" />
+    </g>
+  ) : c.grupo === 'museus' ? (
+    <path class="glifo traco" d="M-3.4 -3.4H3.4V3.4H-3.4Z" />
+  ) : c.grupo === 'centros' ? (
+    <path class="glifo" d="M-4 0.4L0 -3.6L4 0.4V3.8H-4Z" />
+  ) : c.grupo === 'rua' ? (
+    <g class="glifo">
+      <circle cy="-1.2" r="2.8" />
+      <path class="traco" d="M0 1.4V4" />
+    </g>
+  ) : (
+    <circle class="glifo" r="1.8" />
+  ))}

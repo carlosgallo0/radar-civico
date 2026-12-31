@@ -1,0 +1,193 @@
+---
+// "Meu território": o pedaço da cidade de quem lê, ao lado de BH. Dois passos para escolher (a
+// região e o bairro, ou o mapa) e uma lista que já vem separada em pior e melhor que a cidade.
+// O endereço guarda a escolha (?territorio=L4), para mandar a alguém.
+import Pagina from '../layouts/Pagina.astro';
+import Mapa from '../components/territorio/Mapa.astro';
+import Numeros from '../components/territorio/Numeros.astro';
+import { escrever } from '../lib/noTerritorio';
+import { numeros, osBairros, paraONavegador, regioes, territorios } from '../lib/territorio';
+---
+
+<Pagina
+  titulo="Meu território"
+  descricao="O que é melhor e o que é pior no seu pedaço de Belo Horizonte, ao lado da cidade: serviços a pé, esgoto, escolas, saúde e segurança."
+>
+  <header class="ficha-topo">
+    <h1>Meu território</h1>
+    <p class="ficha-pergunta">O que é melhor e o que é pior no seu pedaço de BH?</p>
+  </header>
+  <div class="mt">
+    <div class="mt-onde">
+      <div class="tn-passos">
+        <label>
+          Região
+          <select data-regiao>
+            <option value="">Escolha</option>
+            {regioes.map((r) => <option value={r.nome}>{r.nome}</option>)}
+          </select>
+        </label>
+        <label>
+          Bairro
+          <select data-bairro disabled>
+            <option value="">Escolha a região</option>
+          </select>
+        </label>
+      </div>
+      <Mapa />
+    </div>
+    <div class="mt-numeros">
+      <header>
+        <h2 data-lugar-nome aria-live="polite">Belo Horizonte</h2>
+        <p data-lugar-linha>Escolha o seu bairro para comparar com a cidade.</p>
+        <button type="button" data-limpar hidden>Ver a cidade toda</button>
+      </header>
+      <Numeros />
+    </div>
+  </div>
+  <details class="mt-tabela">
+    <summary>Todos os territórios em tabela</summary>
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Território</th>
+            {numeros.map((n) => <th scope="col">{n.nome}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">BH</th>
+            {numeros.map((n) => <td>{escrever(n, n.bh)}</td>)}
+          </tr>
+          {
+            territorios.map((t) => (
+              <tr>
+                <th scope="row">
+                  {osBairros(t.id)} ({t.nome})
+                </th>
+                {numeros.map((n) => (
+                  <td>{n.valores[t.id] === undefined ? 'sem dado' : escrever(n, n.valores[t.id])}</td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</Pagina>
+<script
+  type="application/json"
+  id="dados-do-territorio"
+  is:inline
+  set:html={JSON.stringify(paraONavegador)}
+/>
+<script src="../scripts/territorio/tela.ts"></script>
+
+<style>
+  .mt {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: 24px 48px;
+    align-items: start;
+  }
+  .mt-onde {
+    position: sticky;
+    top: calc(var(--topo) + 16px);
+    display: grid;
+    gap: 14px;
+  }
+  .tn-passos {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 10px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  select:disabled {
+    color: var(--fraca);
+  }
+  .mt-numeros header {
+    margin-bottom: 10px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.1;
+  }
+  header p {
+    margin: 4px 0 0;
+  }
+  .mt-numeros header p {
+    color: var(--fraca);
+  }
+  .mt-numeros button,
+  .mt-numeros header :global(p button) {
+    min-height: 0;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--tom);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .mt-tabela {
+    margin-top: 12px;
+  }
+  .mt-tabela summary {
+    justify-self: start;
+    width: fit-content;
+  }
+  .mt-tabela div {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  :is(th, td) {
+    min-width: 84px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--linha);
+    font-weight: 400;
+    text-align: right;
+    vertical-align: bottom;
+  }
+  th:first-child {
+    min-width: 220px;
+    padding-left: 0;
+    text-align: left;
+  }
+  thead th {
+    font-weight: 600;
+  }
+  @media (max-width: 860px) {
+    .mt {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mt-onde {
+      position: static;
+    }
+  }
+</style>

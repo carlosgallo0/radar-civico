@@ -1,0 +1,125 @@
+---
+// O mapa do Meu território. Primeiro serve para escolher; com um número aberto na lista, mostra
+// como ele se espalha pela cidade: cinco grupos, do mais claro ao mais escuro, na cor do épico.
+import { desenho, territorios } from '../../lib/territorio';
+---
+
+<figure class="tn-mapa" data-mapa>
+  <figcaption data-mapa-dica>Ou clique no seu pedaço da cidade.</figcaption>
+  <svg viewBox={`-3 -3 ${desenho.largura + 6} ${desenho.altura + 6}`} aria-hidden="true">
+    {territorios.map((t) => <path d={t.d} class="tn-area" data-area={t.id} />)}
+    <path class="tn-contorno" data-mapa-contorno></path>
+  </svg>
+  <p class="tn-legenda" data-mapa-legenda hidden>
+    {
+      [0, 1, 2, 3, 4].map((i) => (
+        <span>
+          <i data-degrau={i} />
+          <span />
+        </span>
+      ))
+    }
+    <span data-sem-dado><i data-degrau="x"></i> sem dado</span>
+  </p>
+</figure>
+
+<style>
+  .tn-mapa {
+    margin: 0;
+  }
+  figcaption {
+    min-height: 2.8em;
+    color: var(--fraca);
+    font-size: 14.5px;
+    line-height: 1.4;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    margin: 4px auto;
+  }
+  [data-degrau='0'] {
+    --d: color-mix(in oklab, var(--cor) 16%, var(--papel));
+  }
+  [data-degrau='1'] {
+    --d: color-mix(in oklab, var(--cor) 38%, var(--papel));
+  }
+  [data-degrau='2'] {
+    --d: color-mix(in oklab, var(--cor) 62%, var(--papel));
+  }
+  [data-degrau='3'] {
+    --d: var(--cor);
+  }
+  [data-degrau='4'] {
+    --d: color-mix(in oklab, var(--cor) 62%, var(--tinta));
+  }
+  [data-degrau='x'] {
+    --d: var(--papel);
+  }
+  .tn-area {
+    fill: var(--d, color-mix(in oklab, var(--tom) 14%, var(--papel)));
+    stroke: color-mix(in oklab, var(--tinta) 45%, var(--papel));
+    stroke-width: 0.8px;
+    stroke-linejoin: round;
+    cursor: pointer;
+    transition:
+      fill 300ms,
+      opacity 300ms;
+  }
+  .tn-area[data-degrau='x'] {
+    stroke-dasharray: 3 2;
+  }
+  .tn-area:hover {
+    stroke: var(--tinta);
+    stroke-width: 2px;
+  }
+  /* A região escolhida no primeiro passo; o resto recua. */
+  .tn-area.tn-fora {
+    opacity: 0.35;
+  }
+  .tn-area.tn-minha:not([data-degrau]) {
+    fill: var(--tom);
+  }
+  .tn-contorno {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .tn-legenda:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+    margin: 6px 0 0;
+    color: var(--fraca);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tn-legenda > span:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tn-legenda i {
+    width: 12px;
+    height: 12px;
+    border: 1px solid color-mix(in oklab, var(--tinta) 35%, var(--papel));
+    background: var(--d);
+  }
+  .tn-legenda i[data-degrau='x'] {
+    border-style: dashed;
+  }
+  @media (max-width: 860px) {
+    svg {
+      max-width: 190px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tn-area {
+      transition: none;
+    }
+  }
+</style>

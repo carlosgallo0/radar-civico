@@ -12,7 +12,7 @@ Levantamento de 30/12/2026, feito com o robô do projeto. Cruza o portal de dado
 
 **Território** é a divisão de planejamento da Prefeitura: 40, mais o Hipercentro, com nomes como L4 e CS1. Na tela, o nome precisa virar bairro ("Alto Vera Cruz, Taquaril e vizinhos"); a camada `SETOR_CENSITARIO_2022` do BHMap liga cada setor ao bairro e ao território, e `TERRITORIO_GESTAO_COMPART` traz o contorno.
 
-Os 49 por território, por épico: Direito à cidade 16, Saneamento e clima 8, Redes humanas 25. **IA e trabalho e Orçamento e gestão não têm nenhum**; para eles servem os números da cidade e o portal.
+Os 49 por território, por épico: Direito à cidade 16, Saneamento e clima 8, Redes humanas 25. **IA e trabalho e Orçamento e gestão não têm nenhum**; no Meu território, entram a renda do Censo 2022 (IBGE, somada por setor) e as obras do BHMap.
 
 ## Indicadores que já temos e melhoram
 

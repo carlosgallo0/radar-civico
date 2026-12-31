@@ -1,0 +1,47 @@
+---
+// O cartão de um deputado ou senador: a mesma anatomia do cartão do vereador (CartaoVereador),
+// para qualquer casa. Foto, nome, cargo e UF, partido e bloco, lideranças, projetos assinados e
+// comissões que preside. Mesmos campos para todos (docs/modulo_camara_votos.md, seção 9).
+import CartaoDado, { type LinhaDoCartao } from './CartaoDado.astro';
+import type { Parlamentar, Parlamento } from '../../lib/dados';
+import { cargoDe, desdeQuando, fotoDe, idDaFicha, idDoCartao } from '../../lib/parlamentos';
+import { corDe } from '../../lib/partidos';
+import { iniciais } from '../../lib/politica';
+
+interface Props {
+  casa: Parlamento;
+  p: Parlamentar;
+  /** Quem tem ficha na gaveta ganha o link para ela. */
+  ficha?: boolean;
+}
+const { casa, p, ficha = false } = Astro.props;
+const foto = fotoDe(p);
+const { cor, cor_texto } = corDe(p.partido);
+const preside = p.comissoes.filter((c) => c.cargo?.toLowerCase() === 'presidente');
+const linhas: LinhaDoCartao[] = [
+  ...p.liderancas.map((l) => ({ nome: l })),
+  { nome: 'Projetos assinados', valor: p.conta.projetos.toLocaleString('pt-BR') },
+  { nome: 'Comissões', valor: String(p.comissoes.filter((c) => !c.suplente).length) },
+  ...preside.map((c) => ({ nome: `Preside: ${c.nome}` })),
+];
+---
+
+<CartaoDado
+  id={idDoCartao(p)}
+  titulo={p.nome}
+  linha={cargoDe(casa, p)}
+  linhas={linhas}
+  rodape={desdeQuando(p) ?? undefined}
+  links={[
+    ...(ficha ? [{ href: `#${idDaFicha(p)}`, texto: 'Ver a ficha', ir: true }] : []),
+    { href: p.url, texto: `Página no site da casa` },
+  ]}
+>
+  <span slot="miniatura" class="cartao-rosto" style={`--cor:${cor}`}>
+    {foto ? <img src={foto} alt="" width="48" height="48" /> : <span>{iniciais(p.nome)}</span>}
+  </span>
+  <p slot="destaque" class="cartao-partido">
+    <span class="etiqueta-partido" style={`--cor:${cor};--cor-texto:${cor_texto}`}>{p.partido ?? 'Sem partido'}</span>
+    {p.bloco && <span>Bloco {p.bloco}</span>}
+  </p>
+</CartaoDado>

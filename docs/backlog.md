@@ -16,7 +16,7 @@ Fila decidida pelo dono. O detalhe, as fontes e os cuidados estão em [visualiza
 
 - **Início da fila**
   - [x] 🟢 Três contagens da violência, Calendário do calor, Sua parte da dívida, Relógio da cesta básica e Nascer em BH (30/12/2026), em "Para ver melhor", no painel e nas fichas
-  - [ ] 🟡 **Meu território**: um clique filtra todos os épicos pelos 40 territórios
+  - [x] 🟡 **Meu território** (30/12/2026): `/meu-territorio/`, com link no painel e nas fichas
   - [ ] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular
   - [ ] 🟡 **Um dia de BH, de ônibus**
   - [ ] 🟡 **Quantos empregos cabem em uma hora**
@@ -87,7 +87,7 @@ Cada linha trava um item. Decisões mais longas estão em [ideias em aberto](ide
 - [ ] 🟡 **Coleta mais rápida**: entre 5 e 30 minutos por rodada. Ver quais fontes tomam o tempo (esperas do robots.txt, páginas lidas uma a uma, quedas por tempo esgotado) e o que pode correr em paralelo
 - [ ] 🟡 **Site mais rápido**: cache de dependências e das fotos, e não montar quando o radar.json não mudou
 - [ ] 🟢 **Fontes que pararam**: ~~`gasto_bh`~~ (voltou em 21/12, com o portal da Prefeitura); `almg` e `almg_noticias` desde 18/12 ([127](https://github.com/carlosgallo0/radar-civico/issues/127), [128](https://github.com/carlosgallo0/radar-civico/issues/128)); BHAZ nunca ([55](https://github.com/carlosgallo0/radar-civico/issues/55)). São quedas por tempo esgotado, menos a BHAZ. Tentar de novo alguns minutos depois; hoje, quando só elas estão na vez, a coleta inteira sai em vermelho
-- [ ] 🟡 **Fontes que não atendem fora do Brasil** (**novo**, 21/12/2026): o site da Copasa e o da Sejusp derrubam a conexão vinda do GitHub (ConnectTimeout), e daqui funcionam. A Sejusp passou para o portal `dados.mg.gov.br`, que atende; a Copasa ficou desligada, e o cartão "Água guardada" mostra o número conferido à mão. Pode ser a mesma causa das quedas da `almg` e da `almg_noticias`. Saída possível: rodar essas fontes de uma máquina no Brasil, o que pede conta nova (decisão do dono)
+- [ ] 🟡 **Fontes que não atendem fora do Brasil** (**novo**, 21/12/2026): o site da Copasa e o da Sejusp derrubam a conexão vinda do GitHub (ConnectTimeout), e daqui funcionam. A Sejusp passou para o portal `dados.mg.gov.br`, que atende; a Copasa ficou desligada, e o cartão "Água guardada" passou a ler a ANA (`ana_sar`, 30/12/2026). Pode ser a mesma causa das quedas da `almg` e da `almg_noticias`. Saída possível: rodar essas fontes de uma máquina no Brasil, o que pede conta nova (decisão do dono)
 - [ ] 🟢 **Notícias sem hora** (**novo**, 16/12): parte das fontes informa só o dia, e a notícia fica gravada como 0h. Não conferido no banco; distorce a conta de horários e, talvez, a janela de 24 horas
 - [ ] Uma vez por ano: atualizar a população em `pipeline/contas.py`
 
@@ -102,7 +102,12 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
 - [ ] 🔴 **Infográficos por épico** (a fila nova está em [Próximos passos](#visualizações-adicionais-dos-épicos-30122026)):
-  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md), sobre o [mapa de BH](#3-mapa-de-bh)
+  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais e o caminho da água ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
+    - [ ] 🟡 **Qualidade da água dos rios**: o esgoto que chega ao Arrudas e ao Onça, pelas coletas do Igam desde 1997
+    - [ ] 🟢 **Data-base do índice de salubridade** no placar das bacias: confirmar no Plano Municipal de Saneamento
+    - [ ] 🟢 **Chuva do mês contra a média**, pelo Inmet
+    - [ ] 🟢 **Rios que outras cidades recuperaram**, no repertório de casos: Madri (Madrid Río) e o Drenurbs, da própria BH, a conferir
+    - [ ] 🟢 **COMUSA e CBH Rio das Velhas** na agenda de Política
   - Direito à cidade: regiões mais e menos afetadas pelo transporte; tempo médio de deslocamento por região de moradia; distância de casa ao trabalho, com mapa de calor de onde se mora e onde se trabalha. A Pesquisa Origem e Destino da RMBH é a candidata a fonte
   - Conviver na cidade: as [ideias dos edifícios](ideias/edificios.md), sobre o mapa de BH
   - Os outros ganham os seus quando houver os indicadores
@@ -116,10 +121,9 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 
 **Dados da Prefeitura nos épicos** (**novo**, 30/12/2026; [levantamento](epicos/dados-da-prefeitura.md))
 
-Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizações-adicionais-dos-épicos-30122026)**: P4 é Meu território, P5 é Prometido × entregue, P6 é Um dia de BH, de ônibus, e P8 serve a Onde a sua renda compra. `pipeline/territorios.py` já traz o mapa e a série dos bebês.
+Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizações-adicionais-dos-épicos-30122026)**: P4 é Meu território (no ar), P5 é Prometido × entregue, P6 é Um dia de BH, de ônibus, e P8 serve a Onde a sua renda compra. `pipeline/territorios.py` traz o mapa, 12 números e as obras por território.
 
-- [ ] 🟢 **Recorte por regional e território** nos cartões que já têm série (o resto do P1 e do P2, no ar desde 30/12/2026, está em [feito](backlog-feito.md)). Vai com o P4
-- [ ] 🟡 **P4. "Meu território"**: mapa dos 40 territórios e do Hipercentro, com nome de bairro. Um clique mostra aquele lugar em todos os épicos, ao lado da cidade. É o filtro que os outros mapas reaproveitam
+- [ ] 🟢 **Recorte por regional** nos cartões que já têm série (o resto do P1 e do P2, no ar desde 30/12/2026, está em [feito](backlog-feito.md)). Por território já dá, em Meu território
 - [ ] 🟡 **P5. Prometido × entregue**: as metas do plano plurianual, uma a uma, com a justificativa oficial, e a situação das obras no mapa
 - [ ] 🟡 **P6. Um dia de BH, de ônibus**: a matriz de origem e destino por hora. Somar por hexágono e esconder os que têm pouca gente
 - [ ] 🟡 **P7. Do que BH reclama**: as manifestações da Ouvidoria por serviço, mês e regional
@@ -143,7 +147,7 @@ Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizaç�
 Três pedidos separados precisam da mesma base: o contorno de BH, leve e com a cara do site. Vale desenhar uma vez e trocar as camadas.
 
 - [ ] 🔴 **Cultura**, o pedido mais antigo (10/12): só o contorno, fora de escala, com um ícone para cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si. Decidido em 30/12 ([ADR 0021](decisoes/0021-mapa-das-casas.md)): o Contorno esquemático no palco, ícone híbrido, clique que filtra e casa apagada fora do filtro. Feito: a tabela das casas com endereço e ponto (`docs/casas.yaml`) e o desenho do Contorno, com as casas de fora na borda e as linhas-guia, já no lugar do espaço reservado, a interação (o balão, o anel de "hoje", o clique ligado ao "Só em…" e o apagar pelos filtros) e o mapa vivo: o painel da casa no lugar, as regiões como filtro, a conta que muda com os filtros e a lista ligada ao mapa. Próximos passos, pedidos pelo dono em 30/12, quando disse que o mapa ainda parecia estático (do mais útil para o menos):
-  - [ ] **BH inteira, em escala**: uma segunda vista, com o contorno das 10 regionais (`pipeline/regioes.json`) e as casas no lugar real. Hoje as 18 casas da Pampulha, as de Venda Nova e as do Norte viram uma linha na borda de cima do desenho. O botão "Contorno · BH inteira" troca uma vista pela outra, com animação; o clique numa regional dá zoom nela e filtra
+  - [x] **BH inteira, em escala** (feito em 30/12/2026, ADR 0021): uma segunda vista, com o contorno das 10 regionais (`pipeline/regioes.json`) e as casas no lugar real. Hoje as 18 casas da Pampulha, as de Venda Nova e as do Norte viram uma linha na borda de cima do desenho. O botão "Contorno · BH inteira" troca uma vista pela outra, com animação; o clique numa regional dá zoom nela e filtra
   - [ ] **Zoom e arrasto** (roda, pinça, botões + e −), com mais detalhe a cada nível: de longe, uma bolha por regional com o número de casas; de perto, as siglas e os nomes. Resolve também o celular, onde a sigla tem uns 7 px
   - [ ] **Pontos de referência** para se achar: Praça Sete, Praça da Liberdade, Mercado Central, Rodoviária, Lagoa da Pampulha, Mineirão, as estações do metrô e as avenidas Afonso Pena e Amazonas. Vêm do BHMap (a camada `LOGRADOURO` e a do transporte, a conferir); entram no `pipeline/contorno.py`
   - [ ] **A semana no mapa**: uma régua de dias (hoje, amanhã… domingo) embaixo do mapa, e as casas acendem dia a dia; dá para tocar e ver o fim de semana se espalhando pela cidade. Usa o mesmo cálculo do anel de "hoje"

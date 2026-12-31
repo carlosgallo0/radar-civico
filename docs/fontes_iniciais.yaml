@@ -939,11 +939,23 @@ fontes:
     tipo: html
     pilares: [economia]
     instancia: [bh, rmbh]
-    coleta: "Nível do Sistema Paraopeba, que abastece a Grande BH, e de cada reservatório (Rio Manso, Serra Azul, Vargem das Flores), nos três últimos dias, para o painel dos épicos. Tabela no HTML da página; o dia vem sem o ano. Sem robots.txt. Desligada em 21/12/2026: o site da Copasa não atende fora do Brasil (ConnectTimeout no GitHub, duas vezes seguidas), e a ANA não publica esses reservatórios. O conector funciona daqui; falta onde rodar."
+    coleta: "Nível do Sistema Paraopeba, que abastece a Grande BH, e de cada reservatório (Rio Manso, Serra Azul, Vargem das Flores), nos três últimos dias, para o painel dos épicos. Tabela no HTML da página; o dia vem sem o ano. Sem robots.txt. Desligada em 21/12/2026: o site da Copasa não atende fora do Brasil (ConnectTimeout no GitHub, duas vezes seguidas). No lugar dela, desde 30/12/2026, a ANA (`ana_sar`). O conector funciona daqui, de reserva."
     cron: "uma vez por dia"
     intervalo_horas: 20
     onda: MVP
     ativo: false
+
+  - id: ana_sar
+    nome: ANA — reservatórios que abastecem a Grande BH
+    url: https://www.ana.gov.br/sar/outros-sistemas-hidricos/paraopeba
+    tipo: api
+    pilares: [economia]
+    instancia: [bh, rmbh]
+    coleta: "Volume diário dos reservatórios do Sistema Paraopeba (Rio Manso, Serra Azul, Vargem das Flores), pela API do Sistema de Acompanhamento de Reservatórios, para o painel dos épicos: o último dia medido e o mesmo dia do ano anterior. A medição chega com um ou dois dias de atraso. Sem chave."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
 
   - id: siconfi
     nome: Siconfi (contas públicas, Tesouro Nacional)
@@ -1287,6 +1299,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: ccbb_bh
+    nome: CCBB Belo Horizonte
+    url: https://ccbb.com.br/belo-horizonte/programacao/
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Programação da casa: título, período, dias da semana, hora e preço. Complementa a agenda da Prefeitura."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: culturadoria
     nome: Culturadoria (newsletter)
     url: https://culturadoria.substack.com
@@ -1326,7 +1350,6 @@ fontes:
       - {nome: Teatro Francisco Nunes, url: "", onda: MVP}
       - {nome: Teatro Marília, url: "", onda: MVP}
       - {nome: Sesc Palladium, url: "", onda: V2}
-      - {nome: CCBB BH, url: "", onda: V2}
       - {nome: Cine Humberto Mauro, url: "", onda: V2}
     onda: MVP
     verificar: true

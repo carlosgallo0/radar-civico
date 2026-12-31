@@ -1,0 +1,108 @@
+---
+// O que a gaveta fechada de uma casa de Minas ou do Brasil conta: uma barra com esquerda, centro
+// e direita (pela nota do partido; ADR 0021) e a marca da maioria; embaixo, as mulheres e, no
+// Congresso, a bancada de Minas. Com as comissões, a mesma barra conta quem as preside.
+import { porcento, type Parlamento } from '../lib/dados';
+import { pistaDaBancada, pistaDasComissoes } from '../lib/parlamentos';
+
+interface Props {
+  casa: Parlamento;
+  /** "bancada": quem senta na casa; "comissoes": quem preside as comissões. */
+  de?: 'bancada' | 'comissoes';
+  /** Quando a gaveta junta duas casas, cada linha diz de qual é. */
+  comNome?: boolean;
+}
+const { casa, de = 'bancada', comNome = false } = Astro.props;
+const bancada = pistaDaBancada(casa);
+const comissoes = pistaDasComissoes(casa);
+const campos = de === 'bancada' ? bancada.campos : comissoes.campos;
+const total = campos.reduce((s, c) => s + c.n, 0);
+const maioria = de === 'bancada' ? ((casa.maioria - 0.5) / casa.cadeiras) * 100 : null;
+---
+
+<span class="pista-bancada">
+  <span class="barra-campos" aria-hidden="true">
+    {campos.map((c) => <i style={`flex-grow:${c.n};background:${c.tinta}`} />)}
+    {maioria !== null && <u style={`left:${maioria.toFixed(2)}%`} />}
+  </span>
+  <span class="legenda-campos">
+    {de === 'comissoes' && <span class="quem">{comNome ? `${casa.nome}: presidem` : 'Presidem'} {comissoes.n} comissões:</span>}
+    {campos.map((c) => (
+      <span>
+        <i style={`background:${c.tinta}`} /> {c.nome} <b>{c.n}</b>
+      </span>
+    ))}
+  </span>
+  {de === 'bancada' && (
+    <span class="fichas-da-casa">
+      <span>
+        Mulheres: <b>{bancada.mulheres}</b> ({porcento((bancada.mulheres / bancada.total) * 100)})
+      </span>
+      {bancada.deMinas !== null && (
+        <span>
+          De Minas: <b>{bancada.deMinas}</b>
+        </span>
+      )}
+      <span class="so-fechada">
+        <u aria-hidden="true" /> maioria: {casa.maioria} de {casa.cadeiras}
+      </span>
+    </span>
+  )}
+  {de === 'comissoes' && total < comissoes.n && (
+    <span class="fichas-da-casa">{comissoes.n - total} sem presidente informado</span>
+  )}
+</span>
+
+<style>
+  .pista-bancada {
+    display: grid;
+    gap: 6px;
+    max-width: 560px;
+    font-size: 13px;
+  }
+  .barra-campos {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    height: 12px;
+  }
+  .barra-campos i {
+    border-radius: 2px;
+  }
+  .barra-campos u,
+  .fichas-da-casa u {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 0;
+    border-left: 2px dashed var(--tinta);
+  }
+  .fichas-da-casa u {
+    position: relative;
+    display: inline-block;
+    top: 2px;
+    height: 12px;
+    margin-right: 2px;
+  }
+  .legenda-campos,
+  .fichas-da-casa {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    color: var(--fraca);
+  }
+  .legenda-campos i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+  .legenda-campos b,
+  .fichas-da-casa b {
+    color: var(--tinta);
+    font-variant-numeric: tabular-nums;
+  }
+  .quem {
+    color: var(--tinta);
+  }
+</style>

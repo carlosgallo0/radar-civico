@@ -9,6 +9,7 @@ import Indicador from '../../components/Indicador.astro';
 import OQueBHFaz from '../../components/OQueBHFaz.astro';
 import Veredito from '../../components/Veredito.astro';
 import Quadros from '../../components/quadros/Quadros.astro';
+import Atalho from '../../components/territorio/Atalho.astro';
 import { diaEAno, instancias, nomeDaFonte, quando } from '../../lib/dados';
 import { fichas, LEIS, POR_SUBTEMA, type Ficha } from '../../lib/fichas';
 import { comoEscolhemos } from '../../lib/painel';
@@ -67,6 +68,8 @@ const notas: Record<string, string> = {
       </section>
     )
   }
+
+  <Atalho />
 
   {
     quadrosDe(epico.id).length > 0 && (

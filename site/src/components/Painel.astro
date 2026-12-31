@@ -7,6 +7,7 @@ import Indicador from './Indicador.astro';
 import OQueBHFaz from './OQueBHFaz.astro';
 import Veredito from './Veredito.astro';
 import Quadros from './quadros/Quadros.astro';
+import Atalho from './territorio/Atalho.astro';
 import { fichaDoEpico } from '../lib/fichas';
 import { aberturasDoPainel, leisDeBH } from '../lib/leitura';
 import { comoEscolhemos } from '../lib/painel';
@@ -16,6 +17,7 @@ const quantos = (outros: { indicadores: unknown[] }[]) => outros.reduce((s, o) =
 ---
 
 <div class="painel" data-painel data-onde="bh">
+  <Atalho />
   <div class="painel-abas" role="tablist" aria-label="Épicos">
     {
       aberturasDoPainel.map((p, n) => (
