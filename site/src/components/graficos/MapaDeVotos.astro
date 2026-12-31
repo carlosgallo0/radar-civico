@@ -33,6 +33,8 @@ const ids = {
   celulas: `mapa-votos-${eleicao}-celulas`,
   busca: `mapa-votos-${eleicao}-busca`,
   opcoes: `mapa-votos-${eleicao}-opcoes`,
+  buscaRegiao: `mapa-votos-${eleicao}-busca-regiao`,
+  opcoesRegiao: `mapa-votos-${eleicao}-opcoes-regiao`,
   empate: (c: number) => `mapa-votos-${eleicao}-empate-${c}`,
 };
 const preenchimento = (c: (typeof m.celulas)[number]) =>
@@ -69,12 +71,16 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
   <p class="mapa-votos-frase" data-so-modo="candidato" hidden>
     Escolha um candidato ou partido para ver em que lugares da cidade ele foi votado.
   </p>
+  <p class="mapa-votos-frase" data-so-modo="regiao" hidden>
+    Clique em uma ou mais {varias} do mapa, ou busque um bairro ou uma escola, para ver em quem a região votou.
+  </p>
 
   <div class="mapa-votos-controles">
     <div class="hemiciclo-grupo" role="group" aria-label="Mostrar">
       <span>Mostrar</span>
       <button type="button" aria-pressed="true" data-modo="cidade">Cidade</button>
       <button type="button" aria-pressed="false" data-modo="candidato">Candidato</button>
+      <button type="button" aria-pressed="false" data-modo="regiao">Região</button>
     </div>
     <div class="hemiciclo-grupo" role="group" aria-label="Ver como">
       <span>Ver como</span>
@@ -85,7 +91,7 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
       Um círculo por {uma}, com a área proporcional ao eleitorado.
     </p>
   </div>
-  <div class="mapa-votos-busca" data-so-modo="candidato" hidden>
+  <div class="mapa-votos-busca" data-busca="candidato" data-so-modo="candidato" hidden>
     <label class="mapa-votos-rotulo" for={ids.busca}>Candidato ou partido</label>
     <input
       id={ids.busca}
@@ -99,6 +105,21 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
       placeholder="Nome, número ou sigla"
     />
     <ul id={ids.opcoes} role="listbox" aria-label="Resultados da busca" hidden></ul>
+  </div>
+  <div class="mapa-votos-busca" data-busca="regiao" data-so-modo="regiao" hidden>
+    <label class="mapa-votos-rotulo" for={ids.buscaRegiao}>Bairro ou escola</label>
+    <input
+      id={ids.buscaRegiao}
+      type="search"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="false"
+      aria-controls={ids.opcoesRegiao}
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Lourdes, Barreiro, Escola…"
+    />
+    <ul id={ids.opcoesRegiao} role="listbox" aria-label="Resultados da busca" hidden></ul>
   </div>
 
   <div class="mapa-votos-corpo">
@@ -137,6 +158,7 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
         ))
       }
     </g>
+    <path class="mapa-votos-selecao" aria-hidden="true" d="" />
     <path class="mapa-votos-ativa" aria-hidden="true" d="" />
     <g class="mapa-votos-circulos">
       {
@@ -184,6 +206,23 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
       <p class="mapa-votos-concentracao"></p>
       <p class="mapa-votos-rotulo">Onde teve mais votos</p>
       <ol class="mapa-votos-fortes"></ol>
+    </div>
+  </div>
+
+  <div class="mapa-votos-regiao" data-so-modo="regiao" hidden>
+    <p class="mapa-votos-rotulo" data-regiao-vazia>Nenhuma {uma} escolhida.</p>
+    <div class="mapa-votos-escolhido" data-regiao-resumo hidden>
+      <p class="mapa-votos-concentracao" data-regiao-numeros></p>
+      <p><button type="button" class="mapa-votos-limpar">Limpar a escolha</button></p>
+      <p class="mapa-votos-rotulo">Candidatos mais votados ali</p>
+      <ol class="mapa-votos-ranking" data-ranking="candidato"></ol>
+      <p class="mapa-votos-rotulo">Partidos, com a legenda</p>
+      <ol class="mapa-votos-ranking" data-ranking="partido"></ol>
+      <div data-acima>
+        <p class="mapa-votos-rotulo">Bem acima da média da cidade</p>
+        <ol class="mapa-votos-ranking" data-ranking="acima"></ol>
+      </div>
+      <p class="mapa-votos-rotulo">× a cidade: quantas vezes a fatia ali é a fatia na cidade toda.</p>
     </div>
   </div>
 
@@ -528,6 +567,91 @@ const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+  /* O modo Região: com algo escolhido, o resto do mapa fica cinza e a escolha ganha contorno. */
+  .mapa-votos[data-modo='regiao'][data-com-selecao] .mapa-votos-svg [data-cartao]:not([data-sel]) {
+    fill: var(--linha) !important;
+    fill-opacity: 0.45;
+  }
+  /* A escolha fica na cor do partido à frente, forte, para se destacar do cinza. */
+  .mapa-votos[data-modo='regiao'][data-com-selecao] .mapa-votos-svg [data-sel] {
+    fill-opacity: 0.9;
+  }
+  .mapa-votos-selecao {
+    fill: none !important;
+    stroke: var(--tinta);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .mapa-votos[data-modo='regiao'][data-forma='mapa'] .mapa-votos-selecao {
+    opacity: 1;
+  }
+  .mapa-votos[data-modo='regiao'] .mapa-votos-circulos circle[data-sel] {
+    stroke: var(--tinta);
+    stroke-width: 1.2;
+  }
+  .mapa-votos-regiao {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+  .mapa-votos-regiao p {
+    margin: 0;
+  }
+  .mapa-votos-limpar {
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--fraca);
+    font: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .mapa-votos-ranking {
+    display: grid;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .mapa-votos-ranking button {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: baseline;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    border-top: 1px solid var(--linha);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .mapa-votos-ranking i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  .mapa-votos-ranking small {
+    color: var(--fraca);
+  }
+  .mapa-votos-ranking b {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .mapa-votos-ranking b small {
+    display: block;
+    font-size: 12px;
+  }
+  .mapa-votos-ranking button:hover span {
+    text-decoration: underline;
   }
   .cartao-celula-candidato {
     margin: 6px 0 0;
