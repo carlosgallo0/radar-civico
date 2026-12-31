@@ -102,9 +102,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
 - [ ] 🔴 **Infográficos por épico** (a fila nova está em [Próximos passos](#visualizações-adicionais-dos-épicos-30122026)):
-  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais e o caminho da água ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
-    - [ ] 🟡 **Qualidade da água dos rios**: o esgoto que chega ao Arrudas e ao Onça, pelas coletas do Igam desde 1997
-    - [ ] 🟢 **Data-base do índice de salubridade** no placar das bacias: confirmar no Plano Municipal de Saneamento
+  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais, o caminho da água e o esgoto nos rios ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
     - [ ] 🟢 **Chuva do mês contra a média**, pelo Inmet
     - [ ] 🟢 **Rios que outras cidades recuperaram**, no repertório de casos: Madri (Madrid Río) e o Drenurbs, da própria BH, a conferir
     - [ ] 🟢 **COMUSA e CBH Rio das Velhas** na agenda de Política
@@ -209,8 +207,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 
 ## 7. Cultura
 
-- [ ] 🟢 **Agenda fechada com calendário**: com a gaveta Quando fechada, o calendário continua à vista, e clicar num dia abre a gaveta naquele dia. A primeira tentativa (PR 93) ficou confusa, com o calendário solto embaixo da gaveta. Desta vez, mostrar 2 ou 3 rascunhos antes, com o calendário **dentro** da gaveta fechada, e publicar em `previa/agenda-fechada`. Não fingir que o mapa existe. Detalhe técnico: ao escolher um dia, `calendario.ts` redesenha os dias e o botão sai da página; ouvir o clique na fase de captura
-- [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide os 5 programas do "Para sair" e o "imperdível da semana". Hoje o "Para sair" mostra primeiro os de hoje e depois um de cada tipo, com preferência para os grátis e os com foto
+- [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide a ordem dos 6 próximos programas da Agenda fechada (hoje, pela data e pela hora) e o "imperdível da semana"
 - [ ] **Resumo da cultura**: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
 - [ ] 🟡 **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar
 - [ ] 🟢 **Filtro por região**: cada rolê já traz a região no `radar.json` (`regioes`, `bairro`, `municipio`), pelas 9 regionais e o Hipercentro ([ADR 0021](decisoes/0021-regiao-de-cada-role.md)). Falta o filtro na agenda e, no mapa da cultura, a contagem por região

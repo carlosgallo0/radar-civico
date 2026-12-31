@@ -41,6 +41,8 @@ Cinco desenhos que respondem ao clique, no painel de números e nas fichas ([lis
 ## A água no painel (26 a 30/12/2026)
 
 - **Água** ([ideias](ideias/hidrografia.md), [ADR 0019](decisoes/0019-mapas-da-agua-em-svg.md)): seis mapas (bacias, rios escondidos, estações, inundação, nascentes e rios na notícia), o quadro das capitais no Sinisa e o caminho da água
+- **Esgoto no Arrudas e no Onça** (`pipeline/qualidade_agua.py`, 31/12/2026): a DBO de cada coleta do Igam perto da foz, desde 1997, contra o limite da lei (10 mg/L, classe 3). De 2021 a 2025, 35 de 40 passaram. As planilhas estão no repositório do Igam; não trazem o IQA pronto. À mão, uma vez por ano: acrescentar o item novo em `ITENS`
+- **Placar das bacias, com dados de 2024** (30/12/2026): 146 mil moradores sem o esgoto na estação, e não 259 mil, e 51,5 mil em mancha de inundação, e não 40 mil. O BHMap ainda tem os índices do Plano de 2020; os de agora vêm do texto do Plano 2024-2027
 - **Água guardada, automática** (`connectors/ana_sar.py`): o volume dos três reservatórios pela ANA, no lugar da Copasa, que não atende o GitHub. A conta é a mesma da Copasa (81,3% nas duas em 28/12/2026), e o cartão compara com um ano antes
 - **Rios na notícia**: `pipeline/rios.py` acha no título e na linha fina os rios do cadastro da Prefeitura. "Serra" é bairro, "córrego da Serra" é rio. Das ocorrências, só as cheias: acidente com pessoa não acende o mapa. A Lagoa da Pampulha só conta quando o assunto é a água dela, não o show na orla
 
@@ -147,6 +149,8 @@ Cinco desenhos que respondem ao clique, no painel de números e nas fichas ([lis
 - **Dia marcado ou em cartaz**: em cartaz é o que dura mais de uma semana ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)). Cinema com título e bloco próprios; Carnaval e programação das casas em grupos que abrem
 - **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…); os grupos saíram em 14/12, ver abaixo
 - **Agenda em três perguntas** (14/12/2026), dentro da gaveta Agenda: **Quando** (o dia em segmentos e os turnos no próprio calendário; resumo dos próximos 7 dias, com a parte grátis; os últimos dias de cartaz; a linha "Agora" na lista de hoje, com os que já começaram recolhidos acima dela), **O quê** (Cinema e Carnaval como gavetas do mesmo nível) e **Onde** (as casas com mais programas filtram a agenda, no lugar da fileira de tipos de lugar; espaço reservado para o mapa; programação no site da casa). Com a gaveta fechada, a pista mostra o calor de 14 dias; aberta, o resumo de 7 dias
+- **Agenda única** (30/12/2026), a pedido do dono: saem o "Para sair", o gráfico dos próximos 7 dias e as gavetas Programas e Onde. A Cultura passa a ter **Agenda**, **Casas** e Notícias. Na Agenda, o dia vem primeiro, em botões grandes com a conta (Hoje, Amanhã, Fim de semana, 7 dias); Cinema e Carnaval viram tipos ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)), e os gêneros só aparecem com o Cinema escolhido. Fechada, ela mostra o calendário e os 6 próximos programas do dia e do tipo escolhidos. As contas deixam de incluir o que já começou. Em Casas, uma lista só, com as que têm apenas a programação do mês no Portal BH à parte. Textos de explicação cortados
+- **Réveillon é do dia 31** (30/12/2026): a festa que vira a noite não aparece mais como programa de 1º de janeiro, e réveillon sem tipo claro na fonte conta como festa
 - **Tipos em pílulas**: filtro de tipo em pílulas com cor forte e ícone, no lugar das bolinhas; o número do calendário sozinho diz pouco (12/12/2026)
 
 ## Política

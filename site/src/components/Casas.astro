@@ -1,0 +1,112 @@
+---
+// As casas da agenda: o mapa e a lista. Escolher uma filtra a agenda e abre o painel dela.
+import MapaCasas from './MapaCasas.astro';
+import { ehLugar, nomeDoGrupo, plural, radar, type Grupo } from '../lib/dados';
+
+const { eventos } = radar;
+// Cada casa com quantos programas tem e, quando há, o link da programação do mês.
+const programacao = new Map(
+  eventos.filter((e) => e.secao === 'programacao').flatMap((e) => {
+    const nome = e.casa ?? e.titulo;
+    return ehLugar(nome) ? [[nome, e.url] as const] : [];
+  }),
+);
+const contagem = new Map<string, { grupo: Grupo; n: number }>();
+for (const e of eventos) {
+  if (e.secao === 'programacao' || !ehLugar(e.casa)) continue;
+  const c = contagem.get(e.casa) ?? { grupo: e.grupo, n: 0 };
+  contagem.set(e.casa, { ...c, n: c.n + 1 });
+}
+const casas = [...contagem]
+  .map(([nome, c]) => ({ nome, ...c, url: programacao.get(nome) ?? null }))
+  .sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, 'pt-BR'));
+const DESTAQUE = 12;
+const casasEmDestaque = casas.slice(0, DESTAQUE);
+const outrasCasas = casas.slice(DESTAQUE);
+const soProgramacao = [...programacao]
+  .filter(([nome]) => !contagem.has(nome))
+  .sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+// São quase sempre os centros culturais da Prefeitura, com uma página por mês no portal.
+const ondeAbre = soProgramacao.every(([, url]) => url.includes('portalbelohorizonte')) ? 'no Portal BH' : 'em outro site';
+// No mapa: as casas com programa e, com marca menor, as que só têm o link da programação.
+const grupoDaCasa = new Map(eventos.map((e) => [e.casa ?? e.titulo, e.grupo]));
+const noMapa = [
+  ...casas.map(({ nome, grupo, n, url }) => ({ nome, grupo, n, url })),
+  ...soProgramacao.map(([nome, url]) => ({ nome, grupo: grupoDaCasa.get(nome) ?? ('outros' as Grupo), n: 0, url })),
+];
+---
+
+<div class="parte-agenda" data-agenda>
+  <div class="onde">
+    <MapaCasas casas={noMapa} />
+    <div class="casas-lista">
+      <section class="casa-painel" id="casa-painel" aria-live="polite" hidden>
+        <header>
+          <span class="casa-painel-grupo" data-painel="grupo"></span>
+          <button type="button" class="casa-painel-fechar" data-painel-fechar aria-label="Fechar e tirar o filtro da casa">✕</button>
+        </header>
+        <h4 data-painel="nome"></h4>
+        <p class="casa-painel-onde">
+          <span data-painel="bairro"></span>
+          <a data-painel="endereco" target="_blank" rel="noopener"></a>
+        </p>
+        <p class="casa-painel-conta" data-painel="conta"></p>
+        <ol class="casa-painel-programas" data-painel="programas"></ol>
+        <p class="casa-painel-acoes">
+          <button type="button" data-painel-agenda>Ver na agenda ↑</button>
+          <a data-painel="url" target="_blank" rel="noopener">Programação completa ↗</a>
+        </p>
+      </section>
+      <ul class="casas-grade">
+        {
+          casasEmDestaque.map((c) => (
+            <li>
+              <button type="button" data-casa-botao={c.nome} aria-pressed="false">
+                <b>{c.nome}</b>
+                <span>{plural(c.n, 'programa', 'programas')}</span>
+              </button>
+              <small>
+                {nomeDoGrupo[c.grupo]}
+                {c.url && (
+                  <a href={c.url} target="_blank" rel="noopener">
+                    programação completa ↗
+                  </a>
+                )}
+              </small>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        outrasCasas.length + soProgramacao.length > 0 && (
+          <details class="resto casas-mais">
+            <summary>
+              <h4>Mais {outrasCasas.length + soProgramacao.length} casas</h4>
+            </summary>
+            <div class="botoes">
+              {outrasCasas.map((c) => (
+                <button type="button" data-casa-botao={c.nome} aria-pressed="false">
+                  {c.nome} <b>{c.n}</b>
+                </button>
+              ))}
+            </div>
+            {soProgramacao.length > 0 && (
+              <>
+                <h5>Só a programação do mês, {ondeAbre}</h5>
+                <ul class="links-casas">
+                  {soProgramacao.map(([nome, url]) => (
+                    <li>
+                      <a href={url} target="_blank" rel="noopener">
+                        {nome} ↗
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </details>
+        )
+      }
+    </div>
+  </div>
+</div>

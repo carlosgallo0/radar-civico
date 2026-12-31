@@ -4,12 +4,12 @@
 interface Props {
   /** Nome curto, para outras partes acharem a gaveta. */
   id: string;
-  /** Que tipo de coisa ela guarda: Legislativo, Executivo, Dados, Notícias. */
-  tipo: string;
+  /** Que tipo de coisa ela guarda: Legislativo, Executivo, Dados, Notícias. Sem ele, só o título. */
+  tipo?: string;
   aberta?: boolean;
   /**
-   * Meia gaveta: fechada, ainda mostra o miolo, menos o que tem .so-aberta (os filtros da agenda
-   * ficam à mão). Por baixo ela fica sempre aberta; gavetas.ts abre e fecha só a parte escondida.
+   * Meia gaveta: fechada, ainda mostra o miolo, menos o que tem .so-aberta (na agenda, os
+   * filtros e os próximos programas). Por baixo ela fica sempre aberta; gavetas.ts abre e fecha só a parte escondida.
    */
   meia?: boolean;
   /** As instâncias em que ela aparece, como "bh mg br"; sem nada, em todas. */
@@ -20,7 +20,7 @@ const temTitulo = Astro.slots.has('titulo');
 ---
 
 <details
-  class:list={['gaveta', { 'so-tipo': !temTitulo }]}
+  class:list={['gaveta', { 'so-tipo': !temTitulo, 'so-titulo': !tipo }]}
   data-gaveta={id}
   open={meia || aberta}
   data-meia={meia ? '' : undefined}
@@ -30,7 +30,7 @@ const temTitulo = Astro.slots.has('titulo');
 >
   <summary aria-expanded={meia ? (aberta ? 'true' : 'false') : undefined}>
     <span class="gaveta-cabeca">
-      <span class="gaveta-tipo">{tipo}</span>
+      {tipo && <span class="gaveta-tipo">{tipo}</span>}
       {temTitulo && <h3><slot name="titulo" /></h3>}
       <slot name="resumo" />
     </span>
