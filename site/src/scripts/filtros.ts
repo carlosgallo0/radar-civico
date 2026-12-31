@@ -137,7 +137,13 @@ function noIntervalo(d: DOMStringMap, [de, ate]: [string, string], diaEscolhido:
 const regiaoDaCasa = new Map(
   todos('.mapa-casas .casa').map((c) => [c.dataset.casa!, c.dataset.regional ?? ''] as const),
 );
-const naRegiao = (casa: string | undefined, regiao: string) => !regiao || regiaoDaCasa.get(casa ?? '') === regiao;
+/** O "perto de" é uma região feita de casas: as que ficam a 15 minutos a pé do ponto escolhido
+ * (scripts/mapa-casas.ts). Vale o mesmo caminho da região: o chip, a agenda, as contas e o mapa. */
+export const PERTO = 'perto:';
+let casasPerto = new Set<string>();
+const naRegiao = (casa: string | undefined, regiao: string) =>
+  !regiao ||
+  (regiao.startsWith(PERTO) ? casasPerto.has(casa ?? '') : regiaoDaCasa.get(casa ?? '') === regiao);
 
 /** O mapa das casas pergunta sem a casa e a região escolhidas: as outras não apagam por isso. */
 const passaEvento = ({ dataset: d }: HTMLElement, casa = escolha.casa, regiao = escolha.regiao) =>
@@ -1061,8 +1067,16 @@ function escolherRegiao(nome: string) {
   if (nome && escolha.casa && !naRegiao(escolha.casa, nome)) escolherCasa('');
   if (regiaoEscolhidaChip) {
     regiaoEscolhidaChip.hidden = !nome;
-    pegar('b', regiaoEscolhidaChip).textContent = nome;
+    const perto = nome.startsWith(PERTO);
+    pegar('span', regiaoEscolhidaChip).textContent = perto ? 'A pé de' : 'Região';
+    pegar('b', regiaoEscolhidaChip).textContent = perto ? nome.slice(PERTO.length) : nome;
   }
+}
+/** Escolher (ou tirar, com o nome vazio) o "perto de": o lugar e as casas a 15 minutos a pé dele. */
+export function escolherPerto(lugar: string, casas: string[]) {
+  casasPerto = new Set(casas);
+  escolherRegiao(lugar ? PERTO + lugar : '');
+  recomecar({ animar: false });
 }
 regiaoEscolhidaChip?.addEventListener('click', () => {
   escolherRegiao('');

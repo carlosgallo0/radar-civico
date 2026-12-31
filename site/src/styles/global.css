@@ -5254,7 +5254,7 @@ i.rotina {
 .mapa-quadro {
   position: relative;
 }
-.mapa-casas svg {
+.mapa-quadro > svg {
   display: block;
   width: 100%;
   height: auto;
@@ -5534,6 +5534,96 @@ i.rotina {
 }
 .mapa-casas .casa.hoje .anel {
   opacity: 1;
+}
+/* Perto de mim: o campo, o botão da localização e o círculo dos 15 minutos a pé na BH inteira. */
+.mapa-perto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 4px 8px;
+  font-size: 13px;
+}
+.mapa-perto label {
+  color: var(--fraca);
+  font-weight: 600;
+}
+.mapa-perto input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+}
+.mapa-perto input:focus-visible {
+  outline: 2px solid var(--tom);
+  outline-offset: 1px;
+}
+.mapa-perto [data-perto-aqui] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border: 1px solid var(--tom);
+  border-radius: 999px;
+  background: none;
+  color: var(--tom);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mapa-perto [data-perto-aqui]:hover {
+  background: var(--campo);
+}
+.mapa-perto [data-perto-aqui]:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.mapa-perto svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.mapa-perto .perto-aviso {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--fraca);
+  font-size: 12px;
+}
+.vista-cidade .perto-raio {
+  pointer-events: none;
+}
+.vista-cidade .perto-raio:not(.ativo) {
+  display: none;
+}
+.vista-cidade .perto-raio > circle {
+  cx: var(--x);
+  cy: var(--y);
+  fill: color-mix(in srgb, var(--tom) 8%, transparent);
+  stroke: var(--tom);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+.vista-cidade .perto-origem {
+  transform: translate(var(--x), var(--y)) scale(var(--iz, 1));
+}
+.vista-cidade .perto-origem circle {
+  fill: var(--tom);
+  stroke: var(--papel);
+  stroke-width: 1.5;
+}
+.vista-cidade .perto-origem text {
+  fill: var(--tom);
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--papel);
+  stroke-width: 3px;
 }
 /* A régua da semana: passando por um dia, só as casas dele ficam acesas, com o anel. */
 .mapa-casas svg.na-semana .casa:not(.no-dia),

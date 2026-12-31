@@ -150,7 +150,7 @@ Três pedidos separados precisam da mesma base: o contorno de BH, leve e com a c
   - [x] **A semana no mapa** (feito em 31/12/2026, ADR 0021): uma régua de dias (hoje, amanhã… domingo) embaixo do mapa, e as casas acendem dia a dia; dá para tocar e ver o fim de semana se espalhando pela cidade. Usa o mesmo cálculo do anel de "hoje"
   - [ ] **Mapa de calor por regional**: programas por mil moradores em cada regional (os moradores já estão no `regioes.json`), e quanto disso é grátis. Liga com o épico Direito à cidade (cultura a pé) e com o painel de serviços a pé
   - [ ] **Celular**: uma faixa de casas que rola embaixo do mapa, sincronizada com ele, toque maior nas casas e o painel como gaveta que sobe de baixo
-  - [ ] **Perto de mim**, sem guardar nada: a pessoa escolhe um bairro ou uma estação de metrô, e o mapa mostra o que fica a 15 minutos a pé. A localização do aparelho fica só no navegador, se ela quiser
+  - [x] **Perto de mim** (feito em 31/12/2026, ADR 0021), sem guardar nada: a pessoa escolhe um bairro ou uma estação de metrô, e o mapa mostra o que fica a 15 minutos a pé. A localização do aparelho fica só no navegador, se ela quiser
   - [ ] **Casa nova no mapa sem rodar à mão**: a Coleta geocodifica a casa nova pelo BHMap e refaz o `contorno.json`; hoje o `pipeline.mapa_casas` é à mão
 - [ ] 🔴 **Edifícios de referência**: prédios históricos, com ano e arquiteto, a partir da base do ITBI e dos catálogos de patrimônio ([ideias](ideias/edificios.md)). Antes, ler o código e os aprendizados do Radar Imobiliário; falta o dono dizer a pasta ou o repositório
 - [ ] 🔴 **Transporte**: os infográficos de Direito à cidade, acima

@@ -103,3 +103,33 @@ def test_o_desenho_do_site_tem_os_pontos_de_referencia():
     assert "Mineirão" in {p["nome"] for p in cidade["pontos"]}
     assert sum(p["tipo"] == "metro" for p in cidade["pontos"]) == 18
     assert cidade["lagoa"]
+
+
+def test_ler_traz_o_meio_de_cada_bairro_e_a_cidade_os_poe_no_quadro():
+    refs = referencias.ler(camadas())
+    nomes = [b["nome"] for b in refs["bairros"]]
+    assert nomes == ["Santa Tereza", "Savassi"]
+    savassi = refs["bairros"][1]["utm"]
+    sete = next(p["utm"] for p in refs["pontos"] if p["nome"] == "Praça Sete")
+    # A Savassi fica a uns 1,5 km da Praça Sete, para o sul.
+    assert 800 < math.dist(savassi, sete) < 2500 and savassi[1] < sete[1]
+    quadro = referencias.no_quadro(refs, lambda p: (p[0] / 100, p[1] / 100), 0.5)
+    assert [b[0] for b in quadro["bairros"]] == nomes
+    no_contorno = referencias.no_quadro(refs, lambda p: (0, 0), 0.5, [(0, 0), (1, 0), (1, 1)])
+    assert no_contorno["bairros"] == []
+
+
+def test_a_projecao_do_site_poe_cada_casa_no_lugar_dela():
+    desenho = json.loads(contorno.SAIDA.read_text(encoding="utf-8"))
+    cidade = desenho["cidade"]
+    (mx, my), escala = cidade["projecao"]["meio"], cidade["projecao"]["escala"]
+    assert math.isclose(1 / escala, cidade["metros_por_unidade"], rel_tol=0.01)
+    assert len(cidade["referencias"]["bairros"]) > 450
+    from pipeline import mapa_casas
+
+    utm = {c["nome"]: c["utm"] for c in mapa_casas.ler() if c.get("utm")}
+    for c in cidade["casas"][:20]:
+        e, n = utm[c["nome"]]
+        x = desenho["largura"] / 2 + (e - mx) * escala
+        y = desenho["altura"] / 2 - (n - my) * escala
+        assert math.dist((x, y), (c["x"], c["y"])) < 0.2
