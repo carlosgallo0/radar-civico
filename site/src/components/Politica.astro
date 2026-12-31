@@ -5,7 +5,9 @@
 // Fechada, cada gaveta mostra uma pista do que guarda. Só as notícias vêm abertas: os assuntos
 // e, embaixo, a lista inteira.
 // O que está dentro é o mesmo de antes: os filtros de filtros.ts continuam valendo.
+import Bancada from './Bancada.astro';
 import Comissoes from './Comissoes.astro';
+import ComissoesDaCasa from './ComissoesDaCasa.astro';
 import Contas from './Contas.astro';
 import Emendas from './Emendas.astro';
 import Executivo from './Executivo.astro';
@@ -13,6 +15,7 @@ import Gasto from './Gasto.astro';
 import Gaveta from './Gaveta.astro';
 import Leis from './Leis.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
+import PistaDaBancada from './PistaDaBancada.astro';
 import Vereadores from './Vereadores.astro';
 import IconeEpico from './IconeEpico.astro';
 import { dinheiro, diaEAno, nomeDoEpico, plural, porcento, radar } from '../lib/dados';
@@ -35,6 +38,8 @@ const comContas = lugares.filter((l) => radar.contas[l]);
 const dinheiros = comContas.map((onde) => ({ onde, pista: pistaDoDinheiro(onde)! }));
 
 const vereadores = pistaDosVereadores();
+// Minas e Brasil: as mesmas gavetas, com o plenário e as comissões de cada casa (ADR 0022).
+const { almg, camara, senado } = radar.parlamentos ?? {};
 const comissoes = pistaDasComissoes();
 // Os temas de uma espécie (leis ou projetos) numa barra: os cinco que mais aparecem.
 const cincoTemas = (temas: { nome: string; n: number }[]) =>
@@ -229,6 +234,65 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
           )}
         </Fragment>
         <Comissoes />
+      </Gaveta>
+    )
+  }
+  {
+    almg && (
+      <Gaveta id="deputados-estaduais" tipo="Legislativo" onde="mg">
+        <Fragment slot="titulo">Deputados estaduais</Fragment>
+        <Fragment slot="pista">
+          <PistaDaBancada casa={almg} />
+        </Fragment>
+        <Bancada casa={almg} />
+      </Gaveta>
+    )
+  }
+  {
+    almg && (
+      <Gaveta id="comissoes-mg" tipo="Legislativo" onde="mg">
+        <Fragment slot="titulo">Comissões</Fragment>
+        <Fragment slot="pista">
+          <PistaDaBancada casa={almg} de="comissoes" />
+        </Fragment>
+        <ComissoesDaCasa casa={almg} />
+      </Gaveta>
+    )
+  }
+  {
+    camara && (
+      <Gaveta id="deputados-federais" tipo="Legislativo" onde="br">
+        <Fragment slot="titulo">Deputados federais</Fragment>
+        <Fragment slot="pista">
+          <PistaDaBancada casa={camara} />
+        </Fragment>
+        <Bancada casa={camara} soDe="MG" />
+      </Gaveta>
+    )
+  }
+  {
+    senado && (
+      <Gaveta id="senadores" tipo="Legislativo" onde="br">
+        <Fragment slot="titulo">Senadores</Fragment>
+        <Fragment slot="pista">
+          <PistaDaBancada casa={senado} />
+        </Fragment>
+        <Bancada casa={senado} />
+      </Gaveta>
+    )
+  }
+  {
+    (camara || senado) && (
+      <Gaveta id="comissoes-br" tipo="Legislativo" onde="br">
+        <Fragment slot="titulo">Comissões</Fragment>
+        <Fragment slot="pista">
+          <span class="pistas-das-casas">
+            {camara && <PistaDaBancada casa={camara} de="comissoes" comNome={!!senado} />}
+            {senado && <PistaDaBancada casa={senado} de="comissoes" comNome={!!camara} />}
+          </span>
+        </Fragment>
+        {camara && <ComissoesDaCasa casa={camara} titulo="Câmara dos Deputados" soDe="MG" />}
+        {senado && <ComissoesDaCasa casa={senado} titulo="Senado" />}
       </Gaveta>
     )
   }
@@ -654,5 +718,9 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     width: 17px;
     height: 17px;
     margin-right: 3px;
+  }
+  .pistas-das-casas {
+    display: grid;
+    gap: 12px;
   }
 </style>

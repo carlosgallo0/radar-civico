@@ -81,6 +81,13 @@ def preparar(dados: dict[str, Any], pasta: Path, criar_cliente=ClienteEducado) -
     """Troca o endereço da foto de cada item pelo nome da miniatura, ou por nada."""
     pasta.mkdir(parents=True, exist_ok=True)
     itens = [item for parte in PARTES for item in dados.get(parte) or [] if item.get("foto")]
+    # Os deputados e senadores ficam dentro de cada casa.
+    itens += [
+        pessoa
+        for casa in (dados.get("parlamentos") or {}).values()
+        for pessoa in casa["membros"]
+        if pessoa.get("foto")
+    ]
     pedidas = {nome(item["foto"]): item["foto"] for item in itens}
     prontas = {arquivo.stem for arquivo in pasta.glob("*.webp")}
 
