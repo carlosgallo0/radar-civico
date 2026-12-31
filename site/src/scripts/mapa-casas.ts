@@ -1,4 +1,4 @@
-// O mapa das casas (gaveta Onde), do lado da página: o balão, o painel da casa escolhida, a conta
+// O mapa das casas (gaveta Casas), do lado da página: o balão, o painel da casa escolhida, a conta
 // em cima do mapa e o realce entre o mapa, a lista e as regiões. As contas vêm de filtros.ts, que
 // pinta o mapa (data-passa e data-hoje em cada casa; data-acesas e data-hoje no mapa); o clique de
 // cada casa é o mesmo dos botões da lista, o "Só em…". Duas vistas no mesmo SVG: o Contorno, fora de
@@ -6,6 +6,7 @@
 import { textoDaAgenda } from '../lib/mapaCasas';
 import { escala, pegar, todos } from './dom';
 import { aoFiltrar, casaDoMapa, programasDaCasa, regiaoEscolhida, tirarCasa } from './filtros';
+import { abrirGavetaDe } from './gavetas';
 
 const figura = document.querySelector<HTMLElement>('.mapa-casas');
 const quadro = document.querySelector<HTMLElement>('.mapa-quadro');
@@ -346,7 +347,7 @@ function abrirPainel(nome: string) {
   );
   const agenda = pegar<HTMLButtonElement>('[data-painel-agenda]', painel);
   agenda.hidden = programas.length === 0;
-  agenda.textContent = programas.length > NO_PAINEL ? `Ver os ${programas.length} na agenda ↓` : 'Ver na agenda ↓';
+  agenda.textContent = programas.length > NO_PAINEL ? `Ver os ${programas.length} na agenda ↑` : 'Ver na agenda ↑';
   const url = campo('url') as HTMLAnchorElement;
   const site = d.url ?? botao?.closest('li')?.querySelector<HTMLAnchorElement>('small a')?.href;
   url.hidden = !site;
@@ -354,7 +355,7 @@ function abrirPainel(nome: string) {
   painel.hidden = false;
 }
 
-// Um clique em Onde filtra a agenda, que fica acima e muda de altura: a gaveta não pode sair do
+// Um clique em Casas filtra a agenda, que fica acima e muda de altura: a gaveta não pode sair do
 // lugar debaixo do dedo. Guarda-se onde ela estava antes do clique e volta-se para lá depois.
 const onde = figura?.closest<HTMLElement>('.onde');
 let antes: number | null = null;
@@ -394,8 +395,5 @@ painel?.querySelector('[data-painel-fechar]')?.addEventListener('click', () => {
   (marcaDe(nome) ?? naLista.get(nome))?.focus({ preventScroll: true });
 });
 painel?.querySelector('[data-painel-agenda]')?.addEventListener('click', () => {
-  const agenda = pegar('#agenda');
-  const gaveta = agenda.closest('details');
-  if (gaveta) gaveta.open = true;
-  (gaveta ?? agenda).scrollIntoView({ behavior: 'smooth' });
+  abrirGavetaDe('cultura-agenda');
 });

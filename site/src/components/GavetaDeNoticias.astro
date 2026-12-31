@@ -127,7 +127,6 @@ const doQue = meio === 'epicos' ? 'Os épicos que mais aparecem' : 'Os assuntos 
       <h4>
         Todas as notícias {de} <span class="conta" data-conta={`lista-${eixo}`}></span>
       </h4>
-      <span class="pista-curta">Com os filtros por tema, fonte e período.</span>
     </summary>
     <Noticias eixo={eixo} noticias={daSemana.filter((n) => n.eixo === eixo)} titulo={false} />
   </details>
@@ -143,11 +142,11 @@ const doQue = meio === 'epicos' ? 'Os épicos que mais aparecem' : 'Os assuntos 
       </p>
     )
   }
-  <p class="nota mais-votadas">
-    {
-      meio === 'epicos'
-        ? 'Os épicos vêm das palavras-chave de cada notícia; o chapéu, no alto, filtra as três faixas por eles.'
-        : 'Por enquanto, os assuntos são os que mais aparecem nas notícias da semana. Mais adiante, serão os mais votados por quem lê.'
-    }
-  </p>
+  {
+    meio === 'epicos' && (
+      <p class="nota mais-votadas">
+        Os épicos vêm das palavras-chave de cada notícia; o chapéu, no alto, filtra as três faixas por eles.
+      </p>
+    )
+  }
 </Gaveta>

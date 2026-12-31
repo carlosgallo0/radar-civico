@@ -30,6 +30,7 @@ def filme(titulo="Duna", semana="2026-12-10", estreia=None, genero="Fantasia | A
         ("show", "musica", "Qualquer", "musica"),
         ("exposicao", "musica", "Qualquer", "exposicoes"),
         ("festa", "musica", "Réveillon", "festas"),
+        ("evento", "cultural", "Réveillon Happiness 2027", "festas"),
         ("festival", "musica", "Qualquer", "musica"),
         ("apresentacao-artistica", "cultural", "Samba no quintal", "musica"),
         ("apresentacao-artistica", "danca", "O Quebra-Nozes", "teatro"),
@@ -274,11 +275,21 @@ def test_dia_em_que_comecou_vem_do_que_a_agenda_dizia_antes():
     assert e["inicio"] is None
 
 
-def test_reveillon_acaba_no_dia_seguinte():
-    [e] = cultura.preparar_eventos(
-        [evento(titulo="Réveillon 2027", inicio="2026-12-31", fim="2027-12-01")], HOJE
-    )
-    assert e["fim"] == "2027-01-01"
+@pytest.mark.parametrize(
+    ("titulo", "inicio", "fim", "hora", "acaba"),
+    [
+        # A festa da virada é do dia 31, mesmo com a data de fim errada.
+        ("Réveillon 2027", "2026-12-31", "2027-12-01", None, "2026-12-31"),
+        ("Porks Castelo", "2026-12-31", "2027-01-01", "21:00", "2026-12-31"),
+        ("Réveillon na serra", "2026-12-30", "2027-01-02", None, "2026-12-31"),
+        # De dia, ou em outra data, os dois dias valem.
+        ("Feira da Praça", "2026-12-31", "2027-01-01", "10:00", "2027-01-01"),
+        ("Show Mortification", "2027-02-19", "2027-02-20", "18:30", "2027-02-20"),
+    ],
+)
+def test_a_festa_da_virada_e_so_do_dia_31(titulo, inicio, fim, hora, acaba):
+    [e] = cultura.preparar_eventos([evento(titulo=titulo, inicio=inicio, fim=fim, hora=hora)], HOJE)
+    assert e["fim"] == acaba
 
 
 def test_mesmo_evento_com_as_palavras_em_outra_ordem():

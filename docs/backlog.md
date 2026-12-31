@@ -204,8 +204,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 
 ## 7. Cultura
 
-- [ ] 🟢 **Agenda fechada com calendário**: com a gaveta Quando fechada, o calendário continua à vista, e clicar num dia abre a gaveta naquele dia. A primeira tentativa (PR 93) ficou confusa, com o calendário solto embaixo da gaveta. Desta vez, mostrar 2 ou 3 rascunhos antes, com o calendário **dentro** da gaveta fechada, e publicar em `previa/agenda-fechada`. Não fingir que o mapa existe. Detalhe técnico: ao escolher um dia, `calendario.ts` redesenha os dias e o botão sai da página; ouvir o clique na fase de captura
-- [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide os 5 programas do "Para sair" e o "imperdível da semana". Hoje o "Para sair" mostra primeiro os de hoje e depois um de cada tipo, com preferência para os grátis e os com foto
+- [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide a ordem dos 6 próximos programas da Agenda fechada (hoje, pela data e pela hora) e o "imperdível da semana"
 - [ ] **Resumo da cultura**: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
 - [ ] 🟡 **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar
 - [ ] 🟢 **Filtro por região**: cada rolê já traz a região no `radar.json` (`regioes`, `bairro`, `municipio`), pelas 9 regionais e o Hipercentro ([ADR 0021](decisoes/0021-regiao-de-cada-role.md)). Falta o filtro na agenda e, no mapa da cultura, a contagem por região

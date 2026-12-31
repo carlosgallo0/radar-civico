@@ -102,10 +102,16 @@ export const nomeDaCategoria = {
   teatro: 'Teatro e dança',
   exposicoes: 'Exposições',
   cinema: 'Cinema',
+  carnaval: 'Carnaval',
   festas: 'Festas e feiras',
   encontros: 'Oficinas e encontros',
 } as const;
 export type Categoria = keyof typeof nomeDaCategoria;
+/** O tipo do evento na agenda: os ensaios vêm como festas, mas têm pílula própria. */
+export const tipoDe = (e: Evento): Categoria => (e.secao === 'carnaval' ? 'carnaval' : e.categoria);
+/** O nome é de uma casa, e não só um endereço? */
+export const ehLugar = (nome: string | null): nome is string =>
+  !!nome && !/^(Rua|Av|Avenida|Alameda|Redes)\b/.test(nome);
 
 export const nomeDoPeriodo = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' } as const;
 export type Periodo = keyof typeof nomeDoPeriodo;
