@@ -1,0 +1,177 @@
+---
+// "Meu território": os cinco épicos no pedaço da cidade de quem lê, ao lado de BH. O endereço
+// guarda a escolha (?territorio=L4), para mandar a alguém; o navegador lembra dela depois.
+import Pagina from '../layouts/Pagina.astro';
+import IconeEpico from '../components/IconeEpico.astro';
+import Escolha from '../components/territorio/Escolha.astro';
+import Mapa from '../components/territorio/Mapa.astro';
+import Numeros from '../components/territorio/Numeros.astro';
+import { epicos } from '../lib/dados';
+import { fichaDoEpico } from '../lib/fichas';
+import { escrever } from '../lib/noTerritorio';
+import { numeros, territorios } from '../lib/territorio';
+---
+
+<Pagina
+  titulo="Meu território"
+  descricao="Os números do seu pedaço de Belo Horizonte, ao lado dos da cidade: caminhada, esgoto, renda, obras, escolas e saúde."
+>
+  <header class="ficha-topo">
+    <p class="ficha-chapeu">Belo Horizonte em 41 pedaços</p>
+    <h1>Meu território</h1>
+    <p class="ficha-pergunta">
+      A Prefeitura divide a cidade em 40 territórios, mais o Hipercentro. Ache o seu e veja como ele está ao lado do resto
+      de BH.
+    </p>
+  </header>
+  <Escolha naPagina />
+  <div class="mt">
+    <div class="mt-mapa">
+      <Mapa />
+    </div>
+    <div>
+      <header class="mt-lugar">
+        <h2 data-lugar-nome>Belo Horizonte</h2>
+        <p data-lugar-bairros>{numeros.length} números, da cidade toda.</p>
+        <p class="mt-placar" data-lugar-placar hidden></p>
+      </header>
+      {
+        epicos.map((e) => (
+          <section aria-labelledby={`mt-${e.id}`} style={`--cor: var(--epico-${e.id})`}>
+            <h3 id={`mt-${e.id}`}>
+              <IconeEpico epico={e.id} /> {e.nome}
+              <a href={fichaDoEpico(e.id)}>ver a ficha</a>
+            </h3>
+            <div class="mt-numeros">
+              <Numeros epico={e.id} comMapa />
+            </div>
+          </section>
+        ))
+      }
+      <details class="mt-tabela">
+        <summary>Ver todos os territórios em tabela</summary>
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Território</th>
+                {
+                  numeros.map((n) => (
+                    <th scope="col">{n.nome}</th>
+                  ))
+                }
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">BH</th>
+                {
+                  numeros.map((n) => (
+                    <td>{escrever(n, n.bh)}</td>
+                  ))
+                }
+              </tr>
+              {
+                territorios.map((t) => (
+                  <tr>
+                    <th scope="row">
+                      {t.nome} ({t.bairros.join(', ')})
+                    </th>
+                    {numeros.map((n) => (
+                      <td>{n.valores[t.id] === undefined ? 'sem dado' : escrever(n, n.valores[t.id])}</td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+</Pagina>
+
+<style>
+  .mt {
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    gap: 24px 40px;
+    align-items: start;
+  }
+  .mt-mapa {
+    position: sticky;
+    top: calc(var(--topo) + 16px);
+  }
+  .mt-lugar h2 {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.1;
+  }
+  .mt-lugar p {
+    margin: 6px 0 0;
+    max-width: 62ch;
+    line-height: 1.45;
+  }
+  .mt-placar {
+    font-weight: 600;
+  }
+  section h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 28px 0 10px;
+    padding-top: 12px;
+    border-top: 2px solid var(--cor);
+    font-size: 22px;
+  }
+  section h3 a {
+    margin-left: auto;
+    color: var(--fraca);
+    font: 400 14px/1.3 'Instrument Sans', sans-serif;
+  }
+  section h3 :global(.icone-epico) {
+    color: var(--cor);
+  }
+  .mt-numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .mt-tabela {
+    margin-top: 28px;
+  }
+  .mt-tabela div {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  :is(th, td) {
+    min-width: 84px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--linha);
+    font-weight: 400;
+    text-align: right;
+    vertical-align: bottom;
+  }
+  th:first-child {
+    min-width: 220px;
+    padding-left: 0;
+    text-align: left;
+  }
+  thead th {
+    font-weight: 600;
+  }
+  @media (max-width: 860px) {
+    .mt {
+      grid-template-columns: 1fr;
+    }
+    .mt-mapa {
+      position: static;
+    }
+  }
+</style>

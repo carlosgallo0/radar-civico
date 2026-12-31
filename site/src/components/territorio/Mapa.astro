@@ -1,0 +1,135 @@
+---
+// O mapa da página Meu território: clicar escolhe, e a cor é a do número escolhido. Cinco grupos
+// com mais ou menos o mesmo tanto de territórios; o tom vem da cor do épico do número.
+import { degraus, escrever } from '../../lib/noTerritorio';
+import { desenho, numeros, territorios } from '../../lib/territorio';
+
+/** A renda abre o mapa: é o que mais explica os outros. */
+const n = numeros.find((x) => x.id === 'renda')!;
+const d = degraus(n);
+---
+
+<figure class="mapa" data-mapa data-mapa-numero={n.id} style={`--cor: var(--epico-${n.epico})`}>
+  <figcaption>
+    <b data-mapa-nome>{n.nome}</b>
+    <span data-mapa-dica>Passe o mouse ou toque num território.</span>
+  </figcaption>
+  <svg viewBox={`-3 -3 ${desenho.largura + 6} ${desenho.altura + 6}`} aria-hidden="true">
+    {
+      territorios.map((t) => (
+        <path
+          d={t.d}
+          class="area"
+          data-area={t.id}
+          data-degrau={n.valores[t.id] === undefined ? 'x' : d.de(n.valores[t.id])}
+        />
+      ))
+    }
+    <path class="contorno" data-mapa-contorno></path>
+  </svg>
+  <p class="legenda" data-mapa-legenda>
+    {
+      [0, 1, 2, 3, 4].map((i) => (
+        <span hidden={!d.grupos[i]}>
+          <i data-degrau={i} />
+          <span>{d.grupos[i] && `${escrever(n, d.grupos[i].de)} a ${escrever(n, d.grupos[i].ate)}`}</span>
+        </span>
+      ))
+    }
+    <span hidden data-sem-dado><i data-degrau="x"></i> sem dado</span>
+  </p>
+</figure>
+
+<style>
+  .mapa {
+    margin: 0;
+  }
+  figcaption {
+    display: grid;
+    gap: 2px;
+    min-height: 4.2em;
+    line-height: 1.35;
+  }
+  figcaption b {
+    font: 600 18px/1.25 var(--titulos);
+  }
+  figcaption span {
+    color: var(--fraca);
+    font-size: 14.5px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: 6px auto;
+  }
+  [data-degrau='0'] {
+    --d: color-mix(in oklab, var(--cor) 16%, var(--papel));
+  }
+  [data-degrau='1'] {
+    --d: color-mix(in oklab, var(--cor) 38%, var(--papel));
+  }
+  [data-degrau='2'] {
+    --d: color-mix(in oklab, var(--cor) 62%, var(--papel));
+  }
+  [data-degrau='3'] {
+    --d: var(--cor);
+  }
+  [data-degrau='4'] {
+    --d: color-mix(in oklab, var(--cor) 62%, var(--tinta));
+  }
+  [data-degrau='x'] {
+    --d: var(--papel);
+  }
+  .area {
+    fill: var(--d);
+    stroke: color-mix(in oklab, var(--tinta) 45%, var(--papel));
+    stroke-width: 0.8px;
+    stroke-linejoin: round;
+    cursor: pointer;
+    transition: fill 300ms;
+  }
+  .area[data-degrau='x'] {
+    stroke-dasharray: 3 2;
+  }
+  .area:hover {
+    stroke: var(--tinta);
+    stroke-width: 2px;
+  }
+  .contorno {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .legenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+    margin: 6px 0 0;
+    color: var(--fraca);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .legenda > span:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legenda i {
+    width: 12px;
+    height: 12px;
+    border: 1px solid color-mix(in oklab, var(--tinta) 35%, var(--papel));
+    background: var(--d);
+  }
+  .legenda i[data-degrau='x'] {
+    border-style: dashed;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .area {
+      transition: none;
+    }
+  }
+</style>

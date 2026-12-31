@@ -1,7 +1,8 @@
 // Nascer em BH (components/quadros/NascerEmBH.astro): o mapa, a lista e as linhas são um filtro só.
 // Passar o mouse mostra um território; clicar ou escolher na lista fixa; clicar de novo ou Esc
-// solta. O fixo vai para a URL (?territorio=L4).
+// solta. O fixo é o do Meu território (scripts/territorio/estado.ts), que vale na página toda.
 import { pegar, todos } from '../dom';
+import { escolherTerritorio, territorioEscolhido } from '../territorio/estado';
 
 interface Dados {
   janelas: [number, number][];
@@ -9,7 +10,6 @@ interface Dados {
   series: Record<string, (number | null)[]>;
   nomes: Record<string, { nome: string; bairros: string }>;
 }
-const PARAM = 'territorio';
 const DEGRAUS = [6, 9, 12, 15];
 const br = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1 });
 
@@ -46,15 +46,13 @@ for (const area of todos('[data-nascer]')) {
     resposta.replaceChildren(numero, partes.join(''));
   }
 
+  /** O Hipercentro não tem série de cinco anos: nele, fica a cidade. */
   function fixar(t: string) {
-    fixo = t;
-    lista.value = t;
-    const url = new URL(location.href);
-    if (t) url.searchParams.set(PARAM, t);
-    else url.searchParams.delete(PARAM);
-    history.replaceState(history.state, '', url);
-    mostrar(t);
+    fixo = valido(t) ? t : '';
+    lista.value = fixo;
+    mostrar(fixo);
   }
+  document.addEventListener('territorio', (e) => fixar((e as CustomEvent<string>).detail));
 
   function pintar() {
     const i = Number(tempo.value);
@@ -80,21 +78,15 @@ for (const area of todos('[data-nascer]')) {
     f.addEventListener('click', () => {
       // O foco vem para cá para o Esc valer depois do clique.
       area.focus({ preventScroll: true });
-      fixar(fixo === t ? '' : t);
+      escolherTerritorio(fixo === t ? '' : t);
     });
   }
-  lista.addEventListener('change', () => fixar(lista.value));
+  lista.addEventListener('change', () => escolherTerritorio(lista.value));
   tempo.addEventListener('input', pintar);
   area.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && fixo) fixar('');
+    if (e.key === 'Escape' && fixo) escolherTerritorio('');
   });
 
-  const daURL = new URL(location.href).searchParams.get(PARAM);
-  if (valido(daURL)) {
-    fixo = daURL;
-    lista.value = daURL;
-  } else {
-    lista.value = '';
-  }
+  fixar(territorioEscolhido());
   pintar();
 }

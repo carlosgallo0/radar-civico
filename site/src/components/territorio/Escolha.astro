@@ -1,0 +1,127 @@
+---
+// "Em que bairro você mora?": a porta do Meu território. Uma por página. Leva junto os dados que
+// o navegador usa para trocar os números (scripts/territorio).
+import { paraONavegador } from '../../lib/territorio';
+
+interface Props {
+  /** Na página do Meu território não há link para ela mesma. */
+  naPagina?: boolean;
+}
+const { naPagina = false } = Astro.props;
+const bairros = Object.keys(paraONavegador.bairros);
+---
+
+<div class="escolha" data-escolha>
+  <form data-escolha-form>
+    <label for="meu-bairro">Em que bairro você mora?</label>
+    <span class="escolha-campo">
+      <input
+        id="meu-bairro"
+        type="text"
+        list="bairros-de-bh"
+        placeholder="Digite o bairro"
+        autocomplete="off"
+        data-escolha-bairro
+      />
+      <button type="submit">Ver</button>
+    </span>
+    <datalist id="bairros-de-bh">
+      {
+        bairros.map((b) => (
+          <option value={b} />
+        ))
+      }
+    </datalist>
+  </form>
+  <p class="escolha-resultado" data-escolha-resultado aria-live="polite">
+    {
+      naPagina
+        ? 'Ou clique no mapa. Sem escolher, você vê a cidade toda.'
+        : 'Os épicos passam a mostrar também os números do seu pedaço da cidade.'
+    }
+  </p>
+  <button type="button" class="escolha-limpar" data-escolha-limpar hidden>Voltar à cidade toda</button>
+  {
+    !naPagina && (
+      <a href="/meu-territorio/" data-escolha-pagina>
+        Ver tudo no mapa
+      </a>
+    )
+  }
+</div>
+<script type="application/json" id="dados-do-territorio" is:inline set:html={JSON.stringify(paraONavegador)} />
+<script src="../../scripts/territorio/tela.ts"></script>
+
+<style>
+  .escolha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  label {
+    font-weight: 600;
+  }
+  .escolha-campo {
+    display: inline-flex;
+    gap: 6px;
+  }
+  input {
+    width: 15em;
+    min-height: 40px;
+    padding: 4px 10px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+  }
+  button {
+    min-height: 40px;
+    padding: 4px 14px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover {
+    border-color: var(--tom);
+  }
+  p {
+    flex: 1 1 18em;
+    margin: 0;
+    line-height: 1.4;
+  }
+  a {
+    color: inherit;
+  }
+  .escolha-resultado :global(button) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  @media (max-width: 560px) {
+    form,
+    .escolha-campo,
+    input {
+      width: 100%;
+    }
+  }
+</style>

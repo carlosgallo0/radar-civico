@@ -1,0 +1,190 @@
+---
+// Os números de um épico no território escolhido. Cada linha de pontos tem todos os territórios:
+// o traço é a cidade, o ponto grande é o escolhido. Sem escolha, mostra BH e as duas pontas.
+import { diaEAno } from '../../lib/dados';
+import { escrever } from '../../lib/noTerritorio';
+import { comBairros, numerosDe, obras, type NumeroComTexto } from '../../lib/territorio';
+
+interface Props {
+  epico: string;
+  /** Na página do Meu território, cada número pinta o mapa. */
+  comMapa?: boolean;
+}
+const { epico, comMapa = false } = Astro.props;
+const lista = numerosDe(epico);
+
+const [L, A, MARGEM] = [320, 22, 9];
+const pontas = (n: NumeroComTexto) => {
+  const ordem = Object.entries(n.valores).sort((a, b) => a[1] - b[1]);
+  return { menor: ordem[0], maior: ordem.at(-1)! };
+};
+const desenhar = (n: NumeroComTexto) => {
+  const { menor, maior } = pontas(n);
+  const x = (v: number) => MARGEM + ((v - menor[1]) / (maior[1] - menor[1])) * (L - 2 * MARGEM);
+  return {
+    de: menor[1],
+    ate: maior[1],
+    bh: x(n.bh).toFixed(1),
+    pontos: Object.values(n.valores)
+      .map((v) => `M${x(v).toFixed(1)} ${A / 2}h0`)
+      .join(''),
+  };
+};
+---
+
+{
+  lista.map((n) => {
+    const f = desenhar(n);
+    const { menor, maior } = pontas(n);
+    return (
+      <article class="indicador no-territorio" data-numero={n.id}>
+        <h5>{n.nome}</h5>
+        <p class="indicador-valor">
+          <b data-numero-valor>{escrever(n, n.bh)}</b>
+          <span>{n.diz}</span>
+        </p>
+        <div class="pontos-da-cidade" data-faixa data-de={f.de} data-ate={f.ate}>
+          <svg viewBox={`0 0 ${L} ${A}`} aria-hidden="true">
+            <line class="fio" x1={MARGEM} x2={L - MARGEM} y1={A / 2} y2={A / 2} />
+            <path class="pontos" d={f.pontos} />
+            <line class="cidade" x1={f.bh} x2={f.bh} y1="1" y2={A - 1} />
+            <circle class="alvo" r="5.5" cy={A / 2} visibility="hidden" />
+            <circle class="voce" r="7" cy={A / 2} visibility="hidden" />
+          </svg>
+          <p class="pontas-da-cidade">
+            <span>{escrever(n, menor[1])}</span>
+            <span data-faixa-dica>
+              <i aria-hidden="true" /> BH
+            </span>
+            <span>{escrever(n, maior[1])}</span>
+          </p>
+        </div>
+        <p class="indicador-compara">
+          <b data-numero-situacao />
+          <span data-numero-compara>
+            É o número da cidade. Vai de {escrever(n, menor[1])} em {comBairros(menor[0])} a {escrever(n, maior[1])} em{' '}
+            {comBairros(maior[0])}.
+          </span>
+        </p>
+        {n.cuidado && <p class="indicador-cuidado">{n.cuidado}</p>}
+        <p class="indicador-fonte">
+          <span>
+            <a href={n.url} target="_blank" rel="noopener">
+              {n.fonte}
+            </a>
+            , {n.quando}
+          </span>
+        </p>
+        {comMapa && (
+          <button type="button" class="pintar" data-pintar={n.id} aria-pressed="false">
+            Pintar o mapa com este número
+          </button>
+        )}
+      </article>
+    );
+  })
+}
+{
+  epico === obras.epico && (
+    <article class="indicador no-territorio" data-obras>
+      <h5>Obras da Prefeitura</h5>
+      <p class="indicador-valor">
+        <b data-obras-valor>
+          {obras.bh.em_obra} e {obras.bh.paradas}
+        </b>
+        <span data-obras-diz>obras da Prefeitura em andamento e paradas, nessa ordem</span>
+      </p>
+      <p class="indicador-compara" data-obras-detalhe>
+        Na cidade toda. Outras tantas estão em projeto, licitação ou só aprovadas.
+      </p>
+      <p class="indicador-cuidado">
+        Uma obra que atravessa territórios conta em cada um. O mapa da Prefeitura não diz valor nem prazo.
+      </p>
+      <p class="indicador-fonte">
+        <span>
+          <a href={obras.url} target="_blank" rel="noopener">
+            {obras.fonte}
+          </a>
+          , lido em {diaEAno(obras.quando)}
+        </span>
+      </p>
+    </article>
+  )
+}
+
+<style>
+  .pontos-da-cidade {
+    max-width: 420px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    cursor: pointer;
+  }
+  .fio {
+    stroke: var(--linha);
+  }
+  .pontos {
+    stroke: color-mix(in oklab, var(--tinta) 32%, var(--papel));
+    stroke-width: 7px;
+    stroke-linecap: round;
+    opacity: 0.75;
+  }
+  .cidade {
+    stroke: var(--tinta);
+    stroke-width: 2px;
+  }
+  .voce {
+    fill: var(--cor);
+    stroke: var(--papel);
+    stroke-width: 2px;
+  }
+  .alvo {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 2px;
+  }
+  .pontas-da-cidade {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--fraca);
+    font-size: 13px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+  .pontas-da-cidade span:nth-child(2) {
+    color: var(--tinta);
+    text-align: center;
+  }
+  .pontas-da-cidade i {
+    display: inline-block;
+    width: 2px;
+    height: 11px;
+    margin-right: 3px;
+    background: var(--tinta);
+    vertical-align: -1px;
+  }
+  .pintar {
+    justify-self: start;
+    min-height: 34px;
+    padding: 4px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .pintar:hover {
+    border-color: var(--cor);
+  }
+  .pintar[aria-pressed='true'] {
+    border-color: var(--cor);
+    background: color-mix(in oklab, var(--cor) 16%, var(--papel));
+    color: var(--tinta);
+    font-weight: 600;
+  }
+</style>
