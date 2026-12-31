@@ -47,6 +47,7 @@ from connectors.palacio_artes import ConectorPalacioArtes
 from connectors.sejusp import ConectorSejusp
 from connectors.senado import ConectorSenado
 from connectors.senado_composicao import ConectorSenadoComposicao
+from connectors.senado_votacoes import ConectorSenadoVotacoes
 from connectors.siconfi import ConectorSiconfi
 
 CATALOGO = Path(__file__).parent.parent / "docs" / "fontes_iniciais.yaml"
@@ -108,6 +109,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "camara_composicao": ConectorCamaraComposicao,
         "camara_votacoes": ConectorCamaraVotacoes,
         "senado_composicao": ConectorSenadoComposicao,
+        "senado_votacoes": ConectorSenadoVotacoes,
         "agenda_bh": ConectorAgendaBH,
         "eventos_licenciados": ConectorEventosLicenciados,
         "centros_culturais": ConectorCentrosCulturais,

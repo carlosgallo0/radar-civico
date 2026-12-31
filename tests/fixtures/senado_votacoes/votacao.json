@@ -1,0 +1,361 @@
+[
+ {
+  "ano": 2025,
+  "casaSessao": "SF",
+  "codigoMateria": 176925,
+  "codigoSessao": 612032,
+  "codigoSessaoLegislativa": 874,
+  "codigoSessaoVotacao": 7132,
+  "dataApresentacao": "2026-12-09",
+  "dataSessao": "2026-12-16",
+  "descricaoVotacao": "Votação nominal do Projeto de Lei nº 4.675, de 2025, nos termos do parecer, ressalvados os destaques.",
+  "ementa": "Altera a Lei nº 12.529, de 30 de novembro de 2011, a fim de dispor sobre os processos administrativos para designação de agentes econômicos de relevância sistêmica em mercados digitais e para estabelecimento de obrigações especiais a esses agentes e de criar a Superintendência Especial de Relevância Sistêmica, Livre Concorrência e Defesa do Consumidor em Mercados Digitais no âmbito do Conselho Administrativo de Defesa Econômica (Cade).",
+  "idProcesso": 9151321,
+  "identificacao": "PL 4675/2025",
+  "numero": "4675",
+  "numeroSessao": 176,
+  "resultadoVotacao": "A",
+  "sequencialSessao": 1,
+  "sequencialVotacao": 4444,
+  "sigla": "PL",
+  "siglaTipoSessao": "DOR",
+  "totalVotosAbstencao": null,
+  "totalVotosNao": null,
+  "totalVotosSim": null,
+  "votacaoSecreta": "N",
+  "votos": [
+   {
+    "codigoParlamentar": 5982,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Alessandro Vieira",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "MDB",
+    "siglaUFParlamentar": "SE",
+    "siglaVotoParlamentar": "Sim"
+   },
+   {
+    "codigoParlamentar": 6358,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Ana Paula Lobato",
+    "sexoParlamentar": "F",
+    "siglaPartidoParlamentar": "PSB",
+    "siglaUFParlamentar": "MA",
+    "siglaVotoParlamentar": "Sim"
+   },
+   {
+    "codigoParlamentar": 4639,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Beto Faro",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "PT",
+    "siglaUFParlamentar": "PA",
+    "siglaVotoParlamentar": "Sim"
+   },
+   {
+    "codigoParlamentar": 5672,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Alan Rick",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "REPUBLICANOS",
+    "siglaUFParlamentar": "AC",
+    "siglaVotoParlamentar": "Não"
+   },
+   {
+    "codigoParlamentar": 5967,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Angelo Coronel",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "REPUBLICANOS",
+    "siglaUFParlamentar": "BA",
+    "siglaVotoParlamentar": "Não"
+   },
+   {
+    "codigoParlamentar": 70,
+    "descricaoVotoParlamentar": "Atividade parlamentar",
+    "nomeParlamentar": "Renan Calheiros",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "MDB",
+    "siglaUFParlamentar": "AL",
+    "siglaVotoParlamentar": "AP"
+   },
+   {
+    "codigoParlamentar": 3830,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Davi Alcolumbre",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "UNIÃO",
+    "siglaUFParlamentar": "AP",
+    "siglaVotoParlamentar": "Presidente (art. 51 RISF)"
+   }
+  ]
+ },
+ {
+  "ano": 2026,
+  "casaSessao": "SF",
+  "codigoMateria": 172921,
+  "codigoSessao": 612032,
+  "codigoSessaoLegislativa": 874,
+  "codigoSessaoVotacao": 7133,
+  "dataApresentacao": "2026-03-05",
+  "dataSessao": "2026-12-16",
+  "descricaoVotacao": "Votação nominal do Projeto de Lei Complementar nº 45, de 2026, nos termos dos pareceres.",
+  "ementa": "Altera o art. 51 da Lei Complementar nº 214, de 16 de janeiro de 2025, acrescentando ao seu §2º o inciso III, a fim de resguardar o direito pleno de imunidade das instituições filantrópicas (com atuação na educação, saúde e assistência social, inclusive as organizações assistenciais e beneficentes das entidades religiosas) e evitar que haja substancial aumento de carga tributária para o segmento, na implementação da reforma da tributação.",
+  "idProcesso": 9004358,
+  "identificacao": "PLP 45/2026",
+  "numero": "45",
+  "numeroSessao": 176,
+  "resultadoVotacao": "A",
+  "sequencialSessao": 2,
+  "sequencialVotacao": 4445,
+  "sigla": "PLP",
+  "siglaTipoSessao": "DOR",
+  "totalVotosAbstencao": null,
+  "totalVotosNao": null,
+  "totalVotosSim": null,
+  "votacaoSecreta": "N",
+  "votos": [
+   {
+    "codigoParlamentar": 5672,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Alan Rick",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "REPUBLICANOS",
+    "siglaUFParlamentar": "AC",
+    "siglaVotoParlamentar": "Sim"
+   },
+   {
+    "codigoParlamentar": 5982,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Alessandro Vieira",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "MDB",
+    "siglaUFParlamentar": "SE",
+    "siglaVotoParlamentar": "Sim"
+   },
+   {
+    "codigoParlamentar": 6358,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Ana Paula Lobato",
+    "sexoParlamentar": "F",
+    "siglaPartidoParlamentar": "PSB",
+    "siglaUFParlamentar": "MA",
+    "siglaVotoParlamentar": "Sim"
+   },
+   {
+    "codigoParlamentar": 4639,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Beto Faro",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "PT",
+    "siglaUFParlamentar": "PA",
+    "siglaVotoParlamentar": "Não"
+   },
+   {
+    "codigoParlamentar": 6336,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Camilo Santana",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "PT",
+    "siglaUFParlamentar": "CE",
+    "siglaVotoParlamentar": "Não"
+   },
+   {
+    "codigoParlamentar": 70,
+    "descricaoVotoParlamentar": "Atividade parlamentar",
+    "nomeParlamentar": "Renan Calheiros",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "MDB",
+    "siglaUFParlamentar": "AL",
+    "siglaVotoParlamentar": "AP"
+   },
+   {
+    "codigoParlamentar": 3830,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Davi Alcolumbre",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "UNIÃO",
+    "siglaUFParlamentar": "AP",
+    "siglaVotoParlamentar": "Presidente (art. 51 RISF)"
+   }
+  ]
+ },
+ {
+  "ano": 2026,
+  "casaSessao": "SF",
+  "codigoMateria": 176875,
+  "codigoSessao": 612032,
+  "codigoSessaoLegislativa": 874,
+  "codigoSessaoVotacao": 7136,
+  "dataApresentacao": "2026-12-09",
+  "dataSessao": "2026-12-16",
+  "descricaoVotacao": "Votação nominal do Projeto de Lei Complementar nº 342, de 2026, nos termos do parecer.",
+  "ementa": "Altera a Lei Complementar nº 214, de 16 de janeiro de 2025, para estender o diferimento do Imposto sobre Bens e Serviços (IBS) e da Contribuição Social sobre Bens e Serviços (CBS) às operações com produtos agropecuários, aquícolas, pesqueiros, florestais e extrativistas vegetais in natura realizadas entre contribuintes sujeitos ao regime regular e para assegurar a manutenção dos créditos do fornecedor nas operações com diferimento.",
+  "idProcesso": 9151583,
+  "identificacao": "PLP 342/2026",
+  "numero": "342",
+  "numeroSessao": 176,
+  "resultadoVotacao": "A",
+  "sequencialSessao": 5,
+  "sequencialVotacao": 4448,
+  "sigla": "PLP",
+  "siglaTipoSessao": "DOR",
+  "totalVotosAbstencao": null,
+  "totalVotosNao": null,
+  "totalVotosSim": null,
+  "votacaoSecreta": "N",
+  "votos": [
+   {
+    "codigoParlamentar": 5672,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Alan Rick",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "REPUBLICANOS",
+    "siglaUFParlamentar": "AC",
+    "siglaVotoParlamentar": "Sim"
+   },
+   {
+    "codigoParlamentar": 5967,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Angelo Coronel",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "REPUBLICANOS",
+    "siglaUFParlamentar": "BA",
+    "siglaVotoParlamentar": "Sim"
+   },
+   {
+    "codigoParlamentar": 6009,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Astronauta Marcos Pontes",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "PL",
+    "siglaUFParlamentar": "SP",
+    "siglaVotoParlamentar": "Sim"
+   },
+   {
+    "codigoParlamentar": 6358,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Ana Paula Lobato",
+    "sexoParlamentar": "F",
+    "siglaPartidoParlamentar": "PSB",
+    "siglaUFParlamentar": "MA",
+    "siglaVotoParlamentar": "Não"
+   },
+   {
+    "codigoParlamentar": 5718,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Eliziane Gama",
+    "sexoParlamentar": "F",
+    "siglaPartidoParlamentar": "PSD",
+    "siglaUFParlamentar": "MA",
+    "siglaVotoParlamentar": "Não"
+   },
+   {
+    "codigoParlamentar": 70,
+    "descricaoVotoParlamentar": "Atividade parlamentar",
+    "nomeParlamentar": "Renan Calheiros",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "MDB",
+    "siglaUFParlamentar": "AL",
+    "siglaVotoParlamentar": "AP"
+   },
+   {
+    "codigoParlamentar": 3830,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Davi Alcolumbre",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "UNIÃO",
+    "siglaUFParlamentar": "AP",
+    "siglaVotoParlamentar": "Presidente (art. 51 RISF)"
+   }
+  ]
+ },
+ {
+  "ano": 2026,
+  "casaSessao": "SF",
+  "codigoMateria": 175624,
+  "codigoSessao": 586477,
+  "codigoSessaoLegislativa": 874,
+  "codigoSessaoVotacao": 7104,
+  "dataApresentacao": "2026-08-31",
+  "dataSessao": "2026-09-01",
+  "descricaoVotacao": "Votação nominal do Projeto de Decreto Legislativo nº 995, de 2026.",
+  "ementa": "Escolhe o Senhor Rodrigo Otavio Soares Pacheco para o cargo de Ministro do Tribunal de Contas da União, nos termos do inciso II do § 2º do art. 73 da Constituição Federal, do inciso II do art. 105 da Lei nº 8.443, de 16 de julho de 1992, e do art. 2º do Decreto Legislativo nº 6, de 1993.",
+  "idProcesso": 9101425,
+  "identificacao": "PDL 995/2026",
+  "numero": "995",
+  "numeroSessao": 120,
+  "resultadoVotacao": "A",
+  "sequencialSessao": 1,
+  "sequencialVotacao": 4418,
+  "sigla": "PDL",
+  "siglaTipoSessao": "DOR",
+  "totalVotosAbstencao": 0,
+  "totalVotosNao": 4,
+  "totalVotosSim": 63,
+  "votacaoSecreta": "S",
+  "votos": [
+   {
+    "codigoParlamentar": 5718,
+    "descricaoVotoParlamentar": "Presente – Não registrou voto",
+    "nomeParlamentar": "Eliziane Gama",
+    "sexoParlamentar": "F",
+    "siglaPartidoParlamentar": "PSD",
+    "siglaUFParlamentar": "MA",
+    "siglaVotoParlamentar": "P-NRV"
+   },
+   {
+    "codigoParlamentar": 5967,
+    "descricaoVotoParlamentar": "Atividade parlamentar",
+    "nomeParlamentar": "Angelo Coronel",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "REPUBLICANOS",
+    "siglaUFParlamentar": "BA",
+    "siglaVotoParlamentar": "AP"
+   },
+   {
+    "codigoParlamentar": 5672,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Alan Rick",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "REPUBLICANOS",
+    "siglaUFParlamentar": "AC",
+    "siglaVotoParlamentar": "Votou"
+   },
+   {
+    "codigoParlamentar": 5982,
+    "descricaoVotoParlamentar": null,
+    "nomeParlamentar": "Alessandro Vieira",
+    "sexoParlamentar": "M",
+    "siglaPartidoParlamentar": "MDB",
+    "siglaUFParlamentar": "SE",
+    "siglaVotoParlamentar": "Votou"
+   }
+  ]
+ },
+ {
+  "ano": 2022,
+  "casaSessao": "SF",
+  "codigoMateria": 177004,
+  "codigoSessao": 612032,
+  "codigoSessaoLegislativa": 874,
+  "codigoSessaoVotacao": 7135,
+  "dataApresentacao": "2026-12-15",
+  "dataSessao": "2026-12-16",
+  "descricaoVotacao": "Votação nominal do Projeto de Lei Complementar nº 150, de 2022.",
+  "ementa": "Institui a Política Nacional de Bioeconomia; e altera as Leis nºs 10.177, de 12 de janeiro de 2001, 12.187, de 29 de dezembro de 2009; e 14.133, de 1º de abril de 2021 (Lei de Licitações e Contratos Administrativos), e as Leis Complementares nºs 124, de 3 de janeiro de 2007, 125, de 3 de janeiro de 2007, e 129, de 8 de janeiro de 2009.",
+  "idProcesso": 9158053,
+  "identificacao": "PLP 150/2022",
+  "numero": "150",
+  "numeroSessao": 176,
+  "resultadoVotacao": "A",
+  "sequencialSessao": 4,
+  "sequencialVotacao": 4447,
+  "sigla": "PLP",
+  "siglaTipoSessao": "DOR",
+  "totalVotosAbstencao": null,
+  "totalVotosNao": null,
+  "totalVotosSim": null,
+  "votacaoSecreta": "N",
+  "votos": []
+ }
+]

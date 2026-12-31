@@ -1,0 +1,433 @@
+{
+ "votacoes": [
+  {
+   "codigoVotacaoSve": 13766,
+   "sequencialVotacao": 4444,
+   "descricaoVotacao": "Altera a Lei nº 12.529, de 2011, para regulamentar a designação de agentes econômicos de relevância sistêmica em mercados digitais, estabelecer obrigações especiais a esses agentes e criar Superintendência Especial no Cade, para promover a concorrência e a defesa do consumidor nesses mercados.",
+   "dataInicioVotacao": "2026-12-16T18:06:51",
+   "dataTerminoVotacao": "2026-12-16T18:18:27",
+   "siglaTipoMateria": "PL",
+   "descricaoMateria": "Projeto de Lei nº 4.675, de 2025, nos termos do parecer, ressalvados os destaques",
+   "numeroMateria": 4675,
+   "anoMateria": 2025,
+   "dispositivo": null,
+   "descricaoSessao": "Sessão Deliberativa Ordinária, às 14 horas",
+   "tipoSessao": "Deliberativa Ordinária",
+   "numeroSessao": 176,
+   "presidenteSessao": "Davi Alcolumbre",
+   "qtdVotosSim": 39,
+   "qtdVotosNao": 34,
+   "qtdVotosAbstencao": 0,
+   "qtdObstrucoes": 0,
+   "quorumInicial": 77,
+   "quorumFinal": 78,
+   "orientacoesLideranca": [
+    {
+     "dataHora": "2026-12-16T18:09:19",
+     "partido": "PSB",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T18:11:44",
+     "partido": "Governo",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T18:07:38",
+     "partido": "PSD",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T18:11:50",
+     "partido": "Oposição",
+     "voto": "NÃO"
+    },
+    {
+     "dataHora": "2026-12-16T18:07:17",
+     "partido": "PL",
+     "voto": "NÃO"
+    },
+    {
+     "dataHora": "2026-12-16T18:08:15",
+     "partido": "PT",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T18:07:55",
+     "partido": "MDB",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T18:14:22",
+     "partido": "UNIÃO",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T18:09:55",
+     "partido": "PSDB",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T18:11:22",
+     "partido": "Maioria",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T18:09:42",
+     "partido": "Republicanos",
+     "voto": "NÃO"
+    },
+    {
+     "dataHora": "2026-12-16T18:09:05",
+     "partido": "Progressistas",
+     "voto": "NÃO"
+    },
+    {
+     "dataHora": "2026-12-16T18:10:58",
+     "partido": "NOVO",
+     "voto": "NÃO"
+    },
+    {
+     "dataHora": "2026-12-16T18:12:03",
+     "partido": "B.Feminina",
+     "voto": "LIVRE"
+    }
+   ],
+   "votosParlamentar": [
+    {
+     "nomeParlamentar": "Vanderlan Cardoso",
+     "partido": "PSD",
+     "voto": "SIM",
+     "uf": "GO"
+    },
+    {
+     "nomeParlamentar": "Rogério Marinho",
+     "partido": "PL",
+     "voto": "NÃO",
+     "uf": "RN"
+    }
+   ]
+  },
+  {
+   "codigoVotacaoSve": 13813,
+   "sequencialVotacao": 4445,
+   "descricaoVotacao": "Altera a Lei Complementar nº 214, de 2025, para assegurar a imunidade tributária plena das instituições filantrópicas de educação, saúde e assistência social, inclusive as vinculadas a entidades religiosas, e evitar o aumento da carga tributária com a reforma tributária.",
+   "dataInicioVotacao": "2026-12-16T19:55:49",
+   "dataTerminoVotacao": "2026-12-16T20:16:45",
+   "siglaTipoMateria": "PLP",
+   "descricaoMateria": "Projeto de Lei Complementar nº 45, de 2026, nos termos dos pareceres",
+   "numeroMateria": 45,
+   "anoMateria": 2026,
+   "dispositivo": null,
+   "descricaoSessao": "Sessão Deliberativa Ordinária, às 14 horas",
+   "tipoSessao": "Deliberativa Ordinária",
+   "numeroSessao": 176,
+   "presidenteSessao": "Davi Alcolumbre",
+   "qtdVotosSim": 54,
+   "qtdVotosNao": 12,
+   "qtdVotosAbstencao": 0,
+   "qtdObstrucoes": 0,
+   "quorumInicial": 78,
+   "quorumFinal": 78,
+   "orientacoesLideranca": [
+    {
+     "dataHora": "2026-12-16T19:56:27",
+     "partido": "PL",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T19:57:33",
+     "partido": "PSD",
+     "voto": "LIVRE"
+    },
+    {
+     "dataHora": "2026-12-16T19:59:46",
+     "partido": "PT",
+     "voto": "NÃO"
+    },
+    {
+     "dataHora": "2026-12-16T20:04:28",
+     "partido": "UNIÃO",
+     "voto": null
+    },
+    {
+     "dataHora": "2026-12-16T20:06:38",
+     "partido": "Oposição",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T20:02:27",
+     "partido": "Republicanos",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T20:03:37",
+     "partido": "AVANTE",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T20:03:37",
+     "partido": "NOVO",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T20:04:51",
+     "partido": "Governo",
+     "voto": "LIVRE"
+    },
+    {
+     "dataHora": "2026-12-16T20:00:18",
+     "partido": "Progressistas",
+     "voto": "SIM"
+    }
+   ],
+   "votosParlamentar": [
+    {
+     "nomeParlamentar": "Flávio Bolsonaro",
+     "partido": "PL",
+     "voto": "SIM",
+     "uf": "RJ"
+    },
+    {
+     "nomeParlamentar": "Vanderlan Cardoso",
+     "partido": "PSD",
+     "voto": "SIM",
+     "uf": "GO"
+    }
+   ]
+  },
+  {
+   "codigoVotacaoSve": 13809,
+   "sequencialVotacao": 4448,
+   "descricaoVotacao": "Altera a LC 214/25, para estender o diferimento do IBS e da CBS às operações com produtos agropecuários, aquícolas, pesqueiros, florestais e extrativistas vegetais in natura realizadas entre contribuintes sujeitos ao regime regular e para assegurar a manutenção dos créditos do fornecedor nas operações com diferimento.",
+   "dataInicioVotacao": "2026-12-16T23:03:34",
+   "dataTerminoVotacao": "2026-12-16T23:26:03",
+   "siglaTipoMateria": "PLP",
+   "descricaoMateria": "Projeto de Lei Complementar nº 342, de 2026, nos termos do parecer",
+   "numeroMateria": 342,
+   "anoMateria": 2026,
+   "dispositivo": null,
+   "descricaoSessao": "Sessão Deliberativa Ordinária, às 14 horas",
+   "tipoSessao": "Deliberativa Ordinária",
+   "numeroSessao": 176,
+   "presidenteSessao": "Davi Alcolumbre",
+   "qtdVotosSim": 48,
+   "qtdVotosNao": 8,
+   "qtdVotosAbstencao": 0,
+   "qtdObstrucoes": 0,
+   "quorumInicial": 78,
+   "quorumFinal": 78,
+   "orientacoesLideranca": [
+    {
+     "dataHora": "2026-12-16T23:04:28",
+     "partido": "PT",
+     "voto": "LIVRE"
+    },
+    {
+     "dataHora": "2026-12-16T23:06:09",
+     "partido": "Republicanos",
+     "voto": null
+    },
+    {
+     "dataHora": "2026-12-16T23:05:36",
+     "partido": "PSB",
+     "voto": "LIVRE"
+    },
+    {
+     "dataHora": "2026-12-16T23:04:03",
+     "partido": "PSD",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T23:04:34",
+     "partido": "Progressistas",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T23:03:44",
+     "partido": "PL",
+     "voto": "SIM"
+    }
+   ],
+   "votosParlamentar": [
+    {
+     "nomeParlamentar": "Prof. Dorinha Seabra",
+     "partido": "UNIÃO",
+     "voto": "SIM",
+     "uf": "TO"
+    },
+    {
+     "nomeParlamentar": "Soraya Thronicke",
+     "partido": "PSB",
+     "voto": "SIM",
+     "uf": "MS"
+    }
+   ]
+  },
+  {
+   "codigoVotacaoSve": 13232,
+   "sequencialVotacao": 4418,
+   "descricaoVotacao": "Escolhe o Senhor Rodrigo Otavio Soares Pacheco para o cargo de Ministro do Tribunal de Contas da União, nos termos do inciso II do § 2º do art. 73 da Constituição Federal, do inciso II do art. 105 da Lei nº 8.443, de 1992, e do art. 2º do Decreto Legislativo nº 6, de 1993.",
+   "dataInicioVotacao": "2026-09-01T17:21:39",
+   "dataTerminoVotacao": "2026-09-01T18:28:49",
+   "siglaTipoMateria": "PDL",
+   "descricaoMateria": "Projeto de Decreto Legislativo nº 995, de 2026",
+   "numeroMateria": 995,
+   "anoMateria": 2026,
+   "dispositivo": null,
+   "descricaoSessao": "Sessão Deliberativa Ordinária, às 14 horas",
+   "tipoSessao": "Deliberativa Ordinária",
+   "numeroSessao": 120,
+   "presidenteSessao": "Davi Alcolumbre",
+   "qtdVotosSim": 63,
+   "qtdVotosNao": 4,
+   "qtdVotosAbstencao": 0,
+   "qtdObstrucoes": 0,
+   "quorumInicial": 60,
+   "quorumFinal": 68,
+   "orientacoesLideranca": [],
+   "votosParlamentar": [
+    {
+     "nomeParlamentar": "Otto Alencar",
+     "partido": "PSD",
+     "voto": "SECRETO",
+     "uf": "BA"
+    },
+    {
+     "nomeParlamentar": "Plínio Valério",
+     "partido": "PSDB",
+     "voto": "SECRETO",
+     "uf": "AM"
+    }
+   ]
+  },
+  {
+   "codigoVotacaoSve": 13831,
+   "sequencialVotacao": 4447,
+   "descricaoVotacao": "Institui a Política Nacional de Bioeconomia; e dá outras providências.",
+   "dataInicioVotacao": "2026-12-16T22:31:05",
+   "dataTerminoVotacao": "2026-12-16T22:50:09",
+   "siglaTipoMateria": "PLP",
+   "descricaoMateria": "Projeto de Lei Complementar nº 150, de 2022",
+   "numeroMateria": 150,
+   "anoMateria": 2022,
+   "dispositivo": null,
+   "descricaoSessao": "Sessão Deliberativa Ordinária, às 14 horas",
+   "tipoSessao": "Deliberativa Ordinária",
+   "numeroSessao": 176,
+   "presidenteSessao": "Davi Alcolumbre",
+   "qtdVotosSim": 53,
+   "qtdVotosNao": 0,
+   "qtdVotosAbstencao": 0,
+   "qtdObstrucoes": 0,
+   "quorumInicial": 78,
+   "quorumFinal": 78,
+   "orientacoesLideranca": [
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "PT",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "PSDB",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "MDB",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "PDT",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "Governo",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "Republicanos",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "Oposição",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "AVANTE",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "PSD",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "PSB",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "Maioria",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "NOVO",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "UNIÃO",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "Minoria",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "PL",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "Podemos",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "Progressistas",
+     "voto": "SIM"
+    },
+    {
+     "dataHora": "2026-12-16T22:31:27",
+     "partido": "B.Feminina",
+     "voto": "SIM"
+    }
+   ],
+   "votosParlamentar": [
+    {
+     "nomeParlamentar": "Giordano",
+     "partido": "Podemos",
+     "voto": "SIM",
+     "uf": "SP"
+    },
+    {
+     "nomeParlamentar": "Beto Faro",
+     "partido": "PT",
+     "voto": "SIM",
+     "uf": "PA"
+    }
+   ]
+  }
+ ]
+}

@@ -5,6 +5,7 @@ import { ler, nomeProprio } from '../src/lib/eleicoes.ts';
 import {
   buscar, compactar, concentracao, cortes, degrau, fatias, maisFortes, porCelula, rotulos,
 } from '../src/lib/votosDoCandidato.ts';
+import * as regiao from '../src/lib/votosDoCandidato.ts';
 
 const { celulas, votos } = ler('bh-2024-vereador');
 const n = celulas.length;
@@ -67,4 +68,30 @@ test('a busca: nome sem acento, número de urna e sigla', () => {
   // Sem nada digitado, os candidatos mais votados.
   const vazio = buscar(lista, '', 3);
   assert.deepEqual(vazio.map((x) => x.nome), ['Pablo Almeida', 'Professora Marli', 'Iza Lourença']);
+});
+
+test('região: a cidade toda dá a média da cidade', () => {
+  const { naRegiao } = regiao;
+  const densos = lista.map((x) => porCelula(x.v, n));
+  const todas = [...Array(n).keys()];
+  const cands = naRegiao(lista, densos, votos.validos, todas, 'candidato');
+  assert.equal(lista[cands[0].i].nome, 'Pablo Almeida');
+  assert.equal(cands[0].votos, 39_960);
+  for (const l of cands) assert.ok(Math.abs(l.razao - 1) < 1e-9);
+});
+
+test('região: uma área, com o empate e quem foi acima da média', () => {
+  const { naRegiao, acimaDaMedia, somar, vezes } = regiao;
+  const densos = lista.map((x) => porCelula(x.v, n));
+  const partidos = naRegiao(lista, densos, votos.validos, [81], 'partido');
+  assert.deepEqual(
+    partidos.slice(0, 2).map((l) => [lista[l.i].partido, l.votos]).sort(),
+    [['PL', 209], ['PSD', 209]],
+  );
+  const validos = somar(votos.validos, [81]);
+  assert.ok(Math.abs(partidos.reduce((t, l) => t + l.fatia, 0) - 1) < 1e-9);
+  const acima = acimaDaMedia(naRegiao(lista, densos, votos.validos, [81], 'candidato'), validos, 5);
+  for (const l of acima) assert.ok(l.razao >= 1.5 && l.votos >= Math.max(20, validos * 0.01));
+  for (let k = 1; k < acima.length; k++) assert.ok(acima[k].razao <= acima[k - 1].razao);
+  assert.equal(vezes(2.345), '2,3×');
 });

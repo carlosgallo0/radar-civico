@@ -15,6 +15,8 @@ import {
   semAcento,
   textoDaAgenda,
   utmDe,
+  prender,
+  zoomEm,
 } from '../src/lib/mapaCasas.ts';
 
 const QUADRADO = [
@@ -152,4 +154,18 @@ test('15 minutos a pé: 80 m por minuto, ruas 30% mais longas que a linha reta',
   assert.equal(minutosAPe(0), 1);
   assert.equal(minutosAPe(1000), 16);
   assert.equal(semAcento(' Santa Inês '), 'santa ines');
+});
+
+test('zoomEm: o ponto debaixo do mouse fica parado na tela', () => {
+  const q = zoomEm([0, 0, 560, 460], 2, [140, 115], 560, 460);
+  assert.deepEqual(q, [70, 57.5, 280, 230]);
+  // O ponto (140, 115) estava a 1/4 do quadro, e continua a 1/4.
+  assert.equal((140 - q[0]) / q[2], 0.25);
+});
+
+test('zoomEm e prender: de 1 a 8 vezes, sem sair da cidade', () => {
+  assert.deepEqual(zoomEm([0, 0, 560, 460], 0.5, [280, 230], 560, 460), [0, 0, 560, 460]);
+  assert.equal(zoomEm([0, 0, 70, 57.5], 4, [0, 0], 560, 460)[2], 70);
+  // Arrastado para fora, o quadro volta para dentro.
+  assert.deepEqual(prender([-50, 500, 280, 230], 560, 460), [0, 230, 280, 230]);
 });

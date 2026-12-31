@@ -168,6 +168,13 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
         ))
       }
       {
+        refs.bairros.map(([nome, x, y]) => (
+          <g class="bairro-nome" data-bairro-nome={nome} data-cx={x} data-cy={y} style={lugar(x as number, y as number)} data-oculto>
+            <text>{nome}</text>
+          </g>
+        ))
+      }
+      {
         pontos.map((p) => (
           <g class={`ref ${p.tipo}${p.dentro ? ' de-dentro' : ''}`} data-ref={p.nome} data-cx={p.x} data-cy={p.y} style={lugar(p.x, p.y)}>
             <line class="fio" data-oculto />
@@ -216,6 +223,14 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
       <text y="27" class="legenda">Centro</text>
     </g>
   </svg>
+  <div class="mapa-zoom" role="group" aria-label="Zoom do mapa">
+    <button type="button" data-zoom="mais" aria-label="Aproximar" title="Aproximar">+</button>
+    <button type="button" data-zoom="menos" aria-label="Afastar" title="Afastar">−</button>
+    <button type="button" data-zoom="inteira" aria-label="Ver a BH inteira" title="Ver a BH inteira" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
+    </button>
+  </div>
+  <p class="mapa-dica" data-zoom-dica aria-hidden="true" hidden></p>
   <div class="mapa-balao" id="mapa-balao" role="tooltip" hidden>
     <strong></strong>
     <span data-balao="bairro"></span>

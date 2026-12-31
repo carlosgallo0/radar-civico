@@ -106,7 +106,7 @@ Uma ressalva do teste: com um acesso por segundo, a API da Câmara devolveu algu
 ## Próximos passos (um PR cada)
 
 1. Conector `camara_votacoes`, com fixtures de uma votação nominal, uma simbólica e uma sem orientação do governo. **Feito** (`connectors/camara_votacoes.py`).
-2. Conector `senado_votacoes`, com fixture de uma votação aberta e uma secreta, para garantir que a secreta fica fora.
+2. Conector `senado_votacoes`, com fixture de uma votação aberta e uma secreta, para garantir que a secreta fica fora. **Feito** (`connectors/senado_votacoes.py`).
 3. Exportação: concordância com o governo e com o partido, presença e mínimo de votações, com testes nos números de controle de uma votação conferida à mão.
 4. Site: agrupamento "Governo", cartão, ficha e pista.
 5. Depois: matriz de concordância e eixo por PCA.

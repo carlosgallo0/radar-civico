@@ -153,6 +153,28 @@ export function enquadrar(pontos: Ponto[], largura: number, altura: number, marg
   return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h];
 }
 
+/** O zoom de um quadro: quantas vezes a BH inteira cabe na largura dele. */
+export const zoomDo = (q: Quadro, largura: number) => largura / q[2];
+
+/** O quadro não sai da cidade: menor que ela, fica dentro; o zoom vai de 1 (a BH inteira) a 8. */
+export function prender([x, y, w, h]: Quadro, largura: number, altura: number, maiorZoom = 8): Quadro {
+  const zoom = Math.min(maiorZoom, Math.max(1, largura / w));
+  const [nw, nh] = [largura / zoom, altura / zoom];
+  const [cx, cy] = [x + w / 2, y + h / 2];
+  const nx = Math.min(largura - nw, Math.max(0, cx - nw / 2));
+  const ny = Math.min(altura - nh, Math.max(0, cy - nh / 2));
+  return [nx, ny, nw, nh];
+}
+
+/** Aproxima (fator > 1) ou afasta o quadro em volta de um ponto do desenho, que fica parado na tela:
+ * o ponto debaixo do mouse, ou o meio dos dois dedos. */
+export function zoomEm(q: Quadro, fator: number, [px, py]: Ponto, largura: number, altura: number, maiorZoom = 8): Quadro {
+  const [x, y, w, h] = q;
+  const zoom = Math.min(maiorZoom, Math.max(1, (largura / w) * fator));
+  const [nw, nh] = [largura / zoom, altura / zoom];
+  return prender([px - ((px - x) * nw) / w, py - ((py - y) * nh) / h, nw, nh], largura, altura, maiorZoom);
+}
+
 export type Caixa = { x0: number; y0: number; x1: number; y1: number };
 export type Circulo = { x: number; y: number; r: number };
 /** A largura média de uma letra dos nomes do mapa, na medida do quadro. */
