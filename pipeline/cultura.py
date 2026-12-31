@@ -56,7 +56,8 @@ _GRUPOS = {
     "rua": r"^(?:Rua|Av\.?|Avenida|Praça|Parque|Aglomerado|Alameda|Viaduto (?!das Artes))\b",
     "teatros": r"Teatro|Theatro|^Palácio das Artes$|Sala Minas Gerais|Sesc Palladium|Sesiminas"
     r"|Conservatório|Auditório",
-    "museus": r"Museu|Galeria|Gerdau|Biblioteca|Palácio da Liberdade|Est[úu]dio",
+    "museus": r"Museu|Galeria|Gerdau|Biblioteca|Palácio da Liberdade|Est[úu]dio"
+    r"|Espaço do Conhecimento",
     "shows": r"\b(?:Jazz|Café|Bar|Gastrobar|Pub|Cervejaria|Lounge|Club|Clube|Hall|Rock|Arena"
     r"|Mineirinho|Minascentro|Expominas|Serraria|Distrital|Autêntica|Buri|Sapucaí|Buffet"
     r"|Recepções|Restaurante|Praia)\b",

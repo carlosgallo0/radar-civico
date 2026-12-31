@@ -1311,6 +1311,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: espaco_do_conhecimento
+    nome: Espaço do Conhecimento UFMG
+    url: https://www.ufmg.br/espacodoconhecimento/programacao/
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Programação do mês: oficinas e rodas de conversa, uma a uma, e as sessões de planetário de cada dia juntas."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: culturadoria
     nome: Culturadoria (newsletter)
     url: https://culturadoria.substack.com
