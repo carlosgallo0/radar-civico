@@ -4859,9 +4859,37 @@ i.rotina {
   border-radius: 16px;
   background: var(--cartao);
 }
-/* Em cima do mapa: quantas casas acendem com os filtros e as regiões, que também filtram. */
-.mapa-conta {
+/* Em cima do mapa: quantas casas acendem, a troca de vista e as regiões, que também filtram. */
+.mapa-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
   margin: 2px 4px 8px;
+}
+.mapa-vistas {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--campo);
+}
+.mapa-vistas button {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--fraca);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mapa-vistas button[aria-pressed='true'] {
+  background: var(--tom);
+  color: var(--sobre-tom);
+}
+.mapa-conta {
+  margin: 0;
   color: var(--fraca);
   font-size: 14px;
 }
@@ -4918,6 +4946,114 @@ i.rotina {
   display: block;
   width: 100%;
   height: auto;
+}
+/* As duas vistas no mesmo SVG: uma some enquanto a outra aparece. A escondida não recebe foco. */
+.mapa-casas .vista {
+  transition: opacity 0.35s, visibility 0.35s;
+}
+.mapa-casas svg[data-vista='contorno'] .vista-cidade,
+.mapa-casas svg[data-vista='cidade'] .vista-contorno {
+  opacity: 0;
+  visibility: hidden;
+}
+.mapa-casas figcaption .so-cidade,
+.mapa-casas:has(svg[data-vista='cidade']) figcaption .so-contorno {
+  display: none;
+}
+.mapa-casas:has(svg[data-vista='cidade']) figcaption .so-cidade {
+  display: inline;
+}
+/* A BH inteira: as regionais, a avenida pequena e as casas, que encolhem por fora (--f) e, no zoom,
+   crescem devagar (--k). As de dentro da avenida só aparecem de perto; de longe, a bolha do Centro. */
+.vista-cidade .regiao {
+  fill: var(--foto-clara);
+  stroke: var(--linha);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 0.2s, opacity 0.2s;
+}
+.vista-cidade .regiao:hover,
+.vista-cidade .regiao[aria-pressed='true'] {
+  fill: var(--campo);
+  stroke: var(--tom);
+}
+.mapa-casas svg.realce-regiao .regiao:not(.na-regiao) {
+  opacity: 0.45;
+}
+.vista-cidade .avenida-cidade {
+  fill: none;
+  stroke: var(--tom);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.vista-cidade .casa,
+.vista-cidade .bolha-centro {
+  transform: translate(var(--x), var(--y)) scale(calc(var(--f) * var(--k, 1)));
+}
+.vista-cidade .regiao-nome {
+  transform: translate(var(--x), var(--y)) scale(var(--z, 1));
+  transition: opacity 0.3s;
+}
+.mapa-casas svg.perto .vista-cidade .regiao-nome {
+  opacity: 0.55;
+}
+.vista-cidade .casa.de-dentro {
+  display: none;
+}
+.mapa-casas svg.perto .vista-cidade .casa.de-dentro {
+  display: inline;
+}
+.mapa-casas svg.perto .vista-cidade .bolha-centro {
+  display: none;
+}
+.vista-cidade .regiao-nome {
+  pointer-events: none;
+}
+.vista-cidade .regiao-nome text {
+  fill: var(--fraca);
+  font-family: var(--titulos);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: var(--foto-clara);
+  stroke-width: 3px;
+}
+.vista-cidade .regiao-nome .n {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vista-cidade .bolha-centro {
+  cursor: pointer;
+  outline: none;
+}
+.vista-cidade .bolha-centro circle {
+  fill: var(--lombo);
+  stroke: var(--tom);
+  stroke-width: 1.5;
+}
+.vista-cidade .bolha-centro:hover circle,
+.vista-cidade .bolha-centro:focus-visible circle {
+  stroke-width: 3;
+}
+.vista-cidade .bolha-centro text {
+  fill: var(--sobre-lombo);
+  font: 600 13px var(--titulos);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.vista-cidade .bolha-centro .legenda {
+  fill: var(--tom);
+  font-size: 10px;
+  paint-order: stroke;
+  stroke: var(--foto-clara);
+  stroke-width: 3px;
 }
 .mapa-casas .avenida {
   fill: var(--foto-clara);

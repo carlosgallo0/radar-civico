@@ -337,17 +337,22 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   const porRegiao: Record<string, number> = {};
   let acesas = 0;
   let comHoje = 0;
+  // Cada casa aparece nas duas vistas (Contorno e BH inteira): conta-se uma vez.
+  const contadas = new Set<string>();
   for (const marca of marcasDoMapa) {
     const casa = marca.dataset.casa!;
     const { regional = '' } = marca.dataset;
     const n = marca.dataset.n === '0'
       ? Number(agendaToda && (!escolha.grupo || marca.dataset.grupoId === escolha.grupo))
       : (passa.get(casa) ?? 0);
-    if (n > 0) porRegiao[regional] = (porRegiao[regional] ?? 0) + 1;
     const acesa = n > 0 && naRegiao(casa, escolha.regiao);
     const temHoje = acesa && deHoje.has(casa);
-    acesas += Number(acesa);
-    comHoje += Number(temHoje);
+    if (!contadas.has(casa)) {
+      contadas.add(casa);
+      if (n > 0) porRegiao[regional] = (porRegiao[regional] ?? 0) + 1;
+      acesas += Number(acesa);
+      comHoje += Number(temHoje);
+    }
     marca.dataset.passa = String(acesa ? n : 0);
     marca.dataset.hoje = String(acesa ? (deHoje.get(casa) ?? 0) : 0);
     marca.classList.toggle('apagada', !acesa);
@@ -357,7 +362,7 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   const figura = marcasDoMapa[0].closest<HTMLElement>('.mapa-casas')!;
   figura.dataset.acesas = String(acesas);
   figura.dataset.hoje = String(comHoje);
-  figura.dataset.total = String(marcasDoMapa.length);
+  figura.dataset.total = String(contadas.size);
   figura.dataset.filtrado = String(quantosFiltrosDaAgenda(comBusca) > 0);
   for (const conta of todos('[data-regiao-conta]', figura)) {
     conta.textContent = String(porRegiao[conta.dataset.regiaoConta!] ?? 0);
