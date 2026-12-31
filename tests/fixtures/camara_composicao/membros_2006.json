@@ -1,0 +1,266 @@
+{
+"dados": [
+{
+"id": 220677,
+"nome": "Keniston Braga",
+"siglaPartido": "MDB",
+"siglaUf": "PA",
+"titulo": "Presidente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 230957,
+"nome": "João Cury",
+"siglaPartido": "MDB",
+"siglaUf": "SP",
+"titulo": "Titular",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 220677,
+"nome": "Keniston Braga",
+"siglaPartido": "MDB",
+"siglaUf": "PA",
+"titulo": "Titular",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 121948,
+"nome": "Adriano do Baldy",
+"siglaPartido": "PP",
+"siglaUf": "GO",
+"titulo": "Titular",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 226837,
+"nome": "Saulo Pedroso",
+"siglaPartido": "PSD",
+"siglaUf": "SP",
+"titulo": "Titular",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 220675,
+"nome": "Antônio Doido",
+"siglaPartido": "MDB",
+"siglaUf": "PA",
+"titulo": "Titular",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 209189,
+"nome": "Joseildo Ramos",
+"siglaPartido": "PT",
+"siglaUf": "BA",
+"titulo": "Titular",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 204453,
+"nome": "Natália Bonavides",
+"siglaPartido": "PT",
+"siglaUf": "RN",
+"titulo": "Titular",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 74784,
+"nome": "Luiza Erundina",
+"siglaPartido": "PSOL",
+"siglaUf": "SP",
+"titulo": "Titular",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 220563,
+"nome": "Icaro de Valmir",
+"siglaPartido": "REPUBLIC",
+"siglaUf": "SE",
+"titulo": "Titular",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 220566,
+"nome": "Lêda Borges",
+"siglaPartido": "REPUBLIC",
+"siglaUf": "GO",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 178934,
+"nome": "Toninho Wandscheer",
+"siglaPartido": "PP",
+"siglaUf": "PR",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 141458,
+"nome": "João Carlos Bacelar",
+"siglaPartido": "PL",
+"siglaUf": "BA",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 141391,
+"nome": "Arnaldo Jardim",
+"siglaPartido": "CIDADANIA",
+"siglaUf": "SP",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 220573,
+"nome": "Dorinaldo Malafaia",
+"siglaPartido": "PT",
+"siglaUf": "AP",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 220597,
+"nome": "Thiago Flores",
+"siglaPartido": "UNIÃO",
+"siglaUf": "RO",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 204464,
+"nome": "Talíria Petrone",
+"siglaPartido": "PSOL",
+"siglaUf": "RJ",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 141456,
+"nome": "Jilmar Tatto",
+"siglaPartido": "PT",
+"siglaUf": "SP",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 92699,
+"nome": "Fernando Monteiro",
+"siglaPartido": "PSD",
+"siglaUf": "PE",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 220553,
+"nome": "Denise Pessôa",
+"siglaPartido": "PT",
+"siglaUf": "RS",
+"titulo": "Suplente",
+"dataInicio": "2026-02-04",
+"dataFim": null
+},
+{
+"id": 178962,
+"nome": "Carlos Gomes",
+"siglaPartido": "REPUBLIC",
+"siglaUf": "RS",
+"titulo": "Suplente",
+"dataInicio": "2026-02-09",
+"dataFim": null
+},
+{
+"id": 179000,
+"nome": "Marcelo Álvaro Antônio",
+"siglaPartido": "PL",
+"siglaUf": "MG",
+"titulo": "Titular",
+"dataInicio": "2026-02-11",
+"dataFim": null
+},
+{
+"id": 66385,
+"nome": "Julio Arcoverde",
+"siglaPartido": "PP",
+"siglaUf": "PI",
+"titulo": "Suplente",
+"dataInicio": "2026-03-19",
+"dataFim": null
+},
+{
+"id": 220607,
+"nome": "Max Lemos",
+"siglaPartido": "UNIÃO",
+"siglaUf": "RJ",
+"titulo": "Suplente",
+"dataInicio": "2026-04-17",
+"dataFim": null
+},
+{
+"id": 220713,
+"nome": "Saullo Vianna",
+"siglaPartido": "MDB",
+"siglaUf": "AM",
+"titulo": "Suplente",
+"dataInicio": "2026-04-22",
+"dataFim": null
+},
+{
+"id": 204364,
+"nome": "Eli Borges",
+"siglaPartido": "REPUBLIC",
+"siglaUf": "TO",
+"titulo": "Suplente",
+"dataInicio": "2026-05-06",
+"dataFim": null
+},
+{
+"id": 220540,
+"nome": "Duda Ramos",
+"siglaPartido": "PODE",
+"siglaUf": "RR",
+"titulo": "Suplente",
+"dataInicio": "2026-05-14",
+"dataFim": null
+},
+{
+"id": 74295,
+"nome": "Inácio Arruda",
+"siglaPartido": "PCdoB",
+"siglaUf": "CE",
+"titulo": "Titular",
+"dataInicio": "2026-12-01",
+"dataFim": null
+},
+{
+"id": 220574,
+"nome": "Cabo Gilberto Silva",
+"siglaPartido": "PL",
+"siglaUf": "PB",
+"titulo": "Suplente",
+"dataInicio": "2026-12-09",
+"dataFim": null
+}
+],
+"links": []
+}
