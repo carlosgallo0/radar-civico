@@ -1,0 +1,16 @@
+---
+// O botão "?": guarda o que explica sem ser a notícia (como se mede, ressalva, fonte e data).
+// É um <details>, então abre sem script, pelo teclado e no leitor de tela.
+interface Props {
+  /** Do que é a explicação, para quem ouve a página. */
+  de: string;
+}
+const { de } = Astro.props;
+---
+
+<details class="saiba">
+  <summary title="Como medimos e de onde vem">
+    <span class="so-leitor">Como medimos e de onde vem: {de}</span><span aria-hidden="true">?</span>
+  </summary>
+  <div class="saiba-miolo"><slot /></div>
+</details>

@@ -1,6 +1,7 @@
 ---
 // Cidades que resolvem: o repertório da faixa de Economia (docs/epicos/casos.md). Os casos vêm
-// de docs/casos.yaml e seguem o épico escolhido no filtro das notícias, logo acima.
+// de docs/casos.yaml e seguem o épico escolhido no chapéu ou, sem ele, na aba do painel de números.
+import CasoNoCartao from './CasoNoCartao.astro';
 import IconeEpico from './IconeEpico.astro';
 import { casos as todos, nomeDoEpico } from '../lib/dados';
 
@@ -26,27 +27,19 @@ const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].ma
         Cidades que resolvem <span class="conta" data-casos-conta>{casos.length}</span>
       </h3>
       <p class="sub">
-        Repertório: o que outras cidades já fizeram com problemas que aparecem nas notícias. Escolha
-        um épico no alto da página para ver só os casos dele.
+        O que outras cidades já fizeram. “Resultado medido” é o caso com número de antes e depois; “ideia”, o que
+        ainda não achamos medido.
       </p>
       <ul>
         {casos.map((c, i) => (
           <li data-caso data-epico={c.epico} data-subtema={c.subtema ?? ''} hidden={i >= LIMITE}>
-            <p class="onde">
-              <IconeEpico epico={c.epico} titulo={nomeDoEpico(c.epico)} />
-              <span>
-                <b>{c.cidade}</b>
-                {c.pais !== c.cidade ? `, ${c.pais}` : ''} · {c.quando}
-              </span>
-            </p>
-            <h4>{c.titulo}</h4>
+            <h4>
+              <IconeEpico epico={c.epico} titulo={nomeDoEpico(c.epico)} /> {c.titulo}
+            </h4>
             <p class="problema">
               <span>Problema:</span> {c.problema}
             </p>
-            <p>{c.solucao}</p>
-            <a href={c.url} target="_blank" rel="noopener">
-              Fonte: {c.fonte}
-            </a>
+            <CasoNoCartao c={c} />
           </li>
         ))}
       </ul>
@@ -63,7 +56,8 @@ const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].ma
 }
 
 <script>
-  // Segue o chapéu de épicos sem depender dele: observa qual botão está apertado.
+  // Segue o chapéu de épicos sem depender dele: observa qual botão está apertado. Sem épico no
+  // chapéu, vale a aba do painel de números que a pessoa abriu.
   const bloco = document.querySelector<HTMLElement>('[data-casos]');
   const filtro = document.querySelector<HTMLElement>('[data-chapeu]');
   if (bloco) {
@@ -73,12 +67,13 @@ const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].ma
     const mais = bloco.querySelector<HTMLButtonElement>('[data-casos-mais]')!;
     const limite = Number(bloco.dataset.limite);
     let abertos = false;
+    let daAba = '';
 
     const apertado = (onde: ParentNode | null, chave: string) =>
       onde?.querySelector<HTMLElement>('button[aria-pressed="true"]')?.dataset[chave] ?? '';
 
     const desenhar = () => {
-      const epico = apertado(filtro, 'epicoBotao');
+      const epico = apertado(filtro, 'epicoBotao') || daAba;
       const linha = document.querySelector(`[data-chapeu-subtemas][data-do-epico="${epico}"]`);
       const subtema = epico ? apertado(linha, 'subtemaBotao') : '';
       const doEpico = cartoes.filter((c) => !epico || c.dataset.epico === epico);
@@ -100,6 +95,10 @@ const casos = Array.from({ length: voltas }, (_, i) => [...porEpico.values()].ma
     for (const alvo of document.querySelectorAll('[data-chapeu], [data-chapeu-subtemas]')) {
       observador.observe(alvo, { subtree: true, attributeFilter: ['aria-pressed'] });
     }
+    document.addEventListener('aba-do-painel', (e) => {
+      daAba = (e as CustomEvent<string>).detail;
+      desenhar();
+    });
     desenhar();
   }
 </script>

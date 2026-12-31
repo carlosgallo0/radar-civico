@@ -1,47 +1,88 @@
 ---
-// Um número do painel dos épicos: o valor, o que ele diz, uma comparação desenhada e a fonte.
+// Um número do painel dos épicos, enxuto: o sinal, o título que conclui, o número e um desenho.
+// O resto (como se mede, ressalvas, fonte e data completa) fica no "?"; os casos de outras
+// cidades, num segundo botão. Só a ressalva que muda a conclusão fica à vista.
 import CaminhoDaAgua from './CaminhoDaAgua.astro';
 import Capitais from './Capitais.astro';
+import CasoNoCartao from './CasoNoCartao.astro';
 import MapaBacias from './MapaBacias.astro';
+import Saiba from './Saiba.astro';
 import SerieNoTempo from './SerieNoTempo.astro';
+import Sinal from './Sinal.astro';
+import { dataCurta, lerNumero } from '../lib/leitura';
 import { escreverBarra, type Indicador } from '../lib/painel';
 
 interface Props {
   i: Indicador;
-  /** O principal do épico: maior, com espaço para as barras. */
-  grande?: boolean;
 }
-const { i, grande = false } = Astro.props;
+const { i } = Astro.props;
+const l = lerNumero(i);
 const maior = Math.max(...(i.barras ?? []).map((b) => b.valor));
 const casas = (i.barras ?? []).some((b) => b.valor % 1) && i.unidade !== 'R$' ? 1 : 0;
 const pos = (v: number) => `${Math.min(100, (100 * v) / (i.regua?.ate ?? 100))}%`;
+const cidades = new Intl.ListFormat('pt-BR').format(l.casos.map((c) => c.cidade));
+// O número que já está no título não se repete embaixo: cresce ali mesmo, e a frase vai para o "?".
+const [antes, depois] = l.titulo.includes(i.valor) ? l.titulo.split(i.valor, 2) : [null, null];
+const pergunta = l.casos.some((c) => c.resultado) ? 'Quem já enfrentou isso?' : 'Uma ideia de fora:';
+const soBH = l.casos.every((c) => c.cidade === 'Belo Horizonte');
 ---
 
-<article class:list={['indicador', { grande }]}>
-  <h5>{i.nome}</h5>
-  <p class="indicador-valor">
-    <b>{i.valor}</b>
-    <span>{i.diz}</span>
-  </p>
+<article class="indicador" data-indicador={i.id}>
+  <header>
+    {l.juizo && <Sinal j={l.juizo} />}
+    <h5>{antes === null ? l.titulo : <>{antes}<strong>{i.valor}</strong>{depois}</>}</h5>
+  </header>
+  <Saiba de={i.nome}>
+    <p><b>{i.nome}.</b> {antes !== null && `${i.valor} ${i.diz}.`} {i.compara}</p>
+    {l.juizo && <p>Por que “{l.juizo.palavra}”: {l.juizo.porque}</p>}
+    {i.cuidado && <p>{i.cuidado}</p>}
+    <p>
+      Fonte: <a href={i.url} target="_blank" rel="noopener">{i.fonte}</a>, {i.quando}.{' '}
+      {i.vivo ? 'O robô atualiza sozinho.' : 'Conferido à mão.'}
+      {' '}
+      {
+        i.serie?.fonte && (
+          <>
+            A linha ano a ano vem de{' '}
+            <a href={i.serie.fonte.url} target="_blank" rel="noopener">
+              {i.serie.fonte.nome}
+            </a>
+            .
+          </>
+        )
+      }
+    </p>
+  </Saiba>
+  {
+    antes === null && (
+      <p class="indicador-valor">
+        <b>{i.valor}</b>
+        <span>{i.diz}</span>
+      </p>
+    )
+  }
   {
     i.barras && (
-      <div class="indicador-barras" role="list">
-        {i.barras.map((b) => (
-          <div class:list={['indicador-barra', { bh: b.bh }]} role="listitem">
-            <span>{b.rotulo}</span>
-            <i style={`--v:${(100 * b.valor) / maior}%`} aria-hidden="true" />
-            <b>{escreverBarra(b.valor, i.unidade, casas)}</b>
-          </div>
-        ))}
-      </div>
+      <Fragment>
+        {i.legenda && <p class="indicador-legenda">{i.legenda}</p>}
+        <div class="indicador-barras" role="list">
+          {i.barras.map((b) => (
+            <div class:list={['indicador-barra', { bh: b.bh }]} role="listitem">
+              <span>{b.rotulo}</span>
+              <i style={`--v:${(100 * b.valor) / maior}%`} aria-hidden="true" />
+              <b>{escreverBarra(b.valor, i.unidade, casas)}</b>
+            </div>
+          ))}
+        </div>
+      </Fragment>
     )
   }
   {
     i.regua && (
       <div class:list={['indicador-regua', i.regua.bom]} aria-hidden="true">
         <i style={`--v:${pos(i.regua.valor)}`} />
-        {i.regua.marcas.map((m) => (
-          <span class:list={{ fim: m.valor > 0.6 * i.regua!.ate }} style={`--m:${pos(m.valor)}`}>
+        {i.regua.marcas.map((m, n) => (
+          <span class:list={{ fim: m.valor > 0.6 * i.regua!.ate }} style={`--m:${pos(m.valor)};--fila:${n}`}>
             {m.rotulo}, {escreverBarra(m.valor, '%')}
           </span>
         ))}
@@ -52,12 +93,21 @@ const pos = (v: number) => `${Math.min(100, (100 * v) / (i.regua?.ate ?? 100))}%
   {i.mapa && <MapaBacias tipo={i.mapa} />}
   {i.quadro === 'capitais' && <Capitais />}
   {i.quadro === 'caminho' && <CaminhoDaAgua />}
-  {i.compara && <p class="indicador-compara">{i.compara}</p>}
-  {i.cuidado && <p class="indicador-cuidado">{i.cuidado}</p>}
-  <p class="indicador-fonte">
-    <span>
-      <a href={i.url} target="_blank" rel="noopener">{i.fonte}</a>, {i.quando}
-    </span>
+  {l.aviso && <p class="indicador-aviso">{l.aviso}</p>}
+  {
+    l.casos.length > 0 && (
+      <details class="indicador-casos">
+        <summary>
+          <span>{soBH ? <b>BH já enfrentou isso</b> : <>{pergunta} <b>{cidades}</b></>}</span>
+        </summary>
+        {l.casos.map((c) => (
+          <CasoNoCartao c={c} />
+        ))}
+      </details>
+    )
+  }
+  <p class="indicador-data">
+    {dataCurta(i.quando)}
     {
       i.vivo && (
         <span class="vivo" title="O robô do Democa atualiza este número sozinho">

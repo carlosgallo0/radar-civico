@@ -1,0 +1,12 @@
+---
+// O sinal de um número: melhorou, piorou, parou ou preocupa. Sempre com desenho e palavra; a cor
+// só repete o que a palavra diz. A regra está em lib/juizo.ts.
+import type { Juizo } from '../lib/juizo';
+
+interface Props {
+  j: Juizo;
+}
+const { j } = Astro.props;
+---
+
+<span class:list={['sinal', j.tom]}><i aria-hidden="true">{j.sinal}</i>{j.palavra}</span>

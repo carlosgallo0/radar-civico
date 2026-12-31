@@ -33,6 +33,11 @@
   --tinta: light-dark(#0f1f3d, #e8eefb);
   --fraca: light-dark(#4d5d7c, #a9b8d8);
   --linha: light-dark(#d5deee, #26365c);
+  --dado: color-mix(in oklab, var(--tinta) 78%, var(--papel));
+  /* Os sinais do painel: vai bem, piora, preocupa. Nunca sem o desenho e a palavra. */
+  --sinal-bom: light-dark(#0a7d5a, #2bb5a0);
+  --sinal-ruim: light-dark(#b3170f, #f0604f);
+  --sinal-alerta: light-dark(#c98500, #dba12f);
   --azul: #164a9f;
   --tom: light-dark(#174ea6, #9dc0ff);
   --sobre-tom: light-dark(#fff, #0b1d40);
@@ -2720,12 +2725,88 @@ i.rotina {
   display: grid;
   gap: 18px;
 }
-.painel-pergunta {
+/* O veredito de um épico: a primeira coisa que se lê. */
+.veredito {
+  position: relative;
+  padding-right: 44px;
+}
+.veredito > p {
   margin: 0;
-  max-width: 70ch;
+  max-width: 34em;
+  font: 600 clamp(22px, 2.6vw, 30px) / 1.2 var(--titulos);
+  text-wrap: balance;
+}
+/* Os números que contam a história: três sinais em cima, dois embaixo. */
+.painel-essenciais {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 700px) {
+  .painel-essenciais {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .painel-essenciais > * {
+    grid-column: span 2;
+  }
+  .painel-essenciais.de-5 > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .painel-essenciais.de-4 > * {
+    grid-column: span 3;
+  }
+}
+.painel-todos > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--tom, var(--tinta));
+  border-radius: 999px;
+  color: var(--tom, var(--tinta));
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.painel-todos > summary::-webkit-details-marker {
+  display: none;
+}
+.painel-todos > summary::before {
+  content: '+';
+  margin-right: 8px;
+  font-size: 1.2em;
+}
+.painel-todos[open] > summary::before {
+  content: '−';
+}
+.painel-todos[open] > summary {
+  margin-bottom: 16px;
+}
+/* "BH em um minuto", com o painel fechado. */
+.minuto {
+  display: grid;
+  gap: 2px;
+}
+.minuto-linha {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.minuto-linha:hover {
+  background: color-mix(in oklab, var(--papel) 60%, transparent);
+}
+.minuto-linha .icone-epico {
+  width: 22px;
+  height: 22px;
+  color: var(--cor);
+}
+.minuto-linha b {
+  display: block;
+  font-size: 13px;
   color: var(--fraca);
-  font-size: 15px;
-  font-style: italic;
 }
 .painel-subtemas {
   display: grid;
@@ -2755,66 +2836,267 @@ i.rotina {
   font-size: 13.5px;
 }
 
-/* Um número. */
+/* Um número: a cor fica só no sinal; o épico já está na aba. */
 .indicador {
-  display: grid;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
+  min-width: 0;
+  padding: 14px 16px 12px;
   border-radius: 12px;
   background: var(--papel);
   box-shadow: 0 1px 0 var(--linha);
 }
-.indicador h5 {
-  margin: 0;
-  color: var(--fraca);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
 .indicador p {
   margin: 0;
 }
+.indicador header {
+  display: grid;
+  gap: 5px;
+  padding-right: 34px;
+}
+.indicador h5 {
+  font: 600 19px/1.2 var(--titulos);
+  text-wrap: balance;
+}
+.indicador h5 strong {
+  font-size: 1.55em;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.indicador-valor {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
 .indicador-valor b {
-  display: block;
   font: 600 30px/1.1 var(--titulos);
   font-variant-numeric: tabular-nums;
 }
 .indicador-valor span {
-  display: block;
-  margin-top: 2px;
+  flex: 1 1 11em;
+  color: var(--fraca);
+  font-size: 14.5px;
   line-height: 1.35;
   text-wrap: pretty;
 }
-.indicador.grande {
-  grid-template-columns: minmax(0, 1fr);
-  padding: 18px 20px;
-  border-left: 4px solid var(--cor);
+.indicador-legenda {
+  color: var(--fraca);
+  font-size: 13px;
 }
-.indicador.grande .indicador-valor b {
-  font-size: clamp(40px, 6vw, 56px);
-  color: var(--cor);
-}
-.indicador.grande .indicador-valor span {
-  font-size: 18px;
-}
-@media (min-width: 760px) {
-  .indicador.grande {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 28px;
-  }
-  .indicador.grande > :not(.indicador-barras, .indicador-regua) {
-    grid-column: 1;
-  }
-  .indicador.grande > :is(.indicador-barras, .indicador-regua) {
-    grid-column: 2;
-    grid-row: 1 / span 5;
-    align-self: center;
-  }
-}
-.indicador-compara {
-  font-size: 14.5px;
+.indicador-aviso {
+  padding-left: 10px;
+  border-left: 3px solid var(--sinal-alerta);
+  font-size: 14px;
   line-height: 1.4;
+}
+.indicador-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: auto !important;
+  color: var(--fraca);
+  font-size: 13px;
+}
+/* O sinal: desenho e palavra; a cor só repete. */
+.sinal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 650;
+}
+.sinal i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--do-sinal);
+  color: var(--papel);
+  font: 700 13px/1 'Instrument Sans Variable', sans-serif;
+}
+.sinal.bom {
+  --do-sinal: var(--sinal-bom);
+}
+.sinal.ruim {
+  --do-sinal: var(--sinal-ruim);
+}
+.sinal.alerta {
+  --do-sinal: var(--sinal-alerta);
+}
+.sinal.neutro {
+  --do-sinal: var(--fraca);
+}
+/* O "?": no canto do cartão; aberto, a explicação entra embaixo do título. */
+.saiba > summary {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  list-style: none;
+  cursor: pointer;
+}
+.saiba > summary::-webkit-details-marker {
+  display: none;
+}
+.saiba > summary > :last-child {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid color-mix(in oklab, var(--tinta) 45%, transparent);
+  border-radius: 50%;
+  color: var(--fraca);
+  font-size: 14px;
+  font-weight: 650;
+}
+.saiba > summary:hover > :last-child,
+.saiba[open] > summary > :last-child {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+.saiba:not([open]) {
+  display: contents;
+}
+.saiba-miolo {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--tinta) 6%, var(--papel));
+  font-size: 14px;
+  line-height: 1.45;
+}
+.saiba-miolo :is(p, ul) {
+  margin: 0;
+}
+.saiba-miolo ul {
+  padding-left: 18px;
+}
+.saiba-miolo a {
+  color: inherit;
+}
+.veredito .saiba[open] {
+  margin-top: 12px;
+  max-width: 68ch;
+}
+.quadro .saiba[open] {
+  margin-top: 10px;
+}
+/* Quem já enfrentou o problema, dentro do cartão e da ficha. */
+.indicador-casos,
+.ficha-quem details {
+  border-top: 1px solid var(--linha);
+  font-size: 14.5px;
+}
+:is(.indicador-casos, .ficha-quem details) > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 44px;
+  padding: 12px 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 400;
+  list-style: none;
+  line-height: 1.4;
+  cursor: pointer;
+}
+:is(.indicador-casos, .ficha-quem details) > summary::-webkit-details-marker {
+  display: none;
+}
+:is(.indicador-casos, .ficha-quem details) > summary::before {
+  content: '+';
+  flex: none;
+  width: 14px;
+  color: var(--tom);
+  font-weight: 700;
+}
+:is(.indicador-casos, .ficha-quem details)[open] > summary::before {
+  content: '−';
+}
+:is(.indicador-casos, .ficha-quem details) > summary:hover {
+  color: var(--tom);
+}
+.indicador-casos {
+  margin-top: auto;
+}
+.indicador-casos + .indicador-data {
+  margin-top: 0 !important;
+}
+.caso-curto {
+  display: grid;
+  gap: 6px;
+  padding: 6px 0 10px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.caso-curto p {
+  margin: 0;
+}
+.caso-curto a {
+  color: inherit;
+}
+.caso-selo {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in oklab, var(--tinta) 35%, transparent);
+  border-radius: 99px;
+  font-size: 12.5px;
+}
+.caso-fonte {
+  color: var(--fraca);
+  font-size: 13px;
+}
+/* As leis mais novas da cidade sobre o tema. */
+.bh-faz {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--papel);
+  box-shadow: 0 1px 0 var(--linha);
+}
+.bh-faz h4 {
+  margin: 0;
+  padding-right: 34px;
+  font: 600 19px/1.2 var(--titulos);
+}
+.bh-faz ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 10px 24px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bh-faz li a {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.bh-faz .saiba[open] {
+  margin-top: 10px;
+}
+.bh-faz small {
+  display: block;
+  margin-top: 2px;
+  color: var(--fraca);
+  font-size: 13px;
 }
 /* Os mapas da água (MapaBacias.astro): bacias em degraus da cor do épico, rios pelo canal. */
 .mapa-agua {
@@ -3040,24 +3322,6 @@ i.rotina {
 .mapa-legenda i.rio.sem_cadastro {
   border-top: 1px solid color-mix(in oklab, var(--tinta) 30%, var(--papel));
 }
-.indicador-cuidado {
-  padding-left: 10px;
-  border-left: 2px solid color-mix(in oklab, var(--tinta) 35%, transparent);
-  color: var(--fraca);
-  font-size: 13.5px;
-  line-height: 1.4;
-}
-.indicador-fonte {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  color: var(--fraca);
-  font-size: 13px;
-}
-.indicador-fonte a {
-  color: inherit;
-}
 .vivo {
   display: inline-flex;
   align-items: center;
@@ -3074,7 +3338,7 @@ i.rotina {
   background: light-dark(#1d8a3a, #5fd07a);
 }
 
-/* Barras de comparação: as de BH na cor do épico, as outras em cinza. */
+/* Barras de comparação: as de BH em tom forte, as outras em cinza; a cor fica para o sinal. */
 .indicador-barras {
   display: grid;
   gap: 5px;
@@ -3098,7 +3362,7 @@ i.rotina {
   background: color-mix(in oklab, var(--tinta) 28%, transparent);
 }
 .indicador-barra.bh i {
-  background: var(--cor);
+  background: var(--dado);
 }
 .indicador-barra.bh span {
   color: var(--tinta);
@@ -3116,12 +3380,15 @@ i.rotina {
   border-radius: 7px;
   background: color-mix(in oklab, var(--tinta) 12%, transparent);
 }
+.indicador-regua:has(span + span) {
+  margin-bottom: 42px;
+}
 .indicador-regua i {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--v);
   border-radius: 7px;
-  background: var(--cor);
+  background: var(--dado);
 }
 .indicador-regua span {
   position: absolute;
@@ -3129,15 +3396,23 @@ i.rotina {
   left: var(--m);
   height: 22px;
   border-left: 2px solid var(--tinta);
-  padding: 22px 0 0 0;
+  padding: calc(22px + 15px * var(--fila, 0)) 0 0 0;
   font-size: 12px;
   white-space: nowrap;
   color: var(--fraca);
   translate: -1px 0;
 }
-.indicador-regua span:is(.fim:only-of-type, :last-child:not(:first-of-type)) {
+.indicador-regua span.fim {
   translate: calc(-100% + 1px) 0;
   border-left: 0;
+  padding-right: 4px;
+}
+.indicador-regua span.fim::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 22px;
   border-right: 2px solid var(--tinta);
 }
 
@@ -3169,7 +3444,7 @@ i.rotina {
 }
 .serie-area polyline {
   fill: none;
-  stroke: var(--cor);
+  stroke: var(--dado);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -3185,12 +3460,12 @@ i.rotina {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--cor);
+  background: var(--dado);
   box-shadow: 0 0 0 2px var(--papel);
   translate: -50% -50%;
 }
 .serie-fim.preliminar {
-  border: 2px solid var(--cor);
+  border: 2px solid var(--dado);
   background: var(--papel);
 }
 .serie-ano {
@@ -6046,8 +6321,29 @@ i.rotina {
   color: var(--fraca);
   font-size: 0.6em;
 }
-.ficha-principal .indicador {
-  max-width: 720px;
+.ficha-abertura .painel-essenciais {
+  margin-top: 18px;
+}
+.ficha-saidas {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+@media (min-width: 900px) {
+  .ficha-saidas {
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    align-items: start;
+  }
+}
+.ficha-quem {
+  padding: 14px 16px 6px;
+  border-radius: 12px;
+  background: var(--papel);
+  box-shadow: 0 1px 0 var(--linha);
+}
+.ficha-quem h4 {
+  margin: 0 0 8px;
+  font: 600 19px/1.2 var(--titulos);
 }
 .ficha-subtema {
   display: grid;

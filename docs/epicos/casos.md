@@ -27,6 +27,8 @@ Prêmios para garimpar: Future Policy Award (World Future Council), WRI Ross Pri
 
 ## Pendente
 
+- **Achar o resultado medido** dos casos que hoje são só "ideia": Curitiba, Barcelona, Paris, Singapura, Maricá, Porto Alegre, Estônia e as duas de Bogotá. Maricá tem avaliação do Jain Family Institute com a UFF (NBER w33089), ainda não lida.
+- **Subtemas sem caso:** IA e disrupções do trabalho, empresas e investimentos, finanças privadas, macroeconomia e vida longa.
 - **Estado de SP (saneamento)** e **C40 Cool Cities (calor)**, da lista do briefing. São Paulo é caso disputado (a privatização da Sabesp, em 2024); entra com os dois lados ou não entra. Decisão do dono.
 - **Pedir autorização** à Cities Today e à Next City para mostrar título e link no bloco.
 - **Ficha curta** de cada caso (o que é, 3 achados, "o que BH pode aprender"), como pede o briefing.

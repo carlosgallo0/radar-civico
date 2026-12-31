@@ -1,0 +1,49 @@
+---
+// Um caso de outra cidade, dentro do problema que ele enfrentou. Com resultado medido, "quem já
+// resolveu"; sem, só uma ideia (docs/casos.yaml).
+import type { Caso } from '../lib/dados';
+
+interface Props {
+  c: Caso;
+}
+const { c } = Astro.props;
+---
+
+<div class="caso-curto">
+  <p>
+    <b>{c.cidade}</b>{c.pais !== c.cidade && c.pais !== 'Brasil' && `, ${c.pais}`}, {c.quando}
+    <span class="caso-selo">{c.resultado ? 'resultado medido' : 'ideia'}</span>
+  </p>
+  <p>{c.solucao}</p>
+  {
+    c.resultado && (
+      <p>
+        <b>O que mudou:</b> {c.resultado}
+      </p>
+    )
+  }
+  {
+    c.bh && (
+      <p>
+        <b>E em BH?</b> {c.bh}{' '}
+        <a href={c.bh_url} target="_blank" rel="noopener">
+          Fonte
+        </a>
+      </p>
+    )
+  }
+  <p class="caso-fonte">
+    Fonte: <a href={c.url} target="_blank" rel="noopener">{c.fonte}</a>
+    {
+      c.resultado_url && c.resultado_url !== c.url && (
+        <>
+          {' '}
+          e{' '}
+          <a href={c.resultado_url} target="_blank" rel="noopener">
+            de onde vem o resultado
+          </a>
+        </>
+      )
+    }
+  </p>
+</div>

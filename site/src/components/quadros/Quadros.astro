@@ -2,6 +2,7 @@
 // "Para ver melhor": os quadros de um épico, no painel de números e na ficha dele. Cada um é uma
 // pergunta, um desenho que responde ao clique e a fonte. Sem JavaScript, o desenho fica parado
 // no estado inicial, que já conta a história.
+import Saiba from '../Saiba.astro';
 import Fonte from '../graficos/Fonte.astro';
 import { quadrosDe } from '../../lib/quadros';
 import CalendarioDoCalor from './CalendarioDoCalor.astro';
@@ -20,13 +21,15 @@ const lista = quadrosDe(Astro.props.epico);
   lista.map((q) => (
     <article class="quadro" id={`quadro-${q.id}`} aria-labelledby={`titulo-quadro-${q.id}`}>
       <h5 id={`titulo-quadro-${q.id}`}>{q.titulo}</h5>
+      <Saiba de={q.titulo}>
+        <Fonte fontes={q.fontes} metodo={`${q.quando[0].toUpperCase()}${q.quando.slice(1)}. ${q.metodo ?? ''}`} />
+      </Saiba>
       <p class="quadro-texto">{q.texto}</p>
       {q.id === 'contagens' && <TresContagens />}
       {q.id === 'calor' && <CalendarioDoCalor />}
       {q.id === 'divida' && <SuaParteDaDivida />}
       {q.id === 'cesta' && <RelogioDaCesta />}
       {q.id === 'bebes' && <NascerEmBH />}
-      <Fonte fontes={q.fontes} metodo={`${q.quando[0].toUpperCase()}${q.quando.slice(1)}. ${q.metodo ?? ''}`} />
     </article>
   ))
 }
@@ -44,6 +47,7 @@ const lista = quadrosDe(Astro.props.epico);
     font: 600 20px/1.2 var(--titulos);
   }
   .quadro {
+    position: relative;
     padding: 18px 20px;
     border-radius: 12px;
     background: var(--papel);
@@ -53,8 +57,9 @@ const lista = quadrosDe(Astro.props.epico);
   .quadro:only-of-type {
     grid-column: 1 / -1;
   }
-  .quadro h5 {
+  .quadro > h5 {
     margin: 0;
+    padding-right: 40px;
     font: 600 24px/1.15 var(--titulos);
     text-wrap: balance;
   }
@@ -122,7 +127,7 @@ const lista = quadrosDe(Astro.props.epico);
     color: var(--tinta);
     font-weight: 600;
   }
-  .quadro details {
+  .quadro details:not(.saiba) {
     margin-top: 12px;
     font-size: 14px;
   }
