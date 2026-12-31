@@ -1,23 +1,28 @@
 ---
-// "Pedro Patrus · PT": o nome abre o cartão do vereador (passar o mouse mostra, tocar fixa) e a
-// sigla vem com a cor do partido. O cartão é o mesmo do plenário (CartaoVereador, na gaveta
-// Vereadores). Quem não está em exercício não tem cartão: fica só o nome.
-import { idDoCartao, partidoDe, vereadores } from '../lib/camara';
+// "Pedro Patrus · PT": o nome abre o cartão do parlamentar (passar o mouse mostra, tocar fixa) e a
+// sigla vem com a cor do partido. O cartão é o mesmo do plenário (CartaoParlamentar, na gaveta da
+// casa). Quem não está em exercício não tem cartão: fica só o nome, com o partido que a comissão dá.
+import type { Parlamento } from '../lib/dados';
+import { idDoCartao, idDoMembro, membroPorId, partidoDe } from '../lib/parlamentos';
 import { estiloDe } from '../lib/partidos';
 
 interface Props {
-  id: string;
+  casa: Parlamento;
+  /** O id do membro na casa, sem o prefixo. */
+  id: string | null;
   nome: string;
+  /** O partido que a comissão publica, para quem não está na lista de quem está em exercício. */
+  partido?: string | null;
 }
-const { id, nome } = Astro.props;
-const v = vereadores.find((x) => x.id === id);
-const sigla = v ? partidoDe(v) : null;
+const { casa, id, nome, partido = null } = Astro.props;
+const p = membroPorId(casa).get(idDoMembro(casa, id) ?? '');
+const sigla = p ? partidoDe(p) : partido;
 ---
 
 <span class="nome-com-partido"
   >{
-    v ? (
-      <span class="quem" data-cartao={idDoCartao(v)} tabindex="0" role="button" aria-label={`${nome}, ${sigla}`}>
+    p ? (
+      <span class="quem" data-cartao={idDoCartao(p)} tabindex="0" role="button" aria-label={`${nome}, ${sigla}`}>
         {nome}
       </span>
     ) : (

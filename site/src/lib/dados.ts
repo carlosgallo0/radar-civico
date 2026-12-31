@@ -528,9 +528,11 @@ export interface Composicao {
   }[];
 }
 
-/** Um deputado estadual, deputado federal ou senador (pipeline/parlamentos.py; ADR 0022). */
+/** Um vereador, deputado estadual, deputado federal ou senador (pipeline/parlamentos.py; ADR 0022).
+ * Os de BH vêm de lib/cmbh.ts, que monta a Câmara de BH no mesmo formato; os campos opcionais são
+ * os que só a Câmara de BH tem (a eleição de 2024 e as pautas lidas). */
 export interface Parlamentar {
-  /** "camara-204549": único entre as casas. */
+  /** "camara-204549", "cmbh-arruda": único entre as casas. */
   id: string;
   nome: string;
   url: string;
@@ -542,11 +544,30 @@ export interface Parlamentar {
   credito: string;
   condicao: 'titular' | 'suplente' | null;
   desde: string | null;
+  /** De onde vem o "desde": posse, tse, casa, radar ("já estava em") ou manual. */
+  desde_origem?: OrigemDaData | null;
   bloco: string | null;
   liderancas: string[];
   comissoes: { id: string; nome: string; tipo: string; cargo: string | null; suplente: boolean }[];
-  /** Os projetos que assina, entre os que o Radar leu da casa: uma amostra. */
-  conta: { projetos: number };
+  /** Os projetos que assina, entre os que o Radar leu da casa: uma amostra. Em BH, também os
+   * requerimentos, as leis e as relatorias das pautas lidas. */
+  conta: { projetos: number; requerimentos?: number; leis?: number; relatorias?: number };
+  /** Só em BH: a eleição de 2024 (TSE). */
+  votos_2024?: number | null;
+  partido_eleicao?: string | null;
+  mudou_de_partido?: boolean;
+  /** Só em BH: o que assinou por último, nas pautas lidas. */
+  recentes?: TextoDaCamara[];
+}
+
+export interface MembroDaComissao {
+  /** O id na casa, sem o prefixo: o parlamentar é `${casa.id}-${id}`. */
+  id: string | null;
+  nome: string;
+  partido: string | null;
+  cargo: string | null;
+  suplente: boolean;
+  presidente: boolean;
 }
 
 export interface ComissaoDaCasa {
@@ -554,28 +575,49 @@ export interface ComissaoDaCasa {
   sigla: string | null;
   nome: string;
   curto: string;
-  /** permanente, extraordinaria ou cpi. */
+  /** permanente, extraordinaria, cpi ou, em BH, estudo. */
   tipo: string;
   url: string;
-  membros: { id: string | null; nome: string; partido: string | null; cargo: string | null; suplente: boolean; presidente: boolean }[];
+  membros: MembroDaComissao[];
+  // O resto só a Câmara de BH tem, das pautas que o Radar lê (pipeline/camara.py).
+  /** Ainda mais curto, para a miniatura da gaveta fechada. */
+  mini?: string;
+  /** Os épicos da comissão, até dois, o principal primeiro. */
+  epicos?: string[];
+  assuntos?: string[];
+  reuniao_fixa?: { dia: string; hora: string | null; local: string | null } | null;
+  prazo?: string | null;
+  proximas?: ReuniaoDaComissao[];
+  ultimas?: ReuniaoDaComissao[];
+  pauta?: Comissao['pauta'];
 }
 
-/** Assembleia, Câmara dos Deputados ou Senado. */
+/** Câmara de BH, Assembleia, Câmara dos Deputados ou Senado. */
 export interface Parlamento {
-  id: 'almg' | 'camara' | 'senado';
+  id: 'cmbh' | 'almg' | 'camara' | 'senado';
   nome: string;
-  lugar: 'mg' | 'br';
+  lugar: 'bh' | 'mg' | 'br';
   /** O nome de quem senta lá, no singular e no plural. */
   membro: [string, string];
   cadeiras: number;
   maioria: number;
-  /** O quórum de uma emenda à Constituição. */
-  tres_quintos: number;
+  /** O quórum de uma emenda à Constituição (no Congresso e na Assembleia). */
+  tres_quintos?: number;
+  /** O quórum de uma emenda à Lei Orgânica (em BH). */
+  dois_tercos?: number;
   lido_em: string;
   url: string;
   em_exercicio: number;
   membros: Parlamentar[];
   comissoes: ComissaoDaCasa[];
+  // Só em BH.
+  /** Comissões especiais sem membros publicados: só o nome e o link. */
+  outras_comissoes?: { nome: string; tipo: string; url: string }[];
+  /** A pauta mais antiga que entrou na conta dos projetos. */
+  pautas_desde?: string | null;
+  proxima?: Camara['resumo']['proxima'];
+  /** Quem saiu desde a eleição. */
+  saidas?: Composicao['saidas'];
 }
 
 interface Radar {
@@ -586,7 +628,7 @@ interface Radar {
   partidos?: { lista: Partido[]; sem_partido: { cor: string; cor_texto: string } };
   composicao?: { cmbh?: Composicao };
   /** Assembleia, Câmara dos Deputados e Senado. */
-  parlamentos?: Partial<Record<Parlamento['id'], Parlamento>>;
+  parlamentos?: Partial<Record<Exclude<Parlamento['id'], 'cmbh'>, Parlamento>>;
   em_alta?: EmAlta;
   numeros?: Numero[];
   painel?: NumerosDoPainel;

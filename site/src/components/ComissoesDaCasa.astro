@@ -1,187 +1,542 @@
 ---
-// As comissões de uma casa de Minas ou do Brasil: cada uma com os titulares em bolinhas na cor
-// do partido, da esquerda para a direita (quem preside, maior), quem preside e a lista de
-// membros, que abre. O que cada comissão discute (as pautas) fica para depois: em BH vem das
-// pautas lidas (Comissoes.astro); aqui, por enquanto, só a composição (ADR 0022).
-import { plural, type Parlamento } from '../lib/dados';
-import { notaDe } from '../lib/ideologia';
-import { NOME_DO_TIPO, idDaComissao, partidoDe } from '../lib/parlamentos';
+// As comissões de uma casa (Câmara de BH, Assembleia, Câmara dos Deputados, Senado), em três níveis:
+// 1. Gaveta fechada: a pista (PistaDaBancada; em BH, as miniaturas).
+// 2. Gaveta aberta: cada comissão num bloco, com os titulares em bolinhas na cor do partido, da
+//    esquerda para a direita (quem preside, maior), quem tem cargo e, onde o Radar lê as pautas
+//    (BH), o dia da reunião e as três primeiras linhas da última pauta, cada uma com o que
+//    aconteceu. Em BH, na mesma ordem e grade das miniaturas (as fixas pelo épico, CPI e estudo no
+//    fim), e as miniaturas crescem até os blocos.
+// 3. Comissão aberta: ela ocupa 4/5 da largura com tudo (cargos, membros, suplentes, do que trata,
+//    a pauta inteira, as próximas reuniões) e as outras viram uma lista no último quinto. O estado
+//    fica na URL (?comissao=id em BH; ?comissao-senado=id nas outras); Esc ou "Todas as
+//    comissões" volta ao resumo.
+//
+// O nome de cada membro abre o cartão dele (o mesmo do plenário). No resumo, requerimento
+// aparece só pelo tipo de pedido: o texto às vezes traz o nome de um cidadão comum (LGPD).
+import IconeEpico from './IconeEpico.astro';
+import NomeComPartido from './NomeComPartido.astro';
+import TextoDaCamara from './TextoDaCamara.astro';
+import { dia, diaEAno, horaCurta, plural, type ComissaoDaCasa, type Parlamento, type TextoDaCamara as Texto } from '../lib/dados';
+import {
+  NOME_DO_TIPO,
+  comCargo,
+  comissoesEmOrdem,
+  ehPermanente,
+  idDaComissao,
+  nomeDoCargo,
+  paramDe,
+  partidoDe,
+} from '../lib/parlamentos';
 import { estiloDe } from '../lib/partidos';
+import { situacaoCurta } from '../lib/situacao';
 
 interface Props {
   casa: Parlamento;
   /** O título da seção, quando a gaveta junta duas casas. */
   titulo?: string;
-  /** Só quem é desta UF tem ficha (na Câmara dos Deputados, a bancada de Minas). */
-  soDe?: string;
 }
-const { casa, titulo, soDe } = Astro.props;
-const daEsquerda = <T extends { partido: string | null }>(a: T, b: T) =>
-  notaDe(a.partido) - notaDe(b.partido) || partidoDe(a).localeCompare(partidoDe(b));
-const comissoes = casa.comissoes
-  .filter((c) => c.membros.length > 0)
-  .map((c) => {
-    const titulares = c.membros.filter((m) => !m.suplente);
-    return {
-      ...c,
-      titulares,
-      pontos: [...titulares].sort(daEsquerda),
-      suplentes: c.membros.filter((m) => m.suplente),
-      presidente: c.membros.find((m) => m.presidente),
-    };
-  })
-  .sort((a, b) => Number(a.tipo !== 'permanente') - Number(b.tipo !== 'permanente') || a.curto.localeCompare(b.curto, 'pt-BR'));
-const daPessoa = (id: string | null) => (id ? `#ficha-${casa.id}-${id}` : null);
-const comFicha = new Set(casa.membros.filter((p) => !soDe || p.uf === soDe).map((p) => p.id));
+const { casa, titulo } = Astro.props;
+const comissoes = comissoesEmOrdem(casa);
+const linhas = (colunas: number) => Math.ceil(comissoes.length / colunas);
+const NO_RESUMO = 3;
+const VISIVEIS = 8;
+
+const semana = (c: ComissaoDaCasa) => c.reuniao_fixa?.dia.replace('-feira', '') ?? null;
+const quandoCurto = (c: ComissaoDaCasa) => {
+  const r = c.reuniao_fixa;
+  return r ? [semana(c), r.hora && horaCurta(r.hora)].filter(Boolean).join(', ') : null;
+};
+const quandoCompleto = (c: ComissaoDaCasa) => {
+  const r = c.reuniao_fixa;
+  return r ? [`Toda ${semana(c)!.toLowerCase()}`, r.hora && horaCurta(r.hora), r.local].filter(Boolean).join(', ') : null;
+};
+const nomeDoTipo = (c: ComissaoDaCasa) => NOME_DO_TIPO[c.tipo] ?? c.tipo;
+const tipo = (c: ComissaoDaCasa) => [nomeDoTipo(c), c.prazo && `até ${diaEAno(c.prazo)}`].filter(Boolean).join(', ');
+// Uma linha por item: o rótulo e, de projeto, o que propõe; de requerimento, só o tipo de pedido.
+const detalhe = (t: Texto) =>
+  t.projeto ? t.texto.replace(/^(Este )?Projeto de Lei (que )?/i, '') : (t.solicitacao ?? '');
+const rotuloCurto = (t: Texto) => t.rotulo.replace(/^Requerimento de comissão/, 'Requerimento');
+/** A casa publica as reuniões (em BH, das pautas lidas)? Sem isso, nada de "sem reunião recente". */
+const temReunioes = (c: ComissaoDaCasa) => c.ultimas !== undefined || c.proximas !== undefined;
+const paginaNaCasa = casa.lugar === 'bh' ? 'Página na Câmara' : 'Página no site da casa';
+
+const porTipo = new Map<string, NonNullable<Parlamento['outras_comissoes']>>();
+for (const c of casa.outras_comissoes ?? []) porTipo.set(c.tipo, [...(porTipo.get(c.tipo) ?? []), c]);
+const outras = [...porTipo];
 ---
 
-<section class="comissoes-casa">
+<section class="comissoes" data-comissoes data-param={paramDe(casa, 'comissao')}>
   {titulo && <h4 class="titulo-da-casa">{titulo}</h4>}
   <p class="sub">
     {plural(comissoes.length, 'comissão', 'comissões')}, com os titulares da esquerda para a direita pela nota do
-    partido. A bolinha maior é quem preside.
+    partido. A bolinha maior é quem preside; clique numa comissão para ver tudo dela.
   </p>
-  <ul class="grade-de-comissoes">
+  <div class="grade-comissoes" data-grade style={`--linhas-2:${linhas(2)};--linhas-4:${linhas(4)}`}>
     {
-      comissoes.map((c) => (
-        <li class="comissao-casa" id={idDaComissao(casa, c)}>
-          <header>
-            {c.tipo !== 'permanente' && <span class="selo">{NOME_DO_TIPO[c.tipo] ?? c.tipo}</span>}
-            <h5>
-              <a href={c.url} target="_blank" rel="noopener" title={c.nome}>
+      comissoes.map((c) => {
+        const pauta = c.pauta ?? null;
+        const itens = pauta?.itens ?? [];
+        const proxima = c.proximas?.[0];
+        const cargos = comCargo(c.membros);
+        const membros = c.titulares.filter((m) => !m.cargo);
+        const reunioes = temReunioes(c);
+        const proximas = c.proximas ?? [];
+        const ultimas = c.ultimas ?? [];
+        const temAgenda = !!pauta || proximas.length > 0 || ultimas.length > 0;
+        const id = idDaComissao(casa, c);
+        return (
+          <article class="comissao" id={id} data-comissao={c.id}>
+            <h4>
+              <span class="icones" aria-hidden="true">
+                {(c.epicos ?? []).map((e) => (
+                  <span class="icone-da-comissao" style={`--cor-epico:var(--epico-${e})`}>
+                    <IconeEpico epico={e} />
+                  </span>
+                ))}
+                {!ehPermanente(c) && <span class="selo">{nomeDoTipo(c)}</span>}
+              </span>
+              <button type="button" data-abrir aria-expanded="false" aria-controls={`det-${id}`} aria-label={c.nome} title={c.nome !== c.curto ? c.nome : undefined}>
                 {c.curto}
-              </a>
-              {c.sigla && <small> {c.sigla}</small>}
-            </h5>
-          </header>
-          <span class="pontos" aria-hidden="true">
-            {c.pontos.map((m) => (
-              <i
-                class:list={{ presidente: m.presidente }}
-                style={estiloDe(m.partido)}
-                title={`${m.nome} (${partidoDe(m)})${m.cargo ? `, ${m.cargo.toLowerCase()}` : ''}`}
-              />
-            ))}
-          </span>
-          <p class="preside">
-            {c.presidente ? (
-              <Fragment>
-                Preside: <b>{c.presidente.nome}</b> ({partidoDe(c.presidente)})
-              </Fragment>
-            ) : (
-              'Sem presidente informado'
-            )}
-          </p>
-          <details class="membros">
-            <summary>
-              {plural(c.titulares.length, 'titular', 'titulares')}
-              {c.suplentes.length > 0 && `, ${plural(c.suplentes.length, 'suplente', 'suplentes')}`}
-            </summary>
-            <p class="rotulo">Titulares</p>
-            <ul class="nomes">
-              {c.titulares.map((m) => {
-                const ficha = m.id && comFicha.has(`${casa.id}-${m.id}`) ? daPessoa(m.id) : null;
-                return (
-                  <li>
-                    <i style={estiloDe(m.partido)} aria-hidden="true" />
-                    {ficha ? (
-                      <a href={ficha} data-ir>
-                        {m.nome}
-                      </a>
-                    ) : (
-                      m.nome
-                    )}{' '}
-                    <small>
-                      {partidoDe(m)}
-                      {m.cargo && `, ${m.cargo.toLowerCase()}`}
-                    </small>
-                  </li>
-                );
-              })}
-            </ul>
-            {c.suplentes.length > 0 && (
-              <Fragment>
-                <p class="rotulo">Suplentes</p>
-                <p class="suplentes">{c.suplentes.map((m) => `${m.nome} (${partidoDe(m)})`).join(', ')}</p>
-              </Fragment>
-            )}
-          </details>
-        </li>
-      ))
+              </button>
+              {c.sigla && <small class="sigla-da-comissao">{c.sigla}</small>}
+            </h4>
+
+            <div class="resumo">
+              <span class="pontos" aria-hidden="true">
+                {c.pontos.map((m) => (
+                  <i
+                    class:list={{ presidente: m.presidente }}
+                    style={estiloDe(m.partido)}
+                    title={`${m.nome} (${partidoDe(m)})${m.cargo ? `, ${m.cargo.toLowerCase()}` : ''}`}
+                  />
+                ))}
+              </span>
+              {quandoCurto(c) && <p class="quando">{quandoCurto(c)}</p>}
+              {cargos.length > 0 ? (
+                <ul class="cargos">
+                  {cargos.map((m) => (
+                    <li>
+                      <span class="cargo">{nomeDoCargo(m.cargo!)}:</span>{' '}
+                      <NomeComPartido casa={casa} id={m.id} nome={m.nome} partido={m.partido} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="quando">Sem presidente informado</p>
+              )}
+              {itens.length > 0 ? (
+                <ul class="itens" aria-label={`${pauta!.titulo}, ${dia(pauta!.dia)}`}>
+                  {itens.slice(0, NO_RESUMO).map((t) => (
+                    <li>
+                      <span class="linha">
+                        <b>{rotuloCurto(t)}</b>
+                        {detalhe(t) && <span class="o-que"> · {detalhe(t)}</span>}
+                      </span>
+                      {t.resultado && (
+                        <span class="status" title={situacaoCurta(t.resultado) !== t.resultado ? t.resultado : undefined}>
+                          {situacaoCurta(t.resultado)}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : proxima ? (
+                <p class="quando">
+                  Próxima reunião: {dia(proxima.dia)}
+                  {proxima.finalidade && `, ${proxima.finalidade}`}
+                </p>
+              ) : (
+                reunioes && <p class="quando">Sem reunião recente.</p>
+              )}
+              {c.prazo && <p class="tipo">Funciona até {diaEAno(c.prazo)}</p>}
+            </div>
+
+            <div class="aberta-detalhe" id={`det-${id}`} hidden>
+              <button type="button" class="fechar-comissao" data-fechar>
+                <span aria-hidden="true">←</span> Todas as comissões
+              </button>
+              <p class="quando">
+                {[quandoCompleto(c), !ehPermanente(c) && tipo(c)].filter(Boolean).join(' · ')}
+                {(quandoCompleto(c) || !ehPermanente(c)) && ' · '}
+                <a href={c.url} target="_blank" rel="noopener">
+                  {paginaNaCasa}
+                </a>
+              </p>
+              <div class:list={['colunas', { 'so-pessoas': !temAgenda }]}>
+                <section>
+                  {cargos.length > 0 && (
+                    <Fragment>
+                      <h5>Quem está</h5>
+                      <ul class="pessoas">
+                        {cargos.map((m) => (
+                          <li>
+                            <span class="cargo">{nomeDoCargo(m.cargo!)}</span>
+                            <NomeComPartido casa={casa} id={m.id} nome={m.nome} partido={m.partido} />
+                          </li>
+                        ))}
+                      </ul>
+                    </Fragment>
+                  )}
+                  {membros.length > 0 && (
+                    <Fragment>
+                      <h6>Membros</h6>
+                      <ul class="pessoas em-colunas">
+                        {membros.map((m) => (
+                          <li>
+                            <NomeComPartido casa={casa} id={m.id} nome={m.nome} partido={m.partido} />
+                          </li>
+                        ))}
+                      </ul>
+                    </Fragment>
+                  )}
+                  {c.suplentes.length > 0 && (
+                    <Fragment>
+                      <h6>Suplentes</h6>
+                      <ul class="pessoas suplentes em-colunas">
+                        {c.suplentes.map((m) => (
+                          <li>
+                            <NomeComPartido casa={casa} id={m.id} nome={m.nome} partido={m.partido} />
+                          </li>
+                        ))}
+                      </ul>
+                    </Fragment>
+                  )}
+                  {c.assuntos && c.assuntos.length > 0 && (
+                    <Fragment>
+                      <h5>Do que trata</h5>
+                      <ul class="assuntos">
+                        {c.assuntos.map((a) => (
+                          <li>{a}</li>
+                        ))}
+                      </ul>
+                    </Fragment>
+                  )}
+                </section>
+                {temAgenda && (
+                  <section>
+                    {pauta && (
+                      <Fragment>
+                        <h5>
+                          {pauta.documento === 'resultado' ? 'Última reunião' : 'Na pauta'}:{' '}
+                          <a href={pauta.url} target="_blank" rel="noopener">
+                            {pauta.titulo}, {dia(pauta.dia)}
+                          </a>
+                        </h5>
+                        {pauta.situacao && pauta.situacao !== 'Reunião realizada' && <p class="aviso">{pauta.situacao}</p>}
+                        {pauta.audiencia && <p class="quando">Audiência pública: {pauta.audiencia}</p>}
+                        <ul class="pauta">
+                          {itens.slice(0, VISIVEIS).map((t) => (
+                            <TextoDaCamara texto={t} />
+                          ))}
+                        </ul>
+                        {itens.length > VISIVEIS && (
+                          <details class="mais">
+                            <summary>Mais {itens.length - VISIVEIS} da mesma pauta</summary>
+                            <ul class="pauta">
+                              {itens.slice(VISIVEIS).map((t) => (
+                                <TextoDaCamara texto={t} />
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                      </Fragment>
+                    )}
+                    {(proximas.length > 0 || (!pauta && ultimas.length > 0)) && (
+                      <Fragment>
+                        <h5>Reuniões</h5>
+                        <ul class="reunioes">
+                          {proximas.map((r) => (
+                            <li>
+                              <b>Próxima, {dia(r.dia)}:</b> {r.titulo}
+                              {r.finalidade && <span class="quando"> — {r.finalidade}</span>}
+                            </li>
+                          ))}
+                          {!pauta &&
+                            ultimas.map((r) => (
+                              <li class:list={{ cancelada: r.cancelada }}>
+                                <b>{dia(r.dia)}:</b> {r.titulo}
+                                {r.cancelada && ' (cancelada)'}
+                                {r.finalidade && <span class="quando"> — {r.finalidade}</span>}
+                              </li>
+                            ))}
+                        </ul>
+                      </Fragment>
+                    )}
+                  </section>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })
     }
-  </ul>
+    <nav class="lateral" data-lateral aria-label="Outras comissões" hidden></nav>
+  </div>
+  {
+    outras.length > 0 && (
+      <p class="sub outras">
+        Também em atividade:{' '}
+        {outras.map(([tipo, lista], i) => (
+          <Fragment>
+            {i > 0 && '; '}
+            comissões especiais de {tipo.toLowerCase()} (
+            {lista.map((c, j) => (
+              <Fragment>
+                {j > 0 && ', '}
+                <a href={c.url} target="_blank" rel="noopener">
+                  {c.nome}
+                </a>
+              </Fragment>
+            ))}
+            )
+          </Fragment>
+        ))}
+        .
+      </p>
+    )
+  }
 </section>
 
+<script>
+  const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+  const animar = () => 'startViewTransition' in document && !semMovimento.matches;
+
+  /** O nome da transição só existe durante a animação: as outras da página não o veem. */
+  function nomear(el: HTMLElement, nome: string | null) {
+    el.style.viewTransitionName = nome ?? '';
+    if (nome) el.style.setProperty('view-transition-class', 'comissao');
+    else el.style.removeProperty('view-transition-class');
+  }
+
+  for (const area of document.querySelectorAll<HTMLElement>('[data-comissoes]')) {
+    const PARAM = area.dataset.param!;
+    const grade = area.querySelector<HTMLElement>('[data-grade]')!;
+    const artigos = [...grade.querySelectorAll<HTMLElement>('.comissao')];
+    const lateral = grade.querySelector<HTMLElement>('[data-lateral]')!;
+    // Cada casa dá nomes próprios às transições: duas casas podem dividir a gaveta.
+    const prefixo = `comissao-${PARAM}`;
+    let aberta: HTMLElement | null = null;
+
+    // Aberta: ela fica na primeira coluna e as outras vão para a lista ao lado, na ordem de sempre.
+    const aplicar = (alvo: HTMLElement | null) => {
+      for (const a of artigos) {
+        const sim = a === alvo;
+        a.classList.toggle('aberta', sim);
+        a.classList.toggle('na-lista', !!alvo && !sim);
+        a.querySelector<HTMLElement>('.aberta-detalhe')!.hidden = !sim;
+        a.querySelector('[data-abrir]')!.setAttribute('aria-expanded', String(sim));
+      }
+      if (alvo) {
+        grade.prepend(alvo);
+        lateral.replaceChildren(...artigos.filter((a) => a !== alvo));
+      } else {
+        grade.prepend(...artigos);
+      }
+      lateral.hidden = !alvo;
+      grade.classList.toggle('com-aberta', !!alvo);
+      aberta = alvo;
+    };
+
+    const mudar = (alvo: HTMLElement | null, comAnimacao = true) => {
+      if (alvo === aberta) return;
+      const url = new URL(location.href);
+      if (alvo) url.searchParams.set(PARAM, alvo.dataset.comissao!);
+      else url.searchParams.delete(PARAM);
+      history.replaceState(history.state, '', url);
+      const antes = aberta;
+      const trocar = () => {
+        aplicar(alvo);
+        if (grade.getBoundingClientRect().top < 0) grade.scrollIntoView({ block: 'start' });
+        // Mudar o artigo de lugar tira o foco dele: o foco volta depois, para o lugar certo.
+        const foco = alvo ? alvo.querySelector('[data-fechar]') : antes?.querySelector('[data-abrir]');
+        (foco as HTMLElement | null | undefined)?.focus({ preventScroll: true });
+      };
+      if (comAnimacao && animar()) {
+        artigos.forEach((a, i) => nomear(a, `${prefixo}-${i}`));
+        const t = document.startViewTransition(trocar);
+        t.finished.finally(() => artigos.forEach((a) => nomear(a, null)));
+      } else {
+        trocar();
+      }
+    };
+
+    grade.addEventListener('click', (e) => {
+      const alvo = e.target as Element;
+      if (alvo.closest('[data-fechar]')) return mudar(null);
+      const comissao = alvo.closest<HTMLElement>('.comissao');
+      if (!comissao || comissao === aberta) return;
+      // O nome do membro abre o cartão dele; os links seguem o caminho deles.
+      if (alvo.closest('[data-cartao], a, summary') && !alvo.closest('[data-abrir]')) return;
+      mudar(comissao);
+    });
+
+    // Esc fecha a comissão, mas o cartão aberto sai primeiro.
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape' || !aberta) return;
+        if (document.querySelector('.cartao-flutuante:not([hidden])')) return;
+        mudar(null);
+      },
+      { capture: true },
+    );
+
+    // A ficha leva à comissão (#com-casa-id): chega com ela aberta.
+    document.addEventListener(
+      'click',
+      (e) => {
+        const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#com-"]');
+        const alvo = link && artigos.find((a) => `#${a.id}` === link.getAttribute('href'));
+        if (alvo) mudar(alvo, false);
+      },
+      { capture: true },
+    );
+
+    // Abrir e fechar a gaveta: cada miniatura da pista (onde há; em BH) cresce até o bloco dela.
+    const gaveta = area.closest<HTMLDetailsElement>('details[data-gaveta]');
+    const minis = new Map(
+      [...(gaveta?.querySelectorAll<HTMLElement>('[data-mini]') ?? [])].map((m) => [m.dataset.mini!, m]),
+    );
+    const pares = artigos.flatMap((a) => {
+      const m = minis.get(a.dataset.comissao!);
+      return m ? [[m, a] as const] : [];
+    });
+    if (pares.length) {
+      gaveta?.querySelector('summary')?.addEventListener('click', (e) => {
+        if (!animar() || gaveta.hasAttribute('data-meia')) return;
+        e.preventDefault();
+        const abrir = !gaveta.open;
+        pares.forEach(([m, a], i) => nomear(abrir ? m : a, `${prefixo}-${i}`));
+        document.documentElement.classList.add('gaveta-comissoes');
+        const t = document.startViewTransition(() => {
+          pares.forEach(([m, a], i) => {
+            nomear(abrir ? m : a, null);
+            nomear(abrir ? a : m, `${prefixo}-${i}`);
+          });
+          gaveta.open = abrir;
+        });
+        t.finished.finally(() => {
+          pares.forEach(([m, a]) => (nomear(m, null), nomear(a, null)));
+          document.documentElement.classList.remove('gaveta-comissoes');
+        });
+      });
+    }
+
+    const pedida = new URLSearchParams(location.search).get(PARAM);
+    const alvo = pedida && artigos.find((a) => a.dataset.comissao === pedida);
+    if (alvo) {
+      aplicar(alvo);
+      for (let d = alvo.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+      requestAnimationFrame(() => {
+        alvo.dispatchEvent(new CustomEvent('cartao:revelar', { bubbles: true }));
+        alvo.scrollIntoView({ block: 'start' });
+      });
+    }
+  }
+</script>
+
 <style>
-  .comissoes-casa + .comissoes-casa {
-    margin-top: 24px;
+  .comissoes {
+    container-type: inline-size;
+  }
+  .comissoes + .comissoes {
+    margin-top: 32px;
   }
   .titulo-da-casa {
     margin: 0 0 4px;
     font: 600 18px/1.2 var(--titulos);
   }
-  .sub {
-    margin: 0 0 12px;
+  .comissoes > .sub {
+    margin: 0;
     color: var(--fraca);
     font-size: 14px;
   }
-  .grade-de-comissoes {
+  .grade-comissoes {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 10px;
-    margin: 0;
-    padding: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+    scroll-margin-top: calc(var(--fixo) + 16px);
   }
-  .comissao-casa {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 10px 12px;
+  .comissao {
+    position: relative;
+    padding: 14px;
     border: 1px solid var(--linha);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--papel);
-    font-size: 13px;
-    line-height: 1.35;
-    list-style: none;
-    scroll-margin-top: 48px;
+    cursor: pointer;
+    scroll-margin-top: calc(var(--fixo) + 16px);
+    transition: border-color 0.15s;
   }
-  .comissao-casa header {
+  .comissao:hover {
+    border-color: var(--tom);
+  }
+  /* Bloco estreito (4 colunas em tela menor): a linha da pauta fica com o número e o resultado. */
+  .resumo {
+    container-type: inline-size;
+  }
+  @container (max-width: 300px) {
+    .itens .o-que {
+      display: none;
+    }
+    .status {
+      max-width: 55%;
+    }
+  }
+  .comissao h4 {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 6px;
-    align-items: baseline;
-  }
-  .comissao-casa h5 {
+    align-items: center;
     margin: 0;
-    font: 600 15px/1.2 var(--titulos);
-    text-wrap: balance;
+    font-size: 17px;
+    line-height: 1.25;
   }
-  .comissao-casa h5 a {
+  .comissao h4 button {
+    padding: 0;
+    border: 0;
+    background: none;
     color: inherit;
-    text-decoration: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
-  .comissao-casa h5 a:hover {
-    text-decoration: underline;
-  }
-  .comissao-casa h5 small {
+  .sigla-da-comissao {
     color: var(--fraca);
     font: 400 12px/1 system-ui, sans-serif;
   }
-  .selo {
-    padding: 1px 6px;
-    border: 1px solid var(--linha);
-    border-radius: 999px;
-    color: var(--fraca);
-    font-size: 11px;
+  .comissao p,
+  .comissao ul {
+    margin: 4px 0 0;
+    font-size: 14px;
   }
+  .quando,
+  .tipo,
+  .o-que {
+    color: var(--fraca);
+  }
+  .tipo {
+    font-size: 13px !important;
+  }
+  .cargos,
+  .itens,
+  .pessoas,
+  .reunioes {
+    padding: 0;
+    list-style: none;
+  }
+  .cargo {
+    font-weight: 600;
+  }
+  /* Os titulares, da esquerda para a direita; quem preside vem primeiro, maior. */
   .pontos {
     display: flex;
     flex-wrap: wrap;
     gap: 3px;
     align-items: center;
+    margin-top: 8px;
   }
-  .pontos i,
-  .nomes i {
+  .pontos i {
     display: inline-block;
     flex: none;
     width: 9px;
@@ -194,43 +549,258 @@ const comFicha = new Set(casa.membros.filter((p) => !soDe || p.uf === soDe).map(
     height: 15px;
     box-shadow: 0 0 0 1.5px var(--papel), 0 0 0 2.5px var(--tinta);
   }
-  .preside {
+  .itens {
+    margin-top: 10px !important;
+    padding-top: 6px;
+    border-top: 2px solid var(--tom);
+  }
+  .itens li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 3px 0;
+  }
+  .itens .linha {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .itens b {
+    font-weight: 600;
+  }
+  .status {
+    flex: none;
+    max-width: 45%;
+    overflow: hidden;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--linha);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Como as miniaturas: preenche coluna por coluna, e as temporárias ficam na última. */
+  @container (min-width: 640px) {
+    .grade-comissoes:not(.com-aberta) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--linhas-2), auto);
+      grid-auto-flow: column;
+    }
+  }
+  @container (min-width: 960px) {
+    .grade-comissoes:not(.com-aberta) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--linhas-4), auto);
+    }
+  }
+  .icones {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .icones:empty {
+    display: none;
+  }
+  .icone-da-comissao {
+    display: grid;
+    color: var(--cor-epico);
+  }
+  .icone-da-comissao :global(.icone-epico) {
+    width: 18px;
+    height: 18px;
+  }
+  .icones .selo {
     margin: 0;
-    color: var(--fraca);
+    font-size: 12px;
   }
-  .preside b {
+  .comissao.na-lista .icones,
+  .comissao.na-lista .sigla-da-comissao {
+    display: none;
+  }
+
+  /* Nível 3: a comissão aberta em 4/5 e a lista das outras no último quinto. */
+  .grade-comissoes.com-aberta {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .comissao.aberta {
+    cursor: auto;
+  }
+  .comissao.aberta:hover {
+    border-color: var(--linha);
+  }
+  .comissao.aberta h4 {
+    padding-right: 170px;
+    font-size: 22px;
+  }
+  .comissao.aberta .resumo,
+  .comissao.na-lista .resumo {
+    display: none;
+  }
+  .lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .comissao.na-lista {
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .comissao.na-lista h4 {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .fechar-comissao {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    background: var(--papel);
     color: var(--tinta);
-    font-weight: 600;
-  }
-  .membros summary {
-    width: fit-content;
-    color: var(--tom);
-    font-weight: 600;
+    font: inherit;
+    font-size: 14px;
     cursor: pointer;
   }
-  .rotulo {
-    margin: 6px 0 2px;
+  .fechar-comissao:hover {
+    border-color: var(--tinta);
+  }
+  .colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    gap: 24px;
+    margin-top: 12px;
+  }
+  /* Sem pauta nem reuniões (as casas de fora de BH, por enquanto): só as pessoas, em colunas. */
+  .colunas.so-pessoas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .so-pessoas .em-colunas {
+    columns: 15em;
+    column-gap: 24px;
+  }
+  .so-pessoas .em-colunas li {
+    break-inside: avoid;
+  }
+  .colunas h5 {
+    margin: 16px 0 4px;
+    font-size: 15px;
+  }
+  .colunas section > :first-child,
+  .colunas section > h6:first-child {
+    margin-top: 0;
+  }
+  .colunas h6 {
+    margin: 10px 0 2px;
+    color: var(--fraca);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pessoas li {
+    padding: 2px 0;
+  }
+  .pessoas .cargo {
+    display: block;
     color: var(--fraca);
     font-size: 12px;
     font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
-  .nomes {
-    display: grid;
-    gap: 1px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .aberta-detalhe {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
-  .nomes li {
-    display: flex;
-    gap: 6px;
-    align-items: baseline;
-  }
-  .nomes small {
-    color: var(--fraca);
+  .pauta :global(.resultado) {
+    white-space: normal;
   }
   .suplentes {
-    margin: 0;
+    font-size: 13px !important;
+  }
+  .assuntos {
+    padding-left: 18px;
+  }
+  .pauta {
+    padding: 0;
+  }
+  .aviso {
+    font-weight: 600;
+    color: var(--tom);
+  }
+  .mais {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .mais summary {
+    min-height: 32px;
+    padding: 4px 0;
+    cursor: pointer;
+    color: var(--tom);
+    font-weight: 600;
+  }
+  .reunioes li + li {
+    margin-top: 4px;
+  }
+  .cancelada {
+    text-decoration: line-through;
     color: var(--fraca);
+  }
+  .outras {
+    margin-top: 16px !important;
+  }
+
+  @media (max-width: 760px) {
+    .grade-comissoes.com-aberta {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .comissao.aberta h4 {
+      padding-right: 0;
+      padding-top: 40px;
+      font-size: 19px;
+    }
+    .fechar-comissao {
+      left: 12px;
+      right: auto;
+    }
+    .colunas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lateral::before {
+      content: 'Outras comissões';
+      margin-top: 8px;
+      color: var(--fraca);
+      font-size: 13px;
+    }
+  }
+</style>
+
+<style is:global>
+  /* A miniatura cresce até o bloco (e o bloco até a comissão aberta): a caixa anima, e o
+     conteúdo fica preso no canto, sem esticar o texto. Até 600 ms, como pede o dossiê. */
+  ::view-transition-group(.comissao) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  ::view-transition-image-pair(.comissao) {
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  ::view-transition-old(.comissao),
+  ::view-transition-new(.comissao) {
+    width: 100%;
+    height: 100%;
+    object-fit: none;
+    object-position: left top;
+    animation-duration: 0.45s;
+  }
+  /* Abrindo a gaveta, só os blocos se mexem: o resto da página troca de uma vez. */
+  html.gaveta-comissoes::view-transition-old(root),
+  html.gaveta-comissoes::view-transition-new(root) {
+    animation: none;
   }
 </style>
