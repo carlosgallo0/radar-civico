@@ -7,6 +7,7 @@ import Casas from './Casas.astro';
 import Gaveta from './Gaveta.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
 import Premios from './Premios.astro';
+import TiraDaAgenda from './TiraDaAgenda.astro';
 import { cannes } from '../lib/cannes';
 import { ehLugar, radar } from '../lib/dados';
 
@@ -20,19 +21,22 @@ const [palma] = cannes.premios;
 <div class="gavetas" data-gavetas>
   {
     eventos.length > 0 && (
-      <Gaveta id="cultura-agenda" onde="bh" meia aberta>
-        <Fragment slot="titulo">Agenda</Fragment>
-        <Agenda />
-      </Gaveta>
-      <Gaveta id="cultura-onde" onde="bh">
-        <Fragment slot="titulo">Casas</Fragment>
-        <Fragment slot="pista">
-          <span class="pista-frase">
-            <b>{comPrograma.size}</b> com programa
-          </span>
-        </Fragment>
-        <Casas />
-      </Gaveta>
+      <div class="gavetas agenda-e-casas" data-onde="bh">
+        <TiraDaAgenda />
+        <Gaveta id="cultura-agenda" onde="bh" meia aberta>
+          <Fragment slot="titulo">Agenda</Fragment>
+          <Agenda />
+        </Gaveta>
+        <Gaveta id="cultura-onde" onde="bh">
+          <Fragment slot="titulo">Casas</Fragment>
+          <Fragment slot="pista">
+            <span class="pista-frase">
+              <b>{comPrograma.size}</b> com programa
+            </span>
+          </Fragment>
+          <Casas />
+        </Gaveta>
+      </div>
     )
   }
 

@@ -2,8 +2,9 @@
 // A agenda dos próximos 3 meses numa gaveta só: o dia no alto, o tipo embaixo dele, o calendário ao
 // lado das duas listas. Cinema e Carnaval são tipos como os outros (ADR 0008), e não gavetas.
 import Eventos from './Eventos.astro';
+import FiltrosDaAgenda from './FiltrosDaAgenda.astro';
 import {
-  ehBrasileiro, generosDoFilme, hoje, iconeDoPeriodo, nomeDaCategoria, nomeDoPeriodo, periodoDe, radar, tipoDe,
+  ehBrasileiro, generosDoFilme, hoje, iconeDoPeriodo, nomeDoPeriodo, periodoDe, radar, tipoDe,
   type Categoria, type Evento, type Periodo,
 } from '../lib/dados';
 
@@ -45,78 +46,10 @@ const generos = [...contaDoGenero]
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))
   .slice(0, 8);
 const brasileiros = telas.filter(ehBrasileiro).length;
-
-// Só os tipos que há: o Carnaval some quando passa.
-const tiposQueHa = new Set<string>([...eventos.map(tipoDe), ...(filmes.length > 0 ? ['cinema'] : [])]);
-const tipos = Object.entries(nomeDaCategoria).filter(([id]) => tiposQueHa.has(id));
-
-const quandos = [
-  ['', 'Qualquer dia'],
-  ['hoje', 'Hoje'],
-  ['amanha', 'Amanhã'],
-  ['fds', 'Fim de semana'],
-  ['7', '7 dias'],
-];
-/** O ícone de cada tipo, de traço: nota, máscara, quadro, claquete, confete, bandeirinhas e balões de conversa. */
-const icones: Record<string, string> = {
-  '': 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z',
-  musica: 'M9 18V5.5l10-2V16M9 18a2.8 2.8 0 1 1-5.6 0a2.8 2.8 0 0 1 5.6 0zM19 16a2.8 2.8 0 1 1-5.6 0a2.8 2.8 0 0 1 5.6 0z',
-  teatro: 'M5 4.5c4.5 1.6 9.500 1.6 14 0v7.500c0 4.500-3 7.500-7 8.500c-4-1-7-4-7-8.500zM8.500 10h1.500M14 10h1.500M9 14.500c1.800 1.500 4.200 1.500 6 0',
-  exposicoes: 'M4 7.500h16v12.500H4zM12 3l-4 4.500M12 3l4 4.500M7 17l3.500-4.500 2.500 3 1.500-1.500L17 17z',
-  cinema: 'M4 10h16v10H4zM4 10l-.8-3.500L18.800 3l.8 3.500zM8.500 5.300l2.500 3.200M13.500 4.200l2.500 3.200',
-  carnaval: 'M11 3l1.900 5.600L18.500 10.500l-5.600 1.900L11 18l-1.900-5.600L3.500 10.500l5.600-1.900zM19 15.500v5M16.500 18h5',
-  festas: 'M3 5c6 4 12 4 18 0M5.500 6.400l1 6 3.500-4.600M10.500 8l1.500 6 1.500-6M14 7.800l3.500 4.600 1-6',
-  encontros: 'M4 4.500h11v8H9l-3 3v-3H4zM18 9h2.500v8h-2v3l-3-3H11v-1.500',
-};
 ---
 
 <div id="agenda" class="parte-agenda" data-agenda>
-  <div class="botoes corrida dias" role="group" aria-label="Quando">
-    {
-      quandos.map(([v, nome]) => (
-        <button type="button" data-quando={v} aria-pressed={v === '' ? 'true' : 'false'}>
-          {nome} {v && <b data-quando-conta />}
-        </button>
-      ))
-    }
-  </div>
-  <div class="botoes corrida tipos" role="group" aria-label="Preço e tipo de programa">
-    <label class="so-gratis">
-      <input type="checkbox" id="gratis" role="switch" />
-      Só grátis <span id="conta-gratis">{eventos.filter((e) => e.gratis).length}</span>
-    </label>
-    {/* O tipo escolhido se expande: a cor se espalha de onde se clicou, e aparecem o ícone e quantos há. */}
-    {
-      [['', 'Tudo'], ...tipos].map(([id, nome]) => (
-        <button
-          type="button"
-          data-categoria-botao={id}
-          data-categoria={id || undefined}
-          aria-pressed={id === '' ? 'true' : 'false'}
-        >
-          <span class="abre" aria-hidden="true">
-            <span>
-              <svg viewBox="0 0 24 24" width="18" height="18">
-                <path d={icones[id]} />
-              </svg>
-            </span>
-          </span>
-          {nome}
-          <span class="abre">
-            <span>
-              <b data-categoria-conta />
-            </span>
-          </span>
-        </button>
-      ))
-    }
-    <button type="button" class="casa-escolhida" id="casa-escolhida" hidden>
-      <span>Só em</span> <b></b> <span aria-hidden="true">✕</span>
-    </button>
-    <button type="button" class="casa-escolhida" id="regiao-escolhida" hidden>
-      <span>Região</span> <b></b> <span aria-hidden="true">✕</span>
-    </button>
-  </div>
+  <FiltrosDaAgenda />
   {
     (generos.length > 0 || brasileiros > 0) && (
       <div class="botoes corrida generos" id="generos" role="group" aria-label="Gênero e origem do filme" hidden>

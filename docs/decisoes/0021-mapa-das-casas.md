@@ -1,6 +1,6 @@
 # 0021. Mapa das casas: o Contorno esquemático e a tabela das casas
 
-**Data:** 30/12/2026
+**Data:** 30/12/2026. Desde 31/12/2026 o mapa tem uma vista só, a BH inteira, sem o Contorno nem o botão de tocar a semana ([abaixo](#uma-vista-só-com-as-regiões-somadas-31122026))
 
 ## Contexto
 
@@ -81,5 +81,17 @@ Em cima do mapa, "A 15 min a pé de": a pessoa escolhe um bairro (os 493 da cama
 
 - **A conta**: 15 minutos a 80 m por minuto, com as ruas 30% mais longas que a linha reta, dão uns 920 m em linha reta (`site/src/lib/mapaCasas.ts`). A distância sai da posição real da casa no quadro da BH inteira (71 m por unidade), não da posição arranjada para as casas não se encostarem.
 - **O filtro**: o "perto de" é uma região feita de casas, e segue o mesmo caminho da região. O chip vira "A pé de Santa Tereza", a agenda mostra só essas casas e as contas contam só elas. Escolher uma regional ou o ✕ do chip tira. Sem nenhuma casa a 15 minutos, o ponto fica no mapa, a agenda não muda e o aviso diz qual é a mais perto e a quantos minutos.
-- **O mapa** passa para a BH inteira, dá zoom em volta do ponto e desenha o círculo dos 15 minutos. A conta em cima diz quantas casas acendem e qual é a mais perto; o balão de cada casa diz quantos minutos se anda até ela.
+- **O mapa** dá zoom em volta do ponto e desenha o círculo dos 15 minutos. A conta em cima diz quantas casas acendem e qual é a mais perto; o balão de cada casa diz quantos minutos se anda até ela.
 - **A localização do aparelho** só é pedida no clique do botão e fica no navegador: vira um ponto no desenho (`utmDe`, do WGS 84 para UTM 23 S, e a projeção que o `pipeline/contorno.py` grava no bloco `cidade`). Não vai para servidor nenhum nem fica guardada (LGPD).
+
+## Uma vista só, com as regiões somadas (31/12/2026)
+
+O dono achou a BH inteira muito melhor que o Contorno e pediu para ficar só com ela, começar no Centro, somar regiões e tirar o botão de tocar a semana.
+
+- **O Contorno saiu da página.** O que ele tinha de bom passou para a BH inteira: as siglas grandes do Centro (o mapa já começa perto dele), os nomes das praças e avenidas que desviam das casas e a linha fina até o ponto real de quem saiu do lugar. O que se perde: ver de uma vez o Centro grande e as casas de fora em volta dele, na direção do bairro. O desenho dele continua no `contorno.json` e no `pipeline/contorno.py`; o componente está no histórico do git.
+- **As regiões se somam.** Cada botão, ou a regional no mapa, entra e sai da soma; "BH toda" tira todas. O mapa vai para o maior zoom em que cabem as casas das regiões escolhidas, com margem (`enquadrar`, em `site/src/lib/mapaCasas.ts`), e, a cada zoom, refaz o arranjo das casas que encostam e procura de novo o lugar dos nomes. O que não acha lugar fica sem nome. Quando o zoom fica pequeno demais para as casas de dentro da avenida, volta a bolha do Centro.
+- **Hipercentro e Centro-Sul de início, sem filtrar a agenda.** O começo só aproxima o mapa: filtrar esconderia metade da programação de quem nem chegou nele. A primeira escolha da pessoa passa a filtrar a agenda, e o chip "Só em…" aparece; tirar o chip volta ao começo.
+- **A casa de outra região** soma a região dela ao mapa, e a região sai junto com a casa.
+- **O "A 15 min a pé de"** entra no lugar das regiões, e não se soma a elas: escolher uma regional, ou o ✕ do chip, o tira. Sem nenhuma casa a 15 minutos, o mapa mostra o ponto com "BH toda", sem filtrar.
+- **A régua da semana** ficou só com os dias: passar mostra, clicar escolhe.
+- **Os filtros acompanham a rolagem.** Quando os da Agenda saem da tela, voltam numa linha só, presa embaixo da barra dos épicos, na cor da faixa: "Agenda | Casas" (diz onde se está e leva até lá), o dia, a casa e as regiões escolhidas, "Só grátis" e os tipos. Vale da Agenda ao fim das Casas; nas notícias, que esses filtros não mexem, some. São os mesmos botões, em duas cópias (`FiltrosDaAgenda.astro`), e o `filtros.ts` marca as duas.

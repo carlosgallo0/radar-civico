@@ -1,9 +1,9 @@
 ---
-// O mapa das casas na gaveta Casas (ADR 0021): a Avenida do Contorno fora de escala. Dentro dela,
-// cada casa no seu lugar; as de fora, na direção do bairro. O desenho vem de lib/contorno.json
-// (pipeline/contorno.py); o tamanho de cada casa e o afastamento das que encostam, daqui. Cada casa é
-// um botão do "Só em…" (scripts/filtros.ts, que também apaga as casas e põe o anel de hoje); o balão,
-// em scripts/mapa-casas.ts.
+// O mapa das casas na gaveta Casas (ADR 0021): a BH inteira, em escala, com as regionais, a Avenida do
+// Contorno e cada casa no lugar real. O desenho vem de lib/contorno.json (pipeline/contorno.py). Cada
+// casa é um botão do "Só em…" (scripts/filtros.ts, que também apaga as casas e põe o anel de hoje). O
+// enquadramento das regiões escolhidas, o arranjo das casas em cada zoom, o lugar dos nomes e o balão
+// ficam em scripts/mapa-casas.ts.
 import desenho from '../lib/contorno.json';
 import { nomeDoGrupo, plural, type Grupo } from '../lib/dados';
 import { A_PE, RAIO_A_PE, arranjar, dentro as dentroDe, marcaDa, type Ponto } from '../lib/mapaCasas';
@@ -15,20 +15,30 @@ interface Props {
 }
 const { casas } = Astro.props;
 
-const anel = desenho.pontos as Ponto[];
-const noDesenho = new Map(desenho.casas.map((c) => [c.nome, c]));
+const cidade = desenho.cidade!;
+const anel = cidade.pontos as Ponto[];
+const cadastro = new Map(desenho.casas.map((c) => [c.nome, c]));
+const naCidade = new Map(cidade.casas.map((c) => [c.nome, c]));
+// As casas encolhem por fora (--f), sem mudar o desenho de dentro; no zoom, --k as faz crescer devagar
+// (1/√zoom), e as de dentro da avenida, que de longe viram a bolha do Centro, aparecem.
+const NA_CIDADE = 0.42;
+const MENOR = 2.6;
+const encolhe = (r: number) => Math.max(NA_CIDADE, MENOR / r);
 const itens = casas
   .flatMap((c) => {
-    const p = noDesenho.get(c.nome);
-    if (!p) return [];
-    const { marca, r } = marcaDa(c.n, p.sigla);
-    return [{ ...c, ...p, marca, r, x0: p.x, y0: p.y }];
+    const ficha = cadastro.get(c.nome);
+    const p = naCidade.get(c.nome);
+    if (!ficha || !p) return [];
+    const { marca, r: rDaMarca } = marcaDa(c.n, ficha.sigla);
+    const r = rDaMarca * encolhe(rDaMarca);
+    return [{ ...ficha, ...c, marca, rDaMarca, r, x0: p.x, y0: p.y, dentro: p.dentro }];
   })
   // As maiores por último, por cima das outras.
   .sort((a, b) => a.r - b.r || a.nome.localeCompare(b.nome, 'pt-BR'));
-const marcas = arranjar(itens, anel, desenho.centro as Ponto, desenho.largura, desenho.altura);
-const [rotuloX, rotuloY] = anel.reduce((a, b) => (b[0] < a[0] ? b : a));
-const legenda = (c: (typeof marcas)[number]) =>
+// O arranjo da cidade toda; o de cada zoom é refeito no navegador, com o tamanho que as casas têm nele.
+const marcas = arranjar(itens, anel, cidade.centro as Ponto, desenho.largura, desenho.altura);
+type Casa = (typeof marcas)[number];
+const legenda = (c: Casa) =>
   [
     c.nome,
     c.bairro,
@@ -38,12 +48,12 @@ const legenda = (c: (typeof marcas)[number]) =>
     .filter(Boolean)
     .join(' · ');
 /** Com programa, a casa é um botão do "Só em…"; só com o link, ela abre a programação no site dela. */
-const papel = (c: (typeof marcas)[number]): Record<string, string> =>
+const papel = (c: Casa): Record<string, string> =>
   c.n === 0 && c.url
     ? { href: c.url, target: '_blank', rel: 'noopener' }
     : { role: 'button', tabindex: '0', 'aria-pressed': 'false', 'data-casa-botao': c.nome };
-/** Os dados de cada casa, iguais nas duas vistas: o balão, o painel e os filtros leem daqui. */
-const dados = (c: (typeof marcas)[number]) => ({
+/** Os dados de cada casa: o balão, o painel e os filtros leem daqui. */
+const dados = (c: Casa) => ({
   ...papel(c),
   'data-casa': c.nome,
   'data-bairro': [c.bairro, c.regional].filter(Boolean).join(' · ') || undefined,
@@ -56,147 +66,36 @@ const dados = (c: (typeof marcas)[number]) => ({
   'aria-label': legenda(c),
 });
 
-// A BH inteira, em escala (o item 1 dos próximos passos do mapa, ADR 0021). As casas encolhem por
-// fora (--f), sem mudar o desenho de dentro; no zoom, --k as faz crescer devagar (1/√zoom), e as de
-// dentro da avenida, que de longe viram a bolha do Centro, aparecem a partir do zoom PERTO.
-const cidade = desenho.cidade!;
-const naCidade = new Map(cidade.casas.map((c) => [c.nome, c]));
-const NA_CIDADE = 0.42;
-const MENOR = 2.6;
-const PERTO = 4;
-const encolhe = (r: number) => Math.max(NA_CIDADE, MENOR / r);
-const marcasDaCidade = arranjar(
-  marcas.flatMap((c) => {
-    const p = naCidade.get(c.nome);
-    if (!p) return [];
-    // As de dentro se arranjam no tamanho que terão de perto, no zoom PERTO.
-    const r = c.r * encolhe(c.r) * (p.dentro ? 1 / Math.sqrt(PERTO) : 1);
-    return [{ ...c, rDaMarca: c.r, r, x0: p.x, y0: p.y, dentro: p.dentro }];
-  }),
-  cidade.pontos as Ponto[],
-  cidade.centro as Ponto,
-  desenho.largura,
-  desenho.altura,
-);
-const deDentro = marcasDaCidade.filter((c) => c.dentro).length;
+const deDentro = marcas.filter((c) => c.dentro).length;
 const [bolhaX, bolhaY] = cidade.centro;
-const naCidadeStyle = (x: number, y: number, f = 1) => `--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--f:${f.toFixed(3)}`;
+const lugar = (x: number, y: number, f = 1) => `--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--f:${f.toFixed(3)}`;
 
-// As regiões: um botão para cada uma, das que têm mais casas para as que têm menos; no mapa, o nome
-// das de fora da avenida, na direção do meio delas (pipeline/contorno.py).
+// As regiões: um botão para cada uma, das que têm mais casas para as que têm menos.
 const porRegiao = new Map<string, number>();
 for (const c of marcas) if (c.regional) porRegiao.set(c.regional, (porRegiao.get(c.regional) ?? 0) + 1);
 const regioes = [...porRegiao].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
-const regioesDaCidade = cidade.regioes.map((r) => ({ ...r, n: porRegiao.get(r.nome) ?? 0 }));
-// O nome não pode ficar embaixo de uma casa: anda pela faixa, para fora, para dentro ou de lado,
-// até achar um lugar livre, sem passar por cima da avenida nem de outro nome.
-type Caixa = { x0: number; y0: number; x1: number; y1: number };
-const caixaDe = (nome: string, x: number, y: number): Caixa => {
-  const meia = (nome.length * 7.6 + 6) / 2;
-  return { x0: x - meia, y0: y - 10, x1: x + meia, y1: y + 3 };
-};
-const toca = (c: Caixa, x: number, y: number, r: number) =>
-  Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)) < r + 1.5;
-const [cx, cy] = desenho.centro as Ponto;
-const postos: Caixa[] = [];
-const passos = [0, 6, -6, 12, -12, 18, -18, 24, -24, 30, -30, 38, -38];
-const rotulos = desenho.regioes
-  .filter((r) => porRegiao.has(r.nome))
-  .map((r) => {
-    const comprimento = Math.hypot(r.x - cx, r.y - cy);
-    const [ux, uy] = [(r.x - cx) / comprimento, (r.y - cy) / comprimento];
-    const lugares = passos.flatMap((radial) => passos.map((lado) => [radial, lado]));
-    lugares.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-    for (const [radial, lado] of lugares) {
-      const x = r.x + ux * radial - uy * lado;
-      const y = r.y + uy * radial + ux * lado;
-      const c = caixaDe(r.nome, x, y);
-      if (c.x0 < 2 || c.x1 > desenho.largura - 2 || c.y0 < 2 || c.y1 > desenho.altura - 2) continue;
-      if (marcas.some((m) => toca(c, m.x, m.y, m.r))) continue;
-      if (anel.some(([ax, ay]) => toca(c, ax, ay, 2)) || dentroDe([x, y], anel)) continue;
-      if (postos.some((o) => o.x0 < c.x1 && c.x0 < o.x1 && o.y0 < c.y1 && c.y0 < o.y1)) continue;
-      postos.push(c);
-      return { nome: r.nome, x: Math.round(x), y: Math.round(y) };
-    }
-    return { nome: r.nome, x: r.x, y: r.y };
-  });
 
-// Os pontos de referência (pipeline/referencias.py, o item 3 dos próximos passos do mapa): embaixo
-// das casas e sem clique. No Contorno, o nome de cada ponto procura um lado livre em volta dele, e o
-// das avenidas, um trecho livre ao longo delas; o que não acha lugar fica sem nome.
-const refs = desenho.referencias!;
-const LETRA = 4.9;
-const sobrepoe = (a: Caixa, b: Caixa) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-const noQuadro = (c: Caixa) => c.x0 > 2 && c.x1 < desenho.largura - 2 && c.y0 > 2 && c.y1 < desenho.altura - 2;
-const embaixo = (c: Caixa) => marcas.filter((m) => toca(c, m.x, m.y, m.r)).length;
-const ocupados: Caixa[] = [...postos];
-// Primeiro colado no ponto; sem lado livre (uma casa em cima da praça), cada vez mais longe, com uma
-// linha fina até o ponto.
-const lados = [1, 2, 3, 4, 5, 6].flatMap((k) =>
-  (
-    [
-      { dx: 5, dy: 3, ancora: 'start' },
-      { dx: -5, dy: 3, ancora: 'end' },
-      { dx: 0, dy: -5, ancora: 'middle' },
-      { dx: 0, dy: 11, ancora: 'middle' },
-      { dx: 4, dy: -4, ancora: 'start' },
-      { dx: -4, dy: -4, ancora: 'end' },
-      { dx: 4, dy: 10, ancora: 'start' },
-      { dx: -4, dy: 10, ancora: 'end' },
-    ] as const
-  ).map((l) => ({ ...l, k, dx: l.dx * k, dy: l.dy + (l.dy > 3 ? 4 : l.dy < 0 ? -4 : 0) * (k - 1) })),
-);
-const caixaDoNome = (nome: string, x: number, y: number, ancora: string): Caixa => {
-  const w = nome.length * LETRA;
-  const x0 = ancora === 'start' ? x : ancora === 'end' ? x - w : x - w / 2;
-  return { x0, y0: y - 8, x1: x0 + w, y1: y + 2.5 };
-};
-const pontosDoContorno = refs.pontos.map((p) => {
-  const opcoes = lados
-    .map((l) => ({ ...l, caixa: caixaDoNome(p.nome, p.x + l.dx, p.y + l.dy, l.ancora) }))
-    .filter((o) => noQuadro(o.caixa) && !ocupados.some((c) => sobrepoe(c, o.caixa)));
-  const melhor = opcoes.find((o) => embaixo(o.caixa) === 0) ?? opcoes.sort((a, b) => embaixo(a.caixa) - embaixo(b.caixa))[0];
-  if (!melhor) return { ...p, nome_: undefined };
-  ocupados.push(melhor.caixa);
-  // A linha vai do ponto ao lado mais perto da caixa do nome.
-  const { x0, y0, x1, y1 } = melhor.caixa;
-  const fio = melhor.k > 1 ? [Math.min(Math.max(p.x, x0), x1), Math.min(Math.max(p.y, y0 + 1), y1 - 1)] : undefined;
-  return { ...p, nome_: { x: p.x + melhor.dx, y: p.y + melhor.dy, ancora: melhor.ancora, fio } };
-});
-const nomesDasAvenidas = refs.linhas.flatMap((l) => {
-  const w = l.nome.length * LETRA;
-  for (const [x, y, a] of l.lugares) {
-    const [cos, sin] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
-    const amostras = Array.from({ length: Math.ceil(w / 3) + 1 }, (_, i) => -w / 2 + i * 3).map((t) => [x + cos * t, y + sin * t]);
-    const caixas = amostras.map(([px, py]) => ({ x0: px - 3, y0: py - 4, x1: px + 3, y1: py + 4 }));
-    if (!caixas.every(noQuadro) || caixas.some((c) => embaixo(c) || ocupados.some((o) => sobrepoe(o, c)))) continue;
-    ocupados.push(...caixas);
-    return [{ nome: l.nome, x, y, a }];
-  }
-  return [];
-});
-const refsDaCidade = cidade.referencias!;
-const cidadeAnel = cidade.pontos as Ponto[];
-const pontosDaCidade = refsDaCidade.pontos.map((p) => ({ ...p, dentro: dentroDe([p.x, p.y], cidadeAnel) }));
-/** O desenho de cada tipo de ponto, centrado nele. */
+// Os pontos de referência (pipeline/referencias.py): embaixo das casas e sem clique.
+const refs = cidade.referencias!;
+const pontos = refs.pontos.map((p) => ({
+  ...p,
+  nome: p.tipo === 'metro' ? `Metrô ${p.nome}` : p.nome,
+  dentro: dentroDe([p.x, p.y], anel),
+}));
+const avenidas = refs.linhas.filter((l) => l.tipo === 'avenida');
 // Perto de mim: de onde a pessoa pode partir (os bairros, as estações e os pontos de referência,
 // no quadro da BH inteira) e o tamanho dos 15 minutos a pé no desenho.
 const lugaresAPe = [
-  ...refsDaCidade.pontos.map((p) => [p.tipo === 'metro' ? `Metrô ${p.nome}` : p.nome, p.x, p.y] as const),
-  ...refsDaCidade.bairros.map(([nome, x, y]) => [nome as string, x as number, y as number] as const),
+  ...refs.pontos.map((p) => [p.tipo === 'metro' ? `Metrô ${p.nome}` : p.nome, p.x, p.y] as const),
+  ...refs.bairros.map(([nome, x, y]) => [nome as string, x as number, y as number] as const),
 ].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
 const raioAPe = RAIO_A_PE / cidade.metros_por_unidade;
+/** O desenho de cada tipo de ponto, centrado nele. */
 const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-3.1 0z' } as Record<string, string>;
 ---
 
-<figure class="mapa-casas">
-  <div class="mapa-topo">
-    <p class="mapa-conta" data-mapa-conta aria-live="polite">{plural(marcas.length, 'casa', 'casas')} no mapa</p>
-    <div class="mapa-vistas" role="group" aria-label="Vista do mapa">
-      <button type="button" data-vista-botao="contorno" aria-pressed="true">Contorno</button>
-      <button type="button" data-vista-botao="cidade" aria-pressed="false">BH inteira</button>
-    </div>
-  </div>
+<figure class="mapa-casas" data-avenida={JSON.stringify(anel)} data-centro={JSON.stringify(cidade.centro)}>
+  <p class="mapa-conta" data-mapa-conta aria-live="polite">{plural(marcas.length, 'casa', 'casas')} no mapa</p>
   <form
     class="mapa-perto"
     role="search"
@@ -218,7 +117,8 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
     </button>
     <p class="perto-aviso" data-perto-aviso aria-live="polite" hidden></p>
   </form>
-  <div class="mapa-regioes" role="group" aria-label="Ver só uma região">
+  <div class="mapa-regioes" role="group" aria-label="Regiões no mapa: dá para somar quantas quiser">
+    <button type="button" data-regiao-botao="" aria-pressed="false">BH toda</button>
     {
       regioes.map(([nome, n]) => (
         <button type="button" data-regiao-botao={nome} aria-pressed="false">
@@ -230,146 +130,90 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
   <div class="mapa-quadro">
   <svg
     viewBox={`0 0 ${desenho.largura} ${desenho.altura}`}
-    data-vista="contorno"
     role="group"
-    aria-label={`Mapa com ${marcas.length} casas. Na vista do Contorno, fora de escala, dentro da avenida cada uma no seu lugar e as de fora na direção do bairro; na da BH inteira, em escala, com as regionais`}
+    aria-label={`Mapa de BH em escala, com as regionais e ${marcas.length} casas`}
   >
-    <g class="vista vista-contorno">
-    <path d={desenho.contorno} class="avenida" />
+    {
+      cidade.regioes.map((r) => (
+        <path
+          class="regiao"
+          d={r.caminho}
+          data-regiao={r.nome}
+          data-regiao-botao={r.nome}
+          data-moradores={r.moradores}
+          aria-hidden="true"
+        />
+      ))
+    }
     <g class="referencias" aria-hidden="true">
-      {refs.linhas.map((l) => <path class={`ref-linha ${l.tipo}`} d={l.caminho} />)}
+      {refs.lagoa && <path class="lagoa" d={refs.lagoa.caminho} />}
+      {refs.linhas.map((l) => <path class={`ref-linha ${l.tipo}`} d={l.caminho} data-nome={l.tipo === 'avenida' ? l.nome : undefined} />)}
+      <path d={cidade.contorno} class="avenida" data-nome="Av. do Contorno" />
       {
-        nomesDasAvenidas.map((n) => (
-          <text class="ref-avenida" transform={`translate(${n.x} ${n.y}) rotate(${n.a})`} y="2.6">
-            {n.nome}
+        refs.lagoa && (
+          <text class="lagoa-nome" style={lugar(refs.lagoa.x, refs.lagoa.y)} y="-3">
+            {refs.lagoa.nome}
           </text>
+        )
+      }
+      {/* Os nomes entram onde houver lugar em cada zoom; os das avenidas, ao longo delas. */}
+      {[...avenidas.map((l) => l.nome), 'Av. do Contorno'].map((nome) => (
+        <text class="ref-avenida" data-avenida-nome={nome} y="2.6" data-oculto>{nome}</text>
+      ))}
+      {
+        cidade.regioes.map((r) => (
+          <g class="regiao-nome" data-regiao-nome={r.nome} data-cx={r.x} data-cy={r.y} style={lugar(r.x, r.y)}>
+            <text>{r.nome}</text>
+          </g>
         ))
       }
       {
-        pontosDoContorno.map((p) => (
-          <g class={`ref ${p.tipo}`}>
-            {p.nome_?.fio && <line class="fio" x1={p.x} y1={p.y} x2={p.nome_.fio[0]} y2={p.nome_.fio[1]} />}
-            {p.tipo === 'metro' ? <circle cx={p.x} cy={p.y} r="2.6" /> : <path d={icone[p.tipo]} transform={`translate(${p.x} ${p.y})`} />}
-            {p.nome_ && (
-              <text x={p.nome_.x} y={p.nome_.y} text-anchor={p.nome_.ancora}>
-                {p.tipo === 'metro' ? `Metrô ${p.nome}` : p.nome}
-              </text>
-            )}
+        pontos.map((p) => (
+          <g class={`ref ${p.tipo}${p.dentro ? ' de-dentro' : ''}`} data-ref={p.nome} data-cx={p.x} data-cy={p.y} style={lugar(p.x, p.y)}>
+            <line class="fio" data-oculto />
+            {p.tipo === 'metro' ? <circle r="2.4" /> : <path d={icone[p.tipo]} />}
+            <text data-oculto>{p.nome}</text>
           </g>
         ))
       }
     </g>
-    <text x={rotuloX + 10} y={rotuloY + 4} class="rotulo">Av. do Contorno</text>
-    {
-      rotulos.map((r) => (
-        <text x={r.x} y={r.y} class="regiao-rotulo" data-regiao-botao={r.nome} aria-hidden="true">
-          {r.nome}
-        </text>
-      ))
-    }
-    {
-      marcas
-        .filter((c) => c.guia)
-        .map((c) => (
-          <g class="guia" data-guia-de={c.nome} aria-hidden="true">
-            <line x1={c.x0} y1={c.y0} x2={c.x} y2={c.y} />
-            <circle cx={c.x0} cy={c.y0} r="1.6" />
-          </g>
-        ))
-    }
+    <g class="guias" aria-hidden="true">
+      {marcas.map((c) => <line class="guia" data-guia-de={c.nome} x1={c.x0} y1={c.y0} x2={c.x} y2={c.y} data-oculto={c.guia ? undefined : ''} />)}
+    </g>
+    <g class="perto-raio" data-perto-raio aria-hidden="true">
+      <circle r={raioAPe.toFixed(2)} />
+      <g class="perto-origem">
+        <circle r="3.2" />
+        <text y="-7" data-perto-nome></text>
+      </g>
+    </g>
     {
       marcas.map((c) => {
         const Marca = c.n === 0 && c.url ? 'a' : 'g';
         return (
-        <Marca {...dados(c)} class={`casa ${c.marca}`} transform={`translate(${c.x} ${c.y})`}>
-          <MarcaDaCasa c={c} />
-        </Marca>
+          <Marca
+            {...dados(c)}
+            class={`casa ${c.marca}${c.dentro ? ' de-dentro' : ''}`}
+            style={lugar(c.x, c.y, encolhe(c.rDaMarca))}
+            data-cx={c.x0}
+            data-cy={c.y0}
+            data-r={c.r.toFixed(2)}
+          >
+            <MarcaDaCasa c={{ ...c, r: c.rDaMarca }} />
+          </Marca>
         );
       })
     }
-    </g>
-    <g class="vista vista-cidade">
-      {
-        regioesDaCidade.map((r) => (
-          <path
-            class="regiao"
-            d={r.caminho}
-            data-regiao={r.nome}
-            data-regiao-botao={r.nome}
-            data-caixa={r.caixa.join(' ')}
-            data-moradores={r.moradores}
-            aria-hidden="true"
-          />
-        ))
-      }
-      <g class="referencias" aria-hidden="true">
-        {refsDaCidade.lagoa && <path class="lagoa" d={refsDaCidade.lagoa.caminho} />}
-        {refsDaCidade.linhas.map((l) => <path class={`ref-linha ${l.tipo}`} d={l.caminho} />)}
-      </g>
-      <path d={cidade.contorno} class="avenida-cidade" />
-      {
-        regioesDaCidade
-          .filter((r) => r.nome !== 'Hipercentro')
-          .map((r) => (
-            <g class="regiao-nome" style={naCidadeStyle(r.x, r.nome === 'Centro-Sul' ? r.y + 24 : r.y)} aria-hidden="true">
-              <text>{r.nome}</text>
-              <text class="n" y="11">
-                <tspan data-regiao-conta={r.nome}>{r.n}</tspan> {r.n === 1 ? 'casa' : 'casas'}
-              </text>
-            </g>
-          ))
-      }
-      <g class="referencias" aria-hidden="true">
-        {
-          refsDaCidade.lagoa && (
-            <text class="lagoa-nome" style={naCidadeStyle(refsDaCidade.lagoa.x, refsDaCidade.lagoa.y)} y="-3">
-              {refsDaCidade.lagoa.nome}
-            </text>
-          )
-        }
-        {
-          pontosDaCidade.map((p) => (
-            <g class={`ref ${p.tipo}${p.dentro ? ' de-dentro' : ''}`} style={naCidadeStyle(p.x, p.y)}>
-              {p.tipo === 'metro' ? <circle r="2.4" /> : <path d={icone[p.tipo]} />}
-              <text x="5" y="3">{p.tipo === 'metro' ? `Metrô ${p.nome}` : p.nome}</text>
-            </g>
-          ))
-        }
-      </g>
-      <g class="perto-raio" data-perto-raio aria-hidden="true">
-        <circle r={raioAPe.toFixed(2)} />
-        <g class="perto-origem">
-          <circle r="3.2" />
-          <text y="-7" data-perto-nome></text>
-        </g>
-      </g>
-      {
-        marcasDaCidade.map((c) => {
-          const Marca = c.n === 0 && c.url ? 'a' : 'g';
-          return (
-            <Marca
-              {...dados(c)}
-              class={`casa ${c.marca}${c.dentro ? ' de-dentro' : ''}`}
-              style={naCidadeStyle(c.x, c.y, encolhe(c.rDaMarca))}
-              data-cx={c.x0}
-              data-cy={c.y0}
-            >
-              <MarcaDaCasa c={{ ...c, r: c.rDaMarca }} />
-            </Marca>
-          );
-        })
-      }
-      <g
-        class="bolha-centro"
-        style={naCidadeStyle(bolhaX, bolhaY)}
-        role="button"
-        tabindex="0"
-        aria-label={`Ver de perto as ${deDentro} casas dentro da Avenida do Contorno`}
-      >
-        <circle r="15" />
-        <text y="1" data-bolha-conta>{deDentro}</text>
-        <text y="27" class="legenda">Centro</text>
-      </g>
+    <g
+      class="bolha-centro"
+      style={lugar(bolhaX, bolhaY)}
+      role="button"
+      tabindex="0"
+      aria-label={`Ver de perto as ${deDentro} casas dentro da Avenida do Contorno`}
+    >
+      <circle r="15" />
+      <text y="1" data-bolha-conta>{deDentro}</text>
+      <text y="27" class="legenda">Centro</text>
     </g>
   </svg>
   <div class="mapa-balao" id="mapa-balao" role="tooltip" hidden>
@@ -380,9 +224,6 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
   </div>
   </div>
   <div class="mapa-semana" role="group" aria-label="A semana no mapa: as casas que têm programa em cada dia">
-    <button type="button" class="semana-passar" data-semana-passar aria-pressed="false" aria-label="Ver a semana passar no mapa" title="Ver a semana passar">
-      <svg viewBox="0 0 10 10" aria-hidden="true"><path class="tocar" d="M2.5 1.2L8.8 5L2.5 8.8z" /><path class="pausar" d="M2.2 1.5h2v7h-2zM5.8 1.5h2v7h-2z" /></svg>
-    </button>
     <ol>
       {
         Array.from({ length: 7 }, (_, k) => (
@@ -399,8 +240,6 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
   </div>
   <figcaption>
     <span class="ref-legenda" aria-hidden="true"><svg viewBox="-4 -4 8 8"><path d={icone.praca} /></svg> praça <svg viewBox="-4 -4 8 8"><path d={icone.lugar} /></svg> lugar <svg viewBox="-4 -4 8 8" class="metro"><circle r="2.6" /></svg> metrô.</span>{' '}
-    <span class="so-contorno">Fora de escala.</span>{' '}
-    <span class="so-cidade">Clique numa regional para ver de perto.</span>{' '}
     <span class="mapa-hoje" aria-hidden="true"></span> tem programa <span data-dia-do-anel>hoje</span>.
   </figcaption>
 </figure>

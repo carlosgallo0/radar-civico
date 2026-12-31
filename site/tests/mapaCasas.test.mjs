@@ -1,12 +1,14 @@
-// node --test (Node 24 lê o .ts direto). O arranjo das casas no mapa da gaveta Onde.
+// node --test (Node 24 lê o .ts direto). As contas do mapa da gaveta Casas.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   A_PE,
   RAIO_A_PE,
   arranjar,
+  colocarNomes,
   dentro,
   distanciaDaAvenida,
+  enquadrar,
   marcaDa,
   minutosAPe,
   nomeDoDia,
@@ -104,6 +106,39 @@ test('nomeDoDia: hoje, amanhã e os outros dias com artigo e data', () => {
     comData: 'no sábado, 2/1',
   });
   assert.equal(nomeDoDia('2027-01-04', hoje, amanha).comData, 'na segunda, 4/1');
+});
+
+test('o enquadramento: tudo cabe, com margem, na proporção do quadro', () => {
+  assert.deepEqual(enquadrar([], 560, 460), [0, 0, 560, 460]);
+  const pontos = [[300, 220], [360, 310]];
+  const [x, y, w, h] = enquadrar(pontos, 560, 460);
+  assert.ok(Math.abs(w / h - 560 / 460) < 1e-9);
+  const zoom = 560 / w;
+  for (const [px, py] of pontos) {
+    assert.ok((px - x) * zoom >= 39.9 && (x + w - px) * zoom >= 39.9);
+    assert.ok((py - y) * zoom >= 39.9 && (y + h - py) * zoom >= 39.9);
+  }
+  // Uma casa só não vira um zoom sem fim; pontos nas pontas da cidade não a encolhem.
+  assert.equal(enquadrar([[300, 220]], 560, 460)[2], 70);
+  assert.equal(enquadrar([[0, 0], [560, 460]], 560, 460)[2], 560);
+});
+
+test('somar uma região longe abre o quadro; somar uma de dentro não muda nada', () => {
+  const centro = [[300, 220], [360, 310]];
+  assert.ok(enquadrar([...centro, [220, 100]], 560, 460)[2] > enquadrar(centro, 560, 460)[2]);
+  assert.deepEqual(enquadrar([...centro, [320, 250]], 560, 460), enquadrar(centro, 560, 460));
+});
+
+test('os nomes procuram um lado livre, sem passar por cima de casa nem de outro nome', () => {
+  const praca = { nome: 'Praça Sete', x: 200, y: 200 };
+  assert.deepEqual(colocarNomes([praca], [], [], 560, 460)[0], { dx: 5, dy: 3, ancora: 'start', fio: undefined });
+  // Uma casa à direita: o nome vai para a esquerda.
+  assert.equal(colocarNomes([praca], [{ x: 225, y: 200, r: 10 }], [], 560, 460)[0].ancora, 'end');
+  // Uma casa em cima da praça: mais longe, com a linha. Sem lugar nenhum, sem nome.
+  assert.ok(colocarNomes([praca], [{ x: 200, y: 200, r: 12 }], [], 560, 460)[0].fio);
+  assert.equal(colocarNomes([praca], [{ x: 200, y: 200, r: 90 }], [], 560, 460)[0], null);
+  const [a, b] = colocarNomes([praca, praca], [], [], 560, 460);
+  assert.notDeepEqual(a, b);
 });
 
 test('utmDe: o GPS da Praça Sete cai a poucos metros do ponto do BHMap', () => {
