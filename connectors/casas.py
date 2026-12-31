@@ -13,7 +13,7 @@ from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from selectolax.lexbor import LexborNode as Node
 
 from connectors.base import Item, RawItem
-from connectors.datas import dias_da_semana
+from connectors.datas import BRASILIA, dia_mais_perto, dias_da_semana
 from connectors.feeds import LIMITE_LINHA_FINA, texto_limpo
 from connectors.http import ClienteEducado
 from connectors.imagens import Foto, foto_do_bloco
@@ -231,6 +231,75 @@ def ler_detalhe_do_ccbb(html: HTMLParser) -> dict:
     }
 
 
+_DIA_DA_PAGINA = re.compile(r"(\d{1,2}) de (\w+) \((\w+)")
+_ENTRE_ASPAS = re.compile(r"[“\"](.+?)[”\"]")
+_FORMATOS_DO_ESPACO = (
+    ("roda de conversa", "mesa-de-conversa"), ("conversa", "mesa-de-conversa"),
+    ("mostra", "exposicao"), ("abertura", "exposicao"), ("exposição", "exposicao"),
+)  # fmt: skip
+
+
+def ler_espaco_do_conhecimento(html: HTMLParser) -> list[dict]:
+    """O mês inteiro, dia por dia. São umas quatro sessões de planetário por dia: viram um evento
+    só, com os horários na descrição, para não tomar a agenda."""
+    eventos = []
+    hoje = datetime.now(BRASILIA).date()
+    for titulo_do_dia in html.css("h2.prog-day"):
+        dia = _DIA_DA_PAGINA.match((texto_limpo(titulo_do_dia.text()) or "").lower())
+        inicio = dia_mais_perto(int(dia[1]), dia[2], dia[3], hoje) if dia else None
+        lista = titulo_do_dia.next
+        while lista is not None and lista.tag != "div":
+            lista = lista.next
+        if inicio is None or lista is None:
+            continue
+        sessoes = []
+        for bloco in lista.css(".prog-item"):
+            link, titulo = bloco.css_first("a.prog-link"), _texto(bloco, "h1")
+            if link is None or not titulo:
+                continue
+            hora = _hora(_texto(bloco, "time"))
+            if "planetário" in titulo.lower():
+                sessoes.append((hora, titulo))
+                continue
+            resumo = re.sub(r"^Descrição:\s*", "", _texto(bloco, ".desc") or "")
+            comeco = titulo.lower()
+            eventos.append(
+                {
+                    "titulo": titulo,
+                    "descricao": texto_limpo(resumo.replace("[…]", "…"), LIMITE_LINHA_FINA),
+                    "inicio": inicio.isoformat(),
+                    "hora": hora,
+                    "formato": next(
+                        (f for nome, f in _FORMATOS_DO_ESPACO if comeco.startswith(nome)), "oficina"
+                    ),
+                    "gratis": False,
+                    "link": link.attributes["href"],
+                }
+            )
+        if sessoes:
+            eventos.append(_planetario(inicio, sessoes))
+    return eventos
+
+
+def _planetario(inicio: date, sessoes: list[tuple[str | None, str]]) -> dict:
+    filmes = []
+    for hora, titulo in sessoes:
+        nome = _ENTRE_ASPAS.search(titulo)
+        comentada = " (comentada)" if "comentada" in titulo.lower() else ""
+        quando = (hora or "").replace(":00", "h").replace(":", "h")
+        filmes.append(f"{quando} {nome[1] if nome else titulo}{comentada}".strip())
+    quantas = "1 sessão" if len(sessoes) == 1 else f"{len(sessoes)} sessões"
+    return {
+        "titulo": f"Planetário: {quantas}",
+        "descricao": texto_limpo(" · ".join(filmes), LIMITE_LINHA_FINA),
+        "inicio": inicio.isoformat(),
+        "hora": min((hora for hora, _ in sessoes if hora), default=None),
+        "formato": "sessao",
+        "gratis": False,
+        "link": "https://www.ufmg.br/espacodoconhecimento/planetario/programacao/",
+    }
+
+
 _HORA_NO_TEXTO = re.compile(r"\d{1,2}(?:h|:\d{2})(?:\d{2})?")
 
 
@@ -269,5 +338,10 @@ CASAS = {
         "local": "Centro Cultural Banco do Brasil - CCBB\nPraça da Liberdade, 450 - Funcionários",
         "ler": ler_ccbb,
         "detalhe": ler_detalhe_do_ccbb,
+    },
+    "espaco_do_conhecimento": {
+        "pagina": "https://www.ufmg.br/espacodoconhecimento/programacao/",
+        "local": "Espaço do Conhecimento UFMG\nPraça da Liberdade, 700 - Funcionários",
+        "ler": ler_espaco_do_conhecimento,
     },
 }

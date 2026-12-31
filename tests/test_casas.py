@@ -3,9 +3,20 @@ from pathlib import Path
 
 import pytest
 
+from connectors import casas
 from connectors.casas import CASAS, AgendaMudou, ConectorCasa
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def relogio(monkeypatch):
+    class Relogio(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 30, 12, tzinfo=tz)
+
+    monkeypatch.setattr(casas, "datetime", Relogio)
 
 
 class ClienteFalso:
@@ -134,3 +145,19 @@ def test_ccbb():
     # Sem a página do evento, fica o que o cartão diz. O acervo permanente não entra.
     assert (bebes.payload["formato"], bebes.payload["hora"]) == ("espetaculo", None)
     assert (mauricio.payload["formato"], mauricio.payload["fim"]) == ("exposicao", "2027-02-05")
+
+
+def test_espaco_do_conhecimento_junta_as_sessoes_do_dia():
+    oficina, planetario, aviao, outro_dia = coletar("espaco_do_conhecimento")
+    assert oficina.url.endswith("/programacao/oficina-um-dia-de-astronauta/#2027-01-05")
+    assert oficina.payload["titulo"] == "Oficina “Um Dia de Astronauta”"
+    assert oficina.payload["descricao"].startswith("A oficina visa")
+    assert (oficina.payload["hora"], oficina.payload["formato"]) == ("15:00", "oficina")
+    assert planetario.url.endswith("/planetario/programacao/#2027-01-05")
+    assert planetario.payload["titulo"] == "Planetário: 4 sessões"
+    assert planetario.payload["hora"] == "11:00"
+    assert planetario.payload["descricao"] == (
+        "11h Da Terra ao Universo · 14h Dois Pedacinhos de Vidro · "
+        "15h A Lua e o Zodíaco (comentada) · 16h O Segredo do Foguete de Papelão"
+    )
+    assert {aviao.payload["inicio"], outro_dia.payload["inicio"]} == {"2027-01-07"}

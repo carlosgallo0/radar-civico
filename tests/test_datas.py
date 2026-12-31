@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from connectors.datas import dias_da_semana, proximas_datas
+from connectors.datas import dia_mais_perto, dias_da_semana, proximas_datas
 
 HOJE = date(2026, 12, 10)
 
@@ -47,3 +47,16 @@ def test_proximas_datas(texto, esperado):
 )
 def test_dias_da_semana(texto, dias):
     assert dias_da_semana(texto) == dias
+
+
+@pytest.mark.parametrize(
+    ("dia", "mes", "semana", "esperado"),
+    [
+        (5, "janeiro", "terça", date(2027, 1, 5)),
+        (29, "dezembro", "terça-feira", date(2026, 12, 29)),
+        (31, "domingo", "quinta", date(2026, 12, 31)),
+        (5, "janeiro", "quinta", None),  # o dia da semana não bate
+    ],
+)
+def test_dia_mais_perto(dia, mes, semana, esperado):
+    assert dia_mais_perto(dia, mes, semana, date(2026, 12, 30)) == esperado
