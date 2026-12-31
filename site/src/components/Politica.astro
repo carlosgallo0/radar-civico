@@ -15,7 +15,10 @@ import Gaveta from './Gaveta.astro';
 import Leis from './Leis.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
 import PistaDaBancada from './PistaDaBancada.astro';
+import MapaDeVotos from './graficos/MapaDeVotos.astro';
 import { dinheiro, diaEAno, plural, porcento, radar } from '../lib/dados';
+import { ELEICOES } from '../lib/eleicoes';
+import { mapaDe } from '../lib/mapaDeVotos';
 import { parlamentos } from '../lib/parlamentos';
 import { casaDe, lugares, pistaDaCasa, pistaDaPrefeitura, pistaDoDinheiro } from '../lib/politica';
 
@@ -28,6 +31,8 @@ const dinheiros = comContas.map((onde) => ({ onde, pista: pistaDoDinheiro(onde)!
 // As quatro casas com as mesmas gavetas: o plenário com as fichas, e as comissões (ADR 0022). Em
 // BH, a pista mostra cada vereador e cada comissão; nas outras, que são maiores, uma barra.
 const { cmbh, almg, camara, senado } = parlamentos;
+// Os mapas de votos, um por eleição; por enquanto, o de vereador em BH.
+const mapas = ELEICOES.map((e) => ({ e, m: mapaDe(e.id) }));
 // Os temas de uma espécie (leis ou projetos) numa barra: os cinco que mais aparecem.
 const cincoTemas = (temas: { nome: string; n: number }[]) =>
   temas
@@ -128,6 +133,26 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
         <Bancada casa={cmbh} />
       </Gaveta>
     )
+  }
+  {
+    mapas.map(({ e, m }) => (
+      <Gaveta id={`votos-${e.id}`} tipo="Eleições" onde={e.onde}>
+        <Fragment slot="titulo">Mapa de votos</Fragment>
+        <Fragment slot="pista">
+          <span class="pista-mapa-votos so-fechada">
+            <svg viewBox={`0 0 ${m.largura} ${m.altura}`} aria-hidden="true">
+              <use href={`#mapa-votos-${e.id}-celulas`} />
+            </svg>
+            <span class="pista-frase">
+              {e.cargo}, {e.ano}: o partido mais votado em cada parte da cidade. O {m.lideres[0].sigla} ficou à frente em{' '}
+              {m.lideres[0].celulas} das {m.celulas.length} {e.unidade[1]}; na {e.unidade[0]} típica, o partido à frente teve{' '}
+              {porcento(m.fatiaMediana * 100, 1)} dos votos.
+            </span>
+          </span>
+        </Fragment>
+        <MapaDeVotos eleicao={e.id} />
+      </Gaveta>
+    ))
   }
   {
     cmbh && cmbh.comissoes.length > 0 && (
@@ -415,6 +440,16 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     font-size: 12px;
   }
 
+  .pista-mapa-votos {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .pista-mapa-votos svg {
+    flex: none;
+    width: 112px;
+    height: auto;
+  }
   .pistas-das-casas {
     display: grid;
     gap: 12px;

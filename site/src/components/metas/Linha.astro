@@ -1,0 +1,37 @@
+---
+// Uma meta em uma linha: o nome, o feito e o previsto. A explicação da Prefeitura só ao abrir.
+import { escrever, parte, SITUACAO, type Meta } from '../../lib/contaDeMetas';
+
+interface Props {
+  m: Meta;
+  n: number;
+}
+const { m, n } = Astro.props;
+---
+
+<li class="pe-meta" data-meta={n} data-motivo={m.motivo}>
+  <details>
+    <summary>
+      <i class="pe-q" data-s={m.situacao} role="img" aria-label={SITUACAO[m.situacao]}></i>
+      <span class="pe-nome">{m.nome}</span>
+      <span class="pe-conta">{escrever(m)}</span>
+      <span class="pe-barra"><i style={`width: ${(100 * parte(m)).toFixed(1)}%`}></i></span>
+    </summary>
+    <div class="pe-detalhe">
+      {
+        m.explicacoes?.length ? (
+          <>
+            <p>A Prefeitura diz:</p>
+            {m.explicacoes.slice(0, 3).map((t) => (
+              <blockquote>{t}</blockquote>
+            ))}
+            {m.explicacoes.length > 3 && <p>E mais {m.explicacoes.length - 3} explicações, de outras regionais.</p>}
+          </>
+        ) : (
+          <p>O balanço não traz explicação.</p>
+        )
+      }
+      <p>Conta: {m.produto}. Quem cuida: {m.orgao}.</p>
+    </div>
+  </details>
+</li>

@@ -1,0 +1,177 @@
+---
+// As obras no mapa: em andamento e paradas. Passar ou tocar num ponto diz que obra é.
+import { diaEAno } from '../../lib/dados';
+import { extraido, obras } from '../../lib/metas';
+import { desenho, territorios } from '../../lib/territorio';
+
+const tipos = [
+  { id: 'paradas', nome: 'paradas', titulo: 'As paradas' },
+  { id: 'em_obra', nome: 'em obra', titulo: 'As que estão em obra' },
+] as const;
+const de = (id: string) => obras.filter((o) => o.situacao === id);
+const porRegional = (id: string) => {
+  const delas = de(id);
+  return [...new Set(delas.map((o) => o.regional))]
+    .sort((a, b) => Number(a === 'Diversos') - Number(b === 'Diversos') || a.localeCompare(b, 'pt-BR'))
+    .map((r) => ({ nome: r === 'Diversos' ? 'Mais de uma regional' : r, obras: delas.filter((o) => o.regional === r) }));
+};
+---
+
+<section class="pe-obras" data-pe-obras aria-labelledby="obras">
+  <div>
+    <h2 id="obras">De cada 10 obras abertas, {Math.round((10 * de('paradas').length) / obras.length)} estão paradas</h2>
+    <p>
+      São {de('paradas').length} paradas e {de('em_obra').length} em andamento, no cadastro da Prefeitura.
+    </p>
+    {
+      tipos.map((t) => (
+        <details>
+          <summary>
+            <i class="pe-ponto" data-s={t.id} /> {t.titulo} ({de(t.id).length})
+          </summary>
+          {porRegional(t.id).map((r) => (
+            <Fragment>
+              <h3>{r.nome}</h3>
+              <ul>
+                {r.obras.map((o) => (
+                  <li>{o.nome}</li>
+                ))}
+              </ul>
+            </Fragment>
+          ))}
+        </details>
+      ))
+    }
+    <p class="pe-nota">
+      O cadastro não diz o prazo, o custo nem desde quando a obra parou, e inclui projetos. <a
+        href="https://bhmap.pbh.gov.br/"
+        target="_blank"
+        rel="noopener">BHMap, Prefeitura de BH</a
+      >, lido em {diaEAno(extraido)}.
+    </p>
+  </div>
+  <figure>
+    <svg viewBox={`-6 -6 ${desenho.largura + 12} ${desenho.altura + 12}`} aria-hidden="true">
+      {territorios.map((t) => <path d={t.d} class="pe-area" />)}
+      {
+        obras.map((o) => (
+          <g transform={`translate(${o.x} ${o.y})`} class="pe-obra" data-s={o.situacao} data-nome={o.nome}>
+            <circle r="9" class="pe-alvo" />
+            {o.situacao === 'em_obra' ? <circle r="4.5" /> : <rect x="-4.2" y="-4.2" width="8.4" height="8.4" />}
+          </g>
+        ))
+      }
+    </svg>
+    <figcaption data-pe-obra-nome aria-live="polite">Toque num ponto para ver que obra é.</figcaption>
+  </figure>
+</section>
+
+<style>
+  .pe-obras {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+    gap: 24px 48px;
+    align-items: start;
+    padding-top: 32px;
+    border-top: 1px solid var(--linha);
+  }
+  h2 {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  p {
+    margin: 8px 0 14px;
+    line-height: 1.45;
+  }
+  details {
+    border: 0;
+    border-top: 1px solid var(--linha);
+    border-radius: 0;
+    padding: 0;
+    background: none;
+  }
+  details summary {
+    border: 0;
+    background: none;
+    padding: 10px 0;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  h3 {
+    margin: 10px 0 4px;
+    font-size: 15px;
+  }
+  ul {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .pe-nota {
+    padding-top: 12px;
+    border-top: 1px solid var(--linha);
+    color: var(--fraca);
+    font-size: 14px;
+  }
+  figure {
+    margin: 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-height: 560px;
+  }
+  figcaption {
+    min-height: 3em;
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .pe-area {
+    fill: color-mix(in oklab, var(--tinta) 6%, var(--papel));
+    stroke: color-mix(in oklab, var(--tinta) 22%, var(--papel));
+    stroke-width: 0.6px;
+  }
+  .pe-obra {
+    cursor: pointer;
+  }
+  .pe-alvo {
+    fill: transparent;
+  }
+  .pe-obra > :last-child {
+    stroke: var(--papel);
+    stroke-width: 1.2px;
+  }
+  .pe-obra[data-s='em_obra'] > :last-child {
+    fill: var(--cor);
+  }
+  .pe-obra[data-s='paradas'] > :last-child {
+    fill: var(--sinal-ruim);
+  }
+  .pe-obra.pe-escolhida > :last-child {
+    stroke: var(--tinta);
+    stroke-width: 2.4px;
+  }
+  .pe-ponto {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin: 0 4px;
+    background: var(--sinal-ruim);
+  }
+  .pe-ponto[data-s='em_obra'] {
+    border-radius: 50%;
+    background: var(--cor);
+  }
+  @media (max-width: 860px) {
+    .pe-obras {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    svg {
+      max-height: 420px;
+    }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+// A contagem dos sinais do painel: quantos números pioraram, pedem atenção e vão bem. É também a
+// legenda das bolinhas de cada épico (PlacarDosEpicos.astro).
+import { dizer, SITUACOES, total } from '../lib/placar';
+---
+
+<span class="minuto-placar so-fechada" data-onde="bh">
+  {
+    SITUACOES.map((s) => (
+      <span class={`placar-linha ${s.tom}`}>
+        <b>{total[s.tom]}</b>
+        <i class="minuto-bola" aria-hidden="true">
+          {s.desenho}
+        </i>
+        <span>{dizer(s, total[s.tom])}</span>
+      </span>
+    ))
+  }
+</span>

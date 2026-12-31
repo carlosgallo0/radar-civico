@@ -17,10 +17,10 @@ Fila decidida pelo dono. O detalhe, as fontes e os cuidados estão em [visualiza
 - **Início da fila**
   - [x] 🟢 Três contagens da violência, Calendário do calor, Sua parte da dívida, Relógio da cesta básica e Nascer em BH (30/12/2026), em "Para ver melhor", no painel e nas fichas
   - [x] 🟡 **Meu território** (30/12/2026): `/meu-territorio/`, com link no painel e nas fichas
+  - [x] 🟡 **Prometido × entregue** (31/12/2026): `/prometido-entregue/`, com um quadro em Orçamento e gestão
   - [ ] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular
   - [ ] 🟡 **Um dia de BH, de ônibus**
   - [ ] 🟡 **Quantos empregos cabem em uma hora**
-  - [ ] 🟡 **Prometido × entregue**: as metas e as obras da Prefeitura
   - [ ] 🟢 **Porta giratória do emprego**: espera o arquivo do Caged, pela issue do mês
 - **Meio da fila**
   - [ ] 🟡 **Onde a sua renda compra**
@@ -119,10 +119,9 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 
 **Dados da Prefeitura nos épicos** (**novo**, 30/12/2026; [levantamento](epicos/dados-da-prefeitura.md))
 
-Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizações-adicionais-dos-épicos-30122026)**: P4 é Meu território (no ar), P5 é Prometido × entregue, P6 é Um dia de BH, de ônibus, e P8 serve a Onde a sua renda compra. `pipeline/territorios.py` traz o mapa, 12 números e as obras por território.
+Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizações-adicionais-dos-épicos-30122026)**: P4 é Meu território (no ar), P5 é Prometido × entregue (no ar), P6 é Um dia de BH, de ônibus, e P8 serve a Onde a sua renda compra. `pipeline/territorios.py` traz o mapa, 12 números e as obras por território.
 
 - [ ] 🟢 **Recorte por regional** nos cartões que já têm série (o resto do P1 e do P2, no ar desde 30/12/2026, está em [feito](backlog-feito.md)). Por território já dá, em Meu território
-- [ ] 🟡 **P5. Prometido × entregue**: as metas do plano plurianual, uma a uma, com a justificativa oficial, e a situação das obras no mapa
 - [ ] 🟡 **P6. Um dia de BH, de ônibus**: a matriz de origem e destino por hora. Somar por hexágono e esconder os que têm pouca gente
 - [ ] 🟡 **P7. Do que BH reclama**: as manifestações da Ouvidoria por serviço, mês e regional
 - [ ] 🟡 **P8. Preço do metro quadrado por bairro**, pelo ITBI, e os bairros que ganharam e perderam moradores de 2010 a 2022. Começa o capítulo de mercado imobiliário ([Economia](#6-economia-espaço-e-vida))
@@ -165,11 +164,12 @@ Três pedidos separados precisam da mesma base: o contorno de BH, leve e com a c
 - [ ] 🟡 **Comissões, o que falta em BH** (**novo**, 26/12/2026): ~~carregar o histórico das pautas de 2026~~ (feito em 29/12/2026: `pipeline/carga_comissoes.py`, pelo workflow "Carga das comissões"; a conta de cada vereador cobre 12 meses); presença em cada reunião (o plenário já publica "Vereadores presentes"); as pautas das CPIs, que ainda não se reuniram
 - [ ] 🟡 **Comissões em destaque, outras casas**: a ALMG; depois Câmara dos Deputados e Senado, que têm API aberta
 - [ ] 🔴 **Plenário ilustrado** ([módulo Câmara e votos](modulo_camara_votos.md), F1): ~~as 41 cadeiras de BH, cor por partido, agrupadas por bloco ou partido, cartão ao passar o mouse, anel em suplentes, quem mudou de partido e mulheres~~ (feito em 30/12/2026, na gaveta Vereadores; composição com começo e fim pela [ADR 0020](decisoes/0020-composicao-das-casas-e-tse.md)). Falta: comparar 2024 com hoje e o montador de maioria (Entrega 4); Assembleia, Câmara dos Deputados e Senado com o mesmo componente. Desde 30/12/2026, a pedido do dono, abre por partido, da esquerda para a direita pela nota dos cientistas políticos ([ADR 0021](decisoes/0021-esquerda-e-direita-dos-partidos.md)), com as mulheres primeiro em cada partido, faixas de esquerda, centro e direita, visão por gênero e tamanho por votos ou projetos; as fichas ficam ao lado, em três colunas. Falta também o anel em mulheres, que o dono pediu para depois
+- [ ] 🔴 **Mapa de votos** ([módulo Câmara e votos](modulo_camara_votos.md), F3): ~~modo Cidade, vereador 2024~~ (feito em 31/12/2026, gaveta "Mapa de votos" da Política, dados de `pipeline/mapa_votos.py`): cor do partido mais votado em cada uma das 436 áreas, força pela fatia dele, legenda que acende um partido, círculos do tamanho do eleitorado, cartão de cada área (`?area=81`) e o empate PL e PSD mostrado como empate. Faltam: o modo Candidato e o modo Região; os contornos de bairros e regionais (o dono baixa os arquivos da Prefeitura, que recusa o robô); prefeito 2024 e as eleições de 2026. Minas e Brasil entram pela lista de `site/src/lib/eleicoes.ts`, com o município como unidade
 - [ ] 🔴 **Ficha do político**, nesta ordem: o que propõe (em BH, a primeira versão está no cartão de cada vereador desde 26/12/2026), como vota, o que dizem dele e quanto gasta (verba do gabinete). Abre ao clicar na cabecinha do plenário. O rosto do deputado nas leis entra junto
 - [ ] 🟡 **Leis citadas na imprensa ganham destaque** (**novo**, pedido em 10/12): contar quantas notícias falam de cada lei ou projeto, como indício de relevância, sem depender só da mídia. Conversa com "ligar itens" ([Curadoria](#9-curadoria))
 - [ ] 🟡 **Licitações e contratos pelo PNCP**: API aberta, testada em 15/12 com o nosso robô. Pelo CNPJ da Prefeitura (18.715.383/0001-40), de 1 a 14/12: 17 licitações e compras diretas e 123 contratos, com fornecedor e valor. Faltam os CNPJs da Sudecap, BHTrans, Urbel e dos fundos municipais. Espera a decisão do dono
 - [ ] 🟢 **Agenda do prefeito na página**: espera a chave do Google (PR 68). O mesmo conector serve aos secretários. O link da agenda do vice no site está velho (para em 03/04/2025): o PR 68 já o tira
-- [ ] **Grandes obras**, com valor e andamento, três à vista e o resto recolhido. O portal da Prefeitura só traz as concluídas, mas o BHMap tem 1.631 empreendimentos com a situação (60 em obra, 56 paralisados em 30/12/2026). Faltam valor e prazo: procurar outra fonte
+- [ ] **Grandes obras**, com valor e andamento, três à vista e o resto recolhido. O portal da Prefeitura só traz as concluídas, mas o BHMap tem 1.631 empreendimentos com a situação (60 em obra, 56 paralisados em 30/12/2026), que já estão no mapa de `/prometido-entregue/`. Faltam valor e prazo: procurar outra fonte
 - [ ] **Governo de Minas no Executivo**: separar, na Agência Minas, o que é do governo. O portal de dados do Estado agora abre pela API: voos oficiais do governador, viagens e diárias e convênios valem um conector
 - [ ] 🟢 Incluir o Executivo na busca
 - [ ] **Projetos da Câmara de BH** que ainda não chegaram ao plenário (a busca recusa robôs) e o voto de cada vereador, que o resultado não traz

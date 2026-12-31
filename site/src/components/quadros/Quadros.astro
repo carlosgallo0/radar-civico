@@ -4,6 +4,7 @@
 // no estado inicial, que já conta a história.
 import Saiba from '../Saiba.astro';
 import Fonte from '../graficos/Fonte.astro';
+import Anos from '../metas/Anos.astro';
 import { quadrosDe } from '../../lib/quadros';
 import CalendarioDoCalor from './CalendarioDoCalor.astro';
 import NascerEmBH from './NascerEmBH.astro';
@@ -29,6 +30,14 @@ const lista = quadrosDe(Astro.props.epico);
       {q.id === 'calor' && <CalendarioDoCalor />}
       {q.id === 'divida' && <SuaParteDaDivida />}
       {q.id === 'cesta' && <RelogioDaCesta />}
+      {q.id === 'metas' && (
+        <>
+          <Anos />
+          <p class="quadro-leva">
+            <a href="/prometido-entregue/">Ver meta por meta e as obras paradas</a>
+          </p>
+        </>
+      )}
       {q.id === 'bebes' && <NascerEmBH />}
     </article>
   ))
@@ -78,6 +87,13 @@ const lista = quadrosDe(Astro.props.epico);
   .quadro-resposta b {
     font: 600 1.35em/1.1 var(--titulos);
     font-variant-numeric: tabular-nums;
+  }
+  .quadro-leva {
+    margin: 16px 0 0;
+    font-weight: 600;
+  }
+  .quadro-leva a::after {
+    content: ' →';
   }
   .quadro-controle {
     display: flex;
