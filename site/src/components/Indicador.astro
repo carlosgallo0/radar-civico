@@ -22,7 +22,11 @@ const casas = (i.barras ?? []).some((b) => b.valor % 1) && i.unidade !== 'R$' ? 
 const pos = (v: number) => `${Math.min(100, (100 * v) / (i.regua?.ate ?? 100))}%`;
 const cidades = new Intl.ListFormat('pt-BR').format(l.casos.map((c) => c.cidade));
 // O número que já está no título não se repete embaixo: cresce ali mesmo, e a frase vai para o "?".
-const [antes, depois] = l.titulo.includes(i.valor) ? l.titulo.split(i.valor, 2) : [null, null];
+// Só vale o número inteiro: "R$ 680 mi" não pode crescer dentro de "R$ 680 milhões".
+const em = l.titulo.indexOf(i.valor);
+const fim = em + i.valor.length;
+const inteiro = em >= 0 && !/[\p{L}\d]/u.test((l.titulo[em - 1] ?? ' ') + (l.titulo[fim] ?? ' '));
+const [antes, depois] = inteiro ? [l.titulo.slice(0, em), l.titulo.slice(fim)] : [null, null];
 const pergunta = l.casos.some((c) => c.resultado) ? 'Quem já enfrentou isso?' : 'Uma ideia de fora:';
 const soBH = l.casos.every((c) => c.cidade === 'Belo Horizonte');
 ---
