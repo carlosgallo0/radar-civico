@@ -1323,6 +1323,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: culturaliza
+    nome: Culturaliza BH
+    url: https://culturalizabh.com.br/index.php/category/gratuito-ou-a-baixo-custo/
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Rolês gratuitos do fim de semana: cada serviço (quando, onde, entrada) do guia vira um evento, com o título e o link do guia. O texto não é guardado."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: culturadoria
     nome: Culturadoria (newsletter)
     url: https://culturadoria.substack.com
