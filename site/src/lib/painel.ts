@@ -244,14 +244,21 @@ function aguaGuardada(): Indicador {
   if (!r) return fixos['agua-guardada'];
   const [menor, nivel] = Object.entries(r.reservatorios).sort((a, b) => a[1] - b[1])[0] ?? [];
   const { cuidado: _, ...semAviso } = fixos['agua-guardada'];
+  const antes = r.ha_um_ano;
+  const nivelAntes = menor ? antes?.reservatorios[menor] : undefined;
   return {
     ...semAviso,
     valor: `${br(r.sistema, 1)}%`,
-    compara:
+    compara: [
+      antes && `Há um ano, estava em ${br(antes.sistema, 1)}%.`,
       menor && nivel < 90
-        ? `${menor}, o mais baixo, está em ${br(nivel, 1)}%.`
+        ? `${menor}, o mais baixo, está em ${br(nivel, 1)}%${nivelAntes === undefined ? '' : `; há um ano, em ${br(nivelAntes, 1)}%`}.`
         : 'Todos os reservatórios estão acima de 90%.',
+    ]
+      .filter(Boolean)
+      .join(' '),
     quando: new Date(`${r.dia}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }),
+    fonte: 'ANA, acompanhamento de reservatórios',
     url: r.url,
     regua: { valor: r.sistema, ate: 100, bom: 'mais', marcas: [] },
     vivo: true,
