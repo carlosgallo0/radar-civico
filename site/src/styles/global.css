@@ -5024,7 +5024,7 @@ i.rotina {
   transform: translate(var(--x), var(--y)) scale(calc(var(--f) * var(--k, 1)));
 }
 .vista-cidade .regiao-nome {
-  transform: translate(var(--x), var(--y)) scale(var(--z, 1));
+  transform: translate(var(--x), var(--y)) scale(var(--iz, 1));
   transition: opacity 0.3s;
 }
 .mapa-casas svg.perto .vista-cidade .regiao-nome {
@@ -5059,6 +5059,94 @@ i.rotina {
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
+}
+/* Os pontos de referência: embaixo das casas, sem clique, numa cor que não disputa com elas. */
+.mapa-casas .referencias {
+  pointer-events: none;
+}
+.mapa-casas .ref-linha {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.mapa-casas .ref-linha.avenida {
+  stroke: var(--linha);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.mapa-casas .ref-linha.metro {
+  stroke: var(--fraca);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 2.5;
+  opacity: 0.7;
+}
+.mapa-casas .ref path,
+.mapa-casas .ref-legenda path {
+  fill: var(--papel);
+  stroke: var(--fraca);
+  stroke-width: 1;
+}
+.mapa-casas .ref circle,
+.mapa-casas .ref-legenda circle {
+  fill: var(--papel);
+  stroke: var(--fraca);
+  stroke-width: 1.4;
+}
+.mapa-casas .ref text,
+.mapa-casas .ref-avenida,
+.mapa-casas .lagoa-nome {
+  fill: var(--fraca);
+  font-size: 8.5px;
+  font-style: italic;
+  paint-order: stroke;
+  stroke: var(--foto-clara);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+.mapa-casas .ref .fio {
+  stroke: var(--fraca);
+  stroke-width: 0.6;
+  opacity: 0.7;
+}
+.mapa-casas .ref-avenida {
+  font-style: normal;
+  letter-spacing: 0.03em;
+  text-anchor: middle;
+}
+.mapa-casas .lagoa {
+  fill: light-dark(#cfe2f3, #1e3d63);
+  stroke: light-dark(#8fb8dc, #3f6c9b);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.mapa-casas .lagoa-nome {
+  fill: light-dark(#3a6c99, #9cc3ea);
+  text-anchor: middle;
+  stroke: light-dark(#cfe2f3, #1e3d63);
+}
+.vista-cidade .ref,
+.vista-cidade .lagoa-nome {
+  transform: translate(var(--x), var(--y)) scale(var(--iz, 1));
+}
+/* De longe, só as linhas, os pontos de fora do Centro e o nome da lagoa; de perto, os pontos ganham
+   nome e os de dentro da avenida aparecem. */
+.vista-cidade .ref text,
+.vista-cidade .ref.de-dentro {
+  display: none;
+}
+.mapa-casas svg.perto .vista-cidade .ref text,
+.mapa-casas svg.perto .vista-cidade .ref.de-dentro {
+  display: inline;
+}
+.mapa-casas .ref-legenda {
+  margin-right: 0.4em;
+  white-space: nowrap;
+}
+.mapa-casas .ref-legenda svg {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  vertical-align: -0.05em;
+  overflow: visible;
 }
 .vista-cidade .bolha-centro {
   cursor: pointer;
