@@ -1,256 +1,255 @@
-// O "Meu território" na página: a busca pelo bairro, os números de cada épico
-// (components/territorio/Numeros.astro) e, na página própria, o mapa. Tudo é o mesmo filtro:
-// clicar num ponto, no mapa ou digitar o bairro dá no mesmo.
+// A página Meu território. A região filtra os bairros; o bairro (ou o clique no mapa) escolhe o
+// território; a lista se separa em pior e melhor que BH; abrir um número pinta o mapa com ele.
 import {
-  acharBairro,
-  comparar,
+  agrupar,
   contarObras,
   degraus,
+  detalhar,
   escrever,
-  placar,
+  type Grupo,
   type Numero,
   type Obras,
 } from '../../lib/noTerritorio';
 import { pegar, todos } from '../dom';
-import { escolherTerritorio, territorioEscolhido } from './estado';
+import { bairroEscolhido, escolherTerritorio, territorioEscolhido } from './estado';
 
 interface Dados {
   territorios: Record<string, { nome: string; bairros: string[]; moradores: number }>;
-  bairros: Record<string, string[]>;
+  divididos: Record<string, string[]>;
+  regioes: { nome: string; territorios: string[]; bairros: { nome: string; territorio: string }[] }[];
   numeros: (Numero & { nome: string })[];
   obras: Obras;
 }
-const { territorios, bairros, numeros, obras } = JSON.parse(
+const { territorios, divididos, regioes, numeros, obras } = JSON.parse(
   document.getElementById('dados-do-territorio')!.textContent!,
 ) as Dados;
 const lista = new Intl.ListFormat('pt-BR');
-/** "Alto Vera Cruz, Taquaril e vizinhos": com três, há outros além deles. */
-const osBairros = (b: string[]) => (b.length < 3 ? lista.format(b) : `${b.join(', ')} e vizinhos`);
-const comBairros = (t: string) => `${territorios[t].nome} (${territorios[t].bairros[0]})`;
+const osBairros = (t: string) => lista.format(territorios[t].bairros);
+const lugarAtual = () => (territorioEscolhido() in territorios ? territorioEscolhido() : '');
 
-// Os textos da cidade toda, como vieram da montagem: é a eles que se volta ao limpar.
-const original = new Map<Element, string>();
-function escrita(el: Element, texto: string | null) {
-  if (!original.has(el)) original.set(el, el.innerHTML);
-  if (texto === null) el.innerHTML = original.get(el)!;
-  else el.textContent = texto;
-}
+// A escolha, em dois passos ----------------------------------------------------------------------
 
-// A busca ----------------------------------------------------------------------------------------
+const daRegiao = pegar<HTMLSelectElement>('[data-regiao]');
+const doBairro = pegar<HTMLSelectElement>('[data-bairro]');
 
-const campo = pegar<HTMLInputElement>('[data-escolha-bairro]');
-const resultado = pegar('[data-escolha-resultado]');
-const limpar = pegar('[data-escolha-limpar]');
-let bairroDigitado = '';
-
-function procurar() {
-  const bairro = acharBairro(Object.keys(bairros), campo.value);
-  if (!bairro) {
-    if (campo.value.trim()) {
-      escrita(resultado, 'Não achei esse bairro. Escolha um nome da lista que aparece enquanto você digita.');
-    }
-    return;
-  }
-  campo.value = bairro;
-  bairroDigitado = bairro;
-  escolherTerritorio(bairros[bairro][0]);
-}
-pegar<HTMLFormElement>('[data-escolha-form]').addEventListener('submit', (e) => {
-  e.preventDefault();
-  procurar();
-});
-// Escolher na lista do navegador já vale, sem apertar "Ver".
-campo.addEventListener('input', (e) => {
-  if (!(e instanceof InputEvent) || e.inputType === 'insertReplacementText') procurar();
-});
-limpar.addEventListener('click', () => escolherTerritorio(''));
-
-function mostrarEscolha(t: string) {
-  limpar.hidden = !t;
-  if (!t) {
-    campo.value = bairroDigitado = '';
-    escrita(resultado, null);
-    return;
-  }
-  // Veio do mapa ou de um ponto: o bairro digitado antes já não vale.
-  if (bairroDigitado && !bairros[bairroDigitado].includes(t)) campo.value = bairroDigitado = '';
-  const { nome, bairros: maiores } = territorios[t];
-  escrita(resultado, `Seu território: ${nome} (${osBairros(maiores)}).`);
-  const outros = bairroDigitado ? bairros[bairroDigitado].filter((x) => x !== t) : [];
-  if (outros.length) {
-    resultado.append(` Parte do bairro ${bairroDigitado} fica em outro: `);
-    outros.forEach((o, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = territorios[o].nome;
-      b.addEventListener('click', () => escolherTerritorio(o));
-      resultado.append(i ? ' e ' : '', b);
-    });
-    resultado.append('.');
-  }
-}
-
-// Os números -------------------------------------------------------------------------------------
-
-const MARGEM = 9;
-const linhas = todos('[data-numero]').map((el) => {
-  const n = numeros.find((x) => x.id === el.dataset.numero)!;
-  const faixa = pegar('[data-faixa]', el);
-  const svg = faixa.querySelector<SVGSVGElement>('svg')!;
-  const largura = svg.viewBox.baseVal.width;
-  const [de, ate] = [Number(faixa.dataset.de), Number(faixa.dataset.ate)];
-  const x = (v: number) => MARGEM + ((v - de) / (ate - de)) * (largura - 2 * MARGEM);
-  const voce = svg.querySelector<SVGCircleElement>('.voce')!;
-  const alvo = svg.querySelector<SVGCircleElement>('.alvo')!;
-  const dica = pegar('[data-faixa-dica]', el);
-
-  /** O território do ponto mais perto do cursor. */
-  const perto = (e: PointerEvent | MouseEvent) => {
-    const r = svg.getBoundingClientRect();
-    const onde = ((e.clientX - r.left) / r.width) * largura;
-    return Object.entries(n.valores).reduce((a, b) =>
-      Math.abs(x(b[1]) - onde) < Math.abs(x(a[1]) - onde) ? b : a,
-    );
-  };
-  svg.addEventListener('pointermove', (e) => {
-    const [t, v] = perto(e);
-    alvo.setAttribute('cx', String(x(v)));
-    alvo.setAttribute('visibility', 'visible');
-    escrita(dica, `${comBairros(t)}: ${escrever(n, v)}`);
-  });
-  svg.addEventListener('pointerleave', () => {
-    alvo.setAttribute('visibility', 'hidden');
-    escrita(dica, null);
-  });
-  svg.addEventListener('click', (e) => escolherTerritorio(perto(e)[0]));
-
-  return (t: string) => {
-    const v = t ? n.valores[t] : undefined;
-    voce.setAttribute('visibility', v === undefined ? 'hidden' : 'visible');
-    if (v !== undefined) voce.setAttribute('cx', String(x(v)));
-    escrita(pegar('[data-numero-valor]', el), t ? (v === undefined ? 'Sem dado' : escrever(n, v)) : null);
-    const [veredito, resto] = t ? comparar(n, t) : [null, null];
-    escrita(pegar('[data-numero-situacao]', el), veredito);
-    escrita(pegar('[data-numero-compara]', el), resto);
-  };
-});
-
-function mostrarObras(t: string) {
-  for (const el of todos('[data-obras]')) {
-    const o = t ? contarObras(obras, t) : null;
-    escrita(pegar('[data-obras-valor]', el), o && o.valor);
-    escrita(pegar('[data-obras-diz]', el), o && o.diz);
-    escrita(pegar('[data-obras-detalhe]', el), o && o.detalhe);
-  }
-}
-
-// O mapa e o título, só na página do Meu território ------------------------------------------------
-
-const mapa = document.querySelector<HTMLElement>('[data-mapa]');
-const areas = mapa ? [...mapa.querySelectorAll<SVGPathElement>('[data-area]')] : [];
-const botoes = todos<HTMLButtonElement>('[data-pintar]');
-let pintado = numeros.find((n) => n.id === mapa?.dataset.mapaNumero);
-
-function dizerNoMapa(t: string) {
-  if (!mapa || !pintado) return;
-  const v = pintado.valores[t];
-  escrita(
-    pegar('[data-mapa-dica]', mapa),
-    t ? `${comBairros(t)}: ${v === undefined ? 'sem dado' : escrever(pintado, v)}` : null,
+function encherBairros(nome: string) {
+  const r = regioes.find((x) => x.nome === nome);
+  doBairro.disabled = !r;
+  doBairro.replaceChildren(
+    new Option(r ? 'Escolha' : 'Escolha a região', ''),
+    ...(r?.bairros ?? []).map((b) => new Option(b.nome, b.nome)),
   );
 }
-function pintar(id: string) {
-  if (!mapa) return;
-  const n = (pintado = numeros.find((x) => x.id === id)!);
-  const d = degraus(n);
-  mapa.style.setProperty('--cor', `var(--epico-${n.epico})`);
-  pegar('[data-mapa-nome]', mapa).textContent = n.nome;
-  let falta = false;
-  for (const a of areas) {
-    const v = n.valores[a.dataset.area!];
-    falta ||= v === undefined;
-    a.dataset.degrau = v === undefined ? 'x' : String(d.de(v));
-  }
-  const itens = todos('[data-mapa-legenda] > span', mapa);
-  itens.forEach((item, i) => {
-    if ('semDado' in item.dataset) {
-      item.hidden = !falta;
-      return;
-    }
-    const g = d.grupos[i];
-    item.hidden = !g;
-    if (!g) return;
-    const [de, ate] = [escrever(n, g.de), escrever(n, g.ate)];
-    item.querySelector('span')!.textContent = de === ate ? de : `${de} a ${ate}`;
-  });
-  for (const b of botoes) {
-    const este = b.dataset.pintar === id;
-    b.setAttribute('aria-pressed', String(este));
-    b.textContent = este ? 'No mapa agora' : 'Pintar o mapa com este número';
-  }
-  dizerNoMapa(territorioEscolhido());
+daRegiao.addEventListener('change', () => {
+  encherBairros(daRegiao.value);
+  escolherTerritorio('');
+});
+doBairro.addEventListener('change', () => {
+  const b = regioes.find((r) => r.nome === daRegiao.value)?.bairros.find((x) => x.nome === doBairro.value);
+  escolherTerritorio(b?.territorio ?? '', b?.nome);
+});
+pegar('[data-limpar]').addEventListener('click', cidadeToda);
+
+function cidadeToda() {
+  daRegiao.value = '';
+  encherBairros('');
+  escolherTerritorio('');
 }
-for (const b of botoes) {
-  b.addEventListener('click', () => {
-    pintar(b.dataset.pintar!);
-    // No celular o mapa fica lá em cima, fora da vista.
-    const r = mapa!.getBoundingClientRect();
-    if (r.bottom < 80) mapa!.scrollIntoView({ block: 'center' });
-  });
+
+/** Os dois campos acompanham a escolha que veio do mapa, do endereço ou da visita anterior. */
+function acertarCampos(t: string, bairro: string) {
+  if (!t) return;
+  const regiao = regioes.find((r) => r.territorios.includes(t))!.nome;
+  if (daRegiao.value !== regiao) {
+    daRegiao.value = regiao;
+    encherBairros(regiao);
+  }
+  doBairro.value = bairro;
+}
+
+// O título ---------------------------------------------------------------------------------------
+
+const titulo = pegar('[data-lugar-nome]');
+const linhaDoLugar = pegar('[data-lugar-linha]');
+const semLugar = [titulo.textContent!, linhaDoLugar.textContent!];
+
+function mostrarLugar(t: string, bairro: string) {
+  pegar('[data-limpar]').hidden = !t;
+  if (!t) {
+    [titulo.textContent, linhaDoLugar.textContent] = semLugar;
+    return;
+  }
+  const { bairros, moradores, nome } = territorios[t];
+  titulo.textContent = bairro || osBairros(t);
+  const vizinhos = bairro ? `Junto com ${lista.format(bairros.filter((b) => b !== bairro))}. ` : '';
+  linhaDoLugar.textContent = `${vizinhos}${Math.round(moradores / 1000)} mil moradores (${nome}).`;
+  const outro = bairro && divididos[bairro]?.find((x) => x !== t);
+  if (!outro) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = `Ver a parte perto de ${lista.format(territorios[outro].bairros.filter((x) => x !== bairro))}`;
+  b.addEventListener('click', () => escolherTerritorio(outro, bairro));
+  linhaDoLugar.append(` O bairro fica em dois territórios. `, b);
+}
+
+// A lista ----------------------------------------------------------------------------------------
+
+const quadro = pegar('[data-numeros]');
+const grupo = (g: Grupo | 'todos') => pegar(`[data-grupo="${g}"]`, quadro);
+const MARGEM = 6;
+const linhas = new Map(
+  todos<HTMLDetailsElement>('[data-numero]', quadro).map((el) => [
+    el.dataset.numero!,
+    { el, n: numeros.find((x) => x.id === el.dataset.numero)! },
+  ]),
+);
+const daObra = pegar<HTMLDetailsElement>('[data-obras]', quadro);
+
+function mostrarNumeros(t: string) {
+  quadro.classList.toggle('tn-com-lugar', !!t);
+  pegar('[data-cabeca-aqui]', quadro).hidden = !t;
+  for (const { el, n } of linhas.values()) {
+    const v = t ? n.valores[t] : undefined;
+    const valor = pegar('[data-numero-valor]', el);
+    valor.hidden = v === undefined;
+    if (v !== undefined) valor.textContent = escrever(n, v);
+    pegar('[data-numero-frase]', el).textContent = escrever(n, v ?? n.bh);
+    const mais = pegar('[data-numero-detalhe]', el);
+    mais.hidden = v === undefined;
+    mais.textContent = v === undefined ? '' : detalhar(n, t);
+    const svg = el.querySelector<SVGSVGElement>('svg[data-de]')!;
+    const voce = svg.querySelector('.tn-voce')!;
+    voce.setAttribute('visibility', v === undefined ? 'hidden' : 'visible');
+    if (v !== undefined) {
+      const [de, ate] = [Number(svg.dataset.de), Number(svg.dataset.ate)];
+      voce.setAttribute('cx', String(MARGEM + ((v - de) / (ate - de)) * (svg.viewBox.baseVal.width - 2 * MARGEM)));
+    }
+  }
+  const valorDaObra = pegar('[data-obras-valor]', daObra);
+  const detalheDaObra = pegar('[data-obras-detalhe]', daObra);
+  valorDaObra.hidden = detalheDaObra.hidden = !t;
+  if (t) {
+    const o = contarObras(obras, t);
+    valorDaObra.textContent = o.valor;
+    detalheDaObra.textContent = o.detalhe;
+  }
+
+  grupo('todos').hidden = !!t;
+  const sem = pegar('[data-sem]', quadro);
+  if (!t) {
+    grupo('todos').append(...numeros.map((n) => linhas.get(n.id)!.el), daObra);
+    for (const g of ['pior', 'melhor', 'igual', 'situar'] as const) grupo(g).hidden = true;
+    sem.hidden = true;
+    return;
+  }
+  const separados = agrupar(numeros, t);
+  for (const g of ['pior', 'melhor', 'igual', 'situar'] as const) {
+    const daqui = separados[g].map((n) => linhas.get(n.id)!.el);
+    if (g === 'situar') daqui.push(daObra);
+    grupo(g).append(...daqui);
+    grupo(g).hidden = daqui.length === 0;
+    pegar('[data-grupo-conta]', grupo(g)).textContent = g === 'situar' ? '' : String(daqui.length);
+  }
+  // Sem dado aqui: some da lista e vira uma linha só. A linha escondida fica guardada em "todos".
+  for (const n of separados.sem) {
+    const { el } = linhas.get(n.id)!;
+    el.open = false;
+    grupo('todos').append(el);
+  }
+  sem.hidden = separados.sem.length === 0;
+  sem.textContent = `Sem dado aqui: ${lista.format(
+    separados.sem.map((n) => (n as Dados['numeros'][number]).nome.toLowerCase()),
+  )}.`;
+}
+
+// O mapa -----------------------------------------------------------------------------------------
+
+const mapa = pegar('[data-mapa]');
+const dica = pegar('[data-mapa-dica]', mapa);
+const semEscolha = dica.textContent!;
+const areas = [...mapa.querySelectorAll<SVGPathElement>('[data-area]')];
+let pintado: Dados['numeros'][number] | undefined;
+
+function dizerNoMapa(t: string) {
+  if (!t) {
+    dica.textContent = pintado ? `${pintado.nome}, em cada território.` : semEscolha;
+    return;
+  }
+  const v = pintado?.valores[t];
+  // Sem número pintado, o nome do escolhido já está no título ao lado.
+  dica.textContent = !pintado && t === lugarAtual() ? '' : `${osBairros(t)}${pintado ? `: ${v === undefined ? 'sem dado' : escrever(pintado, v)}` : ''}`;
+}
+function pintar(id: string | undefined) {
+  pintado = numeros.find((x) => x.id === id);
+  const legenda = pegar('[data-mapa-legenda]', mapa);
+  legenda.hidden = !pintado;
+  if (!pintado) {
+    for (const a of areas) delete a.dataset.degrau;
+  } else {
+    const n = pintado;
+    const d = degraus(n);
+    mapa.style.setProperty('--cor', `var(--epico-${n.epico})`);
+    let falta = false;
+    for (const a of areas) {
+      const v = n.valores[a.dataset.area!];
+      falta ||= v === undefined;
+      a.dataset.degrau = v === undefined ? 'x' : String(d.de(v));
+    }
+    todos('[data-mapa-legenda] > span', mapa).forEach((item, i) => {
+      if ('semDado' in item.dataset) {
+        item.hidden = !falta;
+        return;
+      }
+      const g = d.grupos[i];
+      item.hidden = !g;
+      if (!g) return;
+      const [de, ate] = [escrever(n, g.de), escrever(n, g.ate)];
+      item.querySelector('span')!.textContent = de === ate ? de : `${de} a ${ate}`;
+    });
+  }
+  realcar();
+  dizerNoMapa(lugarAtual());
+}
+/** O contorno do escolhido e, enquanto só há região, os territórios dela. */
+function realcar() {
+  const t = lugarAtual();
+  const daqui = regioes.find((r) => r.nome === daRegiao.value)?.territorios;
+  for (const a of areas) {
+    a.classList.toggle('tn-minha', a.dataset.area === t);
+    a.classList.toggle('tn-fora', !t && !pintado && !!daqui && !daqui.includes(a.dataset.area!));
+  }
+  const area = areas.find((a) => a.dataset.area === t);
+  mapa.querySelector('[data-mapa-contorno]')!.setAttribute('d', area?.getAttribute('d') ?? '');
 }
 for (const a of areas) {
   const t = a.dataset.area!;
   a.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && dizerNoMapa(t));
-  a.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && dizerNoMapa(territorioEscolhido()));
-  a.addEventListener('click', () => escolherTerritorio(territorioEscolhido() === t ? '' : t));
+  a.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && dizerNoMapa(lugarAtual()));
+  a.addEventListener('click', () => (lugarAtual() === t ? cidadeToda() : escolherTerritorio(t)));
 }
-
-function mostrarLugar(t: string) {
-  const titulo = document.querySelector('[data-lugar-nome]');
-  if (!titulo || !mapa) return;
-  escrita(titulo, t ? territorios[t].nome : null);
-  const linha = pegar('[data-lugar-bairros]');
-  const conta = pegar('[data-lugar-placar]');
-  conta.hidden = !t;
-  const area = areas.find((a) => a.dataset.area === t);
-  mapa.querySelector('[data-mapa-contorno]')!.setAttribute('d', area?.getAttribute('d') ?? '');
-  dizerNoMapa(t);
-  if (!t) {
-    escrita(linha, null);
-    return;
-  }
-  const { bairros: maiores, moradores } = territorios[t];
-  escrita(
-    linha,
-    `${osBairros(maiores)}. ${moradores.toLocaleString('pt-BR')} moradores no Censo 2022.`,
-  );
-  const p = placar(numeros, t);
-  const quantos = (n: number) => (n === 1 ? '1 número' : `${n} números`);
-  const partes = [
-    p.melhor > 0 && `melhor que a cidade em ${quantos(p.melhor)}`,
-    p.pior > 0 && `pior em ${quantos(p.pior)}`,
-    p.igual > 0 && `parecido em ${quantos(p.igual)}`,
-  ].filter((x) => x !== false);
-  const frase = lista.format(partes);
-  conta.textContent = `${frase[0].toUpperCase()}${frase.slice(1)}.`;
+for (const { el } of linhas.values()) {
+  el.addEventListener('toggle', () => {
+    if (el.open) pintar(el.dataset.numero);
+    else if (pintado?.id === el.dataset.numero) pintar(undefined);
+  });
 }
 
 // Tudo junto -------------------------------------------------------------------------------------
 
-function mostrar(t: string) {
-  const este = t in territorios ? t : '';
-  mostrarEscolha(este);
-  for (const linha of linhas) linha(este);
-  mostrarObras(este);
-  mostrarLugar(este);
-  for (const bloco of todos('[data-so-com-territorio]')) bloco.hidden = !este;
-  for (const el of todos('[data-territorio-nome]')) el.textContent = este ? territorios[este].nome : '';
-  const link = document.querySelector<HTMLAnchorElement>('[data-escolha-pagina]');
-  if (link) link.href = `/meu-territorio/${este ? `?territorio=${este}` : ''}`;
+function mostrar() {
+  const t = lugarAtual();
+  const bairro = t ? bairroEscolhido() : '';
+  acertarCampos(t, bairro);
+  mostrarLugar(t, bairro);
+  mostrarNumeros(t);
+  realcar();
+  dizerNoMapa(t);
 }
-document.addEventListener('territorio', (e) => mostrar((e as CustomEvent<string>).detail));
+document.addEventListener('territorio', mostrar);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && mapa && territorioEscolhido() && document.activeElement !== campo) escolherTerritorio('');
+  if (e.key === 'Escape' && lugarAtual() && !(document.activeElement instanceof HTMLSelectElement)) cidadeToda();
 });
-if (pintado) pintar(pintado.id);
-if (territorioEscolhido()) mostrar(territorioEscolhido());
+// O navegador às vezes lembra o que estava nos campos ao recarregar: quem manda é a escolha guardada.
+daRegiao.value = '';
+encherBairros('');
+mostrar();
