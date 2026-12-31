@@ -2,6 +2,7 @@
 // Um projeto, requerimento ou lei da Câmara de BH, como a pauta o descreve: o selo, o número, o
 // que propõe, quem assina, quem relata e o que aconteceu.
 import { diaEAno, type TextoDaCamara } from '../lib/dados';
+import { situacaoCurta } from '../lib/situacao';
 
 interface Props {
   texto: TextoDaCamara;
@@ -40,7 +41,11 @@ const pedido = t.solicitacao && !t.projeto ? `${t.solicitacao}. ` : '';
               .filter(Boolean)
               .join('; ')
       }
-      {t.resultado && <span class="resultado">{t.resultado}</span>}
+      {t.resultado && (
+        <span class="resultado" title={situacaoCurta(t.resultado) !== t.resultado ? t.resultado : undefined}>
+          {situacaoCurta(t.resultado)}
+        </span>
+      )}
     </span>
   </span>
 </li>

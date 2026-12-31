@@ -15,6 +15,7 @@ import NomeComPartido from './NomeComPartido.astro';
 import TextoDaCamara from './TextoDaCamara.astro';
 import { dia, diaEAno, horaCurta, radar, type Comissao, type TextoDaCamara as Texto } from '../lib/dados';
 import { pistaDasComissoes } from '../lib/politica';
+import { situacaoCurta } from '../lib/situacao';
 
 const camara = radar.camara!;
 // A mesma ordem das miniaturas: as fixas pelo épico principal, as temporárias no fim.
@@ -97,7 +98,11 @@ const outras = [...porTipo];
                         <b>{rotuloCurto(t)}</b>
                         {detalhe(t) && <span class="o-que"> · {detalhe(t)}</span>}
                       </span>
-                      {t.resultado && <span class="status">{t.resultado}</span>}
+                      {t.resultado && (
+                        <span class="status" title={situacaoCurta(t.resultado) !== t.resultado ? t.resultado : undefined}>
+                          {situacaoCurta(t.resultado)}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>
