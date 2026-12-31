@@ -3,8 +3,8 @@
 // plenário numa metade e as fichas na outra, em três colunas (esquerda, centro e direita, pela
 // nota do partido; ADR 0021), com quem assina mais projetos no alto. Os projetos saem do que o
 // Radar leu; em BH, das pautas, e a lista completa fica no site da Câmara, cuja busca de
-// proposições recusa robôs (ADR 0007). Na Câmara dos Deputados, as fichas são só da bancada de
-// Minas (`soDe`): 513 fichas não cabem numa gaveta, e o plenário mostra os 513.
+// proposições recusa robôs (ADR 0007). Todos têm ficha, também os 513 da Câmara dos Deputados:
+// o plenário (partido, campo, gênero e, no Congresso, o estado) e a busca por nome filtram.
 import PlenarioDaCasa from './PlenarioDaCasa.astro';
 import TextoDaCamara from './TextoDaCamara.astro';
 import { plural, type Parlamentar, type Parlamento } from '../lib/dados';
@@ -25,16 +25,16 @@ import { corDe } from '../lib/partidos';
 
 interface Props {
   casa: Parlamento;
-  /** Só as fichas de uma UF. */
-  soDe?: string;
 }
-const { casa, soDe } = Astro.props;
-const comFicha = casa.membros.filter((p) => !soDe || p.uf === soDe);
+const { casa } = Astro.props;
+const comFicha = casa.membros;
+// A busca ignora acento e caixa: "joao" acha "João".
+const paraBusca = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const comBusca = comFicha.length > 60;
 const colunas = porCampo(comFicha).map((c) => ({ ...c, deles: [...c.deles].sort(porProjetos) }));
 const [um, varios] = casa.membro;
 const doCongresso = casa.lugar === 'br';
-const deQuem = soDe ? ` de ${soDe === 'MG' ? 'Minas' : soDe}` : '';
-const frase = (n: number) => `${plural(n, um, varios)}${deQuem}, de quem assina mais projetos para quem assina menos`;
+const frase = (n: number) => `${plural(n, um, varios)}, de quem assina mais projetos para quem assina menos`;
 const cargo = (c: { cargo: string | null }) => c.cargo?.toLowerCase();
 const comBlocos = temBlocos(casa);
 
@@ -53,18 +53,18 @@ function contas(p: Parlamentar) {
 }
 ---
 
-<div class="bancada-casa" data-bancada data-um={um} data-varios={varios} data-de-quem={deQuem}>
+<div class="bancada-casa" data-bancada data-um={um} data-varios={varios}>
   <div class="bancada-grafico">
     <PlenarioDaCasa casa={casa} comFicha={new Set(comFicha.map((p) => p.id))} tabelaAberta={casa.lugar === 'bh'} />
   </div>
   <div class="bancada-fichas">
-    <p class="na-selecao" aria-live="polite" data-na-selecao>{frase(comFicha.length)}</p>
-    {soDe && (
-      <p class="so-de">
-        As fichas são da bancada de Minas. O plenário mostra {plural(casa.membros.length, um, varios)}: passe o mouse numa
-        cadeira para ver quem é.
-      </p>
+    {comBusca && (
+      <label class="busca-na-casa">
+        <span>Buscar pelo nome</span>
+        <input type="search" data-busca-na-casa placeholder={`Nome de ${um === 'senador' ? 'senador' : 'deputado'}…`} autocomplete="off" />
+      </label>
     )}
+    <p class="na-selecao" aria-live="polite" data-na-selecao>{frase(comFicha.length)}</p>
     <div class="campos">
       {
         colunas.map((col) => (
@@ -85,8 +85,9 @@ function contas(p: Parlamentar) {
                     data-filtro-partido={partidoDe(p)}
                     data-filtro-bloco={comBlocos ? blocoDe(p) : undefined}
                     data-filtro-genero={generoDe(p)}
-                    data-filtro-uf={doCongresso ? (p.uf === 'MG' ? 'MG' : 'outras') : undefined}
+                    data-filtro-uf={doCongresso ? p.uf : undefined}
                     data-filtro-pessoa={p.id}
+                    data-nome={comBusca ? paraBusca(p.nome) : undefined}
                   >
                     <header class="cabeca-da-ficha">
                       <div>
@@ -170,10 +171,13 @@ function contas(p: Parlamentar) {
     const pessoas = [...caixa.querySelectorAll<HTMLElement>('.parlamentar')];
     const linhas = [...caixa.querySelectorAll<HTMLElement>('[data-tabela-casa] tbody tr')];
     const quantos = caixa.querySelector<HTMLElement>('[data-na-selecao]');
-    const { um, varios, deQuem } = caixa.dataset;
+    const { um, varios } = caixa.dataset;
     const filtro: Record<string, string | null> = {};
+    let busca = '';
+    const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const fora = (el: HTMLElement) =>
-      Object.entries(filtro).some(([k, v]) => v !== null && el.getAttribute(`data-filtro-${k}`) !== v);
+      Object.entries(filtro).some(([k, v]) => v !== null && el.getAttribute(`data-filtro-${k}`) !== v) ||
+      (busca !== '' && el.classList.contains('parlamentar') && !(el.dataset.nome ?? '').includes(busca));
     const aplicar = () => {
       let n = 0;
       for (const p of pessoas) {
@@ -182,11 +186,14 @@ function contas(p: Parlamentar) {
       }
       for (const l of linhas) l.hidden = fora(l);
       for (const campo of caixa.querySelectorAll<HTMLElement>('[data-campo]')) {
-        campo.hidden = !campo.querySelector('.parlamentar:not([hidden])');
+        const aVista = campo.querySelectorAll('.parlamentar:not([hidden])').length;
+        campo.hidden = aVista === 0;
+        const conta = campo.querySelector('.campo-nome b');
+        if (conta) conta.textContent = String(aVista);
       }
       if (quantos) {
-        const algum = Object.values(filtro).some((v) => v !== null);
-        quantos.textContent = `${n} ${n === 1 ? um : varios}${deQuem}${algum ? ' nesta seleção' : ''}, de quem assina mais projetos para quem assina menos`;
+        const algum = busca !== '' || Object.values(filtro).some((v) => v !== null);
+        quantos.textContent = `${n} ${n === 1 ? um : varios}${algum ? ' nesta seleção' : ''}, de quem assina mais projetos para quem assina menos`;
       }
     };
     caixa.addEventListener('cartao:fixado', (e) => {
@@ -197,6 +204,10 @@ function contas(p: Parlamentar) {
     caixa.addEventListener('destaque:mudou', (e) => {
       const { chave, valor } = (e as CustomEvent<{ chave: string; valor: string | null }>).detail;
       filtro[chave] = valor;
+      aplicar();
+    });
+    caixa.querySelector<HTMLInputElement>('[data-busca-na-casa]')?.addEventListener('input', (e) => {
+      busca = semAcento((e.target as HTMLInputElement).value);
       aplicar();
     });
     // Se a legenda já abriu fixa (link com ?partido-camara=), as fichas começam filtradas.
@@ -276,16 +287,28 @@ function contas(p: Parlamentar) {
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
-  .na-selecao,
-  .so-de {
+  .na-selecao {
     margin: 8px 0 12px;
     color: var(--fraca);
     font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
-  .so-de {
-    margin-top: -6px;
+  .busca-na-casa {
+    display: grid;
+    gap: 2px;
+    max-width: 320px;
+    margin-top: 4px;
+    color: var(--fraca);
     font-size: 13px;
+  }
+  .busca-na-casa input {
+    padding: 6px 10px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    font-size: 15px;
   }
   .lista-de-fichas {
     display: grid;

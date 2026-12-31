@@ -1,0 +1,118 @@
+---
+// Os 27 estados num cartograma de quadradinhos: um por UF, todos do mesmo tamanho (SP e RR
+// clicáveis do mesmo jeito), na posição aproximada do mapa. Funciona como uma LegendaAtiva
+// (scripts/destaque.ts): passar o mouse acende o estado no gráfico, clicar fixa e filtra; o
+// atributo das cadeiras e das fichas é `data-{chave}` com a sigla da UF.
+
+interface Props {
+  /** Quantos de cada UF. */
+  contagem: Record<string, number>;
+  chave: string;
+  rotulo: string;
+  param?: string;
+  /** O estado em destaque no desenho (o de BH). */
+  casa?: string;
+}
+const { contagem, chave, rotulo, param, casa = 'MG' } = Astro.props;
+
+// [coluna, linha] de cada UF, de noroeste a sudeste.
+const LUGAR: Record<string, [number, number, string]> = {
+  RR: [2, 0, 'Roraima'],
+  AP: [4, 0, 'Amapá'],
+  AM: [1, 1, 'Amazonas'],
+  PA: [3, 1, 'Pará'],
+  MA: [4, 1, 'Maranhão'],
+  CE: [5, 1, 'Ceará'],
+  RN: [6, 1, 'Rio Grande do Norte'],
+  AC: [0, 2, 'Acre'],
+  RO: [1, 2, 'Rondônia'],
+  TO: [3, 2, 'Tocantins'],
+  PI: [4, 2, 'Piauí'],
+  PE: [5, 2, 'Pernambuco'],
+  PB: [6, 2, 'Paraíba'],
+  MT: [2, 3, 'Mato Grosso'],
+  GO: [3, 3, 'Goiás'],
+  BA: [4, 3, 'Bahia'],
+  SE: [5, 3, 'Sergipe'],
+  AL: [6, 3, 'Alagoas'],
+  MS: [2, 4, 'Mato Grosso do Sul'],
+  DF: [3, 4, 'Distrito Federal'],
+  MG: [4, 4, 'Minas Gerais'],
+  ES: [5, 4, 'Espírito Santo'],
+  PR: [3, 5, 'Paraná'],
+  SP: [4, 5, 'São Paulo'],
+  RJ: [5, 5, 'Rio de Janeiro'],
+  SC: [3, 6, 'Santa Catarina'],
+  RS: [3, 7, 'Rio Grande do Sul'],
+};
+const maior = Math.max(1, ...Object.values(contagem));
+const estados = Object.entries(LUGAR)
+  .filter(([uf]) => contagem[uf])
+  .map(([uf, [col, lin, nome]]) => ({ uf, col, lin, nome, n: contagem[uf], tom: 0.08 + 0.37 * Math.sqrt(contagem[uf] / maior) }));
+---
+
+<div class="mapa-estados" role="group" aria-label={rotulo} data-legenda={chave} data-param={param}>
+  {
+    estados.map((e) => (
+      <button
+        type="button"
+        aria-pressed="false"
+        data-valor={e.uf}
+        class:list={{ casa: e.uf === casa }}
+        style={`grid-column:${e.col + 1};grid-row:${e.lin + 1};--tom:${e.tom.toFixed(2)}`}
+        title={`${e.nome}: ${e.n}`}
+        aria-label={`${e.nome}, ${e.n}`}
+      >
+        <span class="uf">{e.uf}</span>
+        <b>{e.n}</b>
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .mapa-estados {
+    display: grid;
+    grid-template-columns: repeat(7, 38px);
+    grid-auto-rows: 34px;
+    gap: 3px;
+    width: max-content;
+    margin: 8px 0 4px;
+  }
+  .mapa-estados button {
+    display: grid;
+    place-content: center;
+    gap: 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--tom-escuro, #3b4a6b) calc(var(--tom) * 100%), var(--papel));
+    color: var(--tinta);
+    font: 600 11px/1.05 'Instrument Sans', system-ui, sans-serif;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .mapa-estados button b {
+    font-weight: 400;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .mapa-estados button.casa {
+    border-color: var(--tinta);
+  }
+  .mapa-estados button[aria-pressed='true'] {
+    background: var(--tinta);
+    color: var(--papel);
+  }
+  .mapa-estados button.apagado {
+    opacity: 0.3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mapa-estados button {
+      transition: none;
+    }
+  }
+</style>
