@@ -1,0 +1,239 @@
+{
+"comissao": {
+"id": 1,
+"nome": "Administração Pública",
+"tipoComissao": {
+"id": 1,
+"descricao": "Comissão Permanente",
+"comissaoDeliberacao": "S",
+"comissaoSuplente": "S"
+},
+"nomeCompleto": "Comissão de Administração Pública",
+"nomeReduzido": "Administração Pública",
+"membros": [
+{
+"id": 12193,
+"nome": "Adalclever Lopes",
+"partido": "PV",
+"tipoMembro": "Efetivo",
+"cargo": "Presidente"
+},
+{
+"id": 28877,
+"nome": "Rodrigo Lopes",
+"partido": "UNIÃO",
+"tipoMembro": "Efetivo",
+"cargo": "Vice-Presidente"
+},
+{
+"id": 26098,
+"nome": "Beatriz Cerqueira",
+"partido": "PT",
+"tipoMembro": "Efetivo"
+},
+{
+"id": 18022,
+"nome": "Nayara Rocha",
+"partido": "PP",
+"tipoMembro": "Efetivo"
+},
+{
+"id": 22521,
+"nome": "Noraldino Júnior",
+"partido": "PSB",
+"tipoMembro": "Efetivo"
+},
+{
+"id": 26119,
+"nome": "Professor Cleiton",
+"partido": "PV",
+"tipoMembro": "Efetivo"
+},
+{
+"id": 9673,
+"nome": "Sargento Rodrigues",
+"partido": "PL",
+"tipoMembro": "Efetivo"
+},
+{
+"id": 19150,
+"nome": "Ana Paula Siqueira",
+"partido": "PT",
+"tipoMembro": "Suplente"
+},
+{
+"id": 28862,
+"nome": "Caporezzo",
+"partido": "PL",
+"tipoMembro": "Suplente"
+},
+{
+"id": 18848,
+"nome": "Cassio Soares",
+"partido": "PSD",
+"tipoMembro": "Suplente"
+},
+{
+"id": 7762,
+"nome": "Gil Pereira",
+"partido": "PSD",
+"tipoMembro": "Suplente"
+},
+{
+"id": 22561,
+"nome": "João Magalhães",
+"partido": "PSD",
+"tipoMembro": "Suplente"
+},
+{
+"id": 26138,
+"nome": "Rafael Martins",
+"partido": "PSD",
+"tipoMembro": "Suplente"
+},
+{
+"id": 18867,
+"nome": "Ulysses Gomes",
+"partido": "PT",
+"tipoMembro": "Suplente"
+}
+],
+"historicoMembros": [
+{
+"dataInicioTitular": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"dataInicioSuplente": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"nomeParlamentarTitular": "Adalclever Lopes",
+"nomeParlamentarSuplente": "Gil Pereira",
+"partidoDeputadoTitular": "PV",
+"partidoDeputadoSuplente": "PSD",
+"idDeputadoTitular": 12193,
+"idDeputadoSuplente": 7762,
+"ordenacao": 1,
+"cargoComissao": "Presidente",
+"sexoDeputadoTitular": "M",
+"sexoDeputadoSuplente": "M"
+},
+{
+"dataInicioTitular": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"dataInicioSuplente": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"nomeParlamentarTitular": "Rodrigo Lopes",
+"nomeParlamentarSuplente": "Cassio Soares",
+"partidoDeputadoTitular": "UNIÃO",
+"partidoDeputadoSuplente": "PSD",
+"idDeputadoTitular": 28877,
+"idDeputadoSuplente": 18848,
+"ordenacao": 2,
+"cargoComissao": "Vice-Presidente",
+"sexoDeputadoTitular": "M",
+"sexoDeputadoSuplente": "M"
+},
+{
+"dataInicioTitular": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"dataInicioSuplente": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"nomeParlamentarTitular": "Beatriz Cerqueira",
+"nomeParlamentarSuplente": "Ulysses Gomes",
+"partidoDeputadoTitular": "PT",
+"partidoDeputadoSuplente": "PT",
+"idDeputadoTitular": 26098,
+"idDeputadoSuplente": 18867,
+"ordenacao": 998,
+"sexoDeputadoTitular": "F",
+"sexoDeputadoSuplente": "M"
+},
+{
+"dataInicioTitular": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"dataInicioSuplente": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"nomeParlamentarTitular": "Nayara Rocha",
+"nomeParlamentarSuplente": "Rafael Martins",
+"partidoDeputadoTitular": "PP",
+"partidoDeputadoSuplente": "PSD",
+"idDeputadoTitular": 18022,
+"idDeputadoSuplente": 26138,
+"ordenacao": 998,
+"sexoDeputadoTitular": "F",
+"sexoDeputadoSuplente": "M"
+},
+{
+"dataInicioTitular": {
+"@class": "sql-timestamp",
+"$": "2026-10-23"
+},
+"dataInicioSuplente": {
+"@class": "sql-timestamp",
+"$": "2026-10-23"
+},
+"nomeParlamentarTitular": "Noraldino Júnior",
+"nomeParlamentarSuplente": "João Magalhães",
+"partidoDeputadoTitular": "PSB",
+"partidoDeputadoSuplente": "PSD",
+"idDeputadoTitular": 22521,
+"idDeputadoSuplente": 22561,
+"ordenacao": 998,
+"sexoDeputadoTitular": "M",
+"sexoDeputadoSuplente": "M"
+},
+{
+"dataInicioTitular": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"dataInicioSuplente": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"nomeParlamentarTitular": "Professor Cleiton",
+"nomeParlamentarSuplente": "Ana Paula Siqueira",
+"partidoDeputadoTitular": "PV",
+"partidoDeputadoSuplente": "PT",
+"idDeputadoTitular": 26119,
+"idDeputadoSuplente": 19150,
+"ordenacao": 998,
+"sexoDeputadoTitular": "M",
+"sexoDeputadoSuplente": "F"
+},
+{
+"dataInicioTitular": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"dataInicioSuplente": {
+"@class": "sql-timestamp",
+"$": "2025-02-11"
+},
+"nomeParlamentarTitular": "Sargento Rodrigues",
+"nomeParlamentarSuplente": "Caporezzo",
+"partidoDeputadoTitular": "PL",
+"partidoDeputadoSuplente": "PL",
+"idDeputadoTitular": 9673,
+"idDeputadoSuplente": 28862,
+"ordenacao": 998,
+"sexoDeputadoTitular": "M",
+"sexoDeputadoSuplente": "M"
+}
+]
+}
+}

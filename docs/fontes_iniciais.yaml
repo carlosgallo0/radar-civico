@@ -179,6 +179,18 @@ fontes:
     onda: V2
     ativo: true
 
+  - id: almg_composicao
+    nome: Assembleia de MG (deputados e comissões)
+    url: https://dadosabertos.almg.gov.br
+    tipo: api
+    pilares: [politica]
+    instancia: mg
+    coleta: "API de dados abertos: os 77 deputados em exercício, a ficha (gênero, desde quando) só de quem não está em comissão, e as comissões permanentes, extraordinárias e CPIs em atividade, com membros e cargos. A foto oficial vem do portal (/export/sites/portal/a-assembleia/deputados/fotos/), que o robots.txt permite. Uns 30 acessos (ver docs/decisoes/0022-casas-de-minas-e-do-brasil.md)."
+    cron: "a cada 3 dias"
+    intervalo_horas: 68
+    onda: V2
+    ativo: true
+
   - id: tse
     nome: TSE — dados abertos
     url: https://dadosabertos.tse.jus.br
@@ -210,6 +222,18 @@ fontes:
     onda: V3
     ativo: true
 
+  - id: camara_composicao
+    nome: Câmara dos Deputados (deputados e comissões)
+    url: https://dadosabertos.camara.leg.br
+    tipo: api
+    pilares: [politica]
+    instancia: br
+    coleta: "API de dados abertos: os 513 deputados em exercício (partido, UF, foto oficial; o gênero pela busca por sexo) e as 30 comissões permanentes, com membros e cargos. Uns 65 acessos (ver docs/decisoes/0022-casas-de-minas-e-do-brasil.md)."
+    cron: "a cada 3 dias"
+    intervalo_horas: 68
+    onda: V3
+    ativo: true
+
   - id: senado
     nome: Senado
     url: https://www25.senado.leg.br/web/atividade/materias
@@ -219,6 +243,18 @@ fontes:
     coleta: "API de dados abertos (legis.senado.leg.br/dadosabertos/processo): projetos (PL, PLP, PEC) apresentados ou votados na última semana, com autores e a situação atual. O robots.txt da API responde 403, mas é órgão público e vale a LAI; a API responde ao robô (ver docs/decisoes/0015-fontes-publicas-seguem-a-lai.md)."
     cron: "uma vez por dia"
     intervalo_horas: 20
+    onda: V3
+    ativo: true
+
+  - id: senado_composicao
+    nome: Senado (senadores e comissões)
+    url: https://legis.senado.leg.br/dadosabertos
+    tipo: api
+    pilares: [politica]
+    instancia: br
+    coleta: "API de dados abertos: os 81 senadores em exercício (partido, UF, gênero, bloco, titular ou suplente, desde quando, foto oficial) e as comissões permanentes e CPIs do Senado, com membros e cargos. Umas 20 consultas. O robots.txt da API responde 403, mas vale a LAI (ADR 0015)."
+    cron: "a cada 3 dias"
+    intervalo_horas: 68
     onda: V3
     ativo: true
 
