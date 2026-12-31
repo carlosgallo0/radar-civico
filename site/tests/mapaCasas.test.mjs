@@ -17,6 +17,8 @@ import {
   utmDe,
   prender,
   zoomEm,
+  calorDasRegioes,
+  numeroCurto,
 } from '../src/lib/mapaCasas.ts';
 
 const QUADRADO = [
@@ -168,4 +170,27 @@ test('zoomEm e prender: de 1 a 8 vezes, sem sair da cidade', () => {
   assert.equal(zoomEm([0, 0, 70, 57.5], 4, [0, 0], 560, 460)[2], 70);
   // Arrastado para fora, o quadro volta para dentro.
   assert.deepEqual(prender([-50, 500, 280, 230], 560, 460), [0, 230, 280, 230]);
+});
+
+test('calorDasRegioes: programas por 100 mil moradores, a parte grátis e a cor em logaritmo', () => {
+  const calor = calorDasRegioes(
+    { Hipercentro: [30, 12], Leste: [20, 20], Norte: [2, 0] },
+    { Hipercentro: 20000, Leste: 200000, Norte: 200000, 'Venda Nova': 250000 },
+  );
+  assert.equal(calor.Hipercentro.porCemMil, 150);
+  assert.equal(calor.Leste.porCemMil, 10);
+  assert.equal(calor.Hipercentro.parteGratis, 0.4);
+  assert.equal(calor.Leste.parteGratis, 1);
+  // A maior fica no topo, a menor com programa no começo da escala, e quem não tem nada, sem cor.
+  assert.equal(calor.Hipercentro.calor, 1);
+  assert.equal(calor.Norte.calor, 0.15);
+  assert.equal(calor['Venda Nova'].calor, 0);
+  // Em logaritmo: 10 fica bem mais perto de 150 do que numa escala reta (onde seria 0,2): 0,54.
+  assert.ok(Math.abs(calor.Leste.calor - 0.54) < 0.01);
+});
+
+test('numeroCurto: uma casa decimal só abaixo de 10', () => {
+  assert.equal(numeroCurto(0.34), '0,3');
+  assert.equal(numeroCurto(7.26), '7,3');
+  assert.equal(numeroCurto(121.8), '122');
 });

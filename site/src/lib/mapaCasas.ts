@@ -307,3 +307,41 @@ export function utmDe(lat: number, lon: number): Ponto {
 /** Sem acento e em minúsculas, para achar "santa ines" em "Santa Inês". */
 export const semAcento = (texto: string) =>
   texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+
+// O calor por regional ---------------------------------------------------------------------------
+
+export type CalorDaRegiao = { programas: number; gratis: number; porCemMil: number; parteGratis: number; calor: number };
+
+/** Programas por 100 mil moradores em cada regional, quanto disso é grátis e a cor (de 0 a 1). A cor
+ * vai em escala de logaritmo: o Hipercentro, com poucos moradores e muita casa, fica dezenas de vezes
+ * acima das outras, e numa escala reta todas as outras ficariam da mesma cor. Sem programa, 0. */
+export function calorDasRegioes(
+  contas: Record<string, [number, number]>,
+  moradores: Record<string, number>,
+): Record<string, CalorDaRegiao> {
+  const linhas = Object.entries(moradores).map(([nome, gente]) => {
+    const [programas = 0, gratis = 0] = contas[nome] ?? [];
+    return { nome, programas, gratis, porCemMil: gente > 0 ? (programas / gente) * 100000 : 0 };
+  });
+  const comPrograma = linhas.map((l) => l.porCemMil).filter((v) => v > 0);
+  const [menor, maior] = [Math.min(...comPrograma), Math.max(...comPrograma)];
+  const calor = (v: number) =>
+    v <= 0 ? 0 : maior === menor ? 1 : 0.15 + (0.85 * Math.log(v / menor)) / Math.log(maior / menor);
+  return Object.fromEntries(
+    linhas.map((l) => [
+      l.nome,
+      {
+        programas: l.programas,
+        gratis: l.gratis,
+        porCemMil: l.porCemMil,
+        parteGratis: l.programas ? l.gratis / l.programas : 0,
+        calor: calor(l.porCemMil),
+      },
+    ]),
+  );
+}
+
+/** "12", "3,4", "0,8": uma casa decimal só abaixo de 10. */
+export const numeroCurto = (v: number) =>
+  v.toLocaleString('pt-BR', { maximumFractionDigits: v < 10 ? 1 : 0 });
+
