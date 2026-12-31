@@ -122,6 +122,66 @@ const rotulos = desenho.regioes
     }
     return { nome: r.nome, x: r.x, y: r.y };
   });
+
+// Os pontos de referência (pipeline/referencias.py, o item 3 dos próximos passos do mapa): embaixo
+// das casas e sem clique. No Contorno, o nome de cada ponto procura um lado livre em volta dele, e o
+// das avenidas, um trecho livre ao longo delas; o que não acha lugar fica sem nome.
+const refs = desenho.referencias!;
+const LETRA = 4.9;
+const sobrepoe = (a: Caixa, b: Caixa) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const noQuadro = (c: Caixa) => c.x0 > 2 && c.x1 < desenho.largura - 2 && c.y0 > 2 && c.y1 < desenho.altura - 2;
+const embaixo = (c: Caixa) => marcas.filter((m) => toca(c, m.x, m.y, m.r)).length;
+const ocupados: Caixa[] = [...postos];
+// Primeiro colado no ponto; sem lado livre (uma casa em cima da praça), cada vez mais longe, com uma
+// linha fina até o ponto.
+const lados = [1, 2, 3, 4, 5, 6].flatMap((k) =>
+  (
+    [
+      { dx: 5, dy: 3, ancora: 'start' },
+      { dx: -5, dy: 3, ancora: 'end' },
+      { dx: 0, dy: -5, ancora: 'middle' },
+      { dx: 0, dy: 11, ancora: 'middle' },
+      { dx: 4, dy: -4, ancora: 'start' },
+      { dx: -4, dy: -4, ancora: 'end' },
+      { dx: 4, dy: 10, ancora: 'start' },
+      { dx: -4, dy: 10, ancora: 'end' },
+    ] as const
+  ).map((l) => ({ ...l, k, dx: l.dx * k, dy: l.dy + (l.dy > 3 ? 4 : l.dy < 0 ? -4 : 0) * (k - 1) })),
+);
+const caixaDoNome = (nome: string, x: number, y: number, ancora: string): Caixa => {
+  const w = nome.length * LETRA;
+  const x0 = ancora === 'start' ? x : ancora === 'end' ? x - w : x - w / 2;
+  return { x0, y0: y - 8, x1: x0 + w, y1: y + 2.5 };
+};
+const pontosDoContorno = refs.pontos.map((p) => {
+  const opcoes = lados
+    .map((l) => ({ ...l, caixa: caixaDoNome(p.nome, p.x + l.dx, p.y + l.dy, l.ancora) }))
+    .filter((o) => noQuadro(o.caixa) && !ocupados.some((c) => sobrepoe(c, o.caixa)));
+  const melhor = opcoes.find((o) => embaixo(o.caixa) === 0) ?? opcoes.sort((a, b) => embaixo(a.caixa) - embaixo(b.caixa))[0];
+  if (!melhor) return { ...p, nome_: undefined };
+  ocupados.push(melhor.caixa);
+  // A linha vai do ponto ao lado mais perto da caixa do nome.
+  const { x0, y0, x1, y1 } = melhor.caixa;
+  const fio = melhor.k > 1 ? [Math.min(Math.max(p.x, x0), x1), Math.min(Math.max(p.y, y0 + 1), y1 - 1)] : undefined;
+  return { ...p, nome_: { x: p.x + melhor.dx, y: p.y + melhor.dy, ancora: melhor.ancora, fio } };
+});
+const nomesDasAvenidas = refs.linhas.flatMap((l) => {
+  const w = l.nome.length * LETRA;
+  for (const [x, y, a] of l.lugares) {
+    const [cos, sin] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
+    const amostras = Array.from({ length: Math.ceil(w / 3) + 1 }, (_, i) => -w / 2 + i * 3).map((t) => [x + cos * t, y + sin * t]);
+    const caixas = amostras.map(([px, py]) => ({ x0: px - 3, y0: py - 4, x1: px + 3, y1: py + 4 }));
+    if (!caixas.every(noQuadro) || caixas.some((c) => embaixo(c) || ocupados.some((o) => sobrepoe(o, c)))) continue;
+    ocupados.push(...caixas);
+    return [{ nome: l.nome, x, y, a }];
+  }
+  return [];
+});
+const refsDaCidade = cidade.referencias!;
+const cidadeAnel = cidade.pontos as Ponto[];
+const pontosDaCidade = refsDaCidade.pontos.map((p) => ({ ...p, dentro: dentroDe([p.x, p.y], cidadeAnel) }));
+/** O desenho de cada tipo de ponto, centrado nele. */
+const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-3.1 0z' } as Record<string, string>;
 ---
 
 <figure class="mapa-casas">
@@ -150,6 +210,29 @@ const rotulos = desenho.regioes
   >
     <g class="vista vista-contorno">
     <path d={desenho.contorno} class="avenida" />
+    <g class="referencias" aria-hidden="true">
+      {refs.linhas.map((l) => <path class={`ref-linha ${l.tipo}`} d={l.caminho} />)}
+      {
+        nomesDasAvenidas.map((n) => (
+          <text class="ref-avenida" transform={`translate(${n.x} ${n.y}) rotate(${n.a})`} y="2.6">
+            {n.nome}
+          </text>
+        ))
+      }
+      {
+        pontosDoContorno.map((p) => (
+          <g class={`ref ${p.tipo}`}>
+            {p.nome_?.fio && <line class="fio" x1={p.x} y1={p.y} x2={p.nome_.fio[0]} y2={p.nome_.fio[1]} />}
+            {p.tipo === 'metro' ? <circle cx={p.x} cy={p.y} r="2.6" /> : <path d={icone[p.tipo]} transform={`translate(${p.x} ${p.y})`} />}
+            {p.nome_ && (
+              <text x={p.nome_.x} y={p.nome_.y} text-anchor={p.nome_.ancora}>
+                {p.tipo === 'metro' ? `Metrô ${p.nome}` : p.nome}
+              </text>
+            )}
+          </g>
+        ))
+      }
+    </g>
     <text x={rotuloX + 10} y={rotuloY + 4} class="rotulo">Av. do Contorno</text>
     {
       rotulos.map((r) => (
@@ -193,6 +276,10 @@ const rotulos = desenho.regioes
           />
         ))
       }
+      <g class="referencias" aria-hidden="true">
+        {refsDaCidade.lagoa && <path class="lagoa" d={refsDaCidade.lagoa.caminho} />}
+        {refsDaCidade.linhas.map((l) => <path class={`ref-linha ${l.tipo}`} d={l.caminho} />)}
+      </g>
       <path d={cidade.contorno} class="avenida-cidade" />
       {
         regioesDaCidade
@@ -206,6 +293,23 @@ const rotulos = desenho.regioes
             </g>
           ))
       }
+      <g class="referencias" aria-hidden="true">
+        {
+          refsDaCidade.lagoa && (
+            <text class="lagoa-nome" style={naCidadeStyle(refsDaCidade.lagoa.x, refsDaCidade.lagoa.y)} y="-3">
+              {refsDaCidade.lagoa.nome}
+            </text>
+          )
+        }
+        {
+          pontosDaCidade.map((p) => (
+            <g class={`ref ${p.tipo}${p.dentro ? ' de-dentro' : ''}`} style={naCidadeStyle(p.x, p.y)}>
+              {p.tipo === 'metro' ? <circle r="2.4" /> : <path d={icone[p.tipo]} />}
+              <text x="5" y="3">{p.tipo === 'metro' ? `Metrô ${p.nome}` : p.nome}</text>
+            </g>
+          ))
+        }
+      </g>
       {
         marcasDaCidade.map((c) => {
           const Marca = c.n === 0 && c.url ? 'a' : 'g';
@@ -241,6 +345,7 @@ const rotulos = desenho.regioes
   </div>
   </div>
   <figcaption>
+    <span class="ref-legenda" aria-hidden="true"><svg viewBox="-4 -4 8 8"><path d={icone.praca} /></svg> praça <svg viewBox="-4 -4 8 8"><path d={icone.lugar} /></svg> lugar <svg viewBox="-4 -4 8 8" class="metro"><circle r="2.6" /></svg> metrô.</span>
     <span class="so-contorno">Fora de escala. Dentro da Av. do Contorno, cada casa no seu lugar; as de fora, na direção do bairro, mais
     perto da borda quanto mais longe.</span>
     <span class="so-cidade">Em escala: as dez regionais da prefeitura. Clique numa para ver de perto; a bolha do Centro abre as casas de dentro da avenida.</span> <span class="mapa-hoje" aria-hidden="true"></span> tem programa hoje.{fora > 0 && ` ${plural(fora, 'casa nova ainda não tem', 'casas novas ainda não têm')} lugar no mapa.`}
