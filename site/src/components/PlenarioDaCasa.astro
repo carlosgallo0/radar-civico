@@ -11,6 +11,7 @@ import CartaoParlamentar from './graficos/CartaoParlamentar.astro';
 import Fonte from './graficos/Fonte.astro';
 import Hemiciclo, { type Cadeira, type Faixa } from './graficos/Hemiciclo.astro';
 import LegendaAtiva from './graficos/LegendaAtiva.astro';
+import MapaDosEstados from './graficos/MapaDosEstados.astro';
 import Placar from './graficos/Placar.astro';
 import { diaEAno, type Parlamentar, type Parlamento } from '../lib/dados';
 import { FONTE_DA_IDEOLOGIA, COR_DO_CAMPO, notaDe } from '../lib/ideologia';
@@ -96,7 +97,7 @@ const cadeiras: Cadeira[] = membros.map((p) => ({
     partido: partidoDe(p),
     genero: generoDe(p),
     ...(temBlocos ? { bloco: blocoDe(p) } : {}),
-    ...(doCongresso ? { uf: p.uf === 'MG' ? 'MG' : 'outras' } : {}),
+    ...(doCongresso && p.uf ? { uf: p.uf } : {}),
   },
   escalas:
     temProjetos || comVotos
@@ -142,13 +143,10 @@ const marcas = [{ n: casa.maioria, rotulo: 'maioria' }, ...(especial ? [{ n: esp
 const resumo = (grupos: { rotulo: string; n: number }[], nome: string) =>
   `Por ${nome}: ${grupos.map((g) => `${g.rotulo}, ${g.n}`).join('; ')}. A maioria absoluta é de ${casa.maioria} votos${especial ? `; ${especial.frase}` : ''}.`;
 
-const deMinas = doCongresso ? membros.filter((p) => p.uf === 'MG').length : 0;
-const daUf = doCongresso
-  ? [
-      { id: 'MG', rotulo: 'Minas Gerais', n: deMinas, cor: '#3f3f46', cor_texto: '#ffffff' },
-      { id: 'outras', rotulo: 'Outros estados', n: membros.length - deMinas, cor: '#d4d4d8', cor_texto: '#1f1f1f' },
-    ]
-  : [];
+// No Congresso, quantos de cada estado: o cartograma filtra o plenário e as fichas.
+const porUf: Record<string, number> = {};
+if (doCongresso) for (const p of membros) if (p.uf) porUf[p.uf] = (porUf[p.uf] ?? 0) + 1;
+const paramDaUf = `uf-${casa.id}`;
 
 // A tabela: por votos (onde há) ou por projetos, de saída; por partido, da esquerda para a
 // direita e, dentro do partido, pelo mesmo número.
@@ -238,7 +236,12 @@ const metodo = [
           <LegendaAtiva itens={blocos} chave="bloco" rotulo="Blocos" param={paramDe(casa, 'bloco')} />
         </div>
       )}
-      {doCongresso && <LegendaAtiva itens={daUf} chave="uf" rotulo="Estado" param={`uf-${casa.id}`} />}
+      {doCongresso && (
+        <details class="por-estado" data-por-estado={paramDaUf}>
+          <summary>Por estado</summary>
+          <MapaDosEstados contagem={porUf} chave="uf" rotulo="Estados: clique num para filtrar" param={paramDaUf} />
+        </details>
+      )}
 
       <details class="casa-tabela" open={tabelaAberta}>
         <summary>Tabela</summary>
@@ -279,7 +282,7 @@ const metodo = [
                     data-filtro-partido={partidoDe(p)}
                     data-filtro-bloco={temBlocos ? blocoDe(p) : undefined}
                     data-filtro-genero={generoDe(p)}
-                    data-filtro-uf={doCongresso ? (p.uf === 'MG' ? 'MG' : 'outras') : undefined}
+                    data-filtro-uf={doCongresso ? p.uf : undefined}
                     data-filtro-pessoa={p.id}
                   >
                     <th scope="row">
@@ -312,6 +315,21 @@ const metodo = [
 
 <script>
   import { fixarDestaque } from '../scripts/destaque';
+
+  // "Por estado" abre sozinho quando o link já vem com um estado, e o resumo diz qual está fixo.
+  for (const caixa of document.querySelectorAll<HTMLDetailsElement>('details[data-por-estado]')) {
+    const resumo = caixa.querySelector('summary')!;
+    const mostrar = (uf: string | null) => (resumo.textContent = uf ? `Por estado: ${uf}` : 'Por estado');
+    const pedido = new URLSearchParams(location.search).get(caixa.dataset.porEstado!);
+    if (pedido && caixa.querySelector(`[data-valor="${CSS.escape(pedido)}"]`)) {
+      caixa.open = true;
+      mostrar(pedido);
+    }
+    caixa.closest('[data-destaque]')?.addEventListener('destaque:mudou', (e) => {
+      const { chave, valor } = (e as CustomEvent<{ chave: string; valor: string | null }>).detail;
+      if (chave === 'uf') mostrar(valor);
+    });
+  }
 
   for (const area of document.querySelectorAll<HTMLElement>('.plenario-casa')) {
     // O placar e a legenda acompanham o agrupamento, como no plenário de BH.
@@ -391,11 +409,13 @@ const metodo = [
   [data-placar][hidden] {
     display: none;
   }
-  .casa-tabela {
+  .casa-tabela,
+  .por-estado {
     margin-top: 12px;
     font-size: 14px;
   }
-  .casa-tabela summary {
+  .casa-tabela summary,
+  .por-estado summary {
     cursor: pointer;
     color: var(--tom);
     font-weight: 600;
