@@ -3580,25 +3580,113 @@ i.rotina {
   cursor: pointer;
   font-size: 13.5px;
 }
-.capitais table {
+:is(.capitais, .esgoto-rios) table {
   width: 100%;
   margin: 8px 0;
   border-collapse: collapse;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
-.capitais :is(th, td) {
+:is(.capitais, .esgoto-rios) :is(th, td) {
   padding: 3px 0 3px 8px;
   border-bottom: 1px solid color-mix(in oklab, var(--tinta) 10%, transparent);
   font-weight: 400;
   text-align: right;
 }
-.capitais th:first-child {
+:is(.capitais, .esgoto-rios) th:first-child {
   padding-left: 0;
   text-align: left;
 }
-.capitais :is(thead th, .bh > *) {
+:is(.capitais, .esgoto-rios) :is(thead th, .bh > *) {
   font-weight: 600;
+}
+
+/* O esgoto nos rios: um ponto por coleta do Igam, o valor do meio de cada período e o limite. */
+.esgoto-rios {
+  display: grid;
+  gap: 14px;
+}
+.esgoto-rios figure {
+  margin: 0;
+}
+.esgoto-rios figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.esgoto-rios :is(figcaption span, p) {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--fraca);
+}
+.esgoto-rios svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 4px 0;
+  overflow: visible;
+}
+.esgoto-rios circle,
+.esgoto-rios-legenda .ponto::before {
+  fill: color-mix(in oklab, var(--tinta) 38%, transparent);
+  background: color-mix(in oklab, var(--tinta) 38%, transparent);
+}
+.esgoto-rios svg line {
+  stroke: color-mix(in oklab, var(--tinta) 22%, transparent);
+}
+.esgoto-rios svg .meio {
+  stroke: var(--cor);
+  stroke-width: 3.5;
+}
+.esgoto-rios svg .limite {
+  stroke: var(--tinta);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.esgoto-rios-pontas,
+.esgoto-rios-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-variant-numeric: tabular-nums;
+}
+.esgoto-rios-pontas {
+  justify-content: space-between;
+}
+.esgoto-rios-pontas b {
+  font-weight: 600;
+  color: var(--tinta);
+}
+.esgoto-rios-legenda span::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.esgoto-rios-legenda .ponto::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.esgoto-rios-legenda .meio::before {
+  border-top: 4px solid var(--cor);
+}
+.esgoto-rios-legenda .limite::before {
+  border-top: 2px dashed var(--tinta);
+}
+.esgoto-rios summary {
+  cursor: pointer;
+  font-size: 13.5px;
+}
+.esgoto-rios caption {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
 }
 
 /* O caminho da água: faixas com a largura do volume, do rio à torneira e de volta ao rio. */

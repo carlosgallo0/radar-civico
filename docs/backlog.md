@@ -102,8 +102,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
 - [ ] 🔴 **Infográficos por épico** (a fila nova está em [Próximos passos](#visualizações-adicionais-dos-épicos-30122026)):
-  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais e o caminho da água ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
-    - [ ] 🟡 **Qualidade da água dos rios**: o esgoto que chega ao Arrudas e ao Onça, pelas coletas do Igam desde 1997
+  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais, o caminho da água e o esgoto nos rios ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
     - [ ] 🟢 **Chuva do mês contra a média**, pelo Inmet
     - [ ] 🟢 **Rios que outras cidades recuperaram**, no repertório de casos: Madri (Madrid Río) e o Drenurbs, da própria BH, a conferir
     - [ ] 🟢 **COMUSA e CBH Rio das Velhas** na agenda de Política

@@ -5,6 +5,7 @@
 import CaminhoDaAgua from './CaminhoDaAgua.astro';
 import Capitais from './Capitais.astro';
 import CasoNoCartao from './CasoNoCartao.astro';
+import EsgotoNosRios from './EsgotoNosRios.astro';
 import MapaBacias from './MapaBacias.astro';
 import Saiba from './Saiba.astro';
 import SerieNoTempo from './SerieNoTempo.astro';
@@ -97,6 +98,7 @@ const soBH = l.casos.every((c) => c.cidade === 'Belo Horizonte');
   {i.mapa && <MapaBacias tipo={i.mapa} />}
   {i.quadro === 'capitais' && <Capitais />}
   {i.quadro === 'caminho' && <CaminhoDaAgua />}
+  {i.quadro === 'qualidade' && <EsgotoNosRios />}
   {l.aviso && <p class="indicador-aviso">{l.aviso}</p>}
   {
     l.casos.length > 0 && (
