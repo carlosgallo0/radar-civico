@@ -12,7 +12,7 @@ interface Props {
 const { na } = Astro.props;
 ---
 
-<div class={`resumo-do-dia na-${na}`} data-hoje data-votacoes={JSON.stringify(votacoesPorDia(radar.leis))} hidden>
+<div class={`resumo-do-dia na-${na}`} data-resumo-do-dia data-votacoes={JSON.stringify(votacoesPorDia(radar.leis))} hidden>
   {na === 'topo' && (
     <span class="ao-rolar" data-ao-rolar inert>
       <span>

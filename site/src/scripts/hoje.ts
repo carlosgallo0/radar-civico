@@ -6,7 +6,7 @@ import { quantosNoDia, verODia } from './filtros';
 import { abrirGavetaDe } from './gavetas';
 import { irPara } from './navegacao';
 
-const resumos = todos('[data-hoje]');
+const resumos = todos('[data-resumo-do-dia]');
 const votacoes: Record<string, number> = JSON.parse(resumos[0].dataset.votacoes!);
 const extenso = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'short', day: 'numeric', month: 'short', timeZone: 'America/Sao_Paulo',
