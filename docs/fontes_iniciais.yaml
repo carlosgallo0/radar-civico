@@ -1299,6 +1299,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: ccbb_bh
+    nome: CCBB Belo Horizonte
+    url: https://ccbb.com.br/belo-horizonte/programacao/
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Programação da casa: título, período, dias da semana, hora e preço. Complementa a agenda da Prefeitura."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: culturadoria
     nome: Culturadoria (newsletter)
     url: https://culturadoria.substack.com
@@ -1338,7 +1350,6 @@ fontes:
       - {nome: Teatro Francisco Nunes, url: "", onda: MVP}
       - {nome: Teatro Marília, url: "", onda: MVP}
       - {nome: Sesc Palladium, url: "", onda: V2}
-      - {nome: CCBB BH, url: "", onda: V2}
       - {nome: Cine Humberto Mauro, url: "", onda: V2}
     onda: MVP
     verificar: true

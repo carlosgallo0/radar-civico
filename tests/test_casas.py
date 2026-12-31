@@ -103,3 +103,34 @@ def test_teatro_feluma_em_recesso_nao_e_erro():
     pagina = "<html><main><h2>PROGRAMAÇÃO</h2><p>Nenhum evento encontrado!</p></main></html>"
     vazio = conector("teatro_feluma", pagina.encode()).fetch(datetime(2026, 12, 24, tzinfo=UTC))
     assert vazio == []
+
+
+def test_ccbb():
+    class Cliente(ClienteFalso):
+        def obter(self, url):
+            if "confuzo" in url:
+                return (FIXTURES / "ccbb_bh_evento.html").read_bytes()
+            if url != CASAS["ccbb_bh"]["pagina"]:
+                raise OSError("fora do ar")
+            return self.pagina
+
+    pagina = (FIXTURES / "ccbb_bh.html").read_bytes()
+    casa = ConectorCasa("ccbb_bh", Cliente(pagina), **CASAS["ccbb_bh"])
+    confuzo, bebes, mauricio = casa.fetch(datetime(2026, 12, 30, tzinfo=UTC))
+    assert confuzo.url == "https://ccbb.com.br/belo-horizonte/programacao/confuzo/#2027-01-07"
+    assert confuzo.payload == {
+        "titulo": "CONFUZO (está escurecendo dentro de mim)",
+        "descricao": "Quinta a segunda, às 20h · Teatro I · "
+        "R$30,00 (inteira) e R$15,00 (meia-entrada",
+        "inicio": "2027-01-07",
+        "fim": "2027-02-01",
+        "hora": "20:00",
+        "dias": [0, 1, 4, 5, 6],
+        "local": "Centro Cultural Banco do Brasil - CCBB\nPraça da Liberdade, 450 - Funcionários",
+        "formato": "espetaculo",
+        "tipo": "",
+        "gratis": False,
+    }
+    # Sem a página do evento, fica o que o cartão diz. O acervo permanente não entra.
+    assert (bebes.payload["formato"], bebes.payload["hora"]) == ("espetaculo", None)
+    assert (mauricio.payload["formato"], mauricio.payload["fim"]) == ("exposicao", "2027-02-05")
