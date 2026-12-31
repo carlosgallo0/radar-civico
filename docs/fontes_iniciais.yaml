@@ -270,6 +270,18 @@ fontes:
     onda: V3
     ativo: true
 
+  - id: senado_votacoes
+    nome: Senado (votações nominais)
+    url: https://legis.senado.leg.br/dadosabertos
+    tipo: api
+    pilares: [politica]
+    instancia: br
+    coleta: "API de dados abertos: as votações nominais abertas do plenário desde a última coleta, com o voto de cada senador, e a orientação das lideranças, inclusive a do Governo. Dois acessos. Votação secreta fica fora, inteira (ver docs/pesquisa_blocos_congresso.md). O robots.txt da API responde 403, mas vale a LAI (ADR 0015)."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: V3
+    ativo: true
+
   # ---------------- NOTÍCIAS ----------------
   - id: google_news_bh
     nome: Google News RSS — buscas sobre BH
