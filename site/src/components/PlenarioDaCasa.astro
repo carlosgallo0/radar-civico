@@ -1,0 +1,398 @@
+---
+// O plenário de uma casa de Minas ou do Brasil (Assembleia, Câmara dos Deputados, Senado), com o
+// mesmo desenho do de BH (PlenarioCamara): as cadeiras na cor do partido, da esquerda para a
+// direita pela nota de cada partido (ADR 0021), as mulheres primeiro em cada partido; por gênero
+// e por bloco (quando a casa publica os blocos); o tamanho pelos projetos assinados. No
+// Congresso, uma caixa a mais na legenda acende a bancada de Minas.
+import CartaoParlamentar from './graficos/CartaoParlamentar.astro';
+import Fonte from './graficos/Fonte.astro';
+import Hemiciclo, { type Cadeira, type Faixa } from './graficos/Hemiciclo.astro';
+import LegendaAtiva from './graficos/LegendaAtiva.astro';
+import Placar from './graficos/Placar.astro';
+import { diaEAno, type Parlamentar, type Parlamento } from '../lib/dados';
+import { FONTE_DA_IDEOLOGIA, COR_DO_CAMPO, notaDe } from '../lib/ideologia';
+import {
+  SEM_BLOCO,
+  SEM_CAMPO,
+  blocoDe,
+  blocosDe,
+  campoOuSem,
+  generoDe,
+  idDoCartao,
+  nomeDoCampo,
+  partidoDe,
+  porEspectro,
+  porProjetos,
+  tintaDoCampo,
+  CAMPOS_E_SEM,
+  type CampoOuSem,
+} from '../lib/parlamentos';
+import { corDe } from '../lib/partidos';
+
+interface Props {
+  casa: Parlamento;
+  /** Quem tem ficha na gaveta (o cartão leva até ela). */
+  comFicha: Set<string>;
+}
+const { casa, comFicha } = Astro.props;
+const membros = casa.membros;
+const doCongresso = casa.lugar === 'br';
+
+const corDoCampo = (c: CampoOuSem) => (c === SEM_CAMPO ? corDe(null).cor : COR_DO_CAMPO[c].cor);
+const camposNaCasa = CAMPOS_E_SEM.filter((c) => membros.some((p) => campoOuSem(p.partido) === c));
+
+const ordem = [...membros].sort(porEspectro);
+const siglas = [...new Set(ordem.map(partidoDe))];
+const partidos = siglas.map((s) => ({
+  id: s,
+  rotulo: s,
+  n: membros.filter((p) => partidoDe(p) === s).length,
+  grupo: campoOuSem(s === 'Sem partido' ? null : s),
+  ...corDe(s === 'Sem partido' ? null : s),
+}));
+const faixa = (c: CampoOuSem, n: number): Faixa => ({ rotulo: nomeDoCampo(c), n, cor: corDoCampo(c), tinta: tintaDoCampo(c) });
+const faixasDeCadeiras = camposNaCasa.map((c) => faixa(c, membros.filter((p) => campoOuSem(p.partido) === c).length));
+const faixasDeColunas = camposNaCasa.map((c) => faixa(c, partidos.filter((p) => p.grupo === c).length));
+
+const temBlocos = membros.some((p) => p.bloco);
+const blocos = blocosDe(membros);
+const lugarDoBloco = new Map(blocos.map((b, i) => [b.id, i]));
+const porBloco = (a: Parlamentar, b: Parlamentar) => lugarDoBloco.get(blocoDe(a))! - lugarDoBloco.get(blocoDe(b))! || porEspectro(a, b);
+const faixasDeBlocos: Faixa[] = blocos.map((b) => ({
+  rotulo: b.id,
+  n: b.n,
+  cor: b.cor,
+  tinta: b.id === SEM_BLOCO ? 'var(--fraca)' : b.cor,
+}));
+
+const maxProjetos = Math.max(1, ...membros.map((p) => p.conta.projetos));
+const temProjetos = membros.some((p) => p.conta.projetos > 0);
+// Área proporcional ao valor; quem tem zero fica com um pontinho, para não sumir.
+const escala = (valor: number, max: number) => Math.max(0.15, Math.sqrt(valor / max));
+
+const cadeiras: Cadeira[] = membros.map((p) => ({
+  id: p.id,
+  rotulo: `${p.nome}, ${partidoDe(p)}${doCongresso && p.uf ? `-${p.uf}` : ''}${p.bloco ? `, bloco ${p.bloco}` : ''}`,
+  cor: corDe(p.partido).cor,
+  cartao: idDoCartao(p),
+  dados: {
+    partido: partidoDe(p),
+    genero: generoDe(p),
+    ...(temBlocos ? { bloco: blocoDe(p) } : {}),
+    ...(doCongresso ? { uf: p.uf === 'MG' ? 'MG' : 'outras' } : {}),
+  },
+  escalas: temProjetos ? { projetos: escala(p.conta.projetos, maxProjetos) } : undefined,
+}));
+const agrupamentos = [
+  { id: 'partido', rotulo: 'Partido', ordem: ordem.map((p) => p.id), faixas: faixasDeCadeiras },
+  ...(temBlocos ? [{ id: 'bloco', rotulo: 'Bloco', ordem: [...membros].sort(porBloco).map((p) => p.id), faixas: faixasDeBlocos }] : []),
+];
+const mulher = (p: Parlamentar) => p.genero === 'feminino';
+const pilhas = {
+  id: 'genero',
+  rotulo: 'Gênero',
+  colunas: siglas.map((s) => {
+    const deles = membros.filter((p) => partidoDe(p) === s).sort(porProjetos);
+    return { id: s, acima: deles.filter(mulher).map((p) => p.id), abaixo: deles.filter((p) => !mulher(p)).map((p) => p.id) };
+  }),
+  acima: ['mulher', 'mulheres'] as [string, string],
+  abaixo: ['homem', 'homens'] as [string, string],
+  faixas: faixasDeColunas,
+  legenda: { chave: 'genero', acima: 'mulher', abaixo: 'homem' },
+};
+const tamanhos = temProjetos ? [{ id: 'projetos', rotulo: 'Projetos' }] : [];
+
+const marcas = [
+  { n: casa.maioria, rotulo: 'maioria' },
+  { n: casa.tres_quintos, rotulo: 'três quintos' },
+];
+const resumo = (grupos: { rotulo: string; n: number }[], nome: string) =>
+  `Por ${nome}: ${grupos.map((g) => `${g.rotulo}, ${g.n}`).join('; ')}. A maioria absoluta é de ${casa.maioria} votos; uma emenda à Constituição pede três quintos, ${casa.tres_quintos}.`;
+
+const deMinas = doCongresso ? membros.filter((p) => p.uf === 'MG').length : 0;
+const daUf = doCongresso
+  ? [
+      { id: 'MG', rotulo: 'Minas Gerais', n: deMinas, cor: '#3f3f46', cor_texto: '#ffffff' },
+      { id: 'outras', rotulo: 'Outros estados', n: membros.length - deMinas, cor: '#d4d4d8', cor_texto: '#1f1f1f' },
+    ]
+  : [];
+
+const porPartidoNaTabela = (a: Parlamentar, b: Parlamentar) =>
+  notaDe(a.partido) - notaDe(b.partido) || partidoDe(a).localeCompare(partidoDe(b)) || porProjetos(a, b);
+const lugarNaTabela = new Map([...membros].sort(porPartidoNaTabela).map((p, i) => [p.id, i]));
+const quem = casa.membro[1];
+const fontes = [
+  { nome: casa.nome, url: casa.url },
+  { nome: FONTE_DA_IDEOLOGIA.nome, url: FONTE_DA_IDEOLOGIA.url },
+];
+const idDaFonte = `fonte-plenario-${casa.id}`;
+---
+
+{
+  membros.length > 0 && (
+    <div class="plenario-casa" data-destaque data-cartao-param={casa.id === 'senado' ? 'senador' : casa.id === 'camara' ? 'deputado' : 'deputado-estadual'}>
+      <Hemiciclo
+        id={casa.id}
+        cadeiras={cadeiras}
+        agrupamentos={agrupamentos}
+        pilhas={pilhas}
+        tamanhos={tamanhos}
+        botoes={['partido', 'genero', ...(temBlocos ? ['bloco'] : [])]}
+        total={casa.cadeiras}
+        rotulo={`Plenário da ${casa.nome}: ${membros.length} ${quem} em exercício, da esquerda para a direita`}
+      >
+        <button
+          slot="controles"
+          type="button"
+          class="casa-ajuda"
+          aria-expanded="false"
+          aria-controls={idDaFonte}
+          aria-label="De onde vêm os dados"
+          title="De onde vêm os dados"
+        >
+          ?
+        </button>
+      </Hemiciclo>
+      <div class="casa-fonte" id={idDaFonte} hidden>
+        <Fonte
+          fontes={fontes}
+          data={casa.lido_em}
+          metodo={`Quem está em exercício e as comissões: dados abertos da ${casa.nome}, lidos em ${diaEAno(casa.lido_em)}. Esquerda, centro e direita: a nota de cada partido em ${FONTE_DA_IDEOLOGIA.ano}, de 0 a 10, na média de ${FONTE_DA_IDEOLOGIA.especialistas} cientistas políticos; a nota é do partido, não de cada parlamentar. Projetos: os que cada um assina entre os que o Radar leu da casa, uma amostra.${temBlocos ? ' Os blocos são os que a casa publica.' : ''}`}
+        />
+      </div>
+
+      <div data-placar="partido">
+        <Placar partes={partidos} total={casa.cadeiras} marcas={marcas} chave="partido" resumo={resumo(partidos, 'partido')} pontas={false} />
+      </div>
+      {temBlocos && (
+        <div data-placar="bloco" hidden>
+          <Placar partes={blocos} total={casa.cadeiras} marcas={marcas} chave="bloco" resumo={resumo(blocos, 'bloco')} pontas={false} />
+        </div>
+      )}
+      <LegendaAtiva
+        itens={partidos}
+        chave="partido"
+        rotulo="Partidos, da esquerda para a direita"
+        param={`partido-${casa.id}`}
+        grupos={camposNaCasa.map((c) => ({
+          id: c,
+          rotulo: nomeDoCampo(c),
+          tinta: tintaDoCampo(c),
+          n: membros.filter((p) => campoOuSem(p.partido) === c).length,
+        }))}
+      />
+      {temBlocos && (
+        <div data-legenda-em="bloco" hidden>
+          <LegendaAtiva itens={blocos} chave="bloco" rotulo="Blocos" param={`bloco-${casa.id}`} />
+        </div>
+      )}
+      {doCongresso && <LegendaAtiva itens={daUf} chave="uf" rotulo="Estado" param={`uf-${casa.id}`} />}
+
+      <details class="casa-tabela">
+        <summary>Tabela</summary>
+        <div class="tabela-rolagem">
+          <table data-tabela-casa>
+            <thead>
+              <tr>
+                <th scope="col">Nome</th>
+                <th scope="col" aria-sort="none">
+                  <button type="button" data-ordenar="partido">
+                    Partido
+                  </button>
+                </th>
+                {doCongresso && <th scope="col">UF</th>}
+                <th scope="col">Gênero</th>
+                <th scope="col" class="num" aria-sort="descending">
+                  <button type="button" data-ordenar="projetos">
+                    Projetos
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...membros].sort(porProjetos).map((p) => {
+                const c = campoOuSem(p.partido);
+                return (
+                  <tr
+                    data-projetos={p.conta.projetos}
+                    data-partido-ordem={lugarNaTabela.get(p.id)}
+                    data-filtro-partido={partidoDe(p)}
+                    data-filtro-bloco={temBlocos ? blocoDe(p) : undefined}
+                    data-filtro-genero={generoDe(p)}
+                    data-filtro-uf={doCongresso ? (p.uf === 'MG' ? 'MG' : 'outras') : undefined}
+                    data-filtro-pessoa={p.id}
+                  >
+                    <th scope="row">
+                      <a href={p.url} target="_blank" rel="noopener">
+                        {p.nome}
+                      </a>
+                      {p.condicao === 'suplente' && ' (suplente)'}
+                    </th>
+                    <td class="no-campo" style={`color:${tintaDoCampo(c)}`} title={nomeDoCampo(c)}>
+                      {partidoDe(p)}
+                    </td>
+                    {doCongresso && <td>{p.uf}</td>}
+                    <td>{generoDe(p) === 'mulher' ? 'Mulher' : 'Homem'}</td>
+                    <td class="num">{p.conta.projetos}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      {membros.map((p) => (
+        <CartaoParlamentar casa={casa} p={p} ficha={comFicha.has(p.id)} />
+      ))}
+    </div>
+  )
+}
+
+<script>
+  import { fixarDestaque } from '../scripts/destaque';
+
+  for (const area of document.querySelectorAll<HTMLElement>('.plenario-casa')) {
+    // O placar e a legenda acompanham o agrupamento, como no plenário de BH.
+    area.addEventListener('hemiciclo:agrupou', (e) => {
+      const { modo } = (e as CustomEvent<{ modo: string }>).detail;
+      const qual = modo === 'bloco' ? 'bloco' : 'partido';
+      for (const p of area.querySelectorAll<HTMLElement>('[data-placar]')) p.hidden = p.dataset.placar !== qual;
+      for (const l of area.querySelectorAll<HTMLElement>('[data-legenda-em]')) l.hidden = l.dataset.legendaEm !== modo;
+      const partidos = area.querySelector<HTMLElement>('[data-legenda="partido"]');
+      if (partidos) partidos.hidden = modo === 'bloco';
+      if (modo !== 'bloco') fixarDestaque(area, 'bloco', null);
+      if (modo !== 'genero') fixarDestaque(area, 'genero', null);
+      if (modo === 'bloco') fixarDestaque(area, 'partido', null);
+    });
+    for (const b of area.querySelectorAll<HTMLButtonElement>('.casa-ajuda')) {
+      b.addEventListener('click', () => {
+        const alvo = document.getElementById(b.getAttribute('aria-controls')!);
+        if (!alvo) return;
+        alvo.hidden = !alvo.hidden;
+        b.setAttribute('aria-expanded', String(!alvo.hidden));
+      });
+    }
+  }
+
+  // A tabela ordena por projetos (de saída) ou por partido (da esquerda para a direita).
+  for (const tabela of document.querySelectorAll<HTMLTableElement>('[data-tabela-casa]')) {
+    const corpo = tabela.tBodies[0];
+    for (const b of tabela.querySelectorAll<HTMLButtonElement>('[data-ordenar]')) {
+      b.addEventListener('click', () => {
+        const qual = b.dataset.ordenar!;
+        const n = (l: HTMLTableRowElement, k: string) => Number(l.dataset[k]);
+        const linhas = [...corpo.rows].sort((x, y) =>
+          qual === 'partido' ? n(x, 'partidoOrdem') - n(y, 'partidoOrdem') : n(y, 'projetos') - n(x, 'projetos'),
+        );
+        corpo.append(...linhas);
+        for (const th of tabela.querySelectorAll<HTMLElement>('th[aria-sort]')) {
+          const dele = th.querySelector<HTMLElement>('[data-ordenar]')?.dataset.ordenar === qual;
+          th.setAttribute('aria-sort', dele ? (qual === 'partido' ? 'ascending' : 'descending') : 'none');
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .plenario-casa {
+    margin: 8px 0 24px;
+  }
+  .casa-ajuda {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    min-width: 0;
+    min-height: 0;
+    align-self: center;
+    padding: 0;
+    border: 1px solid var(--linha);
+    border-radius: 50%;
+    background: none;
+    color: var(--fraca);
+    font: 600 12px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .casa-ajuda:hover,
+  .casa-ajuda[aria-expanded='true'] {
+    border-color: var(--tom);
+    color: var(--tom);
+  }
+  .casa-fonte :global(.fonte-do-grafico) {
+    margin: 0 0 8px;
+  }
+  [data-legenda-em][hidden],
+  [data-placar][hidden] {
+    display: none;
+  }
+  .casa-tabela {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .casa-tabela summary {
+    cursor: pointer;
+    color: var(--tom);
+    font-weight: 600;
+  }
+  .tabela-rolagem {
+    max-height: 236px;
+    margin-top: 8px;
+    overflow-y: auto;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--papel);
+  }
+  .casa-tabela table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .casa-tabela thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--papel);
+    font-weight: 600;
+  }
+  .casa-tabela tr[hidden] {
+    display: none;
+  }
+  .casa-tabela th,
+  .casa-tabela td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--linha);
+    text-align: left;
+    font-weight: 400;
+  }
+  .casa-tabela tbody th a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .casa-tabela tbody th a:hover {
+    text-decoration: underline;
+  }
+  .casa-tabela thead button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tom);
+    font: inherit;
+    text-decoration: underline dotted;
+    cursor: pointer;
+  }
+  .casa-tabela th[aria-sort='descending'] button::after {
+    content: ' ↓';
+  }
+  .casa-tabela th[aria-sort='ascending'] button::after {
+    content: ' →';
+  }
+  .casa-tabela .no-campo {
+    font-weight: 600;
+  }
+  .casa-tabela .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -1,0 +1,356 @@
+---
+// Uma casa de Minas ou do Brasil com o desenho da gaveta Vereadores: o plenário numa metade e as
+// fichas na outra, em três colunas (esquerda, centro e direita, pela nota do partido; ADR 0021),
+// com quem assina mais projetos no alto. Na Câmara dos Deputados, as fichas são só da bancada de
+// Minas (`soDe`): 513 fichas não cabem numa gaveta, e o plenário mostra os 513.
+import PlenarioDaCasa from './PlenarioDaCasa.astro';
+import { plural, type Parlamento } from '../lib/dados';
+import {
+  blocoDe,
+  cargoDe,
+  fotoDe,
+  generoDe,
+  idDaComissao,
+  idDaFicha,
+  partidoDe,
+  porCampo,
+  porProjetos,
+} from '../lib/parlamentos';
+import { corDe } from '../lib/partidos';
+import { iniciais } from '../lib/politica';
+
+interface Props {
+  casa: Parlamento;
+  /** Só as fichas de uma UF. */
+  soDe?: string;
+}
+const { casa, soDe } = Astro.props;
+const comFicha = casa.membros.filter((p) => !soDe || p.uf === soDe);
+const colunas = porCampo(comFicha).map((c) => ({ ...c, deles: [...c.deles].sort(porProjetos) }));
+const [um, varios] = casa.membro;
+const doCongresso = casa.lugar === 'br';
+const deQuem = soDe ? ` de ${soDe === 'MG' ? 'Minas' : soDe}` : '';
+const frase = (n: number) => `${plural(n, um, varios)}${deQuem}, de quem assina mais projetos para quem assina menos`;
+const cargo = (c: { cargo: string | null }) => c.cargo?.toLowerCase();
+---
+
+<div class="bancada-casa" data-bancada data-um={um} data-varios={varios} data-de-quem={deQuem}>
+  <div class="bancada-grafico">
+    <PlenarioDaCasa casa={casa} comFicha={new Set(comFicha.map((p) => p.id))} />
+  </div>
+  <div class="bancada-fichas">
+    <p class="na-selecao" aria-live="polite" data-na-selecao>{frase(comFicha.length)}</p>
+    {soDe && (
+      <p class="so-de">
+        As fichas são da bancada de Minas. O plenário mostra {plural(casa.membros.length, um, varios)}: passe o mouse numa
+        cadeira para ver quem é.
+      </p>
+    )}
+    <div class="campos">
+      {
+        colunas.map((col) => (
+          <section class="campo" data-campo>
+            <h4 class="campo-nome" style={`color:${col.tinta}`}>
+              {col.nome} <b>{col.deles.length}</b>
+            </h4>
+            <ul class="lista-de-fichas">
+              {col.deles.map((p) => {
+                const foto = fotoDe(p);
+                const efetivo = p.comissoes.filter((c) => !c.suplente);
+                const suplente = p.comissoes.filter((c) => c.suplente);
+                const cor = corDe(p.partido);
+                return (
+                  <li
+                    class="parlamentar"
+                    id={idDaFicha(p)}
+                    data-filtro-partido={partidoDe(p)}
+                    data-filtro-bloco={p.bloco ? blocoDe(p) : undefined}
+                    data-filtro-genero={generoDe(p)}
+                    data-filtro-uf={doCongresso ? (p.uf === 'MG' ? 'MG' : 'outras') : undefined}
+                    data-filtro-pessoa={p.id}
+                  >
+                    <header class="cabeca-da-ficha">
+                      <div>
+                        <h5>
+                          <a href={p.url} target="_blank" rel="noopener">
+                            {p.nome}
+                          </a>
+                        </h5>
+                        <p class="cargo">{cargoDe(casa, p)}</p>
+                      </div>
+                      <span class="rosto" style={`--cor:${cor.cor}`} title={foto ? `Foto: ${p.credito}` : undefined}>
+                        {foto ? (
+                          <img src={foto} alt="" width="48" height="48" loading="lazy" />
+                        ) : (
+                          <span class="iniciais" aria-hidden="true">
+                            {iniciais(p.nome)}
+                          </span>
+                        )}
+                      </span>
+                    </header>
+                    <p class="partido">
+                      <span class="sigla" style={`--cor:${cor.cor};--cor-texto:${cor.cor_texto}`}>
+                        {p.partido ?? 'Sem partido'}
+                      </span>
+                      {p.bloco && <span>Bloco {p.bloco}</span>}
+                    </p>
+                    {p.liderancas.length > 0 && <p class="liderancas">{p.liderancas.join(' · ')}</p>}
+                    <ul class="contas-da-ficha">
+                      <li>
+                        <span>Projetos assinados</span>
+                        <b>{p.conta.projetos.toLocaleString('pt-BR')}</b>
+                      </li>
+                    </ul>
+                    {efetivo.length > 0 && (
+                      <p class="nas-comissoes">
+                        <span class="rotulo">Comissões</span>{' '}
+                        {efetivo.map((c, i) => (
+                          <Fragment>
+                            {i > 0 && ', '}
+                            <a href={`#${idDaComissao(casa, c)}`} data-ir>
+                              {c.nome}
+                            </a>
+                            {cargo(c) && ` (${cargo(c)})`}
+                          </Fragment>
+                        ))}
+                        {suplente.length > 0 && `; suplente em ${plural(suplente.length, 'outra', 'outras')}`}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  import { todos } from '../scripts/dom';
+
+  // A legenda do plenário, fixa num partido, bloco, gênero ou estado, filtra as fichas e a
+  // tabela; a cadeira fixa (clique) deixa só aquela pessoa.
+  for (const caixa of todos<HTMLElement>('[data-bancada]')) {
+    const pessoas = [...caixa.querySelectorAll<HTMLElement>('.parlamentar')];
+    const linhas = [...caixa.querySelectorAll<HTMLElement>('[data-tabela-casa] tbody tr')];
+    const quantos = caixa.querySelector<HTMLElement>('[data-na-selecao]');
+    const { um, varios, deQuem } = caixa.dataset;
+    const filtro: Record<string, string | null> = {};
+    const fora = (el: HTMLElement) =>
+      Object.entries(filtro).some(([k, v]) => v !== null && el.getAttribute(`data-filtro-${k}`) !== v);
+    const aplicar = () => {
+      let n = 0;
+      for (const p of pessoas) {
+        p.hidden = fora(p);
+        if (!p.hidden) n++;
+      }
+      for (const l of linhas) l.hidden = fora(l);
+      for (const campo of caixa.querySelectorAll<HTMLElement>('[data-campo]')) {
+        campo.hidden = !campo.querySelector('.parlamentar:not([hidden])');
+      }
+      if (quantos) {
+        const algum = Object.values(filtro).some((v) => v !== null);
+        quantos.textContent = `${n} ${n === 1 ? um : varios}${deQuem}${algum ? ' nesta seleção' : ''}, de quem assina mais projetos para quem assina menos`;
+      }
+    };
+    caixa.addEventListener('cartao:fixado', (e) => {
+      if (!(e.target as Element).closest('.cadeira')) return;
+      filtro.pessoa = (e as CustomEvent<{ id: string | null }>).detail.id;
+      aplicar();
+    });
+    caixa.addEventListener('destaque:mudou', (e) => {
+      const { chave, valor } = (e as CustomEvent<{ chave: string; valor: string | null }>).detail;
+      filtro[chave] = valor;
+      aplicar();
+    });
+    // Se a legenda já abriu fixa (link com ?partido-camara=), as fichas começam filtradas.
+    for (const b of caixa.querySelectorAll<HTMLElement>('[data-legenda] [aria-pressed="true"]')) {
+      filtro[b.closest<HTMLElement>('[data-legenda]')!.dataset.legenda!] = b.dataset.valor!;
+    }
+    if (Object.keys(filtro).length) aplicar();
+  }
+</script>
+
+<style>
+  /* O mesmo desenho da gaveta Vereadores: duas metades quando cabe, uma embaixo da outra quando
+     não. Lado a lado, as fichas param na altura do plenário e rolam por dentro. */
+  .bancada-casa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
+    gap: 24px 32px;
+    align-items: start;
+    container-type: inline-size;
+  }
+  .bancada-fichas {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    max-height: 75dvh;
+    padding-right: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  @container (min-width: 1032px) {
+    .bancada-casa {
+      align-items: stretch;
+    }
+    .bancada-fichas {
+      contain: size;
+    }
+    .campos {
+      max-height: none;
+    }
+  }
+  .campo[hidden] {
+    display: none;
+  }
+  .campo-nome {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 3px solid currentColor;
+    background: var(--degrau-2, var(--papel));
+    font: 600 18px/1.2 var(--titulos);
+  }
+  .campo-nome b {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .na-selecao,
+  .so-de {
+    margin: 8px 0 12px;
+    color: var(--fraca);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .so-de {
+    margin-top: -6px;
+    font-size: 13px;
+  }
+  .lista-de-fichas {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+  }
+  .parlamentar {
+    padding: 10px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 10px;
+    background: var(--papel);
+    font-size: 13px;
+    line-height: 1.35;
+    list-style: none;
+    scroll-margin-top: 48px;
+  }
+  .parlamentar[hidden] {
+    display: none;
+  }
+  .parlamentar p {
+    margin: 0;
+  }
+  .cabeca-da-ficha {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .cabeca-da-ficha h5 {
+    margin: 0;
+    font: 600 16px/1.2 var(--titulos);
+    text-wrap: balance;
+  }
+  .cabeca-da-ficha h5 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .cabeca-da-ficha h5 a:hover {
+    text-decoration: underline;
+  }
+  .cargo {
+    margin-top: 1px !important;
+    color: var(--fraca);
+    font-size: 12px;
+  }
+  .rosto {
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    border: 3px solid var(--cor);
+    border-radius: 50%;
+    background: var(--linha);
+  }
+  .rosto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+    filter: grayscale(1);
+  }
+  .iniciais {
+    font: 600 14px/1 var(--titulos);
+  }
+  .partido {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    align-items: center;
+    margin-top: 6px !important;
+    color: var(--fraca);
+  }
+  .sigla {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--cor);
+    color: var(--cor-texto);
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .liderancas {
+    margin-top: 3px !important;
+    color: var(--fraca);
+  }
+  .contas-da-ficha {
+    margin: 6px 0 0;
+    padding: 5px 0 0;
+    border-top: 1px solid var(--linha);
+    list-style: none;
+  }
+  .contas-da-ficha li {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 1px 0;
+  }
+  .contas-da-ficha b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .nas-comissoes {
+    margin-top: 5px !important;
+    padding-top: 5px;
+    border-top: 1px solid var(--linha);
+    color: var(--fraca);
+  }
+  .nas-comissoes .rotulo {
+    color: var(--tinta);
+    font-weight: 600;
+  }
+</style>
