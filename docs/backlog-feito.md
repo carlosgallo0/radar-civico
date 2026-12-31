@@ -12,6 +12,16 @@ Itens concluídos que saíram do [backlog](backlog.md) em 20/12/2026, com o text
 - **Mercosul**, revisto em 15/12/2026. Não é órgão brasileiro e a LAI não vale. O robots.txt libera, mas o site responde com um desafio de JavaScript (Cloudflare) a qualquer página e ao feed. Segue pela MercoPress, como já estava
 - **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`), começando pelas emendas de deputados estaduais (15/12/2026): quem indicou, para qual cidade e entidade, para quê e quanto já foi pago, em BH e em Minas. Outros conjuntos que valem um conector: voos oficiais do governador, viagens e diárias, convênios
 
+## Do que BH mais reclama (31/12/2026)
+
+As reclamações à Ouvidoria da Prefeitura em 12 meses, por assunto, em "Para ver melhor" de Orçamento e gestão. De dezembro de 2025 a novembro de 2026 foram 35.527: 3 de cada 10 sobre saúde.
+
+- **Todo dado vem da nuvem**: o conector `ouvidoria_bh` lê os arquivos do ano e do ano anterior uma vez por semana e guarda só contagem. Gênero, remédio e especialidade nem são pedidos; o protocolo serve para não contar duas vezes (o arquivo de 2024 repete a linha a cada etapa: 123.932 linhas para 44.791 manifestações)
+- **Os assuntos são nossos**: a Prefeitura usa mais de mil serviços; as regras por palavra estão em `TEMAS`, na ordem em que valem. "Outros" fica com 11%, e o conector avisa se passar de 20%
+- **Consultas, exames e cirurgias num assunto só**: em abril de 2026 nasceu o serviço "Consulta Especializada", que antes caía em "Consulta Médica de Saúde da Família". Separadas, a reclamação de especialista pareceria dobrar
+- **Regional**: 32% não dizem, e o buraco é desigual (6 de cada 10 em ônibus, trânsito e impostos; 1 de cada 10 em consultas). Por isso cada regional é comparada com a média das que dizem, e não há placar de "qual reclama mais". O Hipercentro fica dentro da Centro-Sul
+- **Ficou de fora**: como a reclamação terminou. "Gerou orientação" foi de 27% para 41% das manifestações de 2025 a 2026, "atendida" caiu de 44% para 29%, e a Prefeitura não explica a diferença entre as duas
+
 ## Prometido × entregue (31/12/2026)
 
 O que a Prefeitura prometeu para o ano e o que entregou, meta por meta: `/prometido-entregue/`. Em 2025, 281 de 470 metas cumpridas (60%); em 2021, 39%.

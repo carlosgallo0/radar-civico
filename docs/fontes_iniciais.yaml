@@ -933,6 +933,18 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: ouvidoria_bh
+    nome: Ouvidoria da Prefeitura de BH (reclamações, dados abertos)
+    url: https://dados.pbh.gov.br/dataset/dados-gerais-das-manifestacoes-processadas-pela-ouvidoria-de-belo-horizonte-no-sistema-bh-digital
+    tipo: api
+    pilares: [politica, economia]
+    instancia: bh
+    coleta: "Quantas reclamações chegaram à Ouvidoria nos últimos 12 meses, por tema, mês e regional, para o quadro Do que BH reclama. O arquivo tem uma linha por manifestação: só são pedidos o protocolo (para não contar duas vezes), a data, o serviço e a regional, e só a contagem é guardada (LGPD). Os temas são regras do conector sobre o nome do serviço. A Prefeitura publica todo mês, às vezes com atraso. Licença Creative Commons, com atribuição."
+    cron: "uma vez por semana"
+    intervalo_horas: 160
+    onda: MVP
+    ativo: true
+
   - id: copasa
     nome: Copasa — nível dos reservatórios
     url: https://www.copasa.com.br/wps/portal/internet/abastecimento-de-agua/nivel-dos-reservatorios

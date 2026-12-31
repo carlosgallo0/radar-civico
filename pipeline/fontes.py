@@ -41,6 +41,7 @@ from connectors.inmet import ConectorInmet
 from connectors.inmet_historico import ConectorInmetHistorico
 from connectors.nobel import ConectorNobel
 from connectors.nytimes import ConectorNytimes
+from connectors.ouvidoria_bh import ConectorOuvidoriaBH
 from connectors.palacio_artes import ConectorPalacioArtes
 from connectors.sejusp import ConectorSejusp
 from connectors.senado import ConectorSenado
@@ -124,6 +125,7 @@ def criar_conector(fonte: Fonte, cliente: ClienteEducado) -> Conector:
         "sejusp": ConectorSejusp,
         "indicadores_bh": ConectorIndicadoresBH,
         "rua_bh": ConectorRuaBH,
+        "ouvidoria_bh": ConectorOuvidoriaBH,
         "copasa": ConectorCopasa,
         "ana_sar": ConectorAnaSar,
         "inmet_historico": ConectorInmetHistorico,

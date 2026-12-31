@@ -68,7 +68,9 @@ class PortalMudou(Exception):
     """O portal respondeu, mas sem o arquivo ou o indicador de sempre."""
 
 
-class _Portal:
+class PortalBH:
+    """A busca simples do portal de dados abertos da Prefeitura."""
+
     def __init__(self, name: str, cliente: ClienteEducado):
         self.name = name
         self._cliente = cliente
@@ -91,7 +93,7 @@ class _Portal:
         return achados
 
 
-class ConectorIndicadoresBH(_Portal):
+class ConectorIndicadoresBH(PortalBH):
     def fetch(self, since: datetime) -> list[RawItem]:
         # `since` não é usado: a Prefeitura revisa os anos anteriores.
         arquivos = self._arquivos(ODS, r"(\d{4}) - Indicadores")
@@ -128,7 +130,7 @@ class ConectorIndicadoresBH(_Portal):
         ]
 
 
-class ConectorRuaBH(_Portal):
+class ConectorRuaBH(PortalBH):
     def fetch(self, since: datetime) -> list[RawItem]:
         arquivos = self._arquivos(RUA, r"(\d\d)/(\d{4}) - POPULA")
         por_mes = {(ano, mes): id_ for (mes, ano), id_ in arquivos.items()}

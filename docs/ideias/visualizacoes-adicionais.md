@@ -15,6 +15,7 @@ Desenhos que contam o que um número só não conta: no espaço, no tempo ou com
 | ✅ | **Nascer em BH** | Redes humanas | No ar em 30/12/2026. É a primeira peça do "Meu território" |
 | ✅ | **Meu território** | Todos | No ar em 30/12/2026, em `/meu-territorio/` |
 | ✅ | **Prometido × entregue** | Orçamento e gestão | No ar em 31/12/2026, em `/prometido-entregue/`. Atualizar em fevereiro |
+| ✅ | **Do que BH mais reclama** | Orçamento e gestão | No ar em 31/12/2026. O robô atualiza toda semana |
 | 🟡 | **Escolas que surpreendem** | Redes humanas | Falta achar a renda dos alunos por escola |
 | 🟡 | **Um dia de BH, de ônibus** | Direito à cidade | Dado aberto e mensal |
 | 🟡 | **Quantos empregos cabem em uma hora** | Direito à cidade | Dado aberto, de 2019 |
