@@ -293,6 +293,8 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         casas = [linha for casa in CASAS for linha in _versoes_atuais(cur, casa)]
         licenciados = _versoes_atuais(cur, "eventos_licenciados")
         centros = _versoes_atuais(cur, "centros_culturais")
+        # O feed do guia só tem as últimas publicações: sair dele não é cancelamento.
+        guia = [{**linha, "sumiu": False} for linha in _versoes_atuais(cur, "culturaliza")]
         independentes = {
             nome: _versoes_atuais(cur, fonte)
             for fonte, nome in cultura.CINEMAS_INDEPENDENTES.items()
@@ -347,6 +349,7 @@ def ler(conn: psycopg.Connection) -> dict[str, Any]:
         partidos=partidos,
         licenciados=licenciados,
         centros=centros,
+        guia=guia,
         das_casas=das_casas,
     )
 
@@ -444,6 +447,7 @@ def montar(
     partidos: composicao.Partidos | None = None,
     licenciados: list | None = None,
     centros: list | None = None,
+    guia: list | None = None,
     das_casas: dict[str, list] | None = None,
 ) -> dict[str, Any]:
     hoje = agora.astimezone(BRASILIA).date()
@@ -460,9 +464,9 @@ def montar(
         {"sigla": s, "n": n}
         for s, n in Counter(p["partido"] for p in pessoas if p["partido"]).most_common()
     ]
-    eventos, casas, licenciados, centros = (
+    eventos, casas, licenciados, centros, guia = (
         legiveis(linhas, lambda x: cultura.preparar_eventos([x], hoje))
-        for linhas in (eventos, casas, licenciados or [], centros or [])
+        for linhas in (eventos, casas, licenciados or [], centros or [], guia or [])
     )
     palacio = legiveis(palacio, lambda x: cultura.juntar_palacio([], [x], hoje))
     filmes = legiveis(filmes, lambda x: cultura.preparar_filmes([x], hoje))
@@ -488,6 +492,7 @@ def montar(
     # Os que o dono cadastrou à mão (docs/agenda_a_mao.yaml) entram se a agenda não trouxe.
     agenda = cultura.juntar_casas(agenda, cultura.eventos_a_mao(a_mao or [], hoje))
     agenda = cultura.juntar_por_nome(agenda, cultura.preparar_centros(centros, hoje))
+    agenda = cultura.juntar_por_nome(agenda, cultura.preparar_eventos(guia, hoje))
     agenda = cultura.juntar_por_nome(agenda, cultura.preparar_eventos(licenciados, hoje))
     # A mesma notícia em dois veículos vira um cartão só, antes do Em alta: senão um assunto
     # republicado por três jornais conta três vezes.

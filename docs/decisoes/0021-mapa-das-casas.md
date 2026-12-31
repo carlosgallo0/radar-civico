@@ -43,7 +43,7 @@ O dono achou o mapa estático: clicar numa casa levava para a agenda, e o mapa s
 
 - **O painel da casa** abre em cima da lista, sem sair do mapa: o grupo, o bairro e a regional, o endereço com link para o OpenStreetMap, quanto passa pelos filtros, os próximos cinco programas e o botão "Ver na agenda", que desce até ela. O clique continua sendo o "Só em…": a agenda já está filtrada quando a pessoa desce. A gaveta fica parada debaixo do dedo, mesmo com a agenda acima mudando de altura.
 - **As regiões filtram**: um botão para cada regional, com o número de casas acesas, e o nome das regionais de fora na faixa, na direção do meio de cada uma (`pipeline/contorno.py`, a partir do `pipeline/regioes.json`). Passar o mouse acende só as casas dela; clicar vira o chip "Região" junto dos filtros da agenda, que vale para a agenda toda. Escolher uma casa de outra região tira a região.
-- **A conta em cima do mapa** muda com os filtros ("14 de 97 casas com programa nestes filtros · 2 com programa hoje"), e a lista e o mapa se acendem juntos ao passar o mouse.
+- **A conta em cima do mapa** muda com os filtros ("14 de 97 casas nestes filtros · 2 com programa hoje"), e a lista e o mapa se acendem juntos ao passar o mouse.
 - **O que ficou para depois** está no backlog, item Cultura do Mapa de BH: BH inteira em escala, zoom, pontos de referência, a semana no mapa, o calor por regional e o celular.
 
 ## A BH inteira (30/12/2026)
@@ -54,3 +54,14 @@ A segunda vista, pelo botão "BH inteira" em cima do mapa: as dez regionais da p
 - **O clique numa regional dá zoom nela e filtra**: o mesmo chip "Região" dos botões. O zoom anima o `viewBox` (450 ms; sem animação para quem pede menos movimento) e para em oito vezes. De perto, as casas crescem devagar (1/√zoom), os nomes das regionais ficam do mesmo tamanho e as casas de dentro da avenida aparecem no lugar da bolha. Tirar a região volta para a cidade inteira.
 - **O balão da regional** diz os moradores, quantas casas acendem nos filtros e o que o clique faz. O balão das casas agora se posiciona pela caixa da marca na tela, o que vale em qualquer zoom.
 - Cada casa tem uma marca em cada vista: as contas (`filtros.ts`) contam cada casa uma vez.
+
+## Os pontos de referência (30/12/2026)
+
+Para a pessoa se achar antes de achar a casa. Tudo vem do BHMap (`pipeline/referencias.py`, na mesma rodada do `pipeline/contorno.py`):
+
+- **As praças** (`PRACA`): Sete, Liberdade e Estação (a Rui Barbosa). **Os lugares** (`REFERENCIA`): Mercado Central, Rodoviária e Mineirão.
+- **As avenidas** Afonso Pena e Amazonas (`LOGRADOURO`), que se cruzam na Praça Sete.
+- **O metrô**: as 18 estações da Linha 1 (`ESTACAO_METRO`) e o trilho (`LINHA_METRO`), só os pedaços a até 250 m da linha entre as estações. A camada também traz pátios e duas estações da Linha 2, que ficam de fora até a conferência.
+- **A Lagoa da Pampulha** (`LAGOA_PAMPULHA`): o maior polígono, o espelho d'água.
+
+Ficam embaixo das casas, sem clique, numa cor que não disputa com elas, e a legenda diz o que é cada ícone. No Contorno entra só o que fica dentro da avenida (as linhas cortadas nela, porque fora dela a escala das casas não é a do mapa). O nome de cada ponto procura um lado livre em volta dele e, sem lado livre (o Cine Theatro Brasil fica em cima da Praça Sete), vai mais longe, com uma linha fina até o ponto. O das avenidas procura um trecho livre ao longo delas. Na BH inteira, de longe, só as linhas, os ícones e o nome da lagoa; de perto, os pontos ganham nome e os de dentro da avenida aparecem.

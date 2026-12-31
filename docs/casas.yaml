@@ -1,4 +1,4 @@
-# As casas da agenda cultural no mapa da gaveta Onde (ADR 0021).
+# As casas da agenda cultural no mapa da gaveta Casas (ADR 0021).
 #
 # Sai de `uv run python -m pipeline.mapa_casas`, que acrescenta as casas novas do radar.json e
 # procura o ponto de quem não tem. O que for corrigido à mão aqui fica: o pipeline só preenche

@@ -98,6 +98,9 @@ def test_resumo_para_o_cartao():
     conector = sejusp.ConectorSejusp("sejusp", Cliente())
     linhas = [{"url": r.url, "payload": r.payload} for r in conector.fetch(datetime.now(UTC))]
     resumo = painel.preparar(linhas)
+    anos = resumo["assassinatos"].pop("anos")
+    assert [a["ano"] for a in anos] == sorted(a["ano"] for a in anos)
+    assert anos[-1] == {"ano": 2025, "valor": 27}
     assert resumo["assassinatos"] == {
         "ano": 2025,
         "total": 27,

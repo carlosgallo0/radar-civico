@@ -1,0 +1,99 @@
+codigo,nome,populacao,coleta,interceptacao,isa
+4110001,"Ribeirão Arrudas (Mannesmann)",3321,1.0,1.0,1.0
+4110002,"Ribeirão Arrudas (Bairro Vista Alegre)",9889,1.0,1.0,0.92
+4110003,"Ribeirão Arrudas (Vila Vista Alegre)",11136,0.98,0.98,0.821
+4110004,"Ribeirão Arrudas (Bairro Nova Cintra)",4746,1.0,1.0,0.938
+4110005,"Ribeirão Arrudas (Bairro Salgado Filho)",4738,1.0,1.0,0.906
+4110006,"Ribeirão Arrudas (Bairro Gameleira)",11091,1.0,1.0,0.828
+4110007,"Ribeirão Arrudas (Bairro P. Eustáquio)",9641,1.0,1.0,0.911
+4110008,"Ribeirão Arrudas (Bairro C. Prates)",16733,0.963,0.956,0.788
+4110009,"Ribeirão Arrudas (Bairro B. Preto)",2270,1.0,1.0,0.949
+4110010,"Ribeirão Arrudas (Pça Rodoviária)",3056,1.0,1.0,0.946
+4110011,"Ribeirão Arrudas (Pça Estação)",11813,1.0,1.0,1.0
+4110012,"Ribeirão Arrudas (Bairro Floresta)",3129,0.964,0.964,0.986
+4110013,"Ribeirão Arrudas (Bairro Sta.Tereza)",6582,0.919,0.919,0.968
+4110014,"Ribeirão Arrudas (Vila São Rafael)",7650,0.952,0.937,0.91
+4110015,"Ribeirão Arrudas (Bairro Horto)",7029,1.0,1.0,0.997
+4110016,"Ribeirão Arrudas (Bairro Esplanada)",4899,1.0,1.0,0.943
+4110017,"Ribeirão Arrudas (Bairro São Geraldo)",1530,0.881,0.881,0.929
+4110018,"Ribeirão Arrudas (Vila Alto Vera Cruz)",6697,0.66,0.657,0.865
+4110019,"Ribeirão Arrudas (Vila Caet. Furquim)",1120,0.73,0.73,0.878
+4110020,"Ribeirão Arrudas (B. Granja de Freitas)",40,1.0,1.0,1.0
+4110100,"Cór. do Jatobá",158343,0.956,0.947,0.938
+4110200,"Cór. do Barreiro",70646,0.986,0.978,0.954
+4110300,"Cór. Ferrugem/Água Branca",20529,0.989,0.9,0.947
+4110400,"Cór. Bonsucesso",48029,0.927,0.927,0.957
+4110500,"Cór. Betânia",6572,1.0,1.0,0.999
+4110600,"Cór. D. João VI",7298,1.0,1.0,0.97
+4110700,"Cór. do Cercadinho",84522,0.988,0.988,0.932
+4110800,"Cór. da Av. Frei Andreoni",5128,1.0,1.0,0.998
+4110900,"Cór. Embaúbas",16363,0.968,0.968,0.954
+4111000,"Cór. da Av. Magi Salomon",7644,1.0,1.0,0.999
+4111100,"Cór. do Tejuco",44963,0.993,0.993,0.977
+4111200,"Ribeirão da Av. Ressaca",6593,0.999,0.999,0.911
+4111300,"Cór. da Av. dos Esportes",3976,0.988,0.988,0.814
+4111400,"Cór. das Piteiras",73086,0.999,0.994,0.95
+4111500,"Cór. Pintos (Av. Fr. Sá)",24240,1.0,1.0,0.968
+4111600,"Cór. do Leitão",103133,0.968,0.968,0.948
+4111700,"Cór. Pastinho (Av. D. Pedro II)",40396,0.994,0.994,0.964
+4111800,"Cór. Lagoinha (Av. A. Carlos)",15103,0.897,0.894,0.96
+4111900,"Cór. Acaba Mundo",70676,0.983,0.928,0.978
+4112000,"Cór. da Serra",50270,0.946,0.936,0.955
+4112100,"Cór. Santa Efigênia",4079,1.0,1.0,0.998
+4112200,"Cór. Cardoso (Av. Mem de Sá )",41227,0.925,0.925,0.921
+4112300,"Cór. da Mata (Av. S. Brandão)",46736,0.997,0.979,0.951
+4112400,"Cór. Santa Inês (R. Conc. Pará)",15772,0.989,0.983,0.979
+4112500,"Cór. Itaituba",25443,0.957,0.699,0.85
+4112600,"Cór. do Navio (Av. Belém)",16663,0.977,0.974,0.892
+4112700,"Cór. do Taquaril (Av. Jequitinhonha)",15738,0.874,0.874,0.926
+4112800,"Cór. São Geraldo",6227,0.98,0.98,0.968
+4112900,"Cór. Freitas (Av. StaTereza)",7026,0.889,0.889,0.951
+4113000,"Cór. Cachorro Magro",5275,0.913,0.913,0.961
+4113100,"Cór. Olaria (Taquaril)",20944,0.9,0.788,0.87
+4120100,"Cór. do Espia",7372,0.999,0.246,0.815
+4120200,"Rio das Velhas",319,0.962,0.962,0.977
+4120300,"Cór. São José",20983,0.979,0.852,0.944
+4120400,"Conjunto Capitão Eduardo",4621,0.865,0.242,0.761
+4120500,"Fazenda Capitão Eduardo",53,1.0,1.0,1.0
+4130001,"Cór. Av.Nossa Sra. da Piedade",20672,0.984,0.984,0.989
+4130002,"Rib. Onça (Av. Estrela de Belém)",25886,0.926,0.792,0.526
+4130003,"Cór. Av. Cândido M. A. de Oliveira",20345,0.832,0.66,0.675
+4130004,"Rib. Onça (Estrada p/ Santa Luzia)",1731,0.982,0.951,0.974
+4130005,"Cór. J. Correia / Tamanduá",5188,0.427,0.427,0.651
+4130006,"Cór. J. Correia (Faz. C. Eduardo)",11,0.363,0.363,0.62
+4130100,"Cór. Sarandi",21758,0.982,0.982,0.725
+4130200,"Cór. Bom Jesus (Contagem)",3793,0.981,0.981,0.993
+4130300,"Cór. Baraúna",1716,1.0,1.0,1.0
+4130400,"Cór. da AABB",2131,1.0,1.0,1.0
+4130500,"Cór. Olhos d'Água (Av. F.N.de Lima)",14759,0.996,0.996,0.89
+4130600,"Cór. do Mergulhão",4561,0.966,0.966,0.988
+4130700,"Cór. do Tijuco",11314,0.99,0.99,0.997
+4130800,"Cór. da Ressaca",175027,0.973,0.973,0.972
+4130900,"Lagoa da Pampulha",5473,0.974,0.974,0.99
+4131000,"Cór. Engenho Nogueira",43400,0.947,0.947,0.977
+4131100,"Cór. Suzana (Av. Sebastião Brito)",14361,0.996,0.996,0.905
+4131200,"Ribeirão Pampulha",34404,0.965,0.956,0.863
+4131300,"Cór. Cachoeirinha",153265,0.975,0.97,0.856
+4131400,"Rua Democrata (Vila São Paulo)",13292,0.992,0.992,0.992
+4131500,"Cór. Açudinho (Av. Saramenha)",18477,0.97,0.97,0.979
+4131600,"Cór. Gorduras - Av. Belmonte",70107,0.931,0.919,0.919
+4131700,"Cór. do Angu",171,0.786,0.494,0.839
+4131800,"Cór. do Monjolo",1196,1.0,1.0,0.992
+4131900,"Aglomerado Beira Linha",16995,0.909,0.899,0.846
+4132000,"Cór. Cebola",402,0.698,0.698,0.886
+4140001,"Ribeirão do Isidoro (Vila Cloris)",3775,1.0,1.0,0.905
+4140002,"Rib. do Isidoro (Bairro Xodó Marize)",1069,0.968,0.968,0.971
+4140003,"Rib. do Isidoro (Bairro Xodó Marize)",1989,0.964,0.964,0.945
+4140004,"Rib. do Isidoro (Bairro Jd. Guanabara)",1588,0.989,0.989,0.933
+4140005,"Rib. do Isidoro (Estrada da Pedreira)",1472,1.0,1.0,0.983
+4140006,"Cór. Estrada do Sanatório",1823,0.672,0.672,0.808
+4140007,"Cór. Sumidouro",1683,0.842,0.406,0.789
+4140100,"Cór. Vilarinho",143627,0.973,0.973,0.903
+4140200,"Cór. do Nado",118953,0.958,0.938,0.885
+4140300,"Cór. Floresta",39257,0.95,0.95,0.969
+4140400,"Cór. Embira",37218,0.938,0.522,0.808
+4140500,"Rua Luiz C. Alves (Bairro Madri)",1457,0.972,0.972,0.956
+4140600,"Cór. do Caixeta",8270,0.976,0.976,0.974
+4140700,"Cór. Fazenda Velha",24694,0.964,0.958,0.942
+4140800,"Cór. da Terra Vermelha",21625,0.891,0.889,0.925
+4140900,"Cór. dos Macacos",3524,0.084,0.084,0.439

@@ -16,7 +16,7 @@ Fila decidida pelo dono. O detalhe, as fontes e os cuidados estão em [visualiza
 
 - **Início da fila**
   - [x] 🟢 Três contagens da violência, Calendário do calor, Sua parte da dívida, Relógio da cesta básica e Nascer em BH (30/12/2026), em "Para ver melhor", no painel e nas fichas
-  - [x] 🟡 **Meu território** (30/12/2026): `/meu-territorio/`, no painel e nas fichas
+  - [x] 🟡 **Meu território** (30/12/2026): `/meu-territorio/`, com link no painel e nas fichas
   - [ ] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular
   - [ ] 🟡 **Um dia de BH, de ônibus**
   - [ ] 🟡 **Quantos empregos cabem em uma hora**
@@ -102,9 +102,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
 - [ ] 🔴 **Infográficos por épico** (a fila nova está em [Próximos passos](#visualizações-adicionais-dos-épicos-30122026)):
-  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais e o caminho da água ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
-    - [ ] 🟡 **Qualidade da água dos rios**: o esgoto que chega ao Arrudas e ao Onça, pelas coletas do Igam desde 1997
-    - [ ] 🟢 **Data-base do índice de salubridade** no placar das bacias: confirmar no Plano Municipal de Saneamento
+  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais, o caminho da água e o esgoto nos rios ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
     - [ ] 🟢 **Chuva do mês contra a média**, pelo Inmet
     - [ ] 🟢 **Rios que outras cidades recuperaram**, no repertório de casos: Madri (Madrid Río) e o Drenurbs, da própria BH, a conferir
     - [ ] 🟢 **COMUSA e CBH Rio das Velhas** na agenda de Política
@@ -149,7 +147,7 @@ Três pedidos separados precisam da mesma base: o contorno de BH, leve e com a c
 - [ ] 🔴 **Cultura**, o pedido mais antigo (10/12): só o contorno, fora de escala, com um ícone para cada casa (Palácio das Artes, Café com Letras…). Clicar numa casa filtra; passar o mouse num evento faz o ícone da casa crescer de 15% a 20%. Calendário, mapa e lista se filtram entre si. Decidido em 30/12 ([ADR 0021](decisoes/0021-mapa-das-casas.md)): o Contorno esquemático no palco, ícone híbrido, clique que filtra e casa apagada fora do filtro. Feito: a tabela das casas com endereço e ponto (`docs/casas.yaml`) e o desenho do Contorno, com as casas de fora na borda e as linhas-guia, já no lugar do espaço reservado, a interação (o balão, o anel de "hoje", o clique ligado ao "Só em…" e o apagar pelos filtros) e o mapa vivo: o painel da casa no lugar, as regiões como filtro, a conta que muda com os filtros e a lista ligada ao mapa. Próximos passos, pedidos pelo dono em 30/12, quando disse que o mapa ainda parecia estático (do mais útil para o menos):
   - [x] **BH inteira, em escala** (feito em 30/12/2026, ADR 0021): uma segunda vista, com o contorno das 10 regionais (`pipeline/regioes.json`) e as casas no lugar real. Hoje as 18 casas da Pampulha, as de Venda Nova e as do Norte viram uma linha na borda de cima do desenho. O botão "Contorno · BH inteira" troca uma vista pela outra, com animação; o clique numa regional dá zoom nela e filtra
   - [ ] **Zoom e arrasto** (roda, pinça, botões + e −), com mais detalhe a cada nível: de longe, uma bolha por regional com o número de casas; de perto, as siglas e os nomes. Resolve também o celular, onde a sigla tem uns 7 px
-  - [ ] **Pontos de referência** para se achar: Praça Sete, Praça da Liberdade, Mercado Central, Rodoviária, Lagoa da Pampulha, Mineirão, as estações do metrô e as avenidas Afonso Pena e Amazonas. Vêm do BHMap (a camada `LOGRADOURO` e a do transporte, a conferir); entram no `pipeline/contorno.py`
+  - [x] **Pontos de referência** (feito em 30/12/2026, ADR 0021): Praça Sete, Praça da Liberdade, Praça da Estação, Mercado Central, Rodoviária, Lagoa da Pampulha, Mineirão, as estações e o trilho da Linha 1 do metrô e as avenidas Afonso Pena e Amazonas, do BHMap (`pipeline/referencias.py`)
   - [ ] **A semana no mapa**: uma régua de dias (hoje, amanhã… domingo) embaixo do mapa, e as casas acendem dia a dia; dá para tocar e ver o fim de semana se espalhando pela cidade. Usa o mesmo cálculo do anel de "hoje"
   - [ ] **Mapa de calor por regional**: programas por mil moradores em cada regional (os moradores já estão no `regioes.json`), e quanto disso é grátis. Liga com o épico Direito à cidade (cultura a pé) e com o painel de serviços a pé
   - [ ] **Celular**: uma faixa de casas que rola embaixo do mapa, sincronizada com ele, toque maior nas casas e o painel como gaveta que sobe de baixo
@@ -209,12 +207,11 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 
 ## 7. Cultura
 
-- [ ] 🟢 **Agenda fechada com calendário**: com a gaveta Quando fechada, o calendário continua à vista, e clicar num dia abre a gaveta naquele dia. A primeira tentativa (PR 93) ficou confusa, com o calendário solto embaixo da gaveta. Desta vez, mostrar 2 ou 3 rascunhos antes, com o calendário **dentro** da gaveta fechada, e publicar em `previa/agenda-fechada`. Não fingir que o mapa existe. Detalhe técnico: ao escolher um dia, `calendario.ts` redesenha os dias e o botão sai da página; ouvir o clique na fase de captura
-- [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide os 5 programas do "Para sair" e o "imperdível da semana". Hoje o "Para sair" mostra primeiro os de hoje e depois um de cada tipo, com preferência para os grátis e os com foto
+- [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide a ordem dos 6 próximos programas da Agenda fechada (hoje, pela data e pela hora) e o "imperdível da semana"
 - [ ] **Resumo da cultura**: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
 - [ ] 🟡 **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar
 - [ ] 🟢 **Filtro por região**: cada rolê já traz a região no `radar.json` (`regioes`, `bairro`, `municipio`), pelas 9 regionais e o Hipercentro ([ADR 0021](decisoes/0021-regiao-de-cada-role.md)). Falta o filtro na agenda e, no mapa da cultura, a contagem por região
-- [ ] 🟢 **Diversificar a agenda** ([análise](fontes_ideias.md)): os eventos licenciados e a programação dos centros culturais já entram. Faltam Culturaliza BH e as casas com agenda própria: A Obra, Espaço do Conhecimento UFMG, Cine Theatro Brasil e CCBB
+- [ ] 🟢 **Diversificar a agenda** ([análise](fontes_ideias.md)): já entram os eventos licenciados, os centros culturais, o CCBB, o Espaço do Conhecimento UFMG e o guia do Culturaliza BH. Falta o Cine Theatro Brasil. A Obra ficou de fora por enquanto, com o leitor pronto no PR 238
 - [ ] Separar jazz, choro, concerto e MPB dentro de música; trilha de forró e danças
 - [ ] Cultura de Minas e do Brasil: festivais, discos, datas comemorativas; editais
 - [ ] 🔴 **Carrossel semanal por e-mail** (**novo**, 20/12/2026): toda quinta, depois da Coleta das 11h, o robô escolhe os rolês, monta as imagens do Instagram (1080×1350) e os stories (1080×1920) e manda um e-mail ao dono com tudo e a legenda pronta, com os @ das casas. Começa só por Cultura. Envio pelo Resend (grátis), com `RESEND_API_KEY` no GitHub Secrets; disparo por `workflow_run` da Coleta, porque o Worker já usa os 5 crons

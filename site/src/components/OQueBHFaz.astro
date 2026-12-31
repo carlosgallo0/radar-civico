@@ -1,0 +1,41 @@
+---
+// O que BH está fazendo sobre o tema: as leis, decretos e projetos mais novos da cidade.
+import { diaEAno } from '../lib/dados';
+import type { LeiDoSubtema } from '../lib/leitura';
+import Saiba from './Saiba.astro';
+
+interface Props {
+  leis: LeiDoSubtema[];
+  de: string;
+  nivel?: 'h4' | 'h5';
+}
+const { leis, de, nivel: Titulo = 'h4' } = Astro.props;
+---
+
+{
+  leis.length > 0 && (
+    <div class="bh-faz">
+      <Titulo>O que BH está fazendo</Titulo>
+      <Saiba de={`leis de BH sobre ${de}`}>
+        <p>
+          As leis, os decretos e os projetos mais novos da cidade sobre o tema, escolhidos pela data, e não por serem
+          bons ou maus. Homenagens, atos de rotina e projetos rejeitados ou retirados ficam de fora. Fontes: Câmara
+          Municipal e Diário Oficial.
+        </p>
+      </Saiba>
+      <ul>
+        {leis.map(({ lei, subtema }) => (
+          <li>
+            <a href={lei.url} target="_blank" rel="noopener">
+              {lei.titulo ?? lei.ementa}
+            </a>
+            <small>
+              {subtema} · {lei.rotulo}
+              {lei.situacao && ` · ${lei.situacao}`} · {diaEAno(lei.data)}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

@@ -1,8 +1,9 @@
 """Datas escritas por extenso, como em "dias 12 e 13 de dezembro, às 20h"."""
 
 import re
-from datetime import date, timedelta
+from datetime import date, timedelta, timezone
 
+BRASILIA = timezone(timedelta(hours=-3))
 MESES = {
     nome: numero
     for numero, nome in enumerate(
@@ -58,6 +59,19 @@ def dias_da_semana(texto: str) -> list[int]:
         dias |= {(primeiro + n) % 7 for n in range((ultimo - primeiro) % 7 + 1)}
     soltos = re.findall(_DIA_DA_SEMANA, _DE_A.sub(" ", texto), re.IGNORECASE)
     return sorted(dias | {_SEMANA.index(nome.lower()) for nome in soltos})
+
+
+def dia_mais_perto(dia: int, mes: str | None, semana: str, hoje: date) -> date | None:
+    """A data mais perto de hoje com esse dia do mês e da semana, quando a fonte não diz o ano.
+
+    Resolve também o mês que falta ou veio trocado: "31 de domingo, quinta" é 31 de dezembro."""
+    numero = MESES.get((mes or "").lower())
+    for distancia in sorted(range(-31, 150), key=abs):
+        data = hoje + timedelta(days=distancia)
+        if data.day == dia and numero in (None, data.month):
+            if semana.lower().startswith(_SEMANA[data.isoweekday() % 7]):
+                return data
+    return None
 
 
 def completar_data(dia: int, mes: int, ano: int | None, hoje: date) -> date | None:

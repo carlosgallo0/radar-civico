@@ -8,6 +8,8 @@ distância (Santa Tereza fica junto da avenida, a Pampulha perto da borda).
 
 A segunda vista, `cidade`, é a BH inteira em escala: o contorno das dez regionais
 (`pipeline/regioes.json`), a avenida pequena no meio e cada casa no ponto real, no mesmo quadro.
+As duas vistas levam os pontos de referência (praças, metrô, avenidas, a lagoa), de
+`pipeline/referencias.py`.
 
 Grava `site/src/lib/contorno.json`. O site afasta as casas que encostam e liga cada uma ao seu
 ponto por uma linha fina, na montagem, porque o tamanho de cada casa muda com a agenda
@@ -21,6 +23,7 @@ from typing import Any
 from urllib.parse import quote
 
 from connectors.http import ClienteEducado
+from pipeline import referencias
 from pipeline.bacias import ler_json, linhas, simplificar
 
 SAIDA = Path(__file__).resolve().parents[1] / "site/src/lib/contorno.json"
@@ -201,7 +204,12 @@ MARGEM = 10
 TOLERANCIA_CIDADE = 0.5
 
 
-def cidade(anel_utm: list[Ponto], regioes: dict[str, Any], casas: list[dict[str, Any]]) -> dict:
+def cidade(
+    anel_utm: list[Ponto],
+    regioes: dict[str, Any],
+    casas: list[dict[str, Any]],
+    refs: dict[str, Any] | None = None,
+) -> dict:
     """A BH inteira em escala, no mesmo quadro: as regionais, a avenida e as casas no lugar."""
     todos = [tuple(p) for r in regioes.values() for anel in r["aneis"] for p in anel]
     xs, ys = [p[0] for p in todos], [p[1] for p in todos]
@@ -250,6 +258,7 @@ def cidade(anel_utm: list[Ponto], regioes: dict[str, Any], casas: list[dict[str,
         "pontos": [[round(x, 1), round(y, 1)] for x, y in avenida],
         "centro": [round(meio[0], 1), round(meio[1], 1)],
         "casas": no_mapa,
+        "referencias": referencias.no_quadro(refs, proj, TOLERANCIA_CIDADE) if refs else None,
     }
 
 
@@ -277,6 +286,7 @@ def desenho(
     casas: list[dict[str, Any]],
     extraido_em: str,
     regioes: dict[str, Any] | None = None,
+    refs: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """O que o site precisa: o traçado da avenida e o ponto de cada casa no quadro."""
     anel_utm = encadear(partes_utm)
@@ -298,7 +308,10 @@ def desenho(
         casa |= {k: c[k] for k in ("sigla", "bairro", "regional", "endereco") if c.get(k)}
         no_mapa.append(casa)
     return {
-        "fonte": "BHMap, Prefeitura de Belo Horizonte (Avenida do Contorno e base de endereços)",
+        "fonte": (
+            "BHMap, Prefeitura de Belo Horizonte (Avenida do Contorno, base de endereços, "
+            "regionais e pontos de referência)"
+        ),
         "extraido_em": extraido_em,
         "largura": LARGURA,
         "altura": ALTURA,
@@ -307,7 +320,8 @@ def desenho(
         "centro": [round(meio[0], 1), round(meio[1], 1)],
         "regioes": rotulos(regioes, proj, anel, meio) if regioes else [],
         "casas": no_mapa,
-        "cidade": cidade(anel_utm, regioes, casas) if regioes else None,
+        "referencias": referencias.no_quadro(refs, proj, 0.6, anel) if refs else None,
+        "cidade": cidade(anel_utm, regioes, casas, refs) if regioes else None,
         # As que ficam fora de propósito (outra cidade, não é um lugar): o site não as conta
         # como casa nova sem lugar.
         "fora": sorted(c["nome"] for c in casas if c.get("fora_do_mapa")),
@@ -321,6 +335,7 @@ def pedacos(camada: dict[str, Any]) -> list[list[Ponto]]:
 
 def gravar(cliente: ClienteEducado, casas: list[dict[str, Any]], extraido_em: str) -> dict:
     regioes = json.loads(REGIOES.read_text("utf-8"))["regioes"]
-    dados = desenho(pedacos(ler_json(cliente.obter(AVENIDA))), casas, extraido_em, regioes)
+    avenida = pedacos(ler_json(cliente.obter(AVENIDA)))
+    dados = desenho(avenida, casas, extraido_em, regioes, referencias.buscar(cliente))
     SAIDA.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), "utf-8")
     return dados

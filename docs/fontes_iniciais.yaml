@@ -1299,6 +1299,42 @@ fontes:
     onda: MVP
     ativo: true
 
+  - id: ccbb_bh
+    nome: CCBB Belo Horizonte
+    url: https://ccbb.com.br/belo-horizonte/programacao/
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Programação da casa: título, período, dias da semana, hora e preço. Complementa a agenda da Prefeitura."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
+  - id: espaco_do_conhecimento
+    nome: Espaço do Conhecimento UFMG
+    url: https://www.ufmg.br/espacodoconhecimento/programacao/
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Programação do mês: oficinas e rodas de conversa, uma a uma, e as sessões de planetário de cada dia juntas."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
+  - id: culturaliza
+    nome: Culturaliza BH
+    url: https://culturalizabh.com.br/index.php/category/gratuito-ou-a-baixo-custo/
+    tipo: html
+    pilares: [cultura]
+    instancia: bh
+    coleta: "Rolês gratuitos do fim de semana: cada serviço (quando, onde, entrada) do guia vira um evento, com o título e o link do guia. O texto não é guardado."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: MVP
+    ativo: true
+
   - id: culturadoria
     nome: Culturadoria (newsletter)
     url: https://culturadoria.substack.com
@@ -1338,7 +1374,6 @@ fontes:
       - {nome: Teatro Francisco Nunes, url: "", onda: MVP}
       - {nome: Teatro Marília, url: "", onda: MVP}
       - {nome: Sesc Palladium, url: "", onda: V2}
-      - {nome: CCBB BH, url: "", onda: V2}
       - {nome: Cine Humberto Mauro, url: "", onda: V2}
     onda: MVP
     verificar: true

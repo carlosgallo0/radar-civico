@@ -38,8 +38,12 @@ def ler(caminho: Path = CASOS) -> list[dict[str, Any]]:
             raise ValueError(f"caso {caso['id']}: épico {caso['epico']} não existe")
         if caso.get("subtema") and caso["subtema"] not in subtemas[caso["epico"]]:
             raise ValueError(f"caso {caso['id']}: subtema {caso['subtema']} fora do épico")
-        if not caso["url"].startswith("https://"):
-            raise ValueError(f"caso {caso['id']}: link sem https")
+        for campo in ("resultado", "bh"):
+            if bool(caso.get(campo)) != bool(caso.get(f"{campo}_url")):
+                raise ValueError(f"caso {caso['id']}: {campo} e {campo}_url andam juntos")
+        for link in ("url", "resultado_url", "bh_url"):
+            if caso.get(link) and not caso[link].startswith("https://"):
+                raise ValueError(f"caso {caso['id']}: {link} sem https")
     return casos
 
 

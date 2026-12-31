@@ -1,15 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  acharBairro,
-  comparar,
-  contarObras,
-  degraus,
-  escrever,
-  lugar,
-  placar,
-  situacao,
-} from '../src/lib/noTerritorio.ts';
+import { agrupar, contarObras, degraus, detalhar, escrever, lugar, situacao } from '../src/lib/noTerritorio.ts';
 
 const base = { id: 'x', epico: 'e', casas: 1, antesDo: '', depoisDo: '%', bh: 10 };
 const mortes = { ...base, melhor: 'baixo', valores: { A: 5, B: 10.3, C: 20, D: 12 } };
@@ -29,22 +20,24 @@ test('o lugar na fila conta da ponta mais perto', () => {
   assert.equal(lugar({ ...base, valores: { A: 0, B: 0, C: 3 } }, 0), 'um dos 2 mais baixos');
 });
 
-test('a frase traz a cidade, o lugar e o antes', () => {
+test('o detalhe traz o lugar na fila e o antes', () => {
   const n = { ...mortes, antes: { quando: 'Em 2010', bh: 12, valores: { C: 30 } } };
-  assert.deepEqual(comparar(n, 'C'), [
-    'Pior que a cidade',
-    ', que tem 10,0%. É o mais alto entre 4 territórios. Em 2010, era 30,0%.',
-  ]);
-  assert.equal(comparar(n, 'Z')[0], '');
+  assert.equal(detalhar(n, 'C'), 'O mais alto entre 4 territórios. Em 2010, era 30,0%.');
+  assert.equal(detalhar(n, 'D'), 'O 2º mais alto entre 4 territórios.');
+  assert.equal(detalhar(n, 'Z'), '');
   assert.equal(escrever({ ...base, casas: 0, antesDo: 'R$ ', depoisDo: '' }, 13810), 'R$ 13.810');
 });
 
-test('o placar ignora o que não julga e o que falta', () => {
-  assert.deepEqual(placar([mortes, { ...mortes, melhor: undefined }, { ...mortes, valores: {} }], 'C'), {
-    melhor: 0,
-    pior: 1,
-    igual: 0,
-  });
+test('os grupos: o que julga, o que só situa e o que falta; primeiro o que mais foge da cidade', () => {
+  const meio = { ...mortes, id: 'meio', valores: { A: 30, B: 40, C: 20 } };
+  const g = agrupar(
+    [meio, mortes, { ...mortes, id: 'situa', melhor: undefined }, { ...mortes, id: 'falta', valores: {} }],
+    'C',
+  );
+  assert.deepEqual(g.pior.map((n) => n.id), ['x', 'meio']);
+  assert.deepEqual(g.situar.map((n) => n.id), ['situa']);
+  assert.deepEqual(g.sem.map((n) => n.id), ['falta']);
+  assert.equal(g.melhor.length + g.igual.length, 0);
 });
 
 test('os degraus cobrem todos, sem grupo vazio, mesmo com muitos zeros', () => {
@@ -70,13 +63,5 @@ test('as obras juntam os temas repetidos', () => {
   };
   assert.equal(contarObras(o, 'A').valor, '1 e 3');
   assert.match(contarObras(o, 'A').detalhe, /^Em andamento: saúde\. Paradas: outros \(2\) e lazer\./);
-  assert.equal(contarObras(o, 'B').valor, 'Nenhuma');
-});
-
-test('o bairro sai sem acento e pelo começo, se for só um', () => {
-  const bairros = ['São Pedro', 'São Paulo', 'Taquaril'];
-  assert.equal(acharBairro(bairros, 'sao pedro '), 'São Pedro');
-  assert.equal(acharBairro(bairros, 'taq'), 'Taquaril');
-  assert.equal(acharBairro(bairros, 'são p'), undefined);
-  assert.equal(acharBairro(bairros, ''), undefined);
+  assert.equal(contarObras(o, 'B').detalhe, 'Nenhuma obra em andamento nem parada.');
 });

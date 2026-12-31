@@ -102,10 +102,16 @@ export const nomeDaCategoria = {
   teatro: 'Teatro e dança',
   exposicoes: 'Exposições',
   cinema: 'Cinema',
+  carnaval: 'Carnaval',
   festas: 'Festas e feiras',
   encontros: 'Oficinas e encontros',
 } as const;
 export type Categoria = keyof typeof nomeDaCategoria;
+/** O tipo do evento na agenda: os ensaios vêm como festas, mas têm pílula própria. */
+export const tipoDe = (e: Evento): Categoria => (e.secao === 'carnaval' ? 'carnaval' : e.categoria);
+/** O nome é de uma casa, e não só um endereço? */
+export const ehLugar = (nome: string | null): nome is string =>
+  !!nome && !/^(Rua|Av|Avenida|Alameda|Redes)\b/.test(nome);
 
 export const nomeDoPeriodo = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' } as const;
 export type Periodo = keyof typeof nomeDoPeriodo;
@@ -293,6 +299,8 @@ export interface SerieDeCrimes {
   por_100_mil: number;
   /** O pior ano da série. */
   pico: { ano: number; total: number };
+  /** Todos os anos inteiros. Os resumos feitos até 30/12/2026 não têm. */
+  anos?: PorAno;
   /** O ano corrente até o último mês publicado, e o mesmo período do ano anterior. */
   parcial: { ano: number; ate_mes: number; total: number; antes: number } | null;
   /** O dia em que a fonte atualizou o conjunto: "2026-12-18". */
@@ -405,6 +413,12 @@ export interface Caso {
   subtema?: string;
   fonte: string;
   url: string;
+  /** O que mudou, com número medido, e de onde vem. Sem isso, o caso é só uma ideia. */
+  resultado?: string;
+  resultado_url?: string;
+  /** O que BH já tem de parecido. */
+  bh?: string;
+  bh_url?: string;
 }
 
 /** Um projeto, requerimento ou lei da Câmara de BH, como as pautas o descrevem. */

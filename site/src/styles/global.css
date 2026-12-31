@@ -33,6 +33,11 @@
   --tinta: light-dark(#0f1f3d, #e8eefb);
   --fraca: light-dark(#4d5d7c, #a9b8d8);
   --linha: light-dark(#d5deee, #26365c);
+  --dado: color-mix(in oklab, var(--tinta) 78%, var(--papel));
+  /* Os sinais do painel: vai bem, piora, preocupa. Nunca sem o desenho e a palavra. */
+  --sinal-bom: light-dark(#0a7d5a, #2bb5a0);
+  --sinal-ruim: light-dark(#b3170f, #f0604f);
+  --sinal-alerta: light-dark(#c98500, #dba12f);
   --azul: #164a9f;
   --tom: light-dark(#174ea6, #9dc0ff);
   --sobre-tom: light-dark(#fff, #0b1d40);
@@ -1656,7 +1661,7 @@ input[type='checkbox'] {
   mix-blend-mode: multiply;
 }
 /* Os cartazes do TMDB chegam em cores. */
-:is(.filmes, .agenda) .faixa img {
+.agenda .faixa img {
   filter: grayscale(1);
 }
 .faixa:not(:empty)::after {
@@ -1699,12 +1704,9 @@ input[type='checkbox'] {
     gap: 10px;
   }
 }
-.filmes li[data-item] {
-  min-height: 136px;
-}
-/* Gênero e origem dos filmes, no alto da gaveta do cinema. */
+/* Gênero e origem dos filmes, só com o tipo Cinema escolhido. */
 .botoes.generos {
-  margin: 0 0 16px;
+  margin-top: 10px;
 }
 /* Selo do filme brasileiro, inclusive em coprodução. */
 .lista small .brasileiro {
@@ -2291,6 +2293,9 @@ h5 {
   display: block;
 }
 /* Só o nome, na altura do tipo: quem abre descobre o resto. */
+.gaveta.so-titulo > summary {
+  align-items: center;
+}
 .gaveta.so-tipo > summary {
   align-items: center;
   padding-block: 14px;
@@ -2433,122 +2438,6 @@ i.rotina {
   .por-epico .assunto h4 {
     font-size: 16px;
   }
-}
-
-/* Os programas para sair: até cinco, numa linha só quando cabe. */
-.assuntos.destaques {
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-}
-.programa {
-  border-top-color: var(--cor, var(--tom));
-}
-/* A foto do programa, de ponta a ponta no alto do cartão. Chega sem cor e ganha o amarelo da
-   faixa, igual para todos os tipos, como as outras fotos (o claro por baixo, o escuro por cima). */
-.programa-foto,
-.faixa-sair {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--foto-clara);
-}
-:is(.programa-foto, .faixa-sair)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--foto-escura);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-.programa-foto {
-  margin: -16px -18px 12px;
-  aspect-ratio: 16 / 9;
-}
-:is(.programa-foto, .faixa-sair) img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: calc(var(--corte, 0.5) * 100%) 30%;
-  mix-blend-mode: multiply;
-  filter: grayscale(1);
-}
-/* Fechada, os cinco viram faixas de foto, cada uma com a sua legenda embaixo. */
-.faixas-sair {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-}
-.sair-item {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-}
-.faixa-sair {
-  height: 44px;
-  border-radius: 8px;
-}
-/* As opções na mesma célula, numa linha só; só a escolhida aparece, e a linha fica mesmo vazia,
-   para as legendas não desalinharem. Sem script, o tipo, que é o que mais cabe. */
-.sair-legenda {
-  display: grid;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--fraca);
-  font-size: 13.5px;
-  line-height: 1.3;
-}
-.sair-legenda > span {
-  grid-area: 1 / 1;
-  min-width: 0;
-  white-space: nowrap;
-  visibility: hidden;
-}
-.sair-legenda:not([data-escolha]) > [data-mostra='categoria'],
-.sair-legenda[data-escolha='titulo'] > [data-mostra='titulo'],
-.sair-legenda[data-escolha='tipo'] > [data-mostra='tipo'],
-.sair-legenda[data-escolha='categoria'] > [data-mostra='categoria'] {
-  visibility: visible;
-}
-.programa-tipo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 8px;
-}
-.programa-tipo .selo {
-  margin: 0;
-  font-size: 12.5px;
-}
-.pilula {
-  padding: 1px 9px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--cor) 14%, var(--papel));
-  color: color-mix(in srgb, var(--cor) 70%, var(--tinta));
-  font-size: 13px;
-  font-weight: 600;
-}
-.programa h4 {
-  font-size: 19px;
-  line-height: 1.2;
-}
-.programa h4 a {
-  text-decoration: none;
-}
-.programa h4 a:hover {
-  color: var(--tom);
-  text-decoration: underline;
-}
-.programa small {
-  display: grid;
-  gap: 2px;
-  margin-top: 8px;
-  color: var(--fraca);
-  font-size: 14px;
-}
-.programa small b {
-  color: var(--tinta);
 }
 .assunto h4 .conta {
   font: 500 14px/1 'Instrument Sans', sans-serif;
@@ -2720,12 +2609,88 @@ i.rotina {
   display: grid;
   gap: 18px;
 }
-.painel-pergunta {
+/* O veredito de um épico: a primeira coisa que se lê. */
+.veredito {
+  position: relative;
+  padding-right: 44px;
+}
+.veredito > p {
   margin: 0;
-  max-width: 70ch;
+  max-width: 34em;
+  font: 600 clamp(22px, 2.6vw, 30px) / 1.2 var(--titulos);
+  text-wrap: balance;
+}
+/* Os números que contam a história: três sinais em cima, dois embaixo. */
+.painel-essenciais {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 700px) {
+  .painel-essenciais {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .painel-essenciais > * {
+    grid-column: span 2;
+  }
+  .painel-essenciais.de-5 > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .painel-essenciais.de-4 > * {
+    grid-column: span 3;
+  }
+}
+.painel-todos > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--tom, var(--tinta));
+  border-radius: 999px;
+  color: var(--tom, var(--tinta));
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.painel-todos > summary::-webkit-details-marker {
+  display: none;
+}
+.painel-todos > summary::before {
+  content: '+';
+  margin-right: 8px;
+  font-size: 1.2em;
+}
+.painel-todos[open] > summary::before {
+  content: '−';
+}
+.painel-todos[open] > summary {
+  margin-bottom: 16px;
+}
+/* "BH em um minuto", com o painel fechado. */
+.minuto {
+  display: grid;
+  gap: 2px;
+}
+.minuto-linha {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.minuto-linha:hover {
+  background: color-mix(in oklab, var(--papel) 60%, transparent);
+}
+.minuto-linha .icone-epico {
+  width: 22px;
+  height: 22px;
+  color: var(--cor);
+}
+.minuto-linha b {
+  display: block;
+  font-size: 13px;
   color: var(--fraca);
-  font-size: 15px;
-  font-style: italic;
 }
 .painel-subtemas {
   display: grid;
@@ -2755,66 +2720,267 @@ i.rotina {
   font-size: 13.5px;
 }
 
-/* Um número. */
+/* Um número: a cor fica só no sinal; o épico já está na aba. */
 .indicador {
-  display: grid;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
+  min-width: 0;
+  padding: 14px 16px 12px;
   border-radius: 12px;
   background: var(--papel);
   box-shadow: 0 1px 0 var(--linha);
 }
-.indicador h5 {
-  margin: 0;
-  color: var(--fraca);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
 .indicador p {
   margin: 0;
 }
+.indicador header {
+  display: grid;
+  gap: 5px;
+  padding-right: 34px;
+}
+.indicador h5 {
+  font: 600 19px/1.2 var(--titulos);
+  text-wrap: balance;
+}
+.indicador h5 strong {
+  font-size: 1.55em;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.indicador-valor {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
 .indicador-valor b {
-  display: block;
   font: 600 30px/1.1 var(--titulos);
   font-variant-numeric: tabular-nums;
 }
 .indicador-valor span {
-  display: block;
-  margin-top: 2px;
+  flex: 1 1 11em;
+  color: var(--fraca);
+  font-size: 14.5px;
   line-height: 1.35;
   text-wrap: pretty;
 }
-.indicador.grande {
-  grid-template-columns: minmax(0, 1fr);
-  padding: 18px 20px;
-  border-left: 4px solid var(--cor);
+.indicador-legenda {
+  color: var(--fraca);
+  font-size: 13px;
 }
-.indicador.grande .indicador-valor b {
-  font-size: clamp(40px, 6vw, 56px);
-  color: var(--cor);
-}
-.indicador.grande .indicador-valor span {
-  font-size: 18px;
-}
-@media (min-width: 760px) {
-  .indicador.grande {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 28px;
-  }
-  .indicador.grande > :not(.indicador-barras, .indicador-regua) {
-    grid-column: 1;
-  }
-  .indicador.grande > :is(.indicador-barras, .indicador-regua) {
-    grid-column: 2;
-    grid-row: 1 / span 5;
-    align-self: center;
-  }
-}
-.indicador-compara {
-  font-size: 14.5px;
+.indicador-aviso {
+  padding-left: 10px;
+  border-left: 3px solid var(--sinal-alerta);
+  font-size: 14px;
   line-height: 1.4;
+}
+.indicador-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: auto !important;
+  color: var(--fraca);
+  font-size: 13px;
+}
+/* O sinal: desenho e palavra; a cor só repete. */
+.sinal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 650;
+}
+.sinal i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--do-sinal);
+  color: var(--papel);
+  font: 700 13px/1 'Instrument Sans Variable', sans-serif;
+}
+.sinal.bom {
+  --do-sinal: var(--sinal-bom);
+}
+.sinal.ruim {
+  --do-sinal: var(--sinal-ruim);
+}
+.sinal.alerta {
+  --do-sinal: var(--sinal-alerta);
+}
+.sinal.neutro {
+  --do-sinal: var(--fraca);
+}
+/* O "?": no canto do cartão; aberto, a explicação entra embaixo do título. */
+.saiba > summary {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  list-style: none;
+  cursor: pointer;
+}
+.saiba > summary::-webkit-details-marker {
+  display: none;
+}
+.saiba > summary > :last-child {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid color-mix(in oklab, var(--tinta) 45%, transparent);
+  border-radius: 50%;
+  color: var(--fraca);
+  font-size: 14px;
+  font-weight: 650;
+}
+.saiba > summary:hover > :last-child,
+.saiba[open] > summary > :last-child {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+.saiba:not([open]) {
+  display: contents;
+}
+.saiba-miolo {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--tinta) 6%, var(--papel));
+  font-size: 14px;
+  line-height: 1.45;
+}
+.saiba-miolo :is(p, ul) {
+  margin: 0;
+}
+.saiba-miolo ul {
+  padding-left: 18px;
+}
+.saiba-miolo a {
+  color: inherit;
+}
+.veredito .saiba[open] {
+  margin-top: 12px;
+  max-width: 68ch;
+}
+.quadro .saiba[open] {
+  margin-top: 10px;
+}
+/* Quem já enfrentou o problema, dentro do cartão e da ficha. */
+.indicador-casos,
+.ficha-quem details {
+  border-top: 1px solid var(--linha);
+  font-size: 14.5px;
+}
+:is(.indicador-casos, .ficha-quem details) > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 44px;
+  padding: 12px 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 400;
+  list-style: none;
+  line-height: 1.4;
+  cursor: pointer;
+}
+:is(.indicador-casos, .ficha-quem details) > summary::-webkit-details-marker {
+  display: none;
+}
+:is(.indicador-casos, .ficha-quem details) > summary::before {
+  content: '+';
+  flex: none;
+  width: 14px;
+  color: var(--tom);
+  font-weight: 700;
+}
+:is(.indicador-casos, .ficha-quem details)[open] > summary::before {
+  content: '−';
+}
+:is(.indicador-casos, .ficha-quem details) > summary:hover {
+  color: var(--tom);
+}
+.indicador-casos {
+  margin-top: auto;
+}
+.indicador-casos + .indicador-data {
+  margin-top: 0 !important;
+}
+.caso-curto {
+  display: grid;
+  gap: 6px;
+  padding: 6px 0 10px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.caso-curto p {
+  margin: 0;
+}
+.caso-curto a {
+  color: inherit;
+}
+.caso-selo {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in oklab, var(--tinta) 35%, transparent);
+  border-radius: 99px;
+  font-size: 12.5px;
+}
+.caso-fonte {
+  color: var(--fraca);
+  font-size: 13px;
+}
+/* As leis mais novas da cidade sobre o tema. */
+.bh-faz {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--papel);
+  box-shadow: 0 1px 0 var(--linha);
+}
+.bh-faz h4 {
+  margin: 0;
+  padding-right: 34px;
+  font: 600 19px/1.2 var(--titulos);
+}
+.bh-faz ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 10px 24px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bh-faz li a {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.bh-faz .saiba[open] {
+  margin-top: 10px;
+}
+.bh-faz small {
+  display: block;
+  margin-top: 2px;
+  color: var(--fraca);
+  font-size: 13px;
 }
 /* Os mapas da água (MapaBacias.astro): bacias em degraus da cor do épico, rios pelo canal. */
 .mapa-agua {
@@ -3040,24 +3206,6 @@ i.rotina {
 .mapa-legenda i.rio.sem_cadastro {
   border-top: 1px solid color-mix(in oklab, var(--tinta) 30%, var(--papel));
 }
-.indicador-cuidado {
-  padding-left: 10px;
-  border-left: 2px solid color-mix(in oklab, var(--tinta) 35%, transparent);
-  color: var(--fraca);
-  font-size: 13.5px;
-  line-height: 1.4;
-}
-.indicador-fonte {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  color: var(--fraca);
-  font-size: 13px;
-}
-.indicador-fonte a {
-  color: inherit;
-}
 .vivo {
   display: inline-flex;
   align-items: center;
@@ -3074,7 +3222,7 @@ i.rotina {
   background: light-dark(#1d8a3a, #5fd07a);
 }
 
-/* Barras de comparação: as de BH na cor do épico, as outras em cinza. */
+/* Barras de comparação: as de BH em tom forte, as outras em cinza; a cor fica para o sinal. */
 .indicador-barras {
   display: grid;
   gap: 5px;
@@ -3098,7 +3246,7 @@ i.rotina {
   background: color-mix(in oklab, var(--tinta) 28%, transparent);
 }
 .indicador-barra.bh i {
-  background: var(--cor);
+  background: var(--dado);
 }
 .indicador-barra.bh span {
   color: var(--tinta);
@@ -3116,12 +3264,15 @@ i.rotina {
   border-radius: 7px;
   background: color-mix(in oklab, var(--tinta) 12%, transparent);
 }
+.indicador-regua:has(span + span) {
+  margin-bottom: 42px;
+}
 .indicador-regua i {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--v);
   border-radius: 7px;
-  background: var(--cor);
+  background: var(--dado);
 }
 .indicador-regua span {
   position: absolute;
@@ -3129,15 +3280,23 @@ i.rotina {
   left: var(--m);
   height: 22px;
   border-left: 2px solid var(--tinta);
-  padding: 22px 0 0 0;
+  padding: calc(22px + 15px * var(--fila, 0)) 0 0 0;
   font-size: 12px;
   white-space: nowrap;
   color: var(--fraca);
   translate: -1px 0;
 }
-.indicador-regua span:is(.fim:only-of-type, :last-child:not(:first-of-type)) {
+.indicador-regua span.fim {
   translate: calc(-100% + 1px) 0;
   border-left: 0;
+  padding-right: 4px;
+}
+.indicador-regua span.fim::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 22px;
   border-right: 2px solid var(--tinta);
 }
 
@@ -3169,7 +3328,7 @@ i.rotina {
 }
 .serie-area polyline {
   fill: none;
-  stroke: var(--cor);
+  stroke: var(--dado);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -3185,12 +3344,12 @@ i.rotina {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--cor);
+  background: var(--dado);
   box-shadow: 0 0 0 2px var(--papel);
   translate: -50% -50%;
 }
 .serie-fim.preliminar {
-  border: 2px solid var(--cor);
+  border: 2px solid var(--dado);
   background: var(--papel);
 }
 .serie-ano {
@@ -3305,25 +3464,113 @@ i.rotina {
   cursor: pointer;
   font-size: 13.5px;
 }
-.capitais table {
+:is(.capitais, .esgoto-rios) table {
   width: 100%;
   margin: 8px 0;
   border-collapse: collapse;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
-.capitais :is(th, td) {
+:is(.capitais, .esgoto-rios) :is(th, td) {
   padding: 3px 0 3px 8px;
   border-bottom: 1px solid color-mix(in oklab, var(--tinta) 10%, transparent);
   font-weight: 400;
   text-align: right;
 }
-.capitais th:first-child {
+:is(.capitais, .esgoto-rios) th:first-child {
   padding-left: 0;
   text-align: left;
 }
-.capitais :is(thead th, .bh > *) {
+:is(.capitais, .esgoto-rios) :is(thead th, .bh > *) {
   font-weight: 600;
+}
+
+/* O esgoto nos rios: um ponto por coleta do Igam, o valor do meio de cada período e o limite. */
+.esgoto-rios {
+  display: grid;
+  gap: 14px;
+}
+.esgoto-rios figure {
+  margin: 0;
+}
+.esgoto-rios figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.esgoto-rios :is(figcaption span, p) {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--fraca);
+}
+.esgoto-rios svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 4px 0;
+  overflow: visible;
+}
+.esgoto-rios circle,
+.esgoto-rios-legenda .ponto::before {
+  fill: color-mix(in oklab, var(--tinta) 38%, transparent);
+  background: color-mix(in oklab, var(--tinta) 38%, transparent);
+}
+.esgoto-rios svg line {
+  stroke: color-mix(in oklab, var(--tinta) 22%, transparent);
+}
+.esgoto-rios svg .meio {
+  stroke: var(--cor);
+  stroke-width: 3.5;
+}
+.esgoto-rios svg .limite {
+  stroke: var(--tinta);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.esgoto-rios-pontas,
+.esgoto-rios-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-variant-numeric: tabular-nums;
+}
+.esgoto-rios-pontas {
+  justify-content: space-between;
+}
+.esgoto-rios-pontas b {
+  font-weight: 600;
+  color: var(--tinta);
+}
+.esgoto-rios-legenda span::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.esgoto-rios-legenda .ponto::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.esgoto-rios-legenda .meio::before {
+  border-top: 4px solid var(--cor);
+}
+.esgoto-rios-legenda .limite::before {
+  border-top: 2px dashed var(--tinta);
+}
+.esgoto-rios summary {
+  cursor: pointer;
+  font-size: 13.5px;
+}
+.esgoto-rios caption {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
 }
 
 /* O caminho da água: faixas com a largura do volume, do rio à torneira e de volta ao rio. */
@@ -3511,6 +3758,9 @@ i.rotina {
 [data-categoria='cinema'] {
   --cor: light-dark(#257de0, #338ced);
 }
+[data-categoria='carnaval'] {
+  --cor: light-dark(#557c00, #93b52e);
+}
 [data-categoria='festas'] {
   --cor: light-dark(#d9581a, #e76624);
 }
@@ -3630,20 +3880,11 @@ i.rotina {
   align-items: start;
 }
 @media (min-width: 700px) {
-  .agenda-lado {
-    display: grid;
-    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-    column-gap: 28px;
-  }
-  .agenda-lado .calendario {
-    grid-row: span 3;
-  }
   .feeds {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* Cada coluna rola sozinha, na agenda e no cinema. */
-  .feeds .lista ul,
-  .cinemas .lista ul {
+  /* Cada coluna rola sozinha. */
+  .feeds .lista ul {
     max-height: clamp(380px, calc(100vh / var(--z) - var(--fixo) - 140px), 760px);
     overflow-y: auto;
     padding-right: 12px;
@@ -3653,15 +3894,14 @@ i.rotina {
   }
 }
 /* O calendário fica preso só enquanto há agenda ao lado dele. */
-.agenda-margem {
+.agenda-lado {
   align-self: stretch;
 }
 @media (min-width: 1240px) {
   .agenda-grade {
     grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
   }
-  .agenda-lado {
-    display: block;
+  .agenda-lado .calendario {
     position: sticky;
     top: calc(var(--fixo) + 20px);
   }
@@ -3929,79 +4169,6 @@ i.rotina {
     border-left: 0;
   }
 }
-.grupos {
-  grid-column: 1 / -1;
-}
-.grupos .resto:last-child {
-  border-bottom: 1px solid var(--linha);
-}
-.grupos summary {
-  min-height: 56px;
-}
-.feeds .grupos .lista {
-  margin-bottom: 16px;
-}
-.feeds .grupos .lista ul {
-  max-height: none;
-  border: 0;
-}
-@media (min-width: 900px) {
-  .grupos .lista ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 40px;
-  }
-}
-.cinemas {
-  padding-top: clamp(20px, 2.5vw, 32px);
-  border-top: 3px solid var(--tom);
-}
-.cinemas h3 {
-  font-size: 32px;
-  margin-bottom: 20px;
-}
-.salas {
-  display: grid;
-  gap: 28px;
-}
-/* Ao lado do calendário, sem as listas da agenda. */
-.agenda-grade:has(.feeds[hidden]) .cinemas {
-  padding-top: 0;
-  border-top: 0;
-}
-@media (min-width: 1240px) {
-  .cinemas {
-    grid-column: 1 / -1;
-  }
-  .agenda-grade:has(.feeds[hidden]) .cinemas {
-    grid-column: 2;
-  }
-}
-/* Colunas iguais; se uma some com o filtro, as outras ocupam tudo. */
-@media (min-width: 900px) {
-  .salas {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: clamp(28px, 4vw, 56px);
-    align-items: start;
-  }
-}
-/* Espremido ao lado do calendário, o cinema põe as sessões em cima e os filmes embaixo. */
-@media (min-width: 1240px) {
-  .agenda-grade:has(.feeds[hidden]) .salas {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    > :has(#lista-sessoes) {
-      grid-column: 1 / -1;
-    }
-    #lista-sessoes ul {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 40px;
-    }
-  }
-}
-
 /* Sugestões: a caixa que o avião de papel abre ----------------------------- */
 .sugestao {
   width: min(560px, calc(100% - 32px));
@@ -4635,12 +4802,12 @@ i.rotina {
   color: var(--tom);
 }
 
-/* A agenda da Cultura em três gavetas: Quando, Programas e Onde ---------------------------- */
+/* A Agenda e as Casas da Cultura ---------------------------------------------------------- */
 .parte-agenda .agenda-grade {
   margin-top: 20px;
 }
 
-/* A casa escolhida em Onde aparece junto dos filtros. */
+/* A casa escolhida em Casas aparece junto dos filtros. */
 .tipos .casa-escolhida {
   display: inline-flex;
   align-items: center;
@@ -4655,17 +4822,32 @@ i.rotina {
   opacity: 0.8;
 }
 
-/* Quando e a hora do dia moram no próprio calendário. */
-.segmentos {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 2px;
-  margin-bottom: 12px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--campo);
+/* O dia é a primeira pergunta: botões grandes, com quantos programas cada um traz. */
+.parte-agenda .dias {
+  margin-top: 0;
 }
-.segmentos button,
+.dias button {
+  min-height: 48px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  background: var(--cartao);
+  font: 600 18px/1 var(--titulos);
+}
+.dias button b {
+  margin-left: 4px;
+  color: var(--tom);
+  font-weight: 500;
+}
+.dias button b:empty {
+  display: none;
+}
+.dias [aria-pressed='true'] b {
+  color: inherit;
+}
+.parte-agenda .tipos {
+  margin-top: 12px;
+}
+/* A hora do dia mora no próprio calendário. */
 .turnos button {
   min-height: 36px;
   padding: 4px 8px;
@@ -4675,11 +4857,6 @@ i.rotina {
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-}
-.miolo .segmentos [aria-pressed='true'] {
-  background: var(--cartao);
-  color: var(--tinta);
-  box-shadow: 0 1px 3px #0000002e;
 }
 .turnos {
   display: grid;
@@ -4696,8 +4873,7 @@ i.rotina {
   gap: 5px;
   border: 1.5px solid transparent;
 }
-.turnos button:hover,
-.segmentos button:hover {
+.turnos button:hover {
   background: var(--campo);
 }
 .miolo .turnos [aria-pressed='true'] {
@@ -4706,37 +4882,31 @@ i.rotina {
   color: var(--tinta);
   font-weight: 700;
 }
-.agenda-lado .calendario {
-  grid-row: auto;
-}
-@media (min-width: 700px) and (max-width: 1239px) {
+/* Numa tela média, o calendário fica ao lado, e as listas, uma embaixo da outra. */
+@media (max-width: 1079px) {
   .agenda-lado {
-    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-    align-items: start;
+    max-width: 480px;
   }
 }
-
-/* Quando fechada: sem as listas, o calendário e os 7 dias ficam lado a lado. */
-.gaveta[data-fechada] .agenda-grade {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 700px) {
-  .gaveta[data-fechada] .agenda-lado {
-    position: static;
-    display: grid;
-    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-    column-gap: 28px;
-    align-items: start;
+@media (min-width: 1080px) and (max-width: 1239px) {
+  .parte-agenda .agenda-grade {
+    grid-template-columns: 340px minmax(0, 1fr);
   }
-  .gaveta[data-fechada] .semana {
-    margin-top: 0;
+  .parte-agenda .feeds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gaveta:not([data-fechada]) .feeds .lista ul {
+    max-height: 480px;
   }
 }
-/* Aberta, com o calendário ao lado, cada lista desce até onde terminam os 7 dias. */
+/* Aberta, com o calendário ao lado, as duas listas têm a mesma altura e rolam por dentro. */
 @media (min-width: 1240px) {
   .parte-agenda .agenda-grade,
   .parte-agenda .feeds {
     align-items: stretch;
+  }
+  .gaveta:not([data-fechada]) .feeds {
+    min-height: clamp(560px, calc(100vh / var(--z) - var(--fixo) - 220px), 820px);
   }
   .parte-agenda .feeds > div,
   .parte-agenda .feeds .lista {
@@ -4761,117 +4931,44 @@ i.rotina {
   }
 }
 
-/* Os próximos 7 dias em números: o calendário diz quando, isto diz quanto. */
-.semana {
-  margin-top: 16px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--cartao);
+/* Fechada, a Agenda mostra os próximos programas do dia e do tipo escolhidos, em cartões curtos;
+   sem nada com dia marcado, os que estão em cartaz. */
+.gaveta[data-fechada] .feeds {
+  grid-template-columns: minmax(0, 1fr);
 }
-.semana h4 {
-  margin: 0;
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fraca);
+.gaveta[data-fechada] .feeds:not(:has(#lista-marcados > [data-vazio]:not([hidden]))) > div + div,
+.gaveta[data-fechada] .feeds:has(#lista-marcados > [data-vazio]:not([hidden])) > div:first-child:has(+ div li:not([hidden])),
+.gaveta[data-fechada] :is(.descricao, .mais-menos),
+.gaveta[data-fechada] .feeds li:nth-child(n + 4 of :not([hidden])) {
+  display: none;
 }
-.semana dl {
+.gaveta[data-fechada] .feeds .lista ul {
   display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 8px;
-  margin: 10px 0 14px;
-}
-.semana dl div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.semana dt {
-  font-size: 13px;
-  color: var(--fraca);
-}
-.semana dd {
-  margin: 0;
-  font: 600 26px/1.1 var(--titulos);
-  font-variant-numeric: tabular-nums;
-}
-.semana-barras {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  column-gap: 28px;
+  max-height: none;
   padding: 0;
-  list-style: none;
-  text-align: center;
+  border: 0;
+  overflow: visible;
+  contain: none;
 }
-.semana-barras .coluna {
-  position: relative;
-  display: block;
-  height: 64px;
-  border-radius: 4px;
-  background: var(--campo);
-  overflow: hidden;
+.gaveta[data-fechada] .feeds li[data-item] {
+  min-height: 112px;
+  padding-top: 13px;
 }
-.semana-barras .coluna::before,
-.semana-barras .coluna i {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  border-radius: 4px 4px 0 0;
+.gaveta[data-fechada] .feeds .faixa {
+  top: 13px;
 }
-.semana-barras .coluna::before {
-  height: calc(var(--n) * 100%);
-  background: color-mix(in srgb, var(--tom) 45%, var(--campo));
+.gaveta[data-fechada] .feeds li::before {
+  content: none;
 }
-.semana-barras .coluna i {
-  height: calc(var(--g) * 100%);
-  background: var(--tom);
-}
-.semana-barras b {
-  display: block;
-  margin-top: 4px;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.semana-barras small {
-  font-size: 12px;
-  color: var(--fraca);
-}
-.semana-barras .cheio small {
-  color: var(--tinta);
-  font-weight: 700;
-}
-.semana .legenda {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--fraca);
-}
-.semana .legenda i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 4px;
-  border-radius: 2px;
-  background: var(--tom);
-  vertical-align: -1px;
+@media (min-width: 700px) {
+  .gaveta[data-fechada] .feeds li:nth-child(-n + 6 of :not([hidden])) {
+    display: flex;
+  }
 }
 
-/* Programas: o cinema e as temporadas, gavetas dentro da gaveta. */
-.parte-agenda .gavetas {
-  margin-top: 4px;
-}
-.parte-agenda .gaveta {
-  background: var(--cartao);
-}
-.gaveta .cinemas {
-  padding-top: 0;
-  border-top: 0;
-}
-.gaveta .pista b {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Onde: o mapa e as casas. O lugar deixa de ser filtro e vira destino. */
+/* Casas: o mapa e a lista. O lugar deixa de ser filtro e vira destino. */
 .onde {
   display: grid;
   gap: 24px;
@@ -5024,7 +5121,7 @@ i.rotina {
   transform: translate(var(--x), var(--y)) scale(calc(var(--f) * var(--k, 1)));
 }
 .vista-cidade .regiao-nome {
-  transform: translate(var(--x), var(--y)) scale(var(--z, 1));
+  transform: translate(var(--x), var(--y)) scale(var(--iz, 1));
   transition: opacity 0.3s;
 }
 .mapa-casas svg.perto .vista-cidade .regiao-nome {
@@ -5059,6 +5156,94 @@ i.rotina {
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
+}
+/* Os pontos de referência: embaixo das casas, sem clique, numa cor que não disputa com elas. */
+.mapa-casas .referencias {
+  pointer-events: none;
+}
+.mapa-casas .ref-linha {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.mapa-casas .ref-linha.avenida {
+  stroke: var(--linha);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.mapa-casas .ref-linha.metro {
+  stroke: var(--fraca);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 2.5;
+  opacity: 0.7;
+}
+.mapa-casas .ref path,
+.mapa-casas .ref-legenda path {
+  fill: var(--papel);
+  stroke: var(--fraca);
+  stroke-width: 1;
+}
+.mapa-casas .ref circle,
+.mapa-casas .ref-legenda circle {
+  fill: var(--papel);
+  stroke: var(--fraca);
+  stroke-width: 1.4;
+}
+.mapa-casas .ref text,
+.mapa-casas .ref-avenida,
+.mapa-casas .lagoa-nome {
+  fill: var(--fraca);
+  font-size: 8.5px;
+  font-style: italic;
+  paint-order: stroke;
+  stroke: var(--foto-clara);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+.mapa-casas .ref .fio {
+  stroke: var(--fraca);
+  stroke-width: 0.6;
+  opacity: 0.7;
+}
+.mapa-casas .ref-avenida {
+  font-style: normal;
+  letter-spacing: 0.03em;
+  text-anchor: middle;
+}
+.mapa-casas .lagoa {
+  fill: light-dark(#cfe2f3, #1e3d63);
+  stroke: light-dark(#8fb8dc, #3f6c9b);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.mapa-casas .lagoa-nome {
+  fill: light-dark(#3a6c99, #9cc3ea);
+  text-anchor: middle;
+  stroke: light-dark(#cfe2f3, #1e3d63);
+}
+.vista-cidade .ref,
+.vista-cidade .lagoa-nome {
+  transform: translate(var(--x), var(--y)) scale(var(--iz, 1));
+}
+/* De longe, só as linhas, os pontos de fora do Centro e o nome da lagoa; de perto, os pontos ganham
+   nome e os de dentro da avenida aparecem. */
+.vista-cidade .ref text,
+.vista-cidade .ref.de-dentro {
+  display: none;
+}
+.mapa-casas svg.perto .vista-cidade .ref text,
+.mapa-casas svg.perto .vista-cidade .ref.de-dentro {
+  display: inline;
+}
+.mapa-casas .ref-legenda {
+  margin-right: 0.4em;
+  white-space: nowrap;
+}
+.mapa-casas .ref-legenda svg {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  vertical-align: -0.05em;
+  overflow: visible;
 }
 .vista-cidade .bolha-centro {
   cursor: pointer;
@@ -5445,6 +5630,9 @@ i.rotina {
   min-height: 36px;
   background: var(--cartao);
   font-weight: 500;
+}
+.casas-mais h5 {
+  margin-bottom: 8px;
 }
 .links-casas {
   columns: 2 220px;
@@ -6182,8 +6370,29 @@ i.rotina {
   color: var(--fraca);
   font-size: 0.6em;
 }
-.ficha-principal .indicador {
-  max-width: 720px;
+.ficha-abertura .painel-essenciais {
+  margin-top: 18px;
+}
+.ficha-saidas {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+@media (min-width: 900px) {
+  .ficha-saidas {
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    align-items: start;
+  }
+}
+.ficha-quem {
+  padding: 14px 16px 6px;
+  border-radius: 12px;
+  background: var(--papel);
+  box-shadow: 0 1px 0 var(--linha);
+}
+.ficha-quem h4 {
+  margin: 0 0 8px;
+  font: 600 19px/1.2 var(--titulos);
 }
 .ficha-subtema {
   display: grid;
@@ -6202,12 +6411,6 @@ i.rotina {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 18px;
-  align-items: start;
-}
-.ficha-territorio {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 14px;
   align-items: start;
 }
 .ficha-numeros {

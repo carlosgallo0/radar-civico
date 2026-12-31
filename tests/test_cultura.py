@@ -30,6 +30,7 @@ def filme(titulo="Duna", semana="2026-12-10", estreia=None, genero="Fantasia | A
         ("show", "musica", "Qualquer", "musica"),
         ("exposicao", "musica", "Qualquer", "exposicoes"),
         ("festa", "musica", "Réveillon", "festas"),
+        ("evento", "cultural", "Réveillon Happiness 2027", "festas"),
         ("festival", "musica", "Qualquer", "musica"),
         ("apresentacao-artistica", "cultural", "Samba no quintal", "musica"),
         ("apresentacao-artistica", "danca", "O Quebra-Nozes", "teatro"),
@@ -194,6 +195,26 @@ def test_juntar_casas_sem_repetir(mudancas, repetido):
     assert len(cultura.juntar_casas(cidade, da_casa)) == (1 if repetido else 2)
 
 
+def test_temporada_que_a_casa_e_a_cidade_trazem():
+    comum = {"local": "Centro Cultural Banco do Brasil - CCBB", "fim": "2027-02-01"}
+    cidade = evento(
+        titulo="Teatro para bebês: Para Ninar o Mundo", inicio=None, hora="10:00", gratis=True,
+        **comum,
+    )  # fmt: skip
+    casa = evento(
+        titulo="Para Ninar o Mundo – teatro para bebês", inicio="2026-12-06", hora="11:00",
+        dias=[0, 6], **comum,
+    )  # fmt: skip
+    prontos = [cultura.preparar_eventos([linha], HOJE) for linha in (cidade, casa)]
+    [junto] = cultura.juntar_casas(*prontos)
+    assert junto["titulo"] == "Teatro para bebês: Para Ninar o Mundo"
+    assert (junto["inicio"], junto["hora"], junto["dias"]) == ("2026-12-06", "11:00", [0, 6])
+    assert not junto["gratis"]
+
+    outra = cultura.preparar_eventos([evento(titulo="Outra peça", inicio=None, **comum)], HOJE)
+    assert len(cultura.juntar_casas(outra, prontos[1])) == 2
+
+
 def preparado(**mudancas):
     return {
         "titulo": "Peça", "categoria": "teatro", "inicio": "2026-12-10", "fim": "2026-12-10",
@@ -274,11 +295,21 @@ def test_dia_em_que_comecou_vem_do_que_a_agenda_dizia_antes():
     assert e["inicio"] is None
 
 
-def test_reveillon_acaba_no_dia_seguinte():
-    [e] = cultura.preparar_eventos(
-        [evento(titulo="Réveillon 2027", inicio="2026-12-31", fim="2027-12-01")], HOJE
-    )
-    assert e["fim"] == "2027-01-01"
+@pytest.mark.parametrize(
+    ("titulo", "inicio", "fim", "hora", "acaba"),
+    [
+        # A festa da virada é do dia 31, mesmo com a data de fim errada.
+        ("Réveillon 2027", "2026-12-31", "2027-12-01", None, "2026-12-31"),
+        ("Porks Castelo", "2026-12-31", "2027-01-01", "21:00", "2026-12-31"),
+        ("Réveillon na serra", "2026-12-30", "2027-01-02", None, "2026-12-31"),
+        # De dia, ou em outra data, os dois dias valem.
+        ("Feira da Praça", "2026-12-31", "2027-01-01", "10:00", "2027-01-01"),
+        ("Show Mortification", "2027-02-19", "2027-02-20", "18:30", "2027-02-20"),
+    ],
+)
+def test_a_festa_da_virada_e_so_do_dia_31(titulo, inicio, fim, hora, acaba):
+    [e] = cultura.preparar_eventos([evento(titulo=titulo, inicio=inicio, fim=fim, hora=hora)], HOJE)
+    assert e["fim"] == acaba
 
 
 def test_mesmo_evento_com_as_palavras_em_outra_ordem():

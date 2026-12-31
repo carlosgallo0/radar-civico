@@ -1,28 +1,36 @@
 ---
 import Faixa from './Faixa.astro';
 import MaisMenos from './MaisMenos.astro';
-import { imagemDoEvento } from '../lib/fotos';
+import { imagemDoEvento, imagemDoFilme } from '../lib/fotos';
 import {
   cartela, dia, diasPorExtenso, ehBrasileiro, generosDoFilme, hoje, horaCurta, nomeDaCategoria, periodoDe,
-  type Evento,
+  tipoDe, type Evento, type Filme,
 } from '../lib/dados';
 
 interface Props {
   eventos: Evento[];
+  /** Os filmes em cartaz, no fim da lista, com o mesmo desenho. */
+  filmes?: Filme[];
   id: string;
   mostrar: number;
   /** A lista rola dentro da própria coluna. */
   rolagem?: boolean;
-  /** Dizer o tipo de programa; dispensável onde só há um. */
-  tipo?: boolean;
   /** Abrir cada manhã, tarde e noite com um rótulo; só onde a lista vai de dia em dia. */
   agrupar?: boolean;
 }
-const { eventos, id, mostrar, rolagem = false, tipo = true, agrupar = false } = Astro.props;
+const { eventos, filmes = [], id, mostrar, rolagem = false, agrupar = false } = Astro.props;
 // Fim muito distante é o jeito da agenda dizer que é permanente.
 // Nas temporadas e nos ensaios, nem todo dia tem; nas exposições, quase sempre.
 const pedeConferir = (e: Evento) =>
   e.secao === 'carnaval' || (e.secao === 'cartaz' && ['teatro', 'musica'].includes(e.categoria));
+const nomeDoPais = new Intl.DisplayNames(['pt-BR'], { type: 'region' });
+// O Brasil vira selo; numa coprodução, os outros países continuam escritos.
+const paises = (f: Filme) =>
+  (f.paises ?? [])
+    .filter((p) => p !== 'BR')
+    .slice(0, 2)
+    .map((p) => nomeDoPais.of(p) ?? p)
+    .join(', ');
 const umAno = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
 /** Sai de cartaz nos próximos 7 dias: um selo no lugar do antigo bloco de últimos dias. */
 const emUmaSemana = new Date(Date.parse(`${hoje}T12:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
@@ -51,7 +59,7 @@ const emUmaSemana = new Date(Date.parse(`${hoje}T12:00:00Z`) + 7 * 86_400_000).t
         return (
           <li
             data-item="evento"
-            data-categoria={e.categoria}
+            data-categoria={tipoDe(e)}
             data-inicio={naoPinta ? '' : (e.inicio ?? '')}
             data-fim={e.fim ?? ''}
             data-dias={e.dias.join('') || undefined}
@@ -104,9 +112,7 @@ const emUmaSemana = new Date(Date.parse(`${hoje}T12:00:00Z`) + 7 * 86_400_000).t
                 {e.casa && e.casa !== e.titulo && <b>{e.casa}</b>}
                 {dias && <span>{dias}</span>}
                 {data && e.fim && e.fim !== e.inicio && e.fim < umAno && <span>até {dia(e.fim)}</span>}
-                {tipo && (
-                  <span class="tipo">{nomeDaCategoria[e.categoria]}</span>
-                )}
+                <span class="tipo">{nomeDaCategoria[tipoDe(e)]}</span>
               </small>
               {e.descricao && <p class="descricao">{e.descricao}</p>}
             </div>
@@ -114,7 +120,54 @@ const emUmaSemana = new Date(Date.parse(`${hoje}T12:00:00Z`) + 7 * 86_400_000).t
         );
       })
     }
+    {
+      filmes.map((f, i) => {
+        const estreia = f.estreia ? cartela(f.estreia) : null;
+        return (
+          <li
+            data-item="filme"
+            data-categoria="cinema"
+            data-estreia={f.estreia ?? ''}
+            data-casas={f.casas.join('|')}
+            data-generos={generosDoFilme(f).join('|')}
+            data-brasileiro={ehBrasileiro(f) ? '1' : undefined}
+            hidden={eventos.length + i >= mostrar}
+          >
+            <Faixa imagem={imagemDoFilme(f)} />
+            <div class="bilhete">
+              {estreia ? (
+                <time class="cartela" datetime={f.estreia!}>
+                  <span>estreia</span>
+                  <b>{estreia.numero}</b>
+                  <span>{estreia.mes}</span>
+                </time>
+              ) : (
+                <span class="cartela sem-data">em cartaz</span>
+              )}
+            </div>
+            <div>
+              <a href={f.url} target="_blank" rel="noopener">
+                {f.titulo}
+              </a>
+              <small>
+                {ehBrasileiro(f) && <span class="brasileiro">Filme brasileiro</span>}
+                <b>{f.casas.length > 0 ? f.casas.join(' e ') : 'Outros cinemas'}</b>
+                {generosDoFilme(f).length > 0 && <span>{generosDoFilme(f).slice(0, 2).join(', ')}</span>}
+                {paises(f) && <span>{paises(f)}</span>}
+                {f.nota_imdb ? (
+                  <span title="Nota no IMDb">IMDb {f.nota_imdb.toFixed(1).replace('.', ',')}</span>
+                ) : (
+                  f.nota && <span title="Nota do público no TMDB">★ {f.nota.toFixed(1).replace('.', ',')}</span>
+                )}
+                {f.classificacao && <span>{f.classificacao === 'L' ? 'Livre' : `${f.classificacao} anos`}</span>}
+                <span class="tipo">{nomeDaCategoria.cinema}</span>
+              </small>
+            </div>
+          </li>
+        );
+      })
+    }
   </ul>
-  <p class="vazio" data-vazio hidden={eventos.length > 0}>Nada por aqui com esses filtros.</p>
-  <MaisMenos escondido={eventos.length <= mostrar} />
+  <p class="vazio" data-vazio hidden={eventos.length + filmes.length > 0}>Nada por aqui com esses filtros.</p>
+  <MaisMenos escondido={eventos.length + filmes.length <= mostrar} />
 </div>

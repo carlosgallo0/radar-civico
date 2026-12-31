@@ -1,9 +1,10 @@
 // O painel de números dos épicos (docs/epicos/indicadores.md), primeira onda.
-// Fechado, mostra o principal de cada épico; aberto, o épico escolhido inteiro, por subtema.
+// Aqui ficam os números; o que eles querem dizer (título, sinal, o que vem primeiro) está em leitura.ts.
 // Os números que o robô já coleta (desemprego, renda, inflação, aluguel, juros, dólar, crimes,
 // reservatórios, calor, contas de BH) vêm do radar.json e se atualizam sozinhos. Os demais foram conferidos à mão na pesquisa e ficam aqui,
 // sempre com data e link, até ganharem conector.
 import * as agua from './bacias';
+import * as rios from './qualidadeDaAgua';
 import * as sinisa from './sinisa';
 import { DIAS, riosNasNoticias } from './riosNasNoticias';
 import { epicos, radar, type Numero, type PorAno, type SerieDaCidade, type SerieDeCrimes } from './dados';
@@ -44,6 +45,8 @@ export interface Indicador {
   fonte: string;
   url: string;
   barras?: Barra[];
+  /** O que separa uma barra da outra, quando os rótulos não dizem sozinhos. */
+  legenda?: string;
   /** Como escrever o valor de cada barra. */
   unidade?: '%' | 'n' | 'R$' | 'x';
   regua?: Regua;
@@ -54,18 +57,17 @@ export interface Indicador {
   cuidado?: string;
   /** Um dos mapas da água (MapaBacias.astro). */
   mapa?: 'bacias' | 'rios' | 'estacoes' | 'inundacao' | 'nascentes' | 'noticias';
-  /** Os quadros do Sinisa: as capitais (Capitais.astro) e o caminho da água (CaminhoDaAgua.astro). */
-  quadro?: 'capitais' | 'caminho';
+  /** Os quadros da água: Capitais.astro, CaminhoDaAgua.astro e EsgotoNosRios.astro. */
+  quadro?: 'capitais' | 'caminho' | 'qualidade';
 }
 export interface PainelDoEpico {
   epico: string;
   nome: string;
   pergunta: string;
-  principal: Indicador;
   subtemas: { id: string; nome: string; indicadores: Indicador[] }[];
 }
 
-const br = (v: number, casas = 0) =>
+export const br = (v: number, casas = 0) =>
   v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 const reais = (v: number) => `R$ ${br(v)}`;
 const SIDRA = (t: number) => `https://sidra.ibge.gov.br/tabela/${t}`;
@@ -78,17 +80,17 @@ export const comoEscolhemos = DOC;
 
 // Os números ao vivo -------------------------------------------------------------------------
 
-const numero = (indicador: Numero['indicador'], lugar: Numero['lugar']) =>
+export const numero = (indicador: Numero['indicador'], lugar: Numero['lugar']) =>
   (radar.numeros ?? []).find((n) => n.indicador === indicador && n.lugar === lugar);
 const quandoFoi = (n: Numero) =>
   /^\d{4}-\d\d-\d\d$/.test(n.referencia)
     ? new Date(`${n.referencia}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
     : n.referencia;
-const contasBH = radar.contas?.bh as
+export const contasBH = radar.contas?.bh as
   | {
       divida?: { bruta: number; liquida: number; por_habitante: number; percentual: number; limite: number; ano: number; mes: string };
       folha?: { percentual: number; alerta: number; prudencial: number; maximo: number; ano: number; mes: string };
-      orcamento?: { ano: number; mes: string; linhas: { nome: string; realizado: number }[] };
+      orcamento?: { ano: number; mes: string; linhas: { nome: string; realizado: number; antes?: number }[] };
     }
   | undefined;
 
@@ -171,9 +173,8 @@ function renda(): Indicador {
     id: 'renda',
     nome: 'Renda do trabalho',
     valor: reais(bh.valor),
-    diz: `é a renda média do trabalho em BH${
-      parte !== null ? `. Mulheres recebem ${parte}% do que recebem os homens` : ''
-    }`,
+    diz: 'é a renda média do trabalho em BH',
+    compara: parte !== null ? `Mulheres recebem ${parte}% do que recebem os homens.` : undefined,
     quando: quandoFoi(bh),
     fonte: 'IBGE',
     url: bh.url,
@@ -203,11 +204,15 @@ function noAnoCorrente(s: SerieDeCrimes): string | undefined {
   return `${periodo}, ${br(p.total)}; no mesmo período de ${p.ano - 1}, ${br(p.antes)}: ${como}.`;
 }
 
-/** O pior ano e o último inteiro, sem repetir quando são o mesmo. */
-const desdeOPico = (s: SerieDeCrimes) =>
-  [s.pico, { ano: s.ano, total: s.total }]
-    .filter((b, i, todas) => todas.findIndex((o) => o.ano === b.ano) === i)
-    .map((b) => ({ rotulo: String(b.ano), valor: b.total, bh: true }));
+/** A linha ano a ano; sem ela, o pior ano e o último, sem repetir quando são o mesmo. */
+const desdeOPico = (s: SerieDeCrimes): Pick<Indicador, 'serie' | 'barras'> =>
+  s.anos && s.anos.length > 2
+    ? { serie: { titulo: 'Por ano', anos: s.anos, preliminar: false, casas: 0 }, barras: undefined }
+    : {
+        barras: [s.pico, { ano: s.ano, total: s.total }]
+          .filter((b, i, todas) => todas.findIndex((o) => o.ano === b.ano) === i)
+          .map((b) => ({ rotulo: String(b.ano), valor: b.total, bh: true })),
+      };
 
 function assassinatos(): Indicador {
   const s = radar.painel?.assassinatos;
@@ -219,7 +224,8 @@ function assassinatos(): Indicador {
     compara: noAnoCorrente(s),
     quando: String(s.ano),
     url: s.url,
-    barras: desdeOPico(s),
+    ...desdeOPico(s),
+    unidade: 'n',
     vivo: true,
   };
 }
@@ -234,7 +240,8 @@ function roubos(): Indicador {
     compara: noAnoCorrente(s),
     quando: String(s.ano),
     url: s.url,
-    barras: desdeOPico(s),
+    ...desdeOPico(s),
+    unidade: 'n',
     vivo: true,
   };
 }
@@ -338,7 +345,7 @@ function divida(): Indicador | null {
     nome: 'Dívida por morador',
     valor: reais(d.por_habitante),
     diz: `é o que BH deve por morador. Descontado o dinheiro em caixa, ${reais(liquida)}`,
-    compara: `Minas deve ${reais(deMinas)} por mineiro. Dívida baixa não quer dizer cidade saudável: veja os sinais ao lado.`,
+    compara: `Minas deve ${reais(deMinas)} por mineiro. Dever pouco não basta: também conta se sobra dinheiro para obra.`,
     quando: `${d.mes} de ${d.ano}`,
     fonte: 'Siconfi',
     url: SICONFI,
@@ -359,8 +366,8 @@ function folha(): Indicador | null {
     id: 'folha',
     nome: 'Salários cabem na receita?',
     valor: `${br(f.percentual, 1)}%`,
-    diz: 'da receita vai para o pessoal. Dentro da lei, com folga',
-    compara: '12ª menor entre 26 capitais.',
+    diz: 'da receita da prefeitura paga o pessoal',
+    compara: '12ª menor fatia entre 26 capitais.',
     quando: `${f.mes} de ${f.ano}`,
     fonte: 'Siconfi',
     url: SICONFI,
@@ -393,17 +400,26 @@ function dividaNaReceita(): Indicador | null {
   };
 }
 
+/** Quanto virou investimento, de cada R$ 100, no mesmo período do ano anterior. */
+export function obraAntes(): number | null {
+  const linhas = contasBH?.orcamento?.linhas;
+  const gastou = linhas?.find((l) => l.nome === 'Gastou')?.antes;
+  const investiu = linhas?.find((l) => l.nome === 'Investiu')?.antes;
+  return gastou && investiu ? (100 * investiu) / gastou : null;
+}
+
 function obra(): Indicador | null {
   const o = contasBH?.orcamento;
   const gastou = o?.linhas.find((l) => l.nome === 'Gastou')?.realizado;
   const investiu = o?.linhas.find((l) => l.nome === 'Investiu')?.realizado;
   if (!o || !gastou || !investiu) return null;
+  const antes = obraAntes();
   return {
     id: 'obra',
     nome: 'Quanto vira obra',
     valor: `R$ ${br((100 * investiu) / gastou, 2)}`,
     diz: 'de cada R$ 100 gastos pela prefeitura viram investimento',
-    compara: 'Em 2025, R$ 3,08. Sobra pouco para melhorar a cidade.',
+    compara: `${antes ? `No mesmo período de ${o.ano - 1}, R$ ${br(antes, 2)}. ` : ''}No ano inteiro de 2025, R$ 3,08.`,
     quando: `até ${o.mes} de ${o.ano}`,
     fonte: 'Siconfi',
     url: SICONFI,
@@ -416,9 +432,9 @@ function obra(): Indicador | null {
 // Da Prefeitura: séries da cidade e o cadastro da população de rua ---------------------------
 
 const cidade = radar.painel?.cidade;
-const daCidade = (nome: string) => cidade?.series[nome];
+export const daCidade = (nome: string) => cidade?.series[nome];
 /** O último ano que a Prefeitura não chama de preliminar. */
-const firme = (s: SerieDaCidade) => s.anos[s.anos.length - (s.preliminar ? 2 : 1)];
+export const firme = (s: SerieDaCidade) => s.anos[s.anos.length - (s.preliminar ? 2 : 1)];
 const historia = (s: SerieDaCidade, titulo: string, casas = 1): Serie => ({ ...s, titulo, casas });
 
 function bebes(): Indicador {
@@ -726,7 +742,7 @@ function rua(): Indicador {
 }
 
 const CENSO_DE_RUA =
-  'O censo da Prefeitura com a UFMG, que conta quem foi encontrado na rua, achou 5.344 em 2024.';
+  'O censo da Prefeitura com a UFMG, que conta quem foi encontrado na rua, achou 5.344 em outubro de 2022; eram 1.827 em 2013.';
 
 const fixos: Record<string, Indicador> = {
   // Direito à cidade
@@ -735,12 +751,13 @@ const fixos: Record<string, Indicador> = {
     nome: 'Mais de 1 hora até o trabalho',
     valor: '18,2%',
     diz: 'dos trabalhadores de BH levam mais de 1 hora, só na ida',
-    compara: 'Brasil: 12,2%. BH é a 5ª pior capital. Quanto menor a renda, mais longe o trabalho:',
+    compara: 'No Brasil, 12,2%. BH é a 5ª pior capital. Quem tem renda mais baixa demora bem mais que quem tem renda alta.',
+    legenda: 'Pela renda de cada pessoa da casa, em salários mínimos (algumas faixas)',
     quando: 'Censo 2022',
     fonte: 'IBGE',
     url: SIDRA(10331),
     barras: [
-      { rotulo: 'Até ¼ de salário mínimo por pessoa', valor: 22.4, bh: true },
+      { rotulo: 'Até ¼', valor: 22.4, bh: true },
       { rotulo: 'De ½ a 1', valor: 24.2, bh: true },
       { rotulo: 'De 1 a 2', valor: 20.7, bh: true },
       { rotulo: 'De 3 a 5', valor: 10.7, bh: true },
@@ -767,8 +784,7 @@ const fixos: Record<string, Indicador> = {
     id: 'mora-de-aluguel',
     nome: 'Quem mora de aluguel',
     valor: '29,6%',
-    diz: 'das casas de BH são alugadas. Eram 19,5% em 2016',
-    compara: 'Brasil: 23,8%.',
+    diz: 'das casas de BH são alugadas',
     quando: '2025',
     fonte: 'IBGE',
     url: SIDRA(6821),
@@ -939,12 +955,24 @@ const fixos: Record<string, Indicador> = {
     nome: 'Esgoto que não chega à estação',
     valor: agua.mil(agua.totais.foraDaEstacao),
     diz: 'moradores têm o esgoto despejado nos córregos, sem passar por estação de tratamento',
-    compara: `${agua.mil(agua.totais.semRede)} não têm rede; os outros ${agua.mil(agua.totais.foraDaEstacao - agua.totais.semRede)} têm, mas ela cai no córrego. Mais gente assim: ${agua.piores(3).join(', ')}.`,
-    quando: `índice sem data, lido em ${agua.extraidoEm}`,
-    fonte: 'BHMap, índice de salubridade por bacia',
-    url: 'https://bhmap.pbh.gov.br/',
+    compara: `${agua.mil(agua.totais.semRede)} não têm rede; os outros ${agua.mil(agua.totais.foraDaEstacao - agua.totais.semRede)} têm, mas ela cai no córrego. Em 2004, eram 41% dos moradores; agora, ${Math.round((100 * agua.totais.foraDaEstacao) / agua.totais.populacao)}%. Mais gente assim: ${agua.piores(3).join(', ')}.`,
+    quando: `dados de ${agua.plano.ano}, com o Censo de 2022`,
+    fonte: agua.plano.nome,
+    url: agua.plano.url,
     mapa: 'bacias',
-    cuidado: `Somadas, as bacias têm ${agua.mil(agua.totais.populacao)} de moradores, mais que os 2,3 milhões do Censo de 2022: o índice usa outra base.`,
+    cuidado: 'Conta aproximada: a Prefeitura publica a porcentagem de cada bacia, e não o número de moradores.',
+  },
+  'esgoto-nos-rios': {
+    id: 'esgoto-nos-rios',
+    nome: 'Esgoto no Arrudas e no Onça',
+    valor: `${rios.resumo.acima} de ${rios.resumo.coletas}`,
+    diz: `coletas perto da foz, de ${rios.resumo.de} a ${rios.resumo.ate}, passaram do limite de matéria orgânica, que vem sobretudo do esgoto`,
+    quadro: 'qualidade',
+    compara: `No Rio das Velhas, antes de receber os dois, ${rios.resumo.antes.acima || 'nenhuma'} das ${rios.resumo.antes.coletas} coletas do período passou do limite de lá, que é mais rígido. A medida é a DBO, o oxigênio que a matéria orgânica consome da água.`,
+    cuidado: 'São quatro coletas por ano, e a chuva muda o resultado. Os dois ribeirões também recebem esgoto de Contagem.',
+    quando: `coletas de ${rios.primeiroAno} a ${rios.ultimoAno}`,
+    fonte: 'Igam, Águas de Minas',
+    url: rios.url,
   },
   estacoes: {
     id: 'estacoes',
@@ -963,11 +991,11 @@ const fixos: Record<string, Indicador> = {
     valor: agua.mil(agua.totais.naMancha),
     diz: 'moradores vivem dentro da mancha de inundação dos córregos',
     compara: `No mapa, as áreas com risco de inundação: ${agua.inundacao.km2.toLocaleString('pt-BR')} km², ${Math.round(100 * agua.inundacao.parte)}% da cidade.`,
-    quando: `dados sem data, lidos em ${agua.extraidoEm}`,
-    fonte: 'BHMap, índice por bacia e áreas de risco',
-    url: 'https://bhmap.pbh.gov.br/',
+    quando: `dados de ${agua.plano.ano}; áreas lidas em ${agua.extraidoEm}`,
+    fonte: agua.plano.nome,
+    url: agua.plano.url,
     mapa: 'inundacao',
-    cuidado: 'A conta de moradores e o desenho vêm de duas camadas diferentes da Prefeitura.',
+    cuidado: 'O desenho vem de outra base da Prefeitura, o BHMap, e pode não bater com a conta de moradores.',
   },
   nascentes: {
     id: 'nascentes',
@@ -1048,7 +1076,7 @@ const fixos: Record<string, Indicador> = {
   vagas: {
     id: 'vagas',
     nome: 'Vagas com carteira',
-    valor: '+17.648',
+    valor: '17.648',
     diz: 'vagas com carteira criadas em BH em 2026, até outubro: a maior soma de Minas',
     compara: 'Só em outubro, BH perdeu 1.028.',
     quando: 'janeiro a outubro de 2026',
@@ -1108,7 +1136,8 @@ const fixos: Record<string, Indicador> = {
     id: 'renda',
     nome: 'Renda do trabalho',
     valor: 'R$ 5.537',
-    diz: 'é a renda média do trabalho em BH. Mulheres recebem 75% do que recebem os homens',
+    diz: 'é a renda média do trabalho em BH',
+    compara: 'Mulheres recebem 75% do que recebem os homens.',
     quando: '3º trimestre de 2026',
     fonte: 'IBGE',
     url: SIDRA(5436),
@@ -1159,7 +1188,7 @@ const fixos: Record<string, Indicador> = {
   resultado: {
     id: 'resultado',
     nome: 'Sobrou ou faltou no ano?',
-    valor: '−R$ 108 mi',
+    valor: 'R$ 108 mi',
     diz: 'faltaram no orçamento de BH em 2025',
     compara: 'Sem contar juros e previdência, faltaram R$ 273 milhões, 3,5 vezes o que a meta aceitava.',
     quando: '2025',
@@ -1324,7 +1353,8 @@ const fixos: Record<string, Indicador> = {
     nome: 'Quem não votou',
     valor: '23,6%',
     diz: 'dos eleitores obrigados a votar faltaram no 1º turno para prefeito, em 2024',
-    compara: 'A conta oficial, 29,5%, mistura quem não precisa votar e cadastro velho. Quem mais falta tem de 25 a 34 anos:',
+    compara: 'A conta oficial, 29,5%, mistura quem não precisa votar e cadastro velho. Quem mais falta tem de 25 a 34 anos.',
+    legenda: 'Por idade (algumas faixas)',
     quando: '2024',
     fonte: 'TSE, cálculo do Democa',
     url: 'https://dadosabertos.tse.jus.br/dataset/comparecimento-e-abstencao-2024',
@@ -1384,43 +1414,38 @@ const montar = (pecas: Peca[]) =>
   pecas.map((p) => (typeof p === 'string' ? fixos[p] : p())).filter((i): i is Indicador => !!i);
 
 // Os subtemas são os de docs/taxonomia.yaml; tests/test_painel_do_site.py acusa nome que sobrou.
-const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]> }> = {
+const desenho: Record<string, { subtemas: Record<string, Peca[]> }> = {
   direito_a_cidade: {
-    principal: 'uma-hora',
     subtemas: {
       moradia: [aluguel, 'mora-de-aluguel', 'favelas', rua],
-      mobilidade: ['alcance', servicosAPe, 'onibus'],
+      mobilidade: ['uma-hora', 'alcance', servicosAPe, 'onibus'],
       seguranca: [assassinatos, roubos, mulher, feminicidio],
     },
   },
   saneamento_clima: {
-    principal: 'esgoto',
     subtemas: {
-      saneamento: ['capitais', 'caminho-da-agua', aguaPerdida, 'esgoto-bacia', 'estacoes', reciclagem],
+      saneamento: ['esgoto', 'capitais', 'caminho-da-agua', aguaPerdida, 'esgoto-bacia', 'estacoes', 'esgoto-nos-rios', reciclagem],
       clima: [aguaGuardada, riosNoNoticiario, inundacao, 'risco', 'rios-escondidos', 'nascentes', 'arvores', calor],
     },
   },
   ia_trabalho: {
-    principal: desemprego,
     subtemas: {
       ia_disrupcao: [jovens, 'empresas-ia', 'exposto-ia'],
-      emprego_renda: ['vagas', renda, informal],
+      emprego_renda: [desemprego, 'vagas', renda, informal],
       empresas_investimentos: ['empresas-abertas', 'abrir-empresa', 'pib'],
     },
   },
   orcamento_gestao: {
-    principal: divida,
     subtemas: {
-      financas_publicas: ['resultado', folha, dividaNaReceita, 'capag'],
+      financas_publicas: [divida, 'resultado', folha, dividaNaReceita, 'capag'],
       financas_privadas: [inflacao, 'cesta', fome, 'atraso'],
       maquina_publica: [obra, 'ranking'],
       macroeconomia: [juros, dolar],
     },
   },
   redes_humanas: {
-    principal: 'telas',
     subtemas: {
-      aprendizado_atencao: ['leitura', ideb],
+      aprendizado_atencao: ['telas', 'leitura', ideb],
       vida_longa: [bebes, cedo, 'espera', 'idosos'],
       conviver_cidade: ['cultura', culturaAPe, 'sozinho', 'solidao', 'abstencao'],
     },
@@ -1429,14 +1454,12 @@ const desenho: Record<string, { principal: Peca; subtemas: Record<string, Peca[]
 
 export const painel: PainelDoEpico[] = epicos.flatMap((e) => {
   const d = desenho[e.id];
-  const principal = d && montar([d.principal])[0];
-  if (!principal) return [];
+  if (!d) return [];
   return [
     {
       epico: e.id,
       nome: e.nome,
       pergunta: e.pergunta,
-      principal,
       subtemas: e.subtemas
         .map((s) => ({ id: s.id, nome: s.nome, indicadores: montar(d.subtemas[s.id] ?? []) }))
         .filter((s) => s.indicadores.length > 0),
