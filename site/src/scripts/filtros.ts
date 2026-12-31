@@ -717,9 +717,11 @@ setInterval(() => {
   if (marcarAgora()) aplicar();
 }, 60_000);
 
-/** Quantos eventos há num dia, sem filtro nenhum: a mesma conta do calendário. */
-export const quantosNoDia = (dia: string) =>
-  doTipo('evento').filter(({ el: { dataset: d } }) => !!d.inicio && aconteceEm(d, dia)).length;
+/** Quantos eventos ainda dá para ver hoje, sem filtro nenhum. O que já começou sai, como na lista. */
+export const quantosHoje = (hoje: string) =>
+  doTipo('evento').filter(
+    ({ el }) => !!el.dataset.inicio && aconteceEm(el.dataset, hoje) && !el.classList.contains('comecou'),
+  ).length;
 
 /** Vem do resumo do dia: a agenda só com um dia (ou 'hoje', 'fds', '7'). */
 export function verODia(quando: string) {
