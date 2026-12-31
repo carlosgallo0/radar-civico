@@ -42,9 +42,9 @@ const escolha = {
   casa: '',
   /** A regional da prefeitura, escolhida no mapa das casas: "Pampulha", "Centro-Sul"… */
   regiao: '',
-  /** Gênero dos filmes, na gaveta do cinema: "Drama", "Documentário"… */
+  /** Gênero dos filmes, com o tipo Cinema escolhido: "Drama", "Documentário"… */
   genero: '',
-  /** '', 'hoje', 'fds', '7' ou um dia, como "2026-12-11". */
+  /** '', 'hoje', 'amanha', 'fds', '7' ou um dia, como "2026-12-11". */
   quando: '',
   /** '', 'manha', 'tarde' ou 'noite'. */
   periodo: '',
@@ -79,10 +79,10 @@ const cabeRolagem = matchMedia('(min-width: 700px)');
 const recolhidos = new Set(todos('[data-tema-botao][data-recolhido]').map((b) => b.dataset.temaBotao));
 
 /** Primeiro e último dia escolhidos na agenda. */
-function intervalo(): [string, string] {
+function intervalo(quando = escolha.quando): [string, string] {
   const hoje = diaDe(new Date());
-  const { quando } = escolha;
   if (quando === 'hoje') return [hoje, hoje];
+  if (quando === 'amanha') return [daquiA(1), daquiA(1)];
   if (quando === '7') return [hoje, daquiA(6)];
   if (quando === 'fds') {
     // De sexta a domingo; se já é fim de semana, do dia de hoje em diante.
@@ -133,7 +133,7 @@ function noIntervalo(d: DOMStringMap, [de, ate]: [string, string], diaEscolhido:
   return !diaEscolhido || !d.dias || diasEntre(de, ate).some((dia) => aconteceEm(d, dia));
 }
 
-/** A regional de cada casa vem do mapa das casas (gaveta Onde). */
+/** A regional de cada casa vem do mapa das casas (gaveta Casas). */
 const regiaoDaCasa = new Map(
   todos('.mapa-casas .casa').map((c) => [c.dataset.casa!, c.dataset.regional ?? ''] as const),
 );
@@ -203,6 +203,9 @@ const doTipo = (tipo: string) =>
     .flatMap((l) => l.itens)
     .filter((i) => i.el.dataset.item === tipo && i.el.dataset.copia === undefined);
 
+/** Evento de hoje que já começou: sai das listas e das contas. */
+const comecou = ({ el }: Entrada) => el.classList.contains('comecou');
+
 export function aplicar() {
   const termos = normalizar(busca.value).split(/\s+/).filter(Boolean);
   const temPalavras = (i: Entrada) => termos.every((t) => i.texto.includes(t)) && passaAssunto(i);
@@ -215,7 +218,7 @@ export function aplicar() {
         (!escolha.temaDaLei || i.el.dataset.item !== 'lei' || i.temas.includes(escolha.temaDaLei)),
     );
     // O que já começou hoje sai da lista.
-    const visiveis = achados.filter((i) => !i.el.classList.contains('comecou'));
+    const visiveis = achados.filter((i) => !comecou(i));
     // "sempre": rola até no celular (as leis), em vez dos botões de mostrar mais.
     const rola =
       lista.el.dataset.rolagem === 'sempre' || (cabeRolagem.matches && lista.el.dataset.rolagem !== undefined);
@@ -227,21 +230,23 @@ export function aplicar() {
     }
     if (lista.foto) porFoto(lista.foto, visiveis[0]?.el);
     if (lista.el.dataset.agrupar !== undefined) rotular(visiveis.filter((i) => mostrados.has(i)));
-    pegar('[data-vazio]', lista.el).hidden = visiveis.length > 0;
+    const vazio = pegar('[data-vazio]', lista.el);
+    vazio.hidden = visiveis.length > 0;
+    // Lista vazia com programas que já começaram não é falta de programa.
+    vazio.textContent =
+      achados.length > 0 ? 'O que havia para hoje já começou.' : 'Nada por aqui com esses filtros.';
     pegar('[data-mais]', lista.el).hidden = visiveis.length <= limite;
     pegar('[data-menos]', lista.el).hidden =
       rola || lista.limite <= lista.passo || visiveis.length <= lista.passo;
-    for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(achados.length);
-    achadosPorLista[lista.el.id] = achados.length;
+    for (const c of todos(`[data-conta="${lista.el.id}"]`)) c.textContent = String(visiveis.length);
+    achadosPorLista[lista.el.id] = visiveis.length;
   }
   agruparLeis();
-  // Sem nada para mostrar, o bloco inteiro sai de cena, com o título.
-  for (const bloco of todos('[data-some-vazio]')) {
-    bloco.hidden = !bloco.querySelector('[data-item]:not([hidden])');
-  }
   contaGratis.textContent = String(
-    doTipo('evento').filter((i) => i.el.dataset.gratis && temPalavras(i) && tipos.evento(i.el)).length,
+    doTipo('evento').filter((i) => i.el.dataset.gratis && !comecou(i) && temPalavras(i) && tipos.evento(i.el))
+      .length,
   );
+  contarDias(temPalavras);
   // Só o tipo escolhido mostra a conta; o que se fecha guarda a dele enquanto encolhe.
   const contaDoTipo = document.querySelector('[data-categoria-botao][aria-pressed="true"] [data-categoria-conta]');
   if (contaDoTipo) {
@@ -292,7 +297,7 @@ export function aplicar() {
   for (const avisar of aoFiltrar) avisar();
 }
 
-// Onde: o mapa das casas -------------------------------------------------------------------
+// Casas: o mapa -------------------------------------------------------------------
 
 const marcasDoMapa = todos('.mapa-casas .casa');
 const guiasDoMapa = new Map(todos('.mapa-casas [data-guia-de]').map((g) => [g.dataset.guiaDe!, g]));
@@ -323,7 +328,7 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
     // que o calendário não pinta (em cartaz sem os dias) não conta.
     const d = i.el.dataset;
     const temDia = !!d.inicio && (d.categoria !== 'exposicoes' || d.inicio === hoje);
-    if (temDia && noIntervalo(d, [hoje, hoje], true)) somar(deHoje, casa);
+    if (temDia && !comecou(i) && noIntervalo(d, [hoje, hoje], true)) somar(deHoje, casa);
   }
   // Os filmes das salas de rua contam para acender, não para o anel: em cartaz não diz o dia.
   for (const i of doTipo('filme')) {
@@ -676,8 +681,23 @@ function desenharCalendario(eventos: Entrada[]) {
     porDia.set(dia, tiposDoDia);
   }
   pintarCalendario(porDia, ...intervalo());
-  const botoes = todos('[data-quando]');
-  marcar(botoes, (b) => b.dataset.quando === escolha.quando);
+  marcar(deQuando, (b) => b.dataset.quando === escolha.quando);
+}
+
+const deQuando = todos('[data-quando]');
+/** O que tem dia marcado: é o que os botões do dia e o resumo do alto da página contam. */
+const comDiaMarcado = () => listas.find((l) => l.el.id === 'lista-marcados')?.itens ?? [];
+
+/** Hoje, Amanhã…: cada botão diz quantos programas a lista vai mostrar, com os outros filtros. */
+function contarDias(temPalavras: (i: Entrada) => boolean) {
+  const passam = comDiaMarcado().filter((i) => !comecou(i) && temPalavras(i) && passaEvento(i.el));
+  for (const botao of deQuando) {
+    const conta = botao.querySelector('[data-quando-conta]');
+    if (!conta) continue;
+    const dias = intervalo(botao.dataset.quando);
+    // Zero não se diz: pode haver o que está em cartaz.
+    conta.textContent = String(passam.filter((i) => noIntervalo(i.el.dataset, dias, true)).length || '');
+  }
 }
 
 // Cultura: manhã, tarde e noite --------------------------------------------------------------
@@ -768,11 +788,9 @@ setInterval(() => {
   if (marcarAgora()) aplicar();
 }, 60_000);
 
-/** Quantos eventos ainda dá para ver hoje, sem filtro nenhum. O que já começou sai, como na lista. */
+/** Quantos eventos ainda dá para ver hoje, sem filtro nenhum: o mesmo número do botão Hoje. */
 export const quantosHoje = (hoje: string) =>
-  doTipo('evento').filter(
-    ({ el }) => !!el.dataset.inicio && aconteceEm(el.dataset, hoje) && !el.classList.contains('comecou'),
-  ).length;
+  comDiaMarcado().filter((i) => !comecou(i) && noIntervalo(i.el.dataset, [hoje, hoje], true)).length;
 
 /** Vem do resumo do dia: a agenda só com um dia (ou 'hoje', 'fds', '7'). */
 export function verODia(quando: string) {
@@ -923,6 +941,7 @@ for (const botao of deNatureza) {
   });
 }
 
+const generosDoCinema = document.querySelector<HTMLElement>('#generos');
 const deCategoria = todos('[data-categoria-botao]');
 /** Os primeiros programas de cada lista da agenda sobem um depois do outro. */
 function entrarEmCascata() {
@@ -939,6 +958,12 @@ function entrarEmCascata() {
 }
 function escolherCategoria(categoria: string) {
   escolha.categoria = categoria;
+  // Gênero e origem só aparecem, e só valem, com o cinema escolhido.
+  if (generosDoCinema) generosDoCinema.hidden = categoria !== 'cinema';
+  if (categoria !== 'cinema') {
+    escolherGenero('');
+    if (soBrasileiros) soBrasileiros.checked = false;
+  }
   marcar(deCategoria, (b) => b.dataset.categoriaBotao === categoria);
 }
 for (const botao of deCategoria) {
@@ -985,7 +1010,7 @@ function escolherCasa(nome: string) {
   // Uma casa de outra região tira a região.
   if (nome && !naRegiao(nome, escolha.regiao)) escolherRegiao('');
   marcar(deCasa, (b) => nome !== '' && b.dataset.casaBotao === nome);
-  // Escolhida lá embaixo, em Onde, a casa aparece junto dos filtros, com um x para tirar.
+  // Escolhida lá embaixo, em Casas, a casa aparece junto dos filtros, com um x para tirar.
   if (casaEscolhida) {
     casaEscolhida.hidden = !nome;
     pegar('b', casaEscolhida).textContent = nome;
@@ -995,7 +1020,7 @@ casaEscolhida?.addEventListener('click', () => {
   escolherCasa('');
   recomecar();
 });
-/** Tirar a casa, de fora: o x do painel da casa, em Onde. */
+/** Tirar a casa, de fora: o x do painel da casa, em Casas. */
 export function tirarCasa() {
   escolherCasa('');
   recomecar();
@@ -1043,7 +1068,7 @@ for (const botao of deCasa) {
   botao.addEventListener('click', () => {
     const { casaBotao } = botao.dataset;
     escolherCasa(escolha.casa === casaBotao ? '' : casaBotao!);
-    // Em Onde, a escolha abre o painel da casa ali mesmo (scripts/mapa-casas.ts); a agenda
+    // Em Casas, a escolha abre o painel da casa ali mesmo (scripts/mapa-casas.ts); a agenda
     // filtra junto, e o painel tem o botão para descer até ela.
     recomecar({ animar: !botao.closest('.onde') });
   });
@@ -1122,12 +1147,12 @@ for (const linha of deGrupos) {
 }
 
 montarCalendario(escolherQuando, () => aplicar());
-for (const botao of todos('[data-quando]')) {
+for (const botao of deQuando) {
   botao.addEventListener('click', () => {
     if (escolha.quando !== botao.dataset.quando) escolherQuando(botao.dataset.quando!);
   });
 }
-// Passar o mouse num evento acende o dia dele, nas três gavetas da agenda.
+// Passar o mouse num evento acende o dia dele, na agenda e nas casas.
 for (const parte of todos('[data-agenda]')) {
   parte.addEventListener('mouseover', (e) => {
     acender((e.target as HTMLElement).closest<HTMLElement>('[data-item="evento"]')?.dataset.inicio);
