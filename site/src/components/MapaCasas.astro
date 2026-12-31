@@ -1,5 +1,5 @@
 ---
-// O mapa das casas na gaveta Onde (ADR 0021): a Avenida do Contorno fora de escala. Dentro dela,
+// O mapa das casas na gaveta Casas (ADR 0021): a Avenida do Contorno fora de escala. Dentro dela,
 // cada casa no seu lugar; as de fora, na direção do bairro. O desenho vem de lib/contorno.json
 // (pipeline/contorno.py); o tamanho de cada casa e o afastamento das que encostam, daqui. Cada casa é
 // um botão do "Só em…" (scripts/filtros.ts, que também apaga as casas e põe o anel de hoje); o balão,
@@ -28,8 +28,6 @@ const itens = casas
   .sort((a, b) => a.r - b.r || a.nome.localeCompare(b.nome, 'pt-BR'));
 const marcas = arranjar(itens, anel, desenho.centro as Ponto, desenho.largura, desenho.altura);
 const [rotuloX, rotuloY] = anel.reduce((a, b) => (b[0] < a[0] ? b : a));
-const deProposito = new Set(desenho.fora);
-const fora = casas.filter((c) => !noDesenho.has(c.nome) && !deProposito.has(c.nome)).length;
 const legenda = (c: (typeof marcas)[number]) =>
   [
     c.nome,
@@ -363,10 +361,10 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
     </ol>
   </div>
   <figcaption>
-    <span class="ref-legenda" aria-hidden="true"><svg viewBox="-4 -4 8 8"><path d={icone.praca} /></svg> praça <svg viewBox="-4 -4 8 8"><path d={icone.lugar} /></svg> lugar <svg viewBox="-4 -4 8 8" class="metro"><circle r="2.6" /></svg> metrô.</span>
-    <span class="so-contorno">Fora de escala. Dentro da Av. do Contorno, cada casa no seu lugar; as de fora, na direção do bairro, mais
-    perto da borda quanto mais longe.</span>
-    <span class="so-cidade">Em escala: as dez regionais da prefeitura. Clique numa para ver de perto; a bolha do Centro abre as casas de dentro da avenida.</span> <span class="mapa-hoje" aria-hidden="true"></span> tem programa <span data-dia-do-anel>hoje</span>.{fora > 0 && ` ${plural(fora, 'casa nova ainda não tem', 'casas novas ainda não têm')} lugar no mapa.`}
+    <span class="ref-legenda" aria-hidden="true"><svg viewBox="-4 -4 8 8"><path d={icone.praca} /></svg> praça <svg viewBox="-4 -4 8 8"><path d={icone.lugar} /></svg> lugar <svg viewBox="-4 -4 8 8" class="metro"><circle r="2.6" /></svg> metrô.</span>{' '}
+    <span class="so-contorno">Fora de escala.</span>{' '}
+    <span class="so-cidade">Clique numa regional para ver de perto.</span>{' '}
+    <span class="mapa-hoje" aria-hidden="true"></span> tem programa <span data-dia-do-anel>hoje</span>.
   </figcaption>
 </figure>
 

@@ -12,6 +12,17 @@ Itens concluídos que saíram do [backlog](backlog.md) em 20/12/2026, com o text
 - **Mercosul**, revisto em 15/12/2026. Não é órgão brasileiro e a LAI não vale. O robots.txt libera, mas o site responde com um desafio de JavaScript (Cloudflare) a qualquer página e ao feed. Segue pela MercoPress, como já estava
 - **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`), começando pelas emendas de deputados estaduais (15/12/2026): quem indicou, para qual cidade e entidade, para quê e quanto já foi pago, em BH e em Minas. Outros conjuntos que valem um conector: voos oficiais do governador, viagens e diárias, convênios
 
+## Prometido × entregue (31/12/2026)
+
+O que a Prefeitura prometeu para o ano e o que entregou, meta por meta: `/prometido-entregue/`. Em 2025, 281 de 470 metas cumpridas (60%); em 2021, 39%.
+
+- **Só ano fechado** (3º quadrimestre): em agosto, uma meta em zero ainda pode ter prazo em dezembro. O balanço sai em fevereiro; rodar `pipeline.metas` nessa hora
+- **A resposta primeiro**, depois uma linha por área com um quadradinho por meta. A explicação oficial, sem mudar nada, só ao abrir
+- **Por que não saiu**: as não cumpridas pelo motivo que a Prefeitura deu. A separação é nossa, por palavras (`MOTIVOS`), e vale o que aparece primeiro no texto. Em 17 metas, a explicação é só "Restrição: Administrativa" ou "Institucional"
+- **Cuidados da conta**: a mesma meta vem em várias linhas e é somada; a reforma de 2025 deixou o previsto num órgão e o feito em outro (sem juntar, a assistência social inteira apareceria com zero); meta que só mudou de código fica de fora; porcentagem não se soma; cumprida é 95% ou mais
+- **As obras** (BHMap) entram com o lugar e a situação. O cadastro não tem prazo, custo nem data, e inclui projetos
+- **Onde mexer**: dados em `pipeline/metas.py`; contas em `site/src/lib/contaDeMetas.ts`, com teste; textos em `site/src/lib/metas.ts`
+
 ## Meu território (30/12/2026)
 
 O que é melhor e o que é pior no pedaço da cidade de quem lê, ao lado de BH: `/meu-territorio/`.
@@ -41,6 +52,8 @@ Cinco desenhos que respondem ao clique, no painel de números e nas fichas ([lis
 ## A água no painel (26 a 30/12/2026)
 
 - **Água** ([ideias](ideias/hidrografia.md), [ADR 0019](decisoes/0019-mapas-da-agua-em-svg.md)): seis mapas (bacias, rios escondidos, estações, inundação, nascentes e rios na notícia), o quadro das capitais no Sinisa e o caminho da água
+- **Esgoto no Arrudas e no Onça** (`pipeline/qualidade_agua.py`, 31/12/2026): a DBO de cada coleta do Igam perto da foz, desde 1997, contra o limite da lei (10 mg/L, classe 3). De 2021 a 2025, 35 de 40 passaram. As planilhas estão no repositório do Igam; não trazem o IQA pronto. À mão, uma vez por ano: acrescentar o item novo em `ITENS`
+- **Placar das bacias, com dados de 2024** (30/12/2026): 146 mil moradores sem o esgoto na estação, e não 259 mil, e 51,5 mil em mancha de inundação, e não 40 mil. O BHMap ainda tem os índices do Plano de 2020; os de agora vêm do texto do Plano 2024-2027
 - **Água guardada, automática** (`connectors/ana_sar.py`): o volume dos três reservatórios pela ANA, no lugar da Copasa, que não atende o GitHub. A conta é a mesma da Copasa (81,3% nas duas em 28/12/2026), e o cartão compara com um ano antes
 - **Rios na notícia**: `pipeline/rios.py` acha no título e na linha fina os rios do cadastro da Prefeitura. "Serra" é bairro, "córrego da Serra" é rio. Das ocorrências, só as cheias: acidente com pessoa não acende o mapa. A Lagoa da Pampulha só conta quando o assunto é a água dela, não o show na orla
 
@@ -147,6 +160,8 @@ Cinco desenhos que respondem ao clique, no painel de números e nas fichas ([lis
 - **Dia marcado ou em cartaz**: em cartaz é o que dura mais de uma semana ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)). Cinema com título e bloco próprios; Carnaval e programação das casas em grupos que abrem
 - **Só grátis em destaque**, acima dos outros filtros, e lugares em grupos (teatros, centros culturais, museus…); os grupos saíram em 14/12, ver abaixo
 - **Agenda em três perguntas** (14/12/2026), dentro da gaveta Agenda: **Quando** (o dia em segmentos e os turnos no próprio calendário; resumo dos próximos 7 dias, com a parte grátis; os últimos dias de cartaz; a linha "Agora" na lista de hoje, com os que já começaram recolhidos acima dela), **O quê** (Cinema e Carnaval como gavetas do mesmo nível) e **Onde** (as casas com mais programas filtram a agenda, no lugar da fileira de tipos de lugar; espaço reservado para o mapa; programação no site da casa). Com a gaveta fechada, a pista mostra o calor de 14 dias; aberta, o resumo de 7 dias
+- **Agenda única** (30/12/2026), a pedido do dono: saem o "Para sair", o gráfico dos próximos 7 dias e as gavetas Programas e Onde. A Cultura passa a ter **Agenda**, **Casas** e Notícias. Na Agenda, o dia vem primeiro, em botões grandes com a conta (Hoje, Amanhã, Fim de semana, 7 dias); Cinema e Carnaval viram tipos ([ADR 0008](decisoes/0008-hoje-ou-em-cartaz.md)), e os gêneros só aparecem com o Cinema escolhido. Fechada, ela mostra o calendário e os 6 próximos programas do dia e do tipo escolhidos. As contas deixam de incluir o que já começou. Em Casas, uma lista só, com as que têm apenas a programação do mês no Portal BH à parte. Textos de explicação cortados
+- **Réveillon é do dia 31** (30/12/2026): a festa que vira a noite não aparece mais como programa de 1º de janeiro, e réveillon sem tipo claro na fonte conta como festa
 - **Tipos em pílulas**: filtro de tipo em pílulas com cor forte e ícone, no lugar das bolinhas; o número do calendário sozinho diz pouco (12/12/2026)
 
 ## Política
@@ -208,6 +223,7 @@ Constavam abertos no backlog, mas já estavam no ar.
 - **Indicadores da Prefeitura no painel** (30/12/2026): dois conectores semanais, `indicadores_bh` (séries da cidade no arquivo dos ODS) e `rua_bh` (pessoas em situação de rua no cadastro, só a contagem). Mortes de bebês, mortes antes da hora, Ideb, reciclagem, água perdida e desemprego de jovens ganharam fonte oficial ou a história ano a ano, num gráfico de linha; o trabalho informal em BH é cartão novo. O último ano da saúde é preliminar e aparece tracejado. A espera por especialista deixou de comparar com 2023: o sistema de marcação mudou
 - **Números novos da Prefeitura no painel** (30/12/2026): serviços a 10 minutos a pé (19% das moradias têm posto, creche, escola e esporte), cultura a 10 minutos a pé, por regional, feminicídios (18 mortes em 2025; o total de 49 do arquivo soma 31 tentativas) e falta de comida, com Minas e Brasil pelo IBGE. A população em mancha de inundação passou de 40 mil (dado de 2022) para 51,5 mil (2024), e a violência contra a mulher ganhou a série desde 2013
 - **Painel dos épicos que conta a história** (30/12/2026, [ADR 0023](decisoes/0023-vereditos-com-regra.md)): "BH em um minuto", com o veredito dos cinco épicos à vista antes de abrir; cinco números por épico, com título que conclui e sinal calculado (melhorou, piorou, parado, fora da meta…), e os outros a um clique; método, ressalva e fonte no botão "?"; os casos de outras cidades dentro do problema que enfrentaram, com resultado medido ou marcados como ideia; e as leis mais novas de BH sobre o tema. Três casos novos: Campinas (água perdida), Liubliana (reciclagem) e Houston (pessoas em situação de rua). Corrigiu o ano do censo de rua da UFMG: é de 2022, não de 2024
+- **Placar da cidade** (31/12/2026, [ADR 0024](decisoes/0024-placar-da-cidade.md)): "BH em um minuto" troca as cinco frases por números grandes: quantos pioraram, pedem atenção e vão bem; um número por épico, escolhido por regra; e a linha "O que mudou", com o valor de antes ao lado. Clicar num número abre o painel no cartão dele. O IBGE e o Banco Central passam a trazer também o período anterior
 
 ## Mapa de BH
 

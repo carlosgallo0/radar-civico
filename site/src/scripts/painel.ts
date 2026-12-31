@@ -30,9 +30,23 @@ function escolher(epico: string, foco = false) {
 
 for (const aba of abas) aba.addEventListener('click', () => escolher(aba.dataset.painelAba!));
 
-// "BH em um minuto": a linha clicada diz em que épico o painel abre. A gaveta abre sozinha.
+// "BH em um minuto": o número clicado diz em que épico e em que cartão o painel abre. A gaveta
+// abre sozinha, logo depois do clique; só então o cartão tem lugar na página.
 for (const linha of todos('[data-minuto]')) {
-  linha.addEventListener('click', () => escolher(linha.dataset.minuto!));
+  linha.addEventListener('click', () => {
+    escolher(linha.dataset.minuto!);
+    const cartao = document.querySelector<HTMLElement>(
+      `#painel-${linha.dataset.minuto} [data-indicador="${linha.dataset.numero}"]`,
+    );
+    if (!cartao) return;
+    setTimeout(() => {
+      const outros = cartao.closest<HTMLDetailsElement>('.painel-todos');
+      if (outros) outros.open = true;
+      cartao.scrollIntoView({ block: 'center' });
+      cartao.classList.add('chegou');
+      setTimeout(() => cartao.classList.remove('chegou'), 2500);
+    });
+  });
 }
 
 // Setas, Home e End andam entre as abas, como pede o padrão de abas.

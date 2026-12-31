@@ -30,11 +30,6 @@ for (const g of todos<HTMLDetailsElement>('[data-meia]')) {
     e.preventDefault();
     abrirGaveta(g, g.hasAttribute('data-fechada'));
   });
-  // Mexer num filtro com ela fechada abre as listas, para ver o resultado.
-  g.querySelector('.gaveta-miolo')!.addEventListener('click', (e) => {
-    const alvo = (e.target as Element).closest('button, input');
-    if (alvo && !alvo.matches('#mes-antes, #mes-depois') && g.hasAttribute('data-fechada')) abrirGaveta(g);
-  });
 }
 
 const epicoDoChapeu = () =>

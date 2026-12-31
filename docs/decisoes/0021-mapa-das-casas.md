@@ -43,7 +43,7 @@ O dono achou o mapa estático: clicar numa casa levava para a agenda, e o mapa s
 
 - **O painel da casa** abre em cima da lista, sem sair do mapa: o grupo, o bairro e a regional, o endereço com link para o OpenStreetMap, quanto passa pelos filtros, os próximos cinco programas e o botão "Ver na agenda", que desce até ela. O clique continua sendo o "Só em…": a agenda já está filtrada quando a pessoa desce. A gaveta fica parada debaixo do dedo, mesmo com a agenda acima mudando de altura.
 - **As regiões filtram**: um botão para cada regional, com o número de casas acesas, e o nome das regionais de fora na faixa, na direção do meio de cada uma (`pipeline/contorno.py`, a partir do `pipeline/regioes.json`). Passar o mouse acende só as casas dela; clicar vira o chip "Região" junto dos filtros da agenda, que vale para a agenda toda. Escolher uma casa de outra região tira a região.
-- **A conta em cima do mapa** muda com os filtros ("14 de 97 casas com programa nestes filtros · 2 com programa hoje"), e a lista e o mapa se acendem juntos ao passar o mouse.
+- **A conta em cima do mapa** muda com os filtros ("14 de 97 casas nestes filtros · 2 com programa hoje"), e a lista e o mapa se acendem juntos ao passar o mouse.
 - **O que ficou para depois** está no backlog, item Cultura do Mapa de BH: BH inteira em escala, zoom, pontos de referência, a semana no mapa, o calor por regional e o celular.
 
 ## A BH inteira (30/12/2026)

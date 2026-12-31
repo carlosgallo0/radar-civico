@@ -15,6 +15,7 @@ import {
   type Tom,
 } from './juizo';
 import { br, contasBH, daCidade, firme, numero, obraAntes, painel, type Indicador } from './painel';
+import * as rios from './qualidadeDaAgua';
 import * as sinisa from './sinisa';
 
 export const ADR_DO_VEREDITO =
@@ -138,6 +139,17 @@ const regras: Record<string, Regra> = {
   },
   'esgoto-bacia': { titulo: () => `O esgoto de ${agua.mil(agua.totais.foraDaEstacao)} moradores ainda cai nos córregos` },
   estacoes: { titulo: 'O esgoto de BH vai para o Arrudas e o Onça' },
+  'esgoto-nos-rios': {
+    titulo: (i) => `Desde ${rios.resumo.de}, Arrudas e Onça passaram do limite da lei em ${i.valor} coletas`,
+    juizo: () => {
+      const [arrudas, onca] = rios.RIOS.map((r) => r.periodos.at(-1)!.meio);
+      const limite = rios.RIOS[0]!.limite;
+      return {
+        ...daMeta(Math.max(arrudas!, onca!), limite, 'menos', rios.escrever, true),
+        porque: `o limite da lei é ${limite} mg/L; o valor do meio das coletas é ${rios.escrever(arrudas!)} no Arrudas e ${rios.escrever(onca!)} no Onça.`,
+      };
+    },
+  },
   reciclagem: {
     titulo: (i, j) =>
       j?.tom === 'alerta' ? `A reciclagem não sai do ${br(Number(ultimo(i)?.valor ?? 1))}%` : `${i.valor} do lixo das casas é reciclado`,
@@ -227,7 +239,7 @@ const regras: Record<string, Regra> = {
   resultado: {
     titulo: 'Faltaram R$ 108 mi na conta de 2025',
     // A meta aceitava faltar uns R$ 78 milhões, sem juros e previdência; faltaram 273.
-    juizo: () => ({ tom: 'alerta', sinal: '!', palavra: 'Fora da meta', porque: 'sem contar juros e previdência, faltaram 3,5 vezes o que a meta aceitava.' }),
+    juizo: () => ({ tom: 'alerta', sinal: '!', palavra: 'Fora da meta', porque: 'sem contar juros e previdência, faltaram 3,5 vezes o que a meta aceitava.', nota: '3,5 vezes o aceito' }),
   },
   folha: {
     titulo: () => `De cada R$ 100 que entram, R$ ${br(contasBH?.folha?.percentual ?? 0)} pagam o pessoal`,
@@ -283,7 +295,7 @@ const regras: Record<string, Regra> = {
   },
   ranking: {
     titulo: 'BH subiu de 33ª para 14ª no ranking de gestão',
-    juizo: () => ({ tom: 'bom', sinal: '↑', palavra: 'Melhorou', porque: 'era a 33ª cidade em 2025 e foi a 14ª em 2026.' }),
+    juizo: () => ({ tom: 'bom', sinal: '↑', palavra: 'Melhorou', porque: 'era a 33ª cidade em 2025 e foi a 14ª em 2026.', nota: 'Em 2025: 33ª' }),
     casos: ['estonia_x_road'],
   },
   selic: { titulo: (i) => `Os juros estão em ${i.valor} ao ano` },
@@ -343,7 +355,7 @@ function na(regional: string) {
 function pct1(v: number) {
   return `${br(v, 1)}%`;
 }
-function perdaMinima() {
+export function perdaMinima() {
   return Math.round(Math.min(sinisa.bh.perdas as number, sinisa.bh.perdas_sem_importada));
 }
 

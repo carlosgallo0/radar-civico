@@ -13,6 +13,7 @@ O dono pediu para juntar a hidrografia ao radar ([ideias](../ideias/hidrografia.
 - Os números do cartão saem do mesmo arquivo, para não haver um mapa e um texto que discordam.
 
 - **Estações** (29/12/2026): a camada do estado não tem os nomes, então a lista é feita à mão em `docs/estacoes_agua.yaml`, com posição, data e link em cada uma. Um teste acusa quando a lista muda e o mapa não foi refeito.
+- **Os números das bacias vêm do Plano, não da camada** (30/12/2026): a `ISA_BACIA` do BHMap não traz data e ainda tem os índices do Plano de 2020. O mapa usa o desenho dela, e os moradores e o esgoto de cada bacia vêm da tabela 4.2 do Plano 2024-2027 (`docs/isa_bacias_2024.csv`). Um teste confere a soma com o total que o Plano publica.
 - **Rios na notícia** (30/12/2026): `pipeline/rios.py` marca em cada notícia os rios que ela cita, e o site acende o traço deles, de `site/src/lib/rios.json`. São poucos rios por mês, com o número no mapa e as notícias embaixo: continua sem precisar de biblioteca.
 
 ## Consequências

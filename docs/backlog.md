@@ -17,10 +17,10 @@ Fila decidida pelo dono. O detalhe, as fontes e os cuidados estão em [visualiza
 - **Início da fila**
   - [x] 🟢 Três contagens da violência, Calendário do calor, Sua parte da dívida, Relógio da cesta básica e Nascer em BH (30/12/2026), em "Para ver melhor", no painel e nas fichas
   - [x] 🟡 **Meu território** (30/12/2026): `/meu-territorio/`, com link no painel e nas fichas
+  - [x] 🟡 **Prometido × entregue** (31/12/2026): `/prometido-entregue/`, com um quadro em Orçamento e gestão
   - [ ] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular
   - [ ] 🟡 **Um dia de BH, de ônibus**
   - [ ] 🟡 **Quantos empregos cabem em uma hora**
-  - [ ] 🟡 **Prometido × entregue**: as metas e as obras da Prefeitura
   - [ ] 🟢 **Porta giratória do emprego**: espera o arquivo do Caged, pela issue do mês
 - **Meio da fila**
   - [ ] 🟡 **Onde a sua renda compra**
@@ -102,9 +102,7 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
   - **Faixa-mãe**: uma extensão do chapéu, por cima das faixas dos épicos, com um resumo parecido com o mapa de hoje (a matriz épico × eixo), mais bem explicado. Além da contagem, traz os indicadores principais de cada épico e de cada subtema. É um painel geral que também serve de menu: cada épico, subtema e indicador leva à faixa e à gaveta dele
   - **Uma faixa por épico**, todas fechadas, com a cor e o ícone do épico. Aberta, mostra gavetas. Primeira versão, com o que já existe: **Problemas**, **Soluções** (a "janela" de hoje vira gaveta, sem jogar fora), **Notícias** e, depois, **Infográficos**. Mais adiante, talvez uma gaveta por subtema
 - [ ] 🔴 **Infográficos por épico** (a fila nova está em [Próximos passos](#visualizações-adicionais-dos-épicos-30122026)):
-  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais e o caminho da água ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
-    - [ ] 🟡 **Qualidade da água dos rios**: o esgoto que chega ao Arrudas e ao Onça, pelas coletas do Igam desde 1997
-    - [ ] 🟢 **Data-base do índice de salubridade** no placar das bacias: confirmar no Plano Municipal de Saneamento
+  - Saneamento e clima: as [ideias da água](ideias/hidrografia.md). No ar: seis mapas, o quadro das capitais, o caminho da água e o esgoto nos rios ([feito](backlog-feito.md#a-água-no-painel-26-a-30122026)). Falta, nesta ordem:
     - [ ] 🟢 **Chuva do mês contra a média**, pelo Inmet
     - [ ] 🟢 **Rios que outras cidades recuperaram**, no repertório de casos: Madri (Madrid Río) e o Drenurbs, da própria BH, a conferir
     - [ ] 🟢 **COMUSA e CBH Rio das Velhas** na agenda de Política
@@ -121,10 +119,9 @@ O desenho atual (chapéu como filtro) fica. A visão por épicos está escondida
 
 **Dados da Prefeitura nos épicos** (**novo**, 30/12/2026; [levantamento](epicos/dados-da-prefeitura.md))
 
-Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizações-adicionais-dos-épicos-30122026)**: P4 é Meu território (no ar), P5 é Prometido × entregue, P6 é Um dia de BH, de ônibus, e P8 serve a Onde a sua renda compra. `pipeline/territorios.py` traz o mapa, 12 números e as obras por território.
+Os dados por trás da fila acima. **Vale a ordem da [fila do dono](#visualizações-adicionais-dos-épicos-30122026)**: P4 é Meu território (no ar), P5 é Prometido × entregue (no ar), P6 é Um dia de BH, de ônibus, e P8 serve a Onde a sua renda compra. `pipeline/territorios.py` traz o mapa, 12 números e as obras por território.
 
 - [ ] 🟢 **Recorte por regional** nos cartões que já têm série (o resto do P1 e do P2, no ar desde 30/12/2026, está em [feito](backlog-feito.md)). Por território já dá, em Meu território
-- [ ] 🟡 **P5. Prometido × entregue**: as metas do plano plurianual, uma a uma, com a justificativa oficial, e a situação das obras no mapa
 - [ ] 🟡 **P6. Um dia de BH, de ônibus**: a matriz de origem e destino por hora. Somar por hexágono e esconder os que têm pouca gente
 - [ ] 🟡 **P7. Do que BH reclama**: as manifestações da Ouvidoria por serviço, mês e regional
 - [ ] 🟡 **P8. Preço do metro quadrado por bairro**, pelo ITBI, e os bairros que ganharam e perderam moradores de 2010 a 2022. Começa o capítulo de mercado imobiliário ([Economia](#6-economia-espaço-e-vida))
@@ -171,7 +168,7 @@ Três pedidos separados precisam da mesma base: o contorno de BH, leve e com a c
 - [ ] 🟡 **Leis citadas na imprensa ganham destaque** (**novo**, pedido em 10/12): contar quantas notícias falam de cada lei ou projeto, como indício de relevância, sem depender só da mídia. Conversa com "ligar itens" ([Curadoria](#9-curadoria))
 - [ ] 🟡 **Licitações e contratos pelo PNCP**: API aberta, testada em 15/12 com o nosso robô. Pelo CNPJ da Prefeitura (18.715.383/0001-40), de 1 a 14/12: 17 licitações e compras diretas e 123 contratos, com fornecedor e valor. Faltam os CNPJs da Sudecap, BHTrans, Urbel e dos fundos municipais. Espera a decisão do dono
 - [ ] 🟢 **Agenda do prefeito na página**: espera a chave do Google (PR 68). O mesmo conector serve aos secretários. O link da agenda do vice no site está velho (para em 03/04/2025): o PR 68 já o tira
-- [ ] **Grandes obras**, com valor e andamento, três à vista e o resto recolhido. O portal da Prefeitura só traz as concluídas, mas o BHMap tem 1.631 empreendimentos com a situação (60 em obra, 56 paralisados em 30/12/2026). Faltam valor e prazo: procurar outra fonte
+- [ ] **Grandes obras**, com valor e andamento, três à vista e o resto recolhido. O portal da Prefeitura só traz as concluídas, mas o BHMap tem 1.631 empreendimentos com a situação (60 em obra, 56 paralisados em 30/12/2026), que já estão no mapa de `/prometido-entregue/`. Faltam valor e prazo: procurar outra fonte
 - [ ] **Governo de Minas no Executivo**: separar, na Agência Minas, o que é do governo. O portal de dados do Estado agora abre pela API: voos oficiais do governador, viagens e diárias e convênios valem um conector
 - [ ] 🟢 Incluir o Executivo na busca
 - [ ] **Projetos da Câmara de BH** que ainda não chegaram ao plenário (a busca recusa robôs) e o voto de cada vereador, que o resultado não traz
@@ -209,8 +206,7 @@ O nome não é "Cidade" porque o eixo vale em todas as instâncias: é a vida no
 
 ## 7. Cultura
 
-- [ ] 🟢 **Agenda fechada com calendário**: com a gaveta Quando fechada, o calendário continua à vista, e clicar num dia abre a gaveta naquele dia. A primeira tentativa (PR 93) ficou confusa, com o calendário solto embaixo da gaveta. Desta vez, mostrar 2 ou 3 rascunhos antes, com o calendário **dentro** da gaveta fechada, e publicar em `previa/agenda-fechada`. Não fingir que o mapa existe. Detalhe técnico: ao escolher um dia, `calendario.ts` redesenha os dias e o botão sai da página; ouvir o clique na fase de captura
-- [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide os 5 programas do "Para sair" e o "imperdível da semana". Hoje o "Para sair" mostra primeiro os de hoje e depois um de cada tipo, com preferência para os grátis e os com foto
+- [ ] 🟡 **Priorizar os rolês** (**novo**, 20/12/2026): um método do dono para dizer o que vale mais a pena, a ser criado em conversa. Depois de pronto, decide a ordem dos 6 próximos programas da Agenda fechada (hoje, pela data e pela hora) e o "imperdível da semana"
 - [ ] **Resumo da cultura**: um painel animado com a contagem por casa, usando os ícones do mapa, e um "imperdível esta semana" com 3 ou 4 destaques (falta o critério)
 - [ ] 🟡 **Um feed por tipo grande** (música, teatro e dança, exposições, cinema), a testar
 - [ ] 🟢 **Filtro por região**: cada rolê já traz a região no `radar.json` (`regioes`, `bairro`, `municipio`), pelas 9 regionais e o Hipercentro ([ADR 0021](decisoes/0021-regiao-de-cada-role.md)). Falta o filtro na agenda e, no mapa da cultura, a contagem por região

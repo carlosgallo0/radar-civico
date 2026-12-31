@@ -1,4 +1,4 @@
-// O mapa das casas na gaveta Onde (ADR 0021): a Avenida do Contorno fora de escala, com cada casa
+// O mapa das casas na gaveta Casas (ADR 0021): a Avenida do Contorno fora de escala, com cada casa
 // no ponto que pipeline/contorno.py calculou (lib/contorno.json). Aqui, na montagem, cada casa
 // ganha o tamanho do dia, e as que encostam se afastam; a que saiu do lugar ganha uma linha fina
 // até o ponto real. Sem acaso: o mesmo radar.json dá sempre o mesmo desenho.

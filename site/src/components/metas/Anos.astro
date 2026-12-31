@@ -1,0 +1,70 @@
+---
+// A parte das metas cumpridas em cada ano: a mesma conta, do primeiro balanço ao último.
+import { porCento } from '../../lib/contaDeMetas';
+import { anos } from '../../lib/metas';
+---
+
+<figure class="pe-anos">
+  <figcaption>Metas cumpridas, em cada ano</figcaption>
+  <ol>
+    {
+      anos.map(({ ano, placar }, i) => (
+        <li class:list={[i === anos.length - 1 && 'pe-agora']}>
+          <b>{porCento(placar)}%</b>
+          <i style={`height: ${porCento(placar)}px`} />
+          <span>{ano}</span>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<style>
+  .pe-anos {
+    margin: 0;
+  }
+  figcaption {
+    margin-bottom: 8px;
+    color: var(--fraca);
+    font-size: 14.5px;
+  }
+  ol {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    align-items: end;
+    justify-items: center;
+    gap: 4px;
+    width: 48px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  b {
+    font-weight: 600;
+  }
+  i {
+    width: 24px;
+    border-radius: 4px 4px 0 0;
+    background: color-mix(in oklab, var(--cor) 45%, var(--papel));
+  }
+  span {
+    width: 100%;
+    padding-top: 4px;
+    border-top: 1px solid var(--linha);
+    color: var(--fraca);
+    text-align: center;
+  }
+  .pe-agora i {
+    background: var(--cor);
+  }
+  .pe-agora span {
+    color: inherit;
+    font-weight: 600;
+  }
+</style>
