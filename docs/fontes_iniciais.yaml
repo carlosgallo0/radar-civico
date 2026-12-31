@@ -234,6 +234,18 @@ fontes:
     onda: V3
     ativo: true
 
+  - id: camara_votacoes
+    nome: Câmara dos Deputados (votações nominais)
+    url: https://dadosabertos.camara.leg.br
+    tipo: api
+    pilares: [politica]
+    instancia: br
+    coleta: "API de dados abertos: as votações nominais do plenário desde a última coleta, com o voto de cada deputado e a orientação de cada bancada, inclusive a do Governo. Três acessos por votação, no máximo 30 por rodada (ver docs/pesquisa_blocos_congresso.md)."
+    cron: "uma vez por dia"
+    intervalo_horas: 20
+    onda: V3
+    ativo: true
+
   - id: senado
     nome: Senado
     url: https://www25.senado.leg.br/web/atividade/materias
@@ -928,6 +940,18 @@ fontes:
     pilares: [politica, economia]
     instancia: bh
     coleta: "Quantas pessoas em situação de rua estão no Cadastro Único, no mês mais novo e no mesmo mês dos anos anteriores, para o painel dos épicos. O arquivo tem uma linha por pessoa: só a coluna da regional é pedida, e só a contagem é guardada (LGPD). Inclui cadastros de até 4 anos. Sai com uns meses de atraso. Licença Creative Commons, com atribuição."
+    cron: "uma vez por semana"
+    intervalo_horas: 160
+    onda: MVP
+    ativo: true
+
+  - id: ouvidoria_bh
+    nome: Ouvidoria da Prefeitura de BH (reclamações, dados abertos)
+    url: https://dados.pbh.gov.br/dataset/dados-gerais-das-manifestacoes-processadas-pela-ouvidoria-de-belo-horizonte-no-sistema-bh-digital
+    tipo: api
+    pilares: [politica, economia]
+    instancia: bh
+    coleta: "Quantas reclamações chegaram à Ouvidoria nos últimos 12 meses, por tema, mês e regional, para o quadro Do que BH reclama. O arquivo tem uma linha por manifestação: só são pedidos o protocolo (para não contar duas vezes), a data, o serviço e a regional, e só a contagem é guardada (LGPD). Os temas são regras do conector sobre o nome do serviço. A Prefeitura publica todo mês, às vezes com atraso. Licença Creative Commons, com atribuição."
     cron: "uma vez por semana"
     intervalo_horas: 160
     onda: MVP

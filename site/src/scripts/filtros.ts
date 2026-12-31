@@ -143,8 +143,14 @@ function noIntervalo(d: DOMStringMap, [de, ate]: [string, string], diaEscolhido:
 const regiaoDaCasa = new Map(
   todos('.mapa-casas .casa').map((c) => [c.dataset.casa!, c.dataset.regional ?? ''] as const),
 );
-const nasRegioes = (casa: string | undefined, regioes: string[]) =>
-  regioes.length === 0 || regioes.includes(regiaoDaCasa.get(casa ?? '') ?? '');
+/** O "a pé de" é uma região feita de casas: as que ficam a 15 minutos a pé do ponto escolhido
+ * (scripts/mapa-casas.ts). Entra no lugar das regiões e segue o mesmo caminho: o chip, a agenda, as
+ * contas e o mapa. */
+export const PERTO = 'perto:';
+let casasPerto = new Set<string>();
+const nasRegioes = (casa = '', regioes: string[]) =>
+  regioes.length === 0 ||
+  regioes.some((r) => (r.startsWith(PERTO) ? casasPerto.has(casa) : r === regiaoDaCasa.get(casa)));
 /** As regiões que filtram a agenda: as que a pessoa escolheu. */
 const regioesDaAgenda = () => (escolha.regioesFiltram ? escolha.regioes : []);
 
@@ -1046,9 +1052,10 @@ const deCasa = todos('[data-casa-botao]');
 /** O que foi escolhido lá embaixo, em Casas, aparece junto dos filtros, com um x para tirar. */
 const chipsDaCasa = todos('[data-chip="casa"]');
 const chipsDaRegiao = todos('[data-chip="regiao"]');
-function porChip(chips: HTMLElement[], texto: string) {
+function porChip(chips: HTMLElement[], texto: string, rotulo = 'Só em') {
   for (const chip of chips) {
     chip.hidden = !texto;
+    pegar('span', chip).textContent = rotulo;
     pegar('b', chip).textContent = texto;
   }
 }
@@ -1060,7 +1067,10 @@ function escolherCasa(nome: string) {
     porRegioes(escolha.regioes.filter((r) => r !== regiaoDeCarona));
     regiaoDeCarona = '';
   }
-  if (nome && !nasRegioes(nome, escolha.regioes)) {
+  const forasteira = nome !== '' && !nasRegioes(nome, escolha.regioes);
+  // A casa longe demais para ir a pé tira o "a pé de".
+  if (forasteira && escolha.regioes[0]?.startsWith(PERTO)) porRegioes([...CENTRO], false);
+  if (forasteira && !nasRegioes(nome, escolha.regioes)) {
     // A casa de outra região soma a dela ao mapa; a que está fora do mapa não cabe em região nenhuma.
     const regional = regiaoDaCasa.get(nome);
     if (regional) porRegioes([...escolha.regioes, (regiaoDeCarona = regional)]);
@@ -1082,7 +1092,8 @@ function porRegioes(regioes: string[], filtram = escolha.regioesFiltram) {
   escolha.regioesFiltram = filtram;
   marcar(deRegiao, ({ dataset: { regiaoBotao: r } }) => (r ? regioes.includes(r) : regioes.length === 0));
   const naAgenda = regioesDaAgenda();
-  porChip(chipsDaRegiao, naAgenda.length > 2 ? `${naAgenda.length} regiões` : naAgenda.join(' + '));
+  if (naAgenda[0]?.startsWith(PERTO)) porChip(chipsDaRegiao, naAgenda[0].slice(PERTO.length), 'A pé de');
+  else porChip(chipsDaRegiao, naAgenda.length > 2 ? `${naAgenda.length} regiões` : naAgenda.join(' + '));
 }
 /** Escolher regiões no mapa: elas se somam, e a agenda passa a mostrar só o que fica nelas. */
 export function escolherRegioes(regioes: string[], filtram = true) {
@@ -1091,13 +1102,20 @@ export function escolherRegioes(regioes: string[], filtram = true) {
   if (filtram && escolha.casa && !nasRegioes(escolha.casa, regioes)) escolherCasa('');
   recomecar({ animar: false });
 }
+/** Escolher (ou tirar, com o nome vazio) o "a pé de": o lugar e as casas a 15 minutos a pé dele. Sem
+ * nenhuma casa, o mapa vai até lá e a agenda não muda. */
+export function escolherPerto(lugar: string, casas: string[]) {
+  casasPerto = new Set(casas);
+  if (lugar && casas.length > 0) escolherRegioes([PERTO + lugar]);
+  else escolherRegioes(lugar ? [] : [...CENTRO], false);
+}
 /** O Centro: onde o mapa começa. */
 export const verOCentro = () => escolherRegioes(CENTRO);
 for (const chip of chipsDaRegiao) chip.addEventListener('click', () => escolherRegioes(CENTRO, false));
 for (const botao of deRegiao) {
   botao.addEventListener('click', () => {
     const r = botao.dataset.regiaoBotao!;
-    const { regioes } = escolha;
+    const regioes = escolha.regioes.filter((x) => !x.startsWith(PERTO));
     escolherRegioes(!r ? [] : regioes.includes(r) ? regioes.filter((x) => x !== r) : [...regioes, r]);
   });
 }

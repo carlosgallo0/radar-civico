@@ -2,7 +2,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  arranjar, colocarNomes, dentro, distanciaDaAvenida, enquadrar, marcaDa, nomeDoDia, textoDaAgenda,
+  A_PE,
+  RAIO_A_PE,
+  arranjar,
+  colocarNomes,
+  dentro,
+  distanciaDaAvenida,
+  enquadrar,
+  marcaDa,
+  minutosAPe,
+  nomeDoDia,
+  semAcento,
+  textoDaAgenda,
+  utmDe,
 } from '../src/lib/mapaCasas.ts';
 
 const QUADRADO = [
@@ -127,4 +139,17 @@ test('os nomes procuram um lado livre, sem passar por cima de casa nem de outro 
   assert.equal(colocarNomes([praca], [{ x: 200, y: 200, r: 90 }], [], 560, 460)[0], null);
   const [a, b] = colocarNomes([praca, praca], [], [], 560, 460);
   assert.notDeepEqual(a, b);
+});
+
+test('utmDe: o GPS da Praça Sete cai a poucos metros do ponto do BHMap', () => {
+  // O meio da Praça Sete na camada PRACA do BHMap, em UTM 23 S: 611087, 7797129.
+  const [leste, norte] = utmDe(-19.91906, -43.93857);
+  assert.ok(Math.hypot(leste - 611087, norte - 7797129) < 20);
+});
+
+test('15 minutos a pé: 80 m por minuto, ruas 30% mais longas que a linha reta', () => {
+  assert.equal(minutosAPe(RAIO_A_PE), A_PE.minutos);
+  assert.equal(minutosAPe(0), 1);
+  assert.equal(minutosAPe(1000), 16);
+  assert.equal(semAcento(' Santa Inês '), 'santa ines');
 });

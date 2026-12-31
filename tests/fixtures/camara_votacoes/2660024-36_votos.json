@@ -1,0 +1,100 @@
+{
+ "dados": [
+  {
+   "tipoVoto": "Sim",
+   "dataRegistroVoto": "2026-12-15T20:19:24",
+   "deputado_": {
+    "id": 204570,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204570",
+    "nome": "Pastor Gil",
+    "siglaPartido": "PL",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+    "siglaUf": "MA",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204570.jpg",
+    "email": "dep.pastorgil@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Sim",
+   "dataRegistroVoto": "2026-12-15T20:19:22",
+   "deputado_": {
+    "id": 178985,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/178985",
+    "nome": "Miguel Lombardi",
+    "siglaPartido": "PL",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+    "siglaUf": "SP",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/178985.jpg",
+    "email": "dep.miguellombardi@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Sim",
+   "dataRegistroVoto": "2026-12-15T20:19:20",
+   "deputado_": {
+    "id": 204515,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204515",
+    "nome": "André Janones",
+    "siglaPartido": "REDE",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36886",
+    "siglaUf": "MG",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204515.jpg",
+    "email": "dep.andrejanones@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Não",
+   "dataRegistroVoto": "2026-12-15T20:19:25",
+   "deputado_": {
+    "id": 160508,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/160508",
+    "nome": "Afonso Florence",
+    "siglaPartido": "PT",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36844",
+    "siglaUf": "BA",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/160508.jpg",
+    "email": "dep.afonsoflorence@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Não",
+   "dataRegistroVoto": "2026-12-15T20:19:21",
+   "deputado_": {
+    "id": 66385,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/66385",
+    "nome": "Julio Arcoverde",
+    "siglaPartido": "PP",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37903",
+    "siglaUf": "PI",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/66385.jpg",
+    "email": "dep.julioarcoverde@camara.leg.br"
+   }
+  },
+  {
+   "tipoVoto": "Artigo 17",
+   "dataRegistroVoto": "2026-12-15T20:16:55",
+   "deputado_": {
+    "id": 160674,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/160674",
+    "nome": "Hugo Motta",
+    "siglaPartido": "REPUBLICANOS",
+    "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37908",
+    "siglaUf": "PB",
+    "idLegislatura": 57,
+    "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/160674.jpg",
+    "email": "dep.hugomotta@camara.leg.br"
+   }
+  }
+ ],
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2660024-36/votos"
+  }
+ ]
+}

@@ -58,3 +58,36 @@ export function raioDaCadeira(posicoes: Posicao[], { rInt = 0.45, rExt = 1 }: Op
   }
   return menor * 0.42;
 }
+
+export interface ColunaDaPilha {
+  acima: number;
+  abaixo: number;
+}
+
+/**
+ * Quantas bolinhas cabem lado a lado em cada coluna das pilhas, e o passo entre elas, para a
+ * maior bolinha possível: uma de largura deixa o PL da Câmara dos Deputados (79 homens) com
+ * bolinhas de 2 unidades; quatro de largura, com 6,6. O passo nunca passa de `passoMaximo` (o
+ * tamanho das cadeiras no semicírculo) e, no empate, vale a coluna mais estreita.
+ */
+export function arrumarPilhas(
+  colunas: ColunaDaPilha[],
+  { larguraDaColuna, altura, passoMaximo }: { larguraDaColuna: number; altura: number; passoMaximo: number },
+) {
+  const maxA = Math.max(1, ...colunas.map((c) => c.acima));
+  const maxB = Math.max(1, ...colunas.map((c) => c.abaixo));
+  let melhor = { largura: 1, passo: 0 };
+  for (let k = 1; k <= Math.max(maxA, maxB); k++) {
+    const linhas = Math.ceil(maxA / k) + Math.ceil(maxB / k);
+    const passo = Math.min(passoMaximo, (larguraDaColuna * 0.9) / k, altura / linhas);
+    if (passo > melhor.passo + 1e-9) melhor = { largura: k, passo };
+  }
+  return { ...melhor, linhasAcima: Math.ceil(maxA / melhor.largura), linhasAbaixo: Math.ceil(maxB / melhor.largura) };
+}
+
+/** Onde fica a bolinha `k` de uma pilha com `n`, em linhas de `largura`: cada linha centrada. */
+export function lugarNaPilha(k: number, n: number, largura: number) {
+  const linha = Math.floor(k / largura);
+  const naLinha = Math.min(largura, n - linha * largura);
+  return { linha, deslocamento: (k % largura) - (naLinha - 1) / 2 };
+}

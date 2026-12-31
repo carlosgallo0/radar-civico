@@ -7,7 +7,8 @@ Tudo vem do BHMap (IDE-BHGEO), pelo mesmo WFS aberto do traçado da avenida:
 - as avenidas Afonso Pena e Amazonas (`LOGRADOURO`);
 - o metrô: as estações da Linha 1 (`ESTACAO_METRO`) e o trilho (`LINHA_METRO`), só o que passa
   perto delas (a camada também tem pátios e o traçado da Linha 2, que ainda não abriu);
-- a Lagoa da Pampulha (`LAGOA_PAMPULHA`, o maior polígono, que é o espelho d'água).
+- a Lagoa da Pampulha (`LAGOA_PAMPULHA`, o maior polígono, que é o espelho d'água);
+- o meio de cada bairro (`BAIRRO_POPULAR`), de onde o "perto de mim" mede os 15 minutos a pé.
 
 `pipeline/contorno.py` põe tudo nas duas vistas: no Contorno, só o que fica dentro da avenida
 (as linhas, cortadas nela); na BH inteira, tudo (ADR 0021).
@@ -171,7 +172,17 @@ def ler(camadas: dict[str, dict[str, Any]]) -> dict[str, Any]:
         linhas_.append({"nome": "Metrô", "tipo": "metro", "partes": emendar(trilho)})
     aneis = [a for f in camadas["LAGOA_PAMPULHA"]["features"] for a in linhas(f["geometry"])]
     lagoa = max(aneis, key=area) if aneis else None
-    return {"pontos": pontos, "linhas": linhas_, "lagoa": lagoa}
+    bairros = {}
+    for f in camadas.get("BAIRRO_POPULAR", {"features": []})["features"]:
+        nome = (f["properties"].get("NOME") or "").strip()
+        if nome and f["geometry"] and nome not in bairros:
+            bairros[nome] = meio_do_poligono(f["geometry"])
+    return {
+        "pontos": pontos,
+        "linhas": linhas_,
+        "lagoa": lagoa,
+        "bairros": [{"nome": n, "utm": bairros[n]} for n in sorted(bairros)],
+    }
 
 
 def buscar(cliente: ClienteEducado) -> dict[str, Any]:
@@ -185,6 +196,7 @@ def buscar(cliente: ClienteEducado) -> dict[str, Any]:
         "LOGRADOURO": f"TIPO_LOGRADOURO='AVENIDA' AND NOME_LOGRADOURO IN ({avenidas})",
         "LINHA_METRO": "",
         "LAGOA_PAMPULHA": "",
+        "BAIRRO_POPULAR": "",
     }
     camadas = {}
     for camada, cql in pedidos.items():
@@ -300,4 +312,9 @@ def no_quadro(
             "x": round(x, 1),
             "y": round(y, 1),
         }
-    return {"pontos": pontos, "linhas": linhas_, "lagoa": lagoa}
+    bairros = []
+    if anel is None:
+        for b in refs.get("bairros", []):
+            x, y = proj(b["utm"])
+            bairros.append([b["nome"], round(x, 1), round(y, 1)])
+    return {"pontos": pontos, "linhas": linhas_, "lagoa": lagoa, "bairros": bairros}

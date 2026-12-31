@@ -320,6 +320,22 @@ export interface NivelDosReservatorios {
   sistema: number;
   reservatorios: Record<string, number>;
 }
+/** As reclamações à Ouvidoria da Prefeitura, contadas em connectors/ouvidoria_bh.py. */
+export interface Reclamacoes {
+  /** O placar vai de um mês ao outro, 12 no total: "2025-12" a "2026-11". */
+  de: string;
+  ate: string;
+  total: number;
+  /** Quantas não dizem a regional. */
+  sem_regional: number;
+  /** Os meses das séries, que começam antes do placar. */
+  meses: string[];
+  /** Do tema com mais reclamações ao com menos. */
+  temas: Record<string, { total: number; meses: number[]; servicos: { nome: string; total: number }[] }>;
+  /** `null` é contagem pequena demais para publicar. */
+  regionais: Record<string, { total: number; temas: Record<string, number | null> }>;
+  url: string;
+}
 /** Os números do painel dos épicos que têm conector próprio. */
 export interface NumerosDoPainel {
   assassinatos?: SerieDeCrimes;
@@ -333,6 +349,7 @@ export interface NumerosDoPainel {
     regionais?: Record<string, { ano: number; valores: Record<string, number> } | undefined>;
     url: string;
   };
+  reclamacoes?: Reclamacoes;
   /** Pessoas em situação de rua no cadastro: o mês mais novo ("2026-08") e o mesmo mês de cada ano. */
   rua?: { mes: string; anos: PorAno; regionais: Record<string, number>; url: string };
   /** Dias que chegaram a 32 °C na Pampulha, por ano; `ate` é o último dia medido. */

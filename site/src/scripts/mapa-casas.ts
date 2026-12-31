@@ -4,13 +4,15 @@
 // cada casa é o mesmo dos botões da lista, o "Só em…". As regiões se somam, e a cada escolha o mapa se
 // enquadra nelas: o zoom, o arranjo das casas que encostam e o lugar dos nomes.
 import {
-  LETRA, arranjar, colocarNomes, enquadrar, livre, nomeDoDia, textoDaAgenda,
+  A_PE, LETRA, arranjar, colocarNomes, enquadrar, livre, minutosAPe, nomeDoDia, semAcento, textoDaAgenda, utmDe,
   type Caixa, type Ponto, type Quadro,
 } from '../lib/mapaCasas';
 import { escala, pegar, todos } from './dom';
 import {
+  PERTO,
   aoFiltrar,
   casaDoMapa,
+  escolherPerto,
   programasDaCasa,
   quandoEscolhido,
   regioesEscolhidas,
@@ -24,7 +26,8 @@ const figura = document.querySelector<HTMLElement>('.mapa-casas');
 const quadro = document.querySelector<HTMLElement>('.mapa-quadro');
 const balao = document.querySelector<HTMLElement>('#mapa-balao');
 const painel = document.querySelector<HTMLElement>('#casa-painel');
-const svg = figura?.querySelector('svg');
+// O mapa é o SVG do quadro: há ícones em SVG em volta dele (o botão da localização, a legenda).
+const svg = figura?.querySelector<SVGSVGElement>('.mapa-quadro > svg');
 
 const toque = matchMedia('(pointer: coarse)');
 /** Distância entre o balão e a casa, em px. */
@@ -81,9 +84,11 @@ function mostrar(casa: HTMLElement) {
   // Com um dia na tela (a régua da semana), o balão conta aquele dia; senão, o do anel.
   const noDia = diaNaTela >= 0 ? Number(d.semana?.split(',')[diaNaTela] ?? 0) : Number(d.hoje ?? 0);
   const dia = diaNaTela >= 0 ? nomes()[diaNaTela].semData : nomeDoAnel().semData;
+  // Com um "perto de" escolhido, o balão diz quanto se anda até a casa.
+  const aPe = origem && minutosDe.has(d.casa ?? '') ? `${minutosDe.get(d.casa ?? '')} min a pé` : '';
   balaoEm(casa.querySelector('.fundo') ?? casa, [
     d.casa ?? '',
-    d.bairro ?? '',
+    [d.bairro, aPe].filter(Boolean).join(' · '),
     textoDaAgenda(n, Number(d.passa ?? n), noDia, dia),
     [d.grupo, acao(casa)].filter(Boolean).join(' · '),
   ]);
@@ -175,7 +180,7 @@ for (const botao of todos<HTMLElement>('.mapa-casas [data-regiao-botao]:not([dat
 const LARGURA = Number(svg?.viewBox.baseVal.width ?? 560);
 const ALTURA = Number(svg?.viewBox.baseVal.height ?? 460);
 /** A partir de quanto zoom as casas de dentro da avenida aparecem, no lugar da bolha do Centro. */
-const PERTO = 2;
+const ZOOM_PERTO = 2;
 const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const inteira: Quadro = [0, 0, LARGURA, ALTURA];
 const anel: Ponto[] = JSON.parse(figura?.dataset.avenida ?? '[]');
@@ -202,7 +207,7 @@ function arranjoPara(zoom: number): Lugares {
   let lugares = arranjos.get(chave);
   if (!lugares) {
     const naTela = casasNoMapa
-      .filter((c) => chave >= PERTO || !c.dentro)
+      .filter((c) => chave >= ZOOM_PERTO || !c.dentro)
       .map(({ nome, x0, y0, r, dentro }) => ({ nome, x0, y0, dentro, r: r / Math.sqrt(chave) }));
     lugares = new Map(arranjar(naTela, anel, centro, LARGURA, ALTURA, 150, 2 / chave).map((c) => [c.nome, [c.x, c.y]]));
     arranjos.set(chave, lugares);
@@ -223,7 +228,7 @@ function pintarQuadro([x, y, w, h]: Quadro) {
   svg.style.setProperty('--k', String(1 / Math.sqrt(zoom)));
   // Os nomes ficam do mesmo tamanho em qualquer zoom.
   svg.style.setProperty('--iz', String(letra / zoom));
-  svg.classList.toggle('perto', zoom >= PERTO);
+  svg.classList.toggle('perto', zoom >= ZOOM_PERTO);
   quadroAgora = [x, y, w, h];
 }
 function porCasa(c: (typeof casasNoMapa)[number], [x, y]: Ponto) {
@@ -268,7 +273,7 @@ function chegar() {
   pintarQuadro(quadroAgora);
   const [qx, qy, w] = quadroAgora;
   const zoom = LARGURA / w;
-  const perto = zoom >= PERTO;
+  const perto = zoom >= ZOOM_PERTO;
   // As contas dos nomes são na medida deles: com a letra maior, o quadro é que fica menor.
   const escalaDosNomes = zoom / letra;
   const [largura, altura] = [LARGURA / letra, ALTURA / letra];
@@ -289,6 +294,12 @@ function chegar() {
     circulos.push({ x, y: y + 6 / letra, r: 24 / letra });
   }
   const ocupadas: Caixa[] = [];
+  if (origem) {
+    // O nome de onde se parte fica em cima do ponto: os outros desviam dele.
+    const [x, y] = naTela(origem.x, origem.y);
+    const meia = (origem.nome.length * LETRA) / 2 + 4;
+    ocupadas.push({ x0: x - meia, y0: y - 16, x1: x + meia, y1: y + 4 });
+  }
   const livreAqui = (c: Caixa) => livre(c, circulos, ocupadas, largura, altura);
 
   // Primeiro as praças e os lugares, depois as avenidas, o metrô e, com o que sobrar, as regionais.
@@ -377,6 +388,10 @@ function aoLongoDe(
 
 /** O maior zoom em que cabem as casas das regiões escolhidas. Muitas, ou nenhuma: a BH toda. */
 function quadroDe(regioes: string[]): Quadro {
+  if (origem && (semCasaPerto || regioes[0]?.startsWith(PERTO))) {
+    const { x, y } = origem;
+    return enquadrar([[x - raio, y - raio], [x + raio, y + raio]], LARGURA, ALTURA);
+  }
   if (regioes.length === 0) return inteira;
   return enquadrar(
     casasNoMapa.filter((c) => regioes.includes(c.el.dataset.regional ?? '')).map((c) => [c.x0, c.y0]),
@@ -411,6 +426,136 @@ document.addEventListener('keydown', (e) => {
 });
 // Com a tela de outro tamanho, a posição do balão já não vale.
 addEventListener('resize', esconder);
+
+// Perto de mim ------------------------------------------------------------------------------------
+// A pessoa escolhe um bairro, uma estação ou um ponto (ou pede a localização do aparelho, que fica só
+// neste navegador), e o mapa mostra as casas a 15 minutos a pé: o círculo, o zoom e o
+// filtro da agenda, que é uma região feita dessas casas (filtros.ts).
+
+const formPerto = figura?.querySelector<HTMLFormElement>('.mapa-perto');
+const campoPerto = formPerto?.querySelector<HTMLInputElement>('input');
+const aqui = formPerto?.querySelector<HTMLButtonElement>('[data-perto-aqui]');
+const avisoPerto = formPerto?.querySelector<HTMLElement>('[data-perto-aviso]');
+const desenhoDoRaio = figura?.querySelector<SVGGElement>('[data-perto-raio]');
+const metros = Number(formPerto?.dataset.metros ?? 71);
+const raio = (A_PE.minutos * A_PE.metrosPorMinuto) / A_PE.desvio / metros;
+const lugaresAPe = new Map(
+  todos<HTMLOptionElement>('#perto-lugares option').map((o) => [
+    semAcento(o.value),
+    { nome: o.value, x: Number(o.dataset.x), y: Number(o.dataset.y) },
+  ]),
+);
+type Lugar = { nome: string; x: number; y: number };
+let origem: Lugar | null = null;
+/** De longe demais, nada a 15 minutos: o ponto fica no mapa, sem filtrar a agenda. */
+let semCasaPerto = false;
+/** As regiões de quando o ponto entrou sem filtrar: outra escolha o tira. */
+let regioesSemCasa: string[] | null = null;
+let minutosDe = new Map<string, number>();
+
+function avisar(texto: string) {
+  if (!avisoPerto) return;
+  avisoPerto.hidden = !texto;
+  avisoPerto.textContent = texto;
+}
+
+function desenharOrigem() {
+  if (!desenhoDoRaio) return;
+  desenhoDoRaio.classList.toggle('ativo', !!origem);
+  if (!origem) return;
+  desenhoDoRaio.style.setProperty('--x', `${origem.x}px`);
+  desenhoDoRaio.style.setProperty('--y', `${origem.y}px`);
+  pegar('[data-perto-nome]', desenhoDoRaio).textContent = origem.nome;
+}
+
+function irDe(lugar: Lugar, rotulo = lugar.nome) {
+  origem = { ...lugar, nome: rotulo };
+  minutosDe = new Map(
+    casasNoMapa.map((c): [string, number] => [c.nome, minutosAPe(Math.hypot(c.x0 - lugar.x, c.y0 - lugar.y) * metros)]),
+  );
+  const aPe = [...minutosDe].filter(([, m]) => m <= A_PE.minutos).map(([nome]) => nome);
+  semCasaPerto = aPe.length === 0;
+  desenharOrigem();
+  avisar('');
+  if (semCasaPerto) {
+    const [nome, m] = [...minutosDe].sort((a, b) => a[1] - b[1])[0] ?? ['', 0];
+    avisar(`Nenhuma casa do mapa a ${A_PE.minutos} minutos a pé. A mais perto: ${nome}, a uns ${m} minutos.`);
+  }
+  regioesSemCasa = null;
+  escolherPerto(rotulo, aPe);
+  regioesSemCasa = regioesEscolhidas();
+}
+
+function tirarPerto() {
+  origem = null;
+  semCasaPerto = false;
+  minutosDe = new Map();
+  desenharOrigem();
+  avisar('');
+  if (campoPerto) campoPerto.value = '';
+}
+
+function procurar() {
+  const texto = campoPerto?.value ?? '';
+  if (!texto.trim()) {
+    avisar('');
+    if (origem) {
+      tirarPerto();
+      escolherPerto('', []);
+    }
+    return;
+  }
+  const chave = semAcento(texto);
+  const lugar = lugaresAPe.get(chave) ?? lugaresAPe.get(`metro ${chave}`);
+  if (!lugar) return avisar(`Não achei "${texto}". Escolha um bairro, uma estação ou um ponto da lista.`);
+  irDe(lugar);
+}
+
+formPerto?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  procurar();
+});
+campoPerto?.addEventListener('change', procurar);
+// O x do campo de busca limpa sem disparar o change.
+campoPerto?.addEventListener('input', () => campoPerto.value === '' && procurar());
+
+aqui?.addEventListener('click', () => {
+  if (!('geolocation' in navigator)) return avisar('Este navegador não dá a localização.');
+  aqui.disabled = true;
+  avisar('Procurando onde você está…');
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      aqui.disabled = false;
+      const [leste, norte] = utmDe(coords.latitude, coords.longitude);
+      const [mx, my] = (formPerto!.dataset.meio ?? '0 0').split(' ').map(Number);
+      const escalaDoMapa = Number(formPerto!.dataset.escala);
+      const x = Number(formPerto!.dataset.largura) / 2 + (leste - mx) * escalaDoMapa;
+      const y = Number(formPerto!.dataset.altura) / 2 - (norte - my) * escalaDoMapa;
+      if (x < 0 || y < 0 || x > LARGURA || y > ALTURA) {
+        return avisar('Você parece estar fora de BH. Escolha um bairro ou uma estação.');
+      }
+      if (campoPerto) campoPerto.value = '';
+      irDe({ nome: 'você', x, y }, 'onde você está');
+    },
+    (erro) => {
+      aqui.disabled = false;
+      avisar(
+        erro.code === erro.PERMISSION_DENIED
+          ? 'Sem a localização. Escolha um bairro ou uma estação.'
+          : 'Não deu para achar onde você está agora. Escolha um bairro ou uma estação.',
+      );
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+  );
+});
+
+/** Depois de cada filtro: outra região, ou o x do chip, tiram o "perto de". */
+function seguirPerto() {
+  const regioes = regioesEscolhidas();
+  if (!origem || regioes[0]?.startsWith(PERTO)) return;
+  if (semCasaPerto && (!regioesSemCasa || regioes === regioesSemCasa)) return;
+  tirarPerto();
+}
 
 // A semana no mapa --------------------------------------------------------------------------------
 // Uma régua de sete dias embaixo do mapa, com quantas casas têm programa em cada um (os filtros de
@@ -510,6 +655,15 @@ function contar() {
     return;
   }
   const comHoje = Number(hoje) > 0 ? ` · <b>${hoje}</b> com programa ${nomeDoAnel().semData}` : '';
+  if (origem && !semCasaPerto) {
+    const acesasAqui = todos<HTMLElement>('.casa:not(.apagada)', figura)
+      .map((c) => [c.dataset.casa!, minutosDe.get(c.dataset.casa!) ?? 99] as const)
+      .sort((a, b) => a[1] - b[1]);
+    const n = acesasAqui.length;
+    const maisPerto = acesasAqui[0] ? ` · a mais perto: ${acesasAqui[0][0]}, ${acesasAqui[0][1]} min` : '';
+    conta.innerHTML = `<b>${n}</b> ${n === 1 ? 'casa' : 'casas'} a até ${A_PE.minutos} min a pé de ${origem.nome}${maisPerto}`;
+    return;
+  }
   // Sem "com programa" na conta das acesas: o mapa também acende as casas que só têm a programação
   // do mês no portal.
   const regioes = regioesEscolhidas();
@@ -623,6 +777,7 @@ function atualizar() {
     scrollBy({ top: onde.getBoundingClientRect().top - antes, behavior: 'instant' });
     antes = null;
   }
+  seguirPerto();
   pintarRegua();
   contar();
   seguirRegioes();
