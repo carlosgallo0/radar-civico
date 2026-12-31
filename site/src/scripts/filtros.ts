@@ -188,8 +188,11 @@ const passaEpico = (d: DOMStringMap) =>
   !escolha.epico ||
   (tem(d.epicos, escolha.epico) && (!escolha.subtema || tem(d.subtemas, escolha.subtema)));
 
+// As cópias (os cartões da visão por épico repetem as leis) não contam duas vezes.
 const doTipo = (tipo: string) =>
-  listas.flatMap((l) => l.itens).filter((i) => i.el.dataset.item === tipo);
+  listas
+    .flatMap((l) => l.itens)
+    .filter((i) => i.el.dataset.item === tipo && i.el.dataset.copia === undefined);
 
 export function aplicar() {
   const termos = normalizar(busca.value).split(/\s+/).filter(Boolean);

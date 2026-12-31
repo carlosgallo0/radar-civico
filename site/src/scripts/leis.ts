@@ -1,36 +1,32 @@
-// Visão por épico das leis: cada coluna se junta em blocos, um por épico, na ordem da taxonomia.
-// Cada texto entra no primeiro épico dele, o principal; as pílulas mostram os outros.
-// Os itens não saem do lugar no HTML: só ganham `order`, e os filtros continuam valendo.
+// Visão por épico das leis: no lugar das colunas de projetos e leis, um cartão por épico, lado a
+// lado, com os dois juntos. Os filtros escondem e contam os itens dos cartões como os das colunas;
+// aqui só se troca a vista, se põem os cartões do mais cheio ao mais vazio e se conta o que ficou
+// sem épico.
 import { pegar, todos } from './dom';
 
+const caixa = document.querySelector<HTMLElement>('#leis');
 const chave = document.querySelector<HTMLInputElement>('#visao-epico');
-const listas = todos('#leis [data-lista] ul');
 
-const principal = (li: HTMLElement) => (li.dataset.epicos ?? '').split('|')[0];
-
-/** Põe cada texto no bloco do seu épico e conta, em cada cabeça de bloco, os que estão à vista. */
 export function agruparLeis() {
-  if (!chave) return;
-  const ligado = chave.checked;
-  for (const ul of listas) {
-    ul.classList.toggle('por-epico', ligado);
-    const cabecas = todos('[data-grupo-epico]', ul);
-    const ordem = cabecas.map((c) => c.dataset.grupoEpico!);
-    const itens = todos('[data-item]', ul);
-    itens.forEach((li, i) => {
-      li.style.order = ligado ? String(ordem.indexOf(principal(li)) * 1000 + i) : '';
-    });
-    cabecas.forEach((cabeca, g) => {
-      const n = itens.filter((li) => !li.hidden && principal(li) === cabeca.dataset.grupoEpico).length;
-      cabeca.style.order = String(g * 1000 - 1);
-      cabeca.hidden = !ligado || n === 0;
-      pegar('b', cabeca).textContent = String(n);
-    });
+  if (!caixa || !chave) return;
+  caixa.classList.toggle('por-epico', chave.checked);
+  const nota = pegar('.sem-epico', caixa);
+  nota.hidden = true;
+  if (!chave.checked) return;
+  for (const cartao of todos('[data-cartao-epico]', caixa)) {
+    const n = todos('[data-item]:not([hidden])', cartao).length;
+    cartao.hidden = n === 0;
+    cartao.style.order = String(-n);
   }
+  const sem = todos('.duas [data-item]:not([hidden])', caixa).filter((li) => !li.dataset.epicos).length;
+  nota.hidden = sem === 0;
+  nota.textContent =
+    sem === 1
+      ? 'Um texto não tem épico: desligue a visão por épico para vê-lo.'
+      : `${sem} textos não têm épico: desligue a visão por épico para vê-los.`;
 }
 
 chave?.addEventListener('change', () => {
   agruparLeis();
-  // Volta para o alto: a ordem mudou toda.
-  for (const ul of listas) ul.scrollTop = 0;
+  for (const ul of todos('[data-cartao-epico] ul')) ul.scrollTop = 0;
 });

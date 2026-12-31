@@ -1668,7 +1668,8 @@ input[type='checkbox'] {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 6px;
+  margin: 0 0 0 auto;
+  min-height: 44px;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
@@ -1708,31 +1709,89 @@ input[type='checkbox'] {
   outline: 3px solid var(--tom);
   outline-offset: 2px;
 }
-/* Na visão por épico, a lista vira grade para a ordem valer; cada bloco abre com uma cabeça. */
-.leis .lista ul.por-epico {
+/* Visão por épico: os cinco épicos lado a lado, como os cartões das notícias, cada um com os seus
+   projetos e leis, rolando por dentro. */
+.cartoes-leis {
   display: grid;
-  align-content: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 8px;
 }
-.leis .lista li.grupo-epico {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 14px 0 2px;
-  padding: 6px 10px;
-  border: 0;
-  border-left: 4px solid var(--cor-epico, var(--linha));
-  border-radius: 0 6px 6px 0;
-  background: color-mix(in oklab, var(--cor-epico, var(--tinta)) 10%, transparent);
-  color: color-mix(in oklab, var(--cor-epico, var(--tinta)) 80%, var(--tinta));
-  font-weight: 700;
+/* Com espaço, os cinco numa linha só, como nas notícias. */
+@media (min-width: 900px) {
+  .cartoes-leis {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .leis .cartao-lei {
+    padding-inline: 12px;
+  }
+  .cartao-lei h4 {
+    font-size: 16px;
+  }
 }
-.leis .lista li.grupo-epico b {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-}
-.leis .lista li.grupo-epico[hidden] {
+.leis:not(.por-epico) .cartoes-leis,
+.leis.por-epico > .duas {
   display: none;
+}
+.cartao-lei[hidden] {
+  display: none;
+}
+.leis .cartao-lei {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 14px 6px;
+  border: 1px solid var(--linha);
+  border-top: 4px solid var(--cor-epico);
+  border-radius: 12px;
+  background: var(--papel);
+}
+.cartao-lei h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.cartao-lei h4 svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: -2px;
+  color: var(--cor-epico);
+}
+.cartao-lei h4 .conta {
+  font: 500 14px/1 'Instrument Sans', sans-serif;
+}
+.leis .cartao-lei ul {
+  max-height: 460px;
+  margin: 8px -6px 0 0;
+}
+.leis .cartao-lei li[data-item] {
+  padding: 9px 0;
+}
+.cartao-lei .selo {
+  white-space: nowrap;
+  margin-bottom: 3px;
+  padding: 0 7px;
+  font-size: 12px;
+}
+.leis .cartao-lei li > a {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cartao-lei small {
+  gap: 0 8px;
+  margin-top: 3px;
+  font-size: 13px;
+}
+.sem-epico {
+  margin-top: 10px;
 }
 .leis [data-autor] {
   width: min(280px, 100%);
