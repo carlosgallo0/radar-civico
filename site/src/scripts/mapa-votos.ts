@@ -3,6 +3,8 @@
 // - "Mostrar" troca a cidade (o partido à frente) por um candidato ou partido, que a pessoa
 //   busca pelo nome. Os votos de todos vêm de /eleicoes/<id>/candidatos.json, buscado só aí; a
 //   escolha fica na URL (?candidato=25911, ou ?candidato=PT).
+//   No modo Região, clicar numa área (ou buscar um bairro ou uma escola) junta a área à escolha,
+//   e o painel mostra quem foi votado ali, comparado com a cidade (?regiao=12.40.81).
 // - "Ver como" troca o mapa pelos círculos.
 // - Quando o mapa aparece na tela, busca /eleicoes/<id>/cartoes.json e monta um <template> por
 //   área, que scripts/cartao.ts mostra ao passar o mouse, tocar ou fixar (?area=81).
@@ -10,9 +12,11 @@
 // - A escala de força ganha a cor do partido fixado na legenda.
 import { fixar, renovar } from './cartao';
 import { fixarDestaque } from './destaque';
+import { combobox, type Opcao } from './combobox';
 import { marcar, todos } from './dom';
 import {
-  buscar as procurar, concentracao, cortes, degrau, fatias, maisFortes, porCelula, rotulos, type Votavel,
+  acimaDaMedia, buscar as procurar, comeca, concentracao, cortes, degrau, fatias, maisFortes, naRegiao,
+  porCelula, rotulos, somar, vezes, type NaRegiao, type Votavel,
 } from '../lib/votosDoCandidato';
 
 interface Cartao {
@@ -146,6 +150,9 @@ function acima(lista: Float64Array, q: number) {
   return a;
 }
 
+/** O artigo do partido: "a Rede", "o PL". */
+const artigoDo = (sigla: string) => (sigla === 'Rede' ? 'a' : 'o');
+
 /** "eleito" e "não eleito" no feminino, quando o TSE diz que é uma candidata. */
 const flexao = (situacao: string, genero?: string) =>
   genero === 'f' ? situacao.replace(/eleito$/, 'eleita') : situacao;
@@ -265,102 +272,64 @@ function ligar(fig: HTMLElement) {
       dados = { ...d, densos, ordem };
     })());
 
+  // Os três modos ------------------------------------------------------------------------------
+  const modos = todos<HTMLButtonElement>('button[data-modo]', fig);
+  const partes = todos('[data-so-modo]', fig);
+  const selecao = new Set<number>();
+
+  function trocarModo(modo: string) {
+    if (modo !== 'cidade') {
+      // O destaque de um partido da legenda não vale nos outros modos.
+      fixarDestaque(fig, 'partido', null);
+      buscar();
+      buscarCandidatos();
+    }
+    fig.dataset.modo = modo;
+    marcar(modos, (b) => b.dataset.modo === modo);
+    for (const p of partes) p.hidden = p.dataset.soModo !== modo;
+    guardarModo();
+    escreverNosCartoes();
+    if (modo === 'regiao') escreverRegiao();
+  }
+
+  /** O que o modo escolheu vai para a URL: ?candidato=50099 ou ?regiao=12.40.81. */
+  function guardarModo() {
+    const url = new URL(location.href);
+    url.searchParams.delete('candidato');
+    url.searchParams.delete('regiao');
+    if (fig.dataset.modo === 'candidato' && escolhido !== null && dados)
+      url.searchParams.set('candidato', dados.lista[escolhido].id);
+    if (fig.dataset.modo === 'regiao' && selecao.size)
+      url.searchParams.set('regiao', [...selecao].sort((x, y) => x - y).join('.'));
+    history.replaceState(history.state, '', url);
+  }
+
   function ligarCandidato() {
-    const modos = todos<HTMLButtonElement>('button[data-modo]', fig);
-    const partes = todos('[data-so-modo]', fig);
-    const entrada = fig.querySelector<HTMLInputElement>('.mapa-votos-busca input')!;
-    const opcoes = fig.querySelector<HTMLUListElement>('.mapa-votos-busca [role="listbox"]')!;
-    let achados: number[] = [];
-    let marcado = -1;
+    const caixa = fig.querySelector<HTMLElement>('[data-busca="candidato"]')!;
+    const entrada = caixa.querySelector('input')!;
+    for (const b of modos)
+      b.addEventListener('click', () => {
+        trocarModo(b.dataset.modo!);
+        if (b.dataset.modo === 'candidato' && escolhido === null) entrada.focus();
+      });
 
-    const trocarModo = (modo: string) => {
-      fig.dataset.modo = modo;
-      marcar(modos, (b) => b.dataset.modo === modo);
-      for (const p of partes) p.hidden = p.dataset.soModo !== modo;
-      const url = new URL(location.href);
-      if (modo === 'candidato') {
-        // O destaque de um partido da legenda não vale aqui.
-        fixarDestaque(fig, 'partido', null);
-        buscar();
-        buscarCandidatos();
-        if (escolhido !== null && dados) url.searchParams.set('candidato', dados.lista[escolhido].id);
-      } else url.searchParams.delete('candidato');
-      history.replaceState(history.state, '', url);
-      escreverNosCartoes();
-    };
-    for (const b of modos) b.addEventListener('click', () => {
-      trocarModo(b.dataset.modo!);
-      if (b.dataset.modo === 'candidato' && escolhido === null) entrada.focus();
-    });
-
-    const fechar = () => {
-      opcoes.hidden = true;
-      entrada.setAttribute('aria-expanded', 'false');
-      entrada.removeAttribute('aria-activedescendant');
-      marcado = -1;
-    };
-    const marcarOpcao = (k: number) => {
-      marcado = k;
-      for (const [j, li] of [...opcoes.children].entries()) li.setAttribute('aria-selected', String(j === k));
-      if (k >= 0) {
-        entrada.setAttribute('aria-activedescendant', opcoes.children[k].id);
-        opcoes.children[k].scrollIntoView({ block: 'nearest' });
-      } else entrada.removeAttribute('aria-activedescendant');
-    };
-    const listar = async () => {
-      await buscarCandidatos();
-      if (!dados) return;
-      const indice = new Map(dados.lista.map((x, i) => [x, i]));
-      achados = procurar(dados.lista, entrada.value, 8).map((x) => indice.get(x)!);
-      opcoes.replaceChildren(
-        ...achados.map((i, k) => {
-          const x = dados!.lista[i];
-          const li = el('li');
-          li.id = `${opcoes.id}-${k}`;
-          li.setAttribute('role', 'option');
-          li.setAttribute('aria-selected', 'false');
-          const q = el('i');
-          q.style.background = dados!.cores[x.partido] ?? 'var(--linha)';
-          const nome = el('span', undefined, x.nome);
-          nome.append(el('small', undefined, x.tipo === 'partido' ? ` ${x.partido}, o partido todo` : ` ${x.partido} · ${x.id}`));
-          li.append(q, nome, el('b', undefined, mil(x.total)));
-          li.addEventListener('pointerdown', (e) => e.preventDefault());
-          li.addEventListener('click', () => {
-            escolher(i);
-            fechar();
-          });
-          return li;
-        }),
-      );
-      if (!achados.length) opcoes.append(el('li', 'mapa-votos-rotulo', 'Nenhum nome encontrado.'));
-      opcoes.hidden = false;
-      entrada.setAttribute('aria-expanded', 'true');
-      marcarOpcao(-1);
-    };
-    entrada.addEventListener('input', listar);
-    entrada.addEventListener('focus', () => {
-      entrada.select();
-      listar();
-    });
-    entrada.addEventListener('blur', fechar);
-    entrada.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (opcoes.hidden) return void listar();
-        const n = achados.length;
-        if (n) marcarOpcao(e.key === 'ArrowDown' ? (marcado + 1) % n : (marcado - 1 + n) % n);
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        const i = achados[Math.max(marcado, 0)];
-        if (i !== undefined) {
-          escolher(i);
-          fechar();
-        }
-      } else if (e.key === 'Escape' && !opcoes.hidden) {
-        e.stopPropagation();
-        fechar();
-      }
-    });
+    combobox(
+      entrada,
+      caixa.querySelector<HTMLUListElement>('[role="listbox"]')!,
+      async (termo) => {
+        await buscarCandidatos();
+        if (!dados) return [];
+        const indice = new Map(dados.lista.map((x, i) => [x, i]));
+        return procurar(dados.lista, termo, 8).map((x) => ({
+          nome: x.nome,
+          detalhe: x.tipo === 'partido' ? `${x.partido}, o partido todo` : `${x.partido} · ${x.id}`,
+          numero: mil(x.total),
+          cor: dados!.cores[x.partido] ?? 'var(--linha)',
+          escolher: () => escolher(indice.get(x)!),
+        }));
+      },
+      'Nenhum nome encontrado.',
+    );
 
     // Quem chegou pelo link com ?candidato= já vê o mapa dele.
     const pedido = new URLSearchParams(location.search).get('candidato');
@@ -392,10 +361,8 @@ function ligar(fig: HTMLElement) {
       caminhos[c].dataset.grau = g;
       bolas[c].dataset.grau = g;
     }
-    fig.querySelector<HTMLInputElement>('.mapa-votos-busca input')!.value = x.nome;
-    const url = new URL(location.href);
-    url.searchParams.set('candidato', x.id);
-    history.replaceState(history.state, '', url);
+    fig.querySelector<HTMLInputElement>('[data-busca="candidato"] input')!.value = x.nome;
+    guardarModo();
 
     // A frase de cima.
     const validos = dados.validos.reduce((t, q) => t + q, 0);
@@ -406,7 +373,7 @@ function ligar(fig: HTMLElement) {
     const situacao = x.situacao ? `, ${flexao(x.situacao, x.genero)}` : '';
     const sigla = x.nome === x.partido ? '' : ` (${x.partido})`;
     frase.replaceChildren(
-      x.tipo === 'partido' ? 'O ' : '',
+      x.tipo === 'partido' ? `${artigoDo(x.partido).toUpperCase()} ` : '',
       quem,
       x.tipo === 'partido'
         ? `${sigla} teve ${mil(x.total)} votos, somando candidatos e legenda: ${pct(x.total / validos)} dos válidos da cidade.`
@@ -502,7 +469,174 @@ function ligar(fig: HTMLElement) {
     renovar();
   }
 
+  // O modo Região ------------------------------------------------------------------------------
+  function ligarRegiao() {
+    const caixa = fig.querySelector<HTMLElement>('[data-busca="regiao"]')!;
+    const entrada = caixa.querySelector('input')!;
+    combobox(
+      entrada,
+      caixa.querySelector<HTMLUListElement>('[role="listbox"]')!,
+      async (termo) => {
+        await buscar();
+        if (!cartoes) return [];
+        const porBairro = new Map<string, number[]>();
+        cartoes.forEach((c, i) => porBairro.set(c.bairro, [...(porBairro.get(c.bairro) ?? []), i]));
+        const juntar = (cs: number[]) => () => {
+          for (const c of cs) selecao.add(c);
+          aplicarSelecao();
+          entrada.value = '';
+        };
+        const bairros: Opcao[] = [...porBairro]
+          .filter(([b]) => comeca(b, termo))
+          .sort((x, y) => y[1].length - x[1].length || x[0].localeCompare(y[0], 'pt-BR'))
+          .slice(0, termo.trim() ? 6 : 8)
+          .map(([b, cs]) => ({
+            nome: b,
+            detalhe: `bairro, ${cs.length} ${cs.length > 1 ? varias : uma}`,
+            numero: mil(cs.reduce((t, c) => t + cartoes![c].eleitores, 0)),
+            escolher: juntar(cs),
+          }));
+        const escolas: Opcao[] = termo.trim()
+          ? cartoes
+              .map((c, i) => ({ c, i, l: c.locais.find((l) => comeca(l, termo)) }))
+              .filter((x) => x.l)
+              .slice(0, 4)
+              .map(({ c, i, l }) => ({ nome: l!, detalhe: c.bairro, numero: mil(c.eleitores), escolher: juntar([i]) }))
+          : [];
+        return [...bairros, ...escolas];
+      },
+      'Nenhum bairro ou escola encontrado.',
+    );
+
+    // No modo Região, o clique escolhe a área em vez de fixar o cartão (que segue no mouse).
+    svg.addEventListener(
+      'click',
+      (e) => {
+        if (fig.dataset.modo !== 'regiao') return;
+        const alvo = (e.target as Element).closest<SVGElement>('[data-cartao-valor]');
+        if (!alvo) return;
+        e.stopPropagation();
+        const c = Number(alvo.dataset.cartaoValor);
+        if (selecao.has(c)) selecao.delete(c);
+        else selecao.add(c);
+        aplicarSelecao();
+      },
+      { capture: true },
+    );
+    fig.querySelector('.mapa-votos-limpar')!.addEventListener('click', () => {
+      selecao.clear();
+      aplicarSelecao();
+    });
+
+    const pedida = new URLSearchParams(location.search).get('regiao');
+    if (pedida && !new URLSearchParams(location.search).has('candidato')) {
+      for (const c of pedida.split('.').map(Number))
+        if (Number.isInteger(c) && c >= 0 && c < caminhos.length) selecao.add(c);
+      for (let d = fig.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+      fig.dispatchEvent(new CustomEvent('cartao:revelar', { bubbles: true }));
+      trocarModo('regiao');
+      aplicarSelecao();
+      if (!new URLSearchParams(location.search).has('area')) fig.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  function aplicarSelecao() {
+    fig.toggleAttribute('data-com-selecao', selecao.size > 0);
+    for (const [c, p] of caminhos.entries()) {
+      p.toggleAttribute('data-sel', selecao.has(c));
+      bolas[c].toggleAttribute('data-sel', selecao.has(c));
+    }
+    fig
+      .querySelector('.mapa-votos-selecao')!
+      .setAttribute('d', [...selecao].map((c) => caminhos[c].getAttribute('d')).join(' '));
+    guardarModo();
+    escreverRegiao();
+  }
+
+  const vezesEmPalavras = (r: number) =>
+    r >= 1.05
+      ? `${r.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} vezes a média da cidade`
+      : r <= 0.95
+        ? 'abaixo da média da cidade'
+        : 'perto da média da cidade';
+
+  async function escreverRegiao() {
+    await Promise.all([buscar(), buscarCandidatos()]);
+    if (!dados || !cartoes || fig.dataset.modo !== 'regiao') return;
+    const cs = [...selecao].sort((x, y) => x - y);
+    const frase = fig.querySelector<HTMLElement>('.mapa-votos-frase[data-so-modo="regiao"]')!;
+    fig.querySelector<HTMLElement>('[data-regiao-vazia]')!.hidden = cs.length > 0;
+    fig.querySelector<HTMLElement>('[data-regiao-resumo]')!.hidden = !cs.length;
+    if (!cs.length) {
+      frase.textContent = `Clique em uma ou mais ${varias} do mapa, ou busque um bairro ou uma escola, para ver em quem a região votou.`;
+      return;
+    }
+    const validos = somar(dados.validos, cs);
+    const candidatos = naRegiao(dados.lista, dados.densos, dados.validos, cs, 'candidato');
+    const partidos = naRegiao(dados.lista, dados.densos, dados.validos, cs, 'partido');
+    const soma = (f: (c: Cartao) => number, quais: Cartao[]) => quais.reduce((t, c) => t + f(c), 0);
+    const daqui = cs.map((c) => cartoes![c]);
+    const eleitores = soma((c) => c.eleitores, daqui);
+    const votaram = (q: Cartao[]) => soma((c) => c.validos + c.brancos + c.nulos, q);
+    const brancosNulos = (q: Cartao[]) => soma((c) => c.brancos + c.nulos, q);
+
+    // Onde: uma escola, ou as áreas e seus bairros.
+    const bairros = [...new Set(daqui.map((c) => c.bairro))];
+    const onde =
+      cs.length === 1
+        ? `Na ${uma} de ${daqui[0].locais[0]}${daqui[0].locais.length > 1 ? ` e mais ${daqui[0].locais.length - 1}` : ''} (${daqui[0].bairro})`
+        : `Nas ${cs.length} ${varias} escolhidas (${
+            bairros.length <= 3 ? bairros.join(', ') : `${bairros.slice(0, 3).join(', ')} e mais ${bairros.length - 3} bairros`
+          })`;
+    const primeiro = candidatos[0];
+    const x = dados.lista[primeiro.i];
+    const p = partidos[0];
+    frase.replaceChildren(
+      `${onde}, ${mil(eleitores)} eleitores. ${x.genero === 'f' ? 'A mais votada foi ' : 'O mais votado foi '}`,
+      el('b', undefined, x.nome),
+      ` (${x.partido}), com ${pct(primeiro.fatia)} dos válidos, ${vezesEmPalavras(primeiro.razao)}. Entre os partidos, ${artigoDo(dados.lista[p.i].partido)} `,
+      el('b', undefined, dados.lista[p.i].partido),
+      `, com ${pct(p.fatia)}.`,
+    );
+
+    const cidade = cartoes;
+    fig.querySelector<HTMLElement>('[data-regiao-numeros]')!.textContent =
+      `${cs.length} ${cs.length > 1 ? varias : uma}, ${mil(validos)} votos válidos. ` +
+      `Votaram ${pct(votaram(daqui) / eleitores)} dos eleitores (cidade: ${pct(votaram(cidade) / soma((c) => c.eleitores, cidade))}). ` +
+      `Brancos e nulos: ${pct(brancosNulos(daqui) / votaram(daqui))} (cidade: ${pct(brancosNulos(cidade) / votaram(cidade))}).`;
+
+    const linha = (l: NaRegiao) => {
+      const y = dados!.lista[l.i];
+      const li = el('li');
+      const b = el('button');
+      b.type = 'button';
+      b.title = y.tipo === 'partido' ? `Ver o ${y.partido} no mapa` : `Ver ${y.nome} no mapa`;
+      const q = el('i');
+      q.style.background = dados!.cores[y.partido] ?? 'var(--linha)';
+      const nome = el('span', undefined, y.tipo === 'partido' ? y.partido : y.nome);
+      if (y.tipo === 'candidato') nome.append(el('small', undefined, ` ${y.partido}`));
+      const numeros = el('b', undefined, `${mil(l.votos)} · ${pct(l.fatia)}`);
+      numeros.append(el('small', undefined, `${vezes(l.razao)} a cidade`));
+      b.append(q, nome, numeros);
+      // Clicar leva ao modo Candidato, com o nome escolhido.
+      b.addEventListener('click', () => {
+        trocarModo('candidato');
+        escolher(l.i);
+      });
+      li.append(b);
+      return li;
+    };
+    fig.querySelector('[data-ranking="candidato"]')!.replaceChildren(...candidatos.slice(0, 10).map(linha));
+    fig.querySelector('[data-ranking="partido"]')!.replaceChildren(...partidos.slice(0, 8).map(linha));
+    // Os de cima já aparecem no ranking: aqui entram os outros.
+    const dez = new Set(candidatos.slice(0, 10).map((l) => l.i));
+    const acima = acimaDaMedia(candidatos.filter((l) => !dez.has(l.i)), validos, 5);
+    fig.querySelector<HTMLElement>('[data-acima]')!.hidden = !acima.length;
+    fig.querySelector('[data-ranking="acima"]')!.replaceChildren(...acima.map(linha));
+  }
+
   ligarCandidato();
+  ligarRegiao();
 }
 
 for (const fig of todos('[data-mapa-votos]')) ligar(fig);
