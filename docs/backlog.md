@@ -18,7 +18,7 @@ Fila decidida pelo dono. O detalhe, as fontes e os cuidados estão em [visualiza
   - [x] 🟢 Três contagens da violência, Calendário do calor, Sua parte da dívida, Relógio da cesta básica e Nascer em BH (30/12/2026), em "Para ver melhor", no painel e nas fichas
   - [x] 🟡 **Meu território** (30/12/2026): `/meu-territorio/`, com link no painel e nas fichas
   - [x] 🟡 **Prometido × entregue** (31/12/2026): `/prometido-entregue/`, com um quadro em Orçamento e gestão
-  - [ ] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular
+  - [x] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular (31/12/2026, em `/escolas-que-surpreendem/`)
   - [x] 🟡 **Um dia de BH, de ônibus** (31/12/2026): `/dia-de-onibus/`, com um quadro em Direito à cidade
   - [ ] 🟡 **Quantos empregos cabem em uma hora**
   - [ ] 🟢 **Porta giratória do emprego**: espera o arquivo do Caged, pela issue do mês

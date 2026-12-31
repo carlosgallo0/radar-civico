@@ -5,6 +5,8 @@
 import Saiba from '../Saiba.astro';
 import Fonte from '../graficos/Fonte.astro';
 import Anos from '../metas/Anos.astro';
+import EscolasNoGrafico from '../escolas/Grafico.astro';
+import LegendaDasEscolas from '../escolas/Legenda.astro';
 import LegendaDoOnibus from '../onibus/Legenda.astro';
 import MapaDoOnibus from '../onibus/Mapa.astro';
 import { quadrosDe } from '../../lib/quadros';
@@ -52,6 +54,18 @@ const lista = quadrosDe(Astro.props.epico);
       )}
       {q.id === 'reclamacoes' && <Reclamacoes />}
       {q.id === 'bebes' && <NascerEmBH />}
+      {q.id === 'escolas' && (
+        <>
+          <LegendaDasEscolas />
+          <div class="quadro-par">
+            <EscolasNoGrafico rede="publica" leva />
+            <EscolasNoGrafico rede="particular" leva />
+          </div>
+          <p class="quadro-leva">
+            <a href="/escolas-que-surpreendem/">Procurar uma escola e ver quem surpreende</a>
+          </p>
+        </>
+      )}
     </article>
   ))
 }
@@ -100,6 +114,12 @@ const lista = quadrosDe(Astro.props.epico);
   .quadro-resposta b {
     font: 600 1.35em/1.1 var(--titulos);
     font-variant-numeric: tabular-nums;
+  }
+  .quadro-par {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 24px 40px;
+    margin-top: 16px;
   }
   .quadro-leva {
     margin: 16px 0 0;

@@ -1,0 +1,317 @@
+---
+// "Escolas que surpreendem": a nota ao lado da renda dos alunos. Não é ranking: só ganha destaque
+// quem passa do esperado com folga; as outras aparecem quando alguém procura.
+import Pagina from '../layouts/Pagina.astro';
+import Grafico from '../components/escolas/Grafico.astro';
+import Legenda from '../components/escolas/Legenda.astro';
+import { resumo } from '../lib/contaDeEscolas';
+import { anos, daRede, fora, grupos, historias, REDES, surpresas, url, type Rede } from '../lib/escolas';
+
+const redes = Object.keys(REDES) as Rede[];
+const melhor = surpresas('publica').reduce((a, b) => (b.diferenca! > a.diferenca! ? b : a));
+const porNome = (r: Rede) => [...daRede(r)].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+const textos = Object.fromEntries(redes.flatMap(daRede).map((e) => [e.id, { nome: e.nome, texto: resumo(e) }]));
+---
+
+<Pagina
+  titulo="Escolas que surpreendem"
+  descricao="As escolas de ensino médio de Belo Horizonte que vão além do que se espera para a renda dos seus alunos, estaduais e particulares."
+  cor="var(--epico-redes_humanas)"
+>
+  <header class="ficha-topo">
+    <h1>Escolas que surpreendem</h1>
+    <p class="ficha-pergunta">Que escola vai além do que se espera para a renda dos seus alunos?</p>
+  </header>
+
+  <p class="es-resposta">
+    A <b>{melhor.nome}</b> fica {melhor.diferenca} pontos acima do esperado no Enem, na média de {anos.join(' e ')}.
+  </p>
+  <p class="es-aviso">
+    Isto não é um ranking. O Enem não foi feito para avaliar escolas, e <a
+      href="https://download.inep.gov.br/microdados/RIPD_dos_microdados_do_Enem.pdf"
+      target="_blank"
+      rel="noopener">o Inep desaconselha esse uso</a
+    >. Aqui ele serve para achar boas histórias.
+  </p>
+
+  <section class="es" data-es-tela aria-label="As escolas">
+    <div class="es-busca">
+      <label>
+        Procure uma escola
+        <select data-es-lista>
+          <option value="">Escolha ou toque num ponto</option>
+          {
+            redes.map((r) => (
+              <optgroup label={r === 'publica' ? 'Estaduais, federais e militares' : REDES[r].nome}>
+                {porNome(r).map((e) => (
+                  <option value={e.id}>{e.nome}</option>
+                ))}
+              </optgroup>
+            ))
+          }
+        </select>
+      </label>
+      <p data-es-texto aria-live="polite"><Legenda /></p>
+    </div>
+    <div class="es-redes">
+      {
+        redes.map((r) => (
+          <div>
+            <Grafico rede={r} />
+            <h2>
+              As que vão além <span>pontos acima do esperado</span>
+            </h2>
+            <ul>
+              {surpresas(r).map((e) => (
+                <li>
+                  <button type="button" data-es-ir={e.id}>
+                    <span>{e.nome}</span>
+                    <b>+{e.diferenca}</b>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    historias.length > 0 && (
+      <section class="es-historias" aria-labelledby="historias">
+        <h2 id="historias">Quem são duas delas</h2>
+        <div>
+          {historias.map((h) => (
+            <article>
+              <h3>{h.escola.nome}</h3>
+              <p>
+                {h.texto}{' '}
+                <a href={h.url} target="_blank" rel="noopener">
+                  {h.fonte}
+                </a>
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <details class="es-metodo">
+    <summary>Como a conta é feita</summary>
+    <ul>
+      <li>
+        <b>A nota</b> é a média das cinco provas do Enem de {anos[0]} e {anos[1]}, só de quem fez todas. Entra a escola
+        com 20 alunos ou mais em cada ano e pelo menos 4 de cada 10 do 3º ano na prova. A escola
+        é a que consta na inscrição, e o Inep avisa que esse campo pode ter erro.
+      </li>
+      <li>
+        <b>A renda</b> é o nível socioeconômico do Inep, que junta o estudo dos pais e o que a família tem em casa. O
+        das particulares só foi medido até 2015; por isso cada rede tem o seu gráfico, e as {
+          fora.particular_sem_renda
+        } particulares sem esse dado ficam de fora.
+      </li>
+      <li>
+        <b>O esperado</b> é uma reta para cada rede. Entre as estaduais, a renda acompanha {
+          Math.round(100 * grupos.publica.renda_explica)
+        }% da diferença de nota; entre as particulares, {Math.round(100 * grupos.particular.renda_explica)}%.
+      </li>
+      <li>
+        <b>Vai além</b> quem passa do esperado mais que a maioria da rede e mais que a margem do número de alunos, nos
+        dois anos e em pelo menos 8 das 10 provas. As estaduais precisam também ir bem no Saeb, o exame feito para
+        avaliar escolas.
+      </li>
+      <li>
+        <b>O que a conta não vê</b>: algumas escolas escolhem os alunos por prova. A nota delas mede também quem
+        entrou, e o dado não diz quais são.
+      </li>
+      <li>
+        Fontes, todas do Inep: <a href={url} target="_blank" rel="noopener">Enem</a>, <a
+          href="https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/nivel-socioeconomico"
+          target="_blank"
+          rel="noopener">nível socioeconômico</a
+        >, <a
+          href="https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-escolar"
+          target="_blank"
+          rel="noopener">Censo Escolar</a
+        > e <a
+          href="https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados/2005-2025"
+          target="_blank"
+          rel="noopener">Saeb</a
+        >. A conta é do Democa.
+      </li>
+    </ul>
+  </details>
+</Pagina>
+<script type="application/json" id="dados-das-escolas" is:inline set:html={JSON.stringify(textos)} />
+<script src="../scripts/escolas/tela.ts"></script>
+
+<style>
+  p,
+  h2,
+  h3 {
+    margin: 0;
+  }
+  .es-resposta {
+    max-width: 46ch;
+    font: 500 30px/1.25 var(--titulos);
+    text-wrap: balance;
+  }
+  .es-resposta b {
+    font-weight: 600;
+  }
+  .es-aviso {
+    max-width: 68ch;
+    margin: 12px 0 28px;
+    color: var(--fraca);
+    line-height: 1.45;
+  }
+  .es-busca {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: 10px 28px;
+    align-items: end;
+    min-height: 70px;
+    margin-bottom: 20px;
+  }
+  .es-busca label {
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .es-busca select {
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .es-busca p {
+    display: grid;
+    align-content: center;
+    min-height: 44px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .es-redes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 56px;
+    align-items: start;
+  }
+  .es-redes h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin: 14px 0 6px;
+    font-size: 18px;
+  }
+  .es-redes h2 span {
+    color: var(--fraca);
+    font: 400 14px/1.4 'Instrument Sans', system-ui, sans-serif;
+  }
+  .es-redes ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .es-redes li {
+    border-top: 1px solid var(--linha);
+  }
+  .es-redes button {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .es-redes button:hover {
+    background: color-mix(in oklab, var(--cor) 8%, var(--papel));
+  }
+  .es-redes button[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--cor) 18%, var(--papel));
+  }
+  .es-redes button b {
+    font-variant-numeric: tabular-nums;
+  }
+  .es-historias {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid var(--linha);
+  }
+  .es-historias h2 {
+    margin-bottom: 14px;
+    font-size: 30px;
+    line-height: 1.15;
+  }
+  .es-historias > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 56px;
+  }
+  .es-historias h3 {
+    margin-bottom: 4px;
+    font-size: 19px;
+  }
+  .es-historias p {
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .es-metodo {
+    margin-top: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    line-height: 1.5;
+  }
+  .es-metodo summary {
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .es-metodo ul {
+    max-width: 76ch;
+    margin: 0;
+    padding-left: 20px;
+  }
+  .es-metodo li {
+    margin-bottom: 8px;
+  }
+  @media (max-width: 860px) {
+    .es-resposta {
+      font-size: 25px;
+    }
+    .es-busca,
+    .es-redes,
+    .es-historias > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .es-busca {
+      scroll-margin-top: calc(var(--topo) + 12px);
+    }
+    .es-busca p {
+      min-height: 6em;
+      align-content: start;
+    }
+  }
+</style>

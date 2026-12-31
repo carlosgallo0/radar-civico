@@ -8,10 +8,11 @@ import { diaEAno, radar } from './dados';
 import * as plano from './metas';
 import { da } from './contaDeOnibus';
 import { emDez, mesPorExtenso, SAUDE } from './contaDeReclamacoes';
+import * as escolas from './escolas';
 import * as onibus from './onibus';
 
 export interface Quadro {
-  id: 'onibus' | 'contagens' | 'calor' | 'divida' | 'cesta' | 'metas' | 'reclamacoes' | 'bebes';
+  id: 'onibus' | 'contagens' | 'calor' | 'divida' | 'cesta' | 'metas' | 'reclamacoes' | 'bebes' | 'escolas';
   epico: string;
   titulo: string;
   /** O que olhar, em uma ou duas frases. */
@@ -220,6 +221,15 @@ const todos: (Quadro | null)[] = [
     fontes: [{ nome: 'Prefeitura de BH, indicadores ODS', url: mapa.url }],
     quando: `de ${anos[0]} a ${bebes.ano}; o último ano é preliminar`,
     metodo: `Mortes antes de 1 ano a cada mil nascidos vivos. Cada valor é a média simples de ${JANELA} anos, em conta do Democa: um território tem poucos nascimentos, e a taxa de um ano só pula demais.`,
+  },
+  {
+    id: 'escolas',
+    epico: 'redes_humanas',
+    titulo: 'Que escola vai além da renda dos seus alunos?',
+    texto: `Entre as estaduais, a renda acompanha cerca de metade da diferença de nota no Enem. Mas ${escolas.surpresas('publica').length} estaduais e ${escolas.surpresas('particular').length} particulares vão bem além do que se espera. Não é um ranking: toque num ponto para ver a escola.`,
+    fontes: [{ nome: 'Inep: Enem, nível socioeconômico, Censo Escolar e Saeb', url: escolas.url }],
+    quando: `notas de ${escolas.anos.join(' e ')}; renda das estaduais em ${escolas.REDES.publica.renda} e das particulares em ${escolas.REDES.particular.renda}, a última medida`,
+    metodo: 'O Enem não foi feito para avaliar escolas, e o Inep desaconselha esse uso. A conta é do Democa e está explicada na página.',
   },
 ];
 export const quadros = todos.filter((q): q is Quadro => q !== null);
