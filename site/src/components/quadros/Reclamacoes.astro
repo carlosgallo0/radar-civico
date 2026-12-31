@@ -1,0 +1,246 @@
+---
+// Do que BH mais reclama: uma barra por assunto, na mesma ordem sempre. Escolher a regional muda
+// as barras e mostra, num risco, a média das regionais. Cada assunto abre (sem JavaScript também)
+// nos serviços mais citados e na conta de cada mês.
+import { mesPorExtenso, NOMES, parte } from '../../lib/contaDeReclamacoes';
+import { reclamacoes } from '../../lib/quadros';
+
+const d = reclamacoes!;
+const temas = Object.entries(d.temas)
+  .filter(([id]) => id !== 'outros')
+  .concat(Object.entries(d.temas).filter(([id]) => id === 'outros'))
+  .map(([id, t]) => ({ id, nome: NOMES[id] ?? id, ...t, parte: parte(t.total, d.total)! }));
+const regionais = Object.keys(d.regionais);
+// A mesma régua para a cidade e as regionais: a barra mais comprida de todas ocupa tudo.
+const teto = Math.max(
+  ...temas.map((t) => t.parte),
+  ...Object.values(d.regionais).flatMap((r) => Object.values(r.temas).map((n) => parte(n, r.total) ?? 0)),
+);
+const br = (v: number, casas = 0) =>
+  v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const curto = (mes: string) => mesPorExtenso(mes).replace(/^(...)\S* de /, '$1. ');
+const [PASSO, ALTO] = [12, 56];
+const dados = { total: d.total, temas: Object.fromEntries(temas.map((t) => [t.id, t.total])), regionais: d.regionais };
+---
+
+<div class="reclama" data-reclama={JSON.stringify(dados)} style={`--teto: ${teto}`}>
+  <div class="quadro-controle">
+    <label for="reclama-regional">Regional</label>
+    <select id="reclama-regional" data-reclama-regional autocomplete="off">
+      <option value="">Toda a cidade</option>
+      {regionais.map((r) => <option>{r}</option>)}
+    </select>
+  </div>
+  <p class="quadro-resposta" data-reclama-resposta aria-live="polite">
+    <b>{br(d.total)}</b> reclamações em 12 meses, até {mesPorExtenso(d.ate)}.
+  </p>
+  <div class="reclama-lista">
+    {
+      temas.map((t) => {
+        const pico = Math.max(...t.meses);
+        const doPico = d.meses[t.meses.indexOf(pico)];
+        return (
+          <details data-tema={t.id}>
+            <summary>
+              <span class="reclama-nome">{t.nome}</span>
+              <span class="reclama-trilho" aria-hidden="true">
+                <i class="reclama-barra" style={`--v: ${t.parte.toFixed(2)}`} />
+                <i class="reclama-media" hidden />
+              </span>
+              <span class="reclama-valor">{br(t.parte, t.parte < 10 ? 1 : 0)}%</span>
+            </summary>
+            <div class="reclama-dentro">
+              <p class="reclama-onde">Os serviços mais citados, na cidade toda:</p>
+              {t.servicos.length > 0 && (
+                <ul>
+                  {t.servicos.map((s) => (
+                    <li>
+                      {s.nome} <b>{br(s.total)}</b>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <svg
+                viewBox={`0 0 ${d.meses.length * PASSO} ${ALTO + 18}`}
+                role="img"
+                aria-label={`Reclamações por mês. O máximo foi ${br(pico)}, em ${mesPorExtenso(doPico)}.`}
+              >
+                {t.meses.map((n, i) => (
+                  <g>
+                    <title>{`${mesPorExtenso(d.meses[i])}: ${br(n)}`}</title>
+                    <rect class="reclama-alvo" x={i * PASSO} y="0" width={PASSO} height={ALTO} />
+                    <rect
+                      class="reclama-mes"
+                      x={i * PASSO + 1}
+                      y={ALTO - (n / pico) * ALTO}
+                      width={PASSO - 2}
+                      height={(n / pico) * ALTO}
+                      rx="1.5"
+                    />
+                  </g>
+                ))}
+                <text x="0" y={ALTO + 14}>
+                  {curto(d.meses[0])}
+                </text>
+                <text x={d.meses.length * PASSO} y={ALTO + 14} text-anchor="end">
+                  {curto(d.meses.at(-1)!)}
+                </text>
+              </svg>
+              <p class="reclama-pico">
+                O mês com mais: {mesPorExtenso(doPico)}, com {br(pico)}.
+              </p>
+            </div>
+          </details>
+        );
+      })
+    }
+  </div>
+  <p class="reclama-legenda" data-reclama-legenda hidden>
+    <i aria-hidden="true"></i> média das regionais
+  </p>
+</div>
+
+<script src="../../scripts/quadros/reclamacoes.ts"></script>
+
+<style>
+  /* As fichas dos épicos dão caixa e espaço a todo <details>: aqui é uma linha de tabela. */
+  :global(.quadro) .reclama details {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid color-mix(in oklab, var(--tinta) 10%, transparent);
+    font-size: 14.5px;
+  }
+  :global(.quadro) .reclama summary {
+    display: grid;
+    grid-template-columns: minmax(0, 16.6em) minmax(0, 1fr) 3.2em;
+    gap: 4px 12px;
+    align-items: center;
+    min-height: 34px;
+    padding: 3px 0;
+    border: 0;
+    background: none;
+    font-weight: 400;
+    list-style: none;
+  }
+  .reclama summary::-webkit-details-marker {
+    display: none;
+  }
+  .reclama-nome {
+    padding-left: 1.1em;
+  }
+  .reclama-nome::before {
+    content: '▸';
+    display: inline-block;
+    width: 1.1em;
+    margin-left: -1.1em;
+    color: var(--fraca);
+  }
+  [open] > summary .reclama-nome::before {
+    content: '▾';
+  }
+  summary:hover .reclama-nome,
+  [open] > summary .reclama-nome {
+    font-weight: 600;
+  }
+  .reclama-trilho {
+    position: relative;
+    height: 14px;
+  }
+  .reclama-barra {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% * var(--v) / var(--teto));
+    border-radius: 0 4px 4px 0;
+    background: var(--cor);
+    transition: width 300ms;
+  }
+  [data-tema='outros'] .reclama-barra {
+    background: color-mix(in oklab, var(--tinta) 30%, var(--papel));
+  }
+  .reclama-media {
+    position: absolute;
+    inset: -3px auto -3px calc(100% * var(--v) / var(--teto) - 1px);
+    width: 2px;
+    background: var(--tinta);
+    box-shadow: 0 0 0 1.5px var(--papel);
+  }
+  .reclama-media[hidden] {
+    display: none;
+  }
+  .reclama-valor {
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .reclama-dentro {
+    padding: 4px 0 14px 1.1em;
+  }
+  .reclama-dentro p {
+    margin: 0;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  ul {
+    margin: 2px 0 10px;
+    padding: 0;
+    list-style: none;
+    line-height: 1.5;
+  }
+  li b {
+    font-variant-numeric: tabular-nums;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    overflow: visible;
+  }
+  .reclama-alvo {
+    fill: transparent;
+  }
+  .reclama-mes {
+    fill: color-mix(in oklab, var(--cor) 60%, var(--papel));
+    pointer-events: none;
+  }
+  g:hover .reclama-mes {
+    fill: var(--cor);
+  }
+  text {
+    fill: var(--fraca);
+    font-size: 9px;
+  }
+  .reclama-legenda {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 10px 0 0;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  .reclama-legenda[hidden] {
+    display: none;
+  }
+  .reclama-legenda i {
+    width: 2px;
+    height: 14px;
+    background: var(--tinta);
+  }
+  @media (max-width: 560px) {
+    :global(.quadro) .reclama summary {
+      grid-template-columns: minmax(0, 1fr) 3.2em;
+      padding: 7px 0;
+    }
+    .reclama-trilho {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      height: 10px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reclama-barra {
+      transition: none;
+    }
+  }
+</style>

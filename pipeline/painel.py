@@ -15,7 +15,15 @@ from pipeline.contas import POPULACAO
 
 # As fontes que só servem ao painel.
 # Nos reservatórios, vale a última: a ANA no lugar da Copasa, que não atende o GitHub.
-FONTES = ("sejusp", "copasa", "ana_sar", "inmet_historico", "indicadores_bh", "rua_bh")
+FONTES = (
+    "sejusp",
+    "copasa",
+    "ana_sar",
+    "inmet_historico",
+    "indicadores_bh",
+    "rua_bh",
+    "ouvidoria_bh",
+)
 # Quantos anos de calor o cartão mostra.
 ANOS_DE_CALOR = 3
 
@@ -119,6 +127,11 @@ def rua(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def reclamacoes(payload: dict[str, Any]) -> dict[str, Any]:
+    """O conector já entrega contado: sai igual, sem a etiqueta."""
+    return {chave: valor for chave, valor in payload.items() if chave != "indicador"}
+
+
 def um_registro(
     resumir: Callable[[dict[str, Any]], dict[str, Any]],
 ) -> Callable[[list[dict[str, Any]]], dict[str, Any]]:
@@ -133,6 +146,7 @@ PREPARAR: dict[str, Callable[[list[dict[str, Any]]], dict[str, Any]]] = {
     "calor": calor,
     "cidade": um_registro(cidade),
     "rua": um_registro(rua),
+    "reclamacoes": um_registro(reclamacoes),
 }
 
 

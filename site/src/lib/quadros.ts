@@ -6,9 +6,10 @@ import mapa from './territorios.json';
 import { deCada10 } from './contaDeMetas';
 import { radar } from './dados';
 import * as plano from './metas';
+import { emDez, mesPorExtenso, SAUDE } from './contaDeReclamacoes';
 
 export interface Quadro {
-  id: 'contagens' | 'calor' | 'divida' | 'cesta' | 'metas' | 'bebes';
+  id: 'contagens' | 'calor' | 'divida' | 'cesta' | 'metas' | 'reclamacoes' | 'bebes';
   epico: string;
   titulo: string;
   /** O que olhar, em uma ou duas frases. */
@@ -120,6 +121,8 @@ const ultimas = Object.values(bebes.territorios)
   .filter((v): v is number => v != null);
 const vezes = Math.round(Math.max(...ultimas) / Math.min(...ultimas));
 
+export const reclamacoes = radar.painel?.reclamacoes;
+
 const todos: (Quadro | null)[] = [
   {
     id: 'contagens',
@@ -186,6 +189,17 @@ const todos: (Quadro | null)[] = [
     quando: `balanços de ${plano.primeiro.ano} a ${plano.ano}`,
     metodo: 'Cumprida é a meta que chegou a pelo menos 95% do previsto. Conta do Democa.',
   },
+  !reclamacoes
+    ? null
+    : {
+        id: 'reclamacoes',
+        epico: 'orcamento_gestao',
+        titulo: 'Do que BH mais reclama?',
+        texto: `De cada 10 reclamações à Ouvidoria da Prefeitura, ${emDez(reclamacoes, SAUDE)} são de saúde. Clique num assunto para ver os serviços e os meses. O quadro mostra quem reclama, não o tamanho do problema.`,
+        fontes: [{ nome: 'Ouvidoria da Prefeitura de BH, dados abertos', url: reclamacoes.url }],
+        quando: `de ${mesPorExtenso(reclamacoes.de)} a ${mesPorExtenso(reclamacoes.ate)}`,
+        metodo: `São ${br(reclamacoes.total)} reclamações, sem contar denúncias, elogios e pedidos de orientação. A Prefeitura separa por serviço; os assuntos são do Democa, por palavras no nome do serviço. Consultas, exames e cirurgias ficam juntos porque a Prefeitura mudou a separação em abril de 2026. ${br((100 * reclamacoes.sem_regional) / reclamacoes.total)}% não dizem a regional, e as de ônibus, trânsito e impostos são as que menos dizem: por isso cada regional é comparada só com as que dizem. O Hipercentro entra na Centro-Sul.`,
+      },
   {
     id: 'bebes',
     epico: 'redes_humanas',
