@@ -1,0 +1,54 @@
+---
+// "BH em um minuto", com o painel fechado: um número grande por épico e, embaixo, uma linha com o
+// que mudou. Clicar num deles abre o painel naquele épico, no cartão do número (scripts/painel.ts).
+import IconeEpico from './IconeEpico.astro';
+import Sinal from './Sinal.astro';
+import { dizer, mudancas, placar, SITUACOES } from '../lib/placar';
+---
+
+<span class="placar-epicos so-fechada" data-onde="bh">
+  {
+    placar.map((p) => (
+      <span class="placar-epico" data-minuto={p.epico} data-numero={p.id} style={`--cor: var(--epico-${p.epico})`}>
+        <span class="placar-nome">
+          <IconeEpico epico={p.epico} />
+          {p.nome}
+        </span>
+        <strong>{p.valor}</strong>
+        <span class="placar-diz">{p.diz}</span>
+        {p.juizo && <Sinal j={p.juizo} />}
+        {p.nota && <span class="placar-nota">{p.nota}</span>}
+        <span
+          class="minuto-bolas"
+          role="img"
+          aria-label={SITUACOES.filter((s) => p.conta[s.tom])
+            .map((s) => `${p.conta[s.tom]} ${dizer(s, p.conta[s.tom])}`)
+            .join(', ')}
+        >
+          {SITUACOES.flatMap((s) => Array.from({ length: p.conta[s.tom] }, () => <i class={`minuto-bola ${s.tom}`}>{s.desenho}</i>))}
+        </span>
+      </span>
+    ))
+  }
+</span>
+{
+  mudancas.length > 0 && (
+    <span class="minuto-mudou so-fechada" data-onde="bh">
+      <b class="mudou-titulo">O que mudou</b>
+      <span class="mudou-lista">
+        {mudancas.map((m) => (
+          <span class="mudou-item" data-minuto={m.epico} data-numero={m.id}>
+            <span class="mudou-nome">{m.nome}</span>
+            <span class={`mudou-valor ${m.tom}`}>
+              <i aria-hidden="true">{m.seta}</i>
+              <strong>{m.valor}</strong>
+            </span>
+            <span class="mudou-era">
+              {m.era} <span class="mudou-quando">({m.quando})</span>
+            </span>
+          </span>
+        ))}
+      </span>
+    </span>
+  )
+}

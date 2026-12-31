@@ -1,7 +1,8 @@
-"""Juros e dólar (Banco Central, séries SGS): o valor mais recente de cada um."""
+"""Juros e dólar (Banco Central, séries SGS): o valor mais recente e o de um mês antes."""
 
 import json
 from datetime import UTC, date, datetime, timedelta, timezone
+from typing import Any
 from urllib.parse import urlencode
 
 from connectors.base import Item, RawItem
@@ -9,7 +10,8 @@ from connectors.http import ClienteEducado
 
 BRASILIA = timezone(timedelta(hours=-3))
 API = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{serie}/dados"
-JANELA = timedelta(days=15)  # sobra para feriados emendados
+UM_MES = timedelta(days=30)
+JANELA = UM_MES + timedelta(days=15)  # sobra para feriados emendados
 
 # indicador → (número da série, título, página para quem quer saber mais)
 SERIES = {
@@ -39,6 +41,8 @@ class ConectorBcb:
                 "referencia": dia.isoformat(),
                 "valores": {"br": valor},
             }
+            if antes := ha_um_mes(resposta, dia):
+                payload["antes"] = antes
             itens.append(RawItem(source_id=self.name, url=pagina, payload=payload))
         return itens
 
@@ -54,6 +58,15 @@ def _endereco(serie: int, hoje: date) -> str:
         "dataFinal": f"{hoje:%d/%m/%Y}",
     }
     return f"{API.format(serie=serie)}?{urlencode(consulta)}"
+
+
+def ha_um_mes(resposta: list[dict[str, str]], dia: date) -> dict[str, Any] | None:
+    """O último valor até 30 dias antes de `dia`, para dizer o que mudou."""
+    try:
+        antes, valor = ultimo(resposta, dia - UM_MES)
+    except SerieMudou:
+        return None
+    return {"referencia": antes.isoformat(), "valores": {"br": valor}}
 
 
 def ultimo(resposta: list[dict[str, str]], hoje: date) -> tuple[date, float]:

@@ -1,4 +1,7 @@
-"""Inflação, aluguel, desemprego e renda (IBGE, tabelas do SIDRA): o valor mais novo, por lugar."""
+"""Inflação, aluguel, desemprego e renda (IBGE, tabelas do SIDRA): o valor mais novo, por lugar.
+
+Nos preços vem junto o mês anterior; no desemprego, o mesmo trimestre do ano anterior.
+"""
 
 import json
 from datetime import datetime
@@ -16,9 +19,9 @@ LUGARES = {("1", "1"): "br", ("3", "31"): "mg", ("6", "3106200"): "bh", ("7", "3
 
 # indicador → (tabela, título, o que pedir dela)
 TABELAS = {
-    "inflacao": (7060, "Inflação em 12 meses (IPCA)", "n1/all/n7/3101/v/2265/p/last 1/c315/7169"),
-    "aluguel": (7060, "Aluguel em 12 meses (IPCA)", "n1/all/n7/3101/v/2265/p/last 1/c315/7448"),
-    "desemprego": (4099, "Desemprego", "n1/all/n3/31/n6/3106200/v/4099/p/last 1"),
+    "inflacao": (7060, "Inflação em 12 meses (IPCA)", "n1/all/n7/3101/v/2265/p/last 2/c315/7169"),
+    "aluguel": (7060, "Aluguel em 12 meses (IPCA)", "n1/all/n7/3101/v/2265/p/last 2/c315/7448"),
+    "desemprego": (4099, "Desemprego", "n1/all/n3/31/n6/3106200/v/4099/p/last 5"),
     # Renda média do trabalho principal, habitual (PNAD trimestral): de todos, dos homens e das
     # mulheres. A mesma tabela, três pedidos: cada lugar tem um valor por indicador.
     **{
@@ -73,16 +76,22 @@ def pagina(indicador: str) -> str:
 
 
 def ler_tabela(linhas: list[dict[str, str]]) -> dict[str, Any]:
-    """Os valores do último período. O lugar ainda sem número (o SIDRA põe "...") fica de fora."""
+    """Os valores do período mais novo e, se vieram outros, os do mais antigo, para comparar.
+
+    O lugar ainda sem número (o SIDRA põe "...") fica de fora.
+    """
+    por_periodo: dict[str, dict[str, Any]] = {}
     try:
-        valores = {
-            LUGARES[(r["NC"], r["D1C"])]: float(r["V"])
-            for r in linhas
-            if r["V"] not in ("...", "..", "-", "X")
-        }
-        periodos = {r["D3N"] for r in linhas}
+        for r in linhas:
+            periodo = por_periodo.setdefault(r["D3C"], {"referencia": r["D3N"], "valores": {}})
+            if r["V"] not in ("...", "..", "-", "X"):
+                periodo["valores"][LUGARES[(r["NC"], r["D1C"])]] = float(r["V"])
     except (KeyError, TypeError, ValueError) as erro:
         raise TabelaMudou("Tabela ilegível") from erro
-    if not valores or len(periodos) != 1:
-        raise TabelaMudou(f"{len(valores)} valores, {len(periodos)} períodos")
-    return {"referencia": periodos.pop(), "valores": valores}
+    if not por_periodo or not por_periodo[max(por_periodo)]["valores"]:
+        raise TabelaMudou(f"{len(por_periodo)} períodos, nenhum valor no mais novo")
+    lido = dict(por_periodo[max(por_periodo)])
+    antes = por_periodo[min(por_periodo)]
+    if len(por_periodo) > 1 and antes["valores"]:
+        lido["antes"] = antes
+    return lido

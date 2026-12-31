@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { daDistancia, daMeta, doBrasil, doPreco, noTempo } from '../src/lib/juizo.ts';
+import {
+  daDistancia,
+  daMeta,
+  doBrasil,
+  doPreco,
+  fimDoPeriodo,
+  maisGrave,
+  maisNovas,
+  mudou,
+  noTempo,
+} from '../src/lib/juizo.ts';
 
 const s = String;
 const serie = (...pares) => pares.map(([ano, valor]) => ({ ano, valor }));
@@ -32,4 +42,41 @@ test('meta, lei, Brasil, preço e distância', () => {
   assert.equal(doPreco(6.1, 5.2, s).tom, 'ruim');
   assert.equal(daDistancia(75, 100, s).palavra, 'Desigual');
   assert.equal(daDistancia(90, 100, s), null);
+});
+
+test('o épico abre com o que piorou, depois com o que preocupa, depois com o primeiro da fila', () => {
+  const tons = { a: 'bom', b: 'alerta', c: 'ruim', d: 'ruim' };
+  const tomDe = (x) => tons[x];
+  assert.equal(maisGrave(['a', 'b', 'c', 'd'], tomDe), 'c');
+  assert.equal(maisGrave(['a', 'b'], tomDe), 'b');
+  assert.equal(maisGrave(['a', 'sem sinal'], tomDe), 'a');
+  assert.equal(maisGrave([], tomDe), undefined);
+});
+
+test('mudou só a partir de 5%, e a cor depende de subir ser bom ou ruim', () => {
+  assert.deepEqual(mudou(5.22, 4.69, 'menos'), { tom: 'ruim', seta: '↑' });
+  assert.deepEqual(mudou(81.3, 47.7, 'mais'), { tom: 'bom', seta: '↑' });
+  assert.deepEqual(mudou(31, 39), { tom: 'neutro', seta: '↓' });
+  assert.equal(mudou(263, 266, 'menos'), null);
+  assert.equal(mudou(1, 0), null);
+});
+
+test('o período vira a data do seu último dia', () => {
+  assert.equal(fimDoPeriodo('2026-12-28'), '2026-12-28');
+  assert.equal(fimDoPeriodo('novembro 2026'), '2026-11-30');
+  assert.equal(fimDoPeriodo('3º trimestre 2026'), '2026-09-30');
+  assert.equal(fimDoPeriodo('2025'), '2025-12-31');
+  assert.equal(fimDoPeriodo('sem data na fonte'), null);
+});
+
+test('o que mudou traz um de cada épico antes de repetir, e o mais novo primeiro', () => {
+  const m = (id, epico, dia) => ({ id, epico, dia });
+  const lista = [
+    m('velho', 'b', '2026-10-31'),
+    m('a2', 'a', '2026-11-30'),
+    m('a1', 'a', '2026-12-28'),
+    m('a3', 'a', '2026-11-01'),
+  ];
+  assert.deepEqual(maisNovas(lista, 2).map((x) => x.id), ['a1', 'velho']);
+  assert.deepEqual(maisNovas(lista, 3).map((x) => x.id), ['a1', 'a2', 'velho']);
 });

@@ -235,6 +235,7 @@ def preparar_numeros(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:
             continue
         linha = por_indicador[indicador]
         dados = linha["payload"]
+        antes = dados.get("antes") or {"valores": {}}
         numeros += [
             {
                 "indicador": indicador,
@@ -243,6 +244,13 @@ def preparar_numeros(linhas: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "brasil": dados["valores"].get("br") if lugar != "br" else None,
                 "referencia": dados["referencia"],
                 "url": linha["url"],
+                # O mesmo número um período antes, para o site dizer o que mudou.
+                "antes": {
+                    "valor": antes["valores"][lugar],
+                    "referencia": antes["referencia"],
+                }
+                if lugar in antes["valores"]
+                else None,
             }
             for lugar in ("bh", "mg", "br")
             if lugar in dados["valores"]
