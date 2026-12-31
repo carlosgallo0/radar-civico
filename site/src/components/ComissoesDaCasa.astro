@@ -1,0 +1,236 @@
+---
+// As comissões de uma casa de Minas ou do Brasil: cada uma com os titulares em bolinhas na cor
+// do partido, da esquerda para a direita (quem preside, maior), quem preside e a lista de
+// membros, que abre. O que cada comissão discute (as pautas) fica para depois: em BH vem das
+// pautas lidas (Comissoes.astro); aqui, por enquanto, só a composição (ADR 0022).
+import { plural, type Parlamento } from '../lib/dados';
+import { notaDe } from '../lib/ideologia';
+import { NOME_DO_TIPO, idDaComissao, partidoDe } from '../lib/parlamentos';
+import { estiloDe } from '../lib/partidos';
+
+interface Props {
+  casa: Parlamento;
+  /** O título da seção, quando a gaveta junta duas casas. */
+  titulo?: string;
+  /** Só quem é desta UF tem ficha (na Câmara dos Deputados, a bancada de Minas). */
+  soDe?: string;
+}
+const { casa, titulo, soDe } = Astro.props;
+const daEsquerda = <T extends { partido: string | null }>(a: T, b: T) =>
+  notaDe(a.partido) - notaDe(b.partido) || partidoDe(a).localeCompare(partidoDe(b));
+const comissoes = casa.comissoes
+  .filter((c) => c.membros.length > 0)
+  .map((c) => {
+    const titulares = c.membros.filter((m) => !m.suplente);
+    return {
+      ...c,
+      titulares,
+      pontos: [...titulares].sort(daEsquerda),
+      suplentes: c.membros.filter((m) => m.suplente),
+      presidente: c.membros.find((m) => m.presidente),
+    };
+  })
+  .sort((a, b) => Number(a.tipo !== 'permanente') - Number(b.tipo !== 'permanente') || a.curto.localeCompare(b.curto, 'pt-BR'));
+const daPessoa = (id: string | null) => (id ? `#ficha-${casa.id}-${id}` : null);
+const comFicha = new Set(casa.membros.filter((p) => !soDe || p.uf === soDe).map((p) => p.id));
+---
+
+<section class="comissoes-casa">
+  {titulo && <h4 class="titulo-da-casa">{titulo}</h4>}
+  <p class="sub">
+    {plural(comissoes.length, 'comissão', 'comissões')}, com os titulares da esquerda para a direita pela nota do
+    partido. A bolinha maior é quem preside.
+  </p>
+  <ul class="grade-de-comissoes">
+    {
+      comissoes.map((c) => (
+        <li class="comissao-casa" id={idDaComissao(casa, c)}>
+          <header>
+            {c.tipo !== 'permanente' && <span class="selo">{NOME_DO_TIPO[c.tipo] ?? c.tipo}</span>}
+            <h5>
+              <a href={c.url} target="_blank" rel="noopener" title={c.nome}>
+                {c.curto}
+              </a>
+              {c.sigla && <small> {c.sigla}</small>}
+            </h5>
+          </header>
+          <span class="pontos" aria-hidden="true">
+            {c.pontos.map((m) => (
+              <i
+                class:list={{ presidente: m.presidente }}
+                style={estiloDe(m.partido)}
+                title={`${m.nome} (${partidoDe(m)})${m.cargo ? `, ${m.cargo.toLowerCase()}` : ''}`}
+              />
+            ))}
+          </span>
+          <p class="preside">
+            {c.presidente ? (
+              <Fragment>
+                Preside: <b>{c.presidente.nome}</b> ({partidoDe(c.presidente)})
+              </Fragment>
+            ) : (
+              'Sem presidente informado'
+            )}
+          </p>
+          <details class="membros">
+            <summary>
+              {plural(c.titulares.length, 'titular', 'titulares')}
+              {c.suplentes.length > 0 && `, ${plural(c.suplentes.length, 'suplente', 'suplentes')}`}
+            </summary>
+            <p class="rotulo">Titulares</p>
+            <ul class="nomes">
+              {c.titulares.map((m) => {
+                const ficha = m.id && comFicha.has(`${casa.id}-${m.id}`) ? daPessoa(m.id) : null;
+                return (
+                  <li>
+                    <i style={estiloDe(m.partido)} aria-hidden="true" />
+                    {ficha ? (
+                      <a href={ficha} data-ir>
+                        {m.nome}
+                      </a>
+                    ) : (
+                      m.nome
+                    )}{' '}
+                    <small>
+                      {partidoDe(m)}
+                      {m.cargo && `, ${m.cargo.toLowerCase()}`}
+                    </small>
+                  </li>
+                );
+              })}
+            </ul>
+            {c.suplentes.length > 0 && (
+              <Fragment>
+                <p class="rotulo">Suplentes</p>
+                <p class="suplentes">{c.suplentes.map((m) => `${m.nome} (${partidoDe(m)})`).join(', ')}</p>
+              </Fragment>
+            )}
+          </details>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .comissoes-casa + .comissoes-casa {
+    margin-top: 24px;
+  }
+  .titulo-da-casa {
+    margin: 0 0 4px;
+    font: 600 18px/1.2 var(--titulos);
+  }
+  .sub {
+    margin: 0 0 12px;
+    color: var(--fraca);
+    font-size: 14px;
+  }
+  .grade-de-comissoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+  }
+  .comissao-casa {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 10px;
+    background: var(--papel);
+    font-size: 13px;
+    line-height: 1.35;
+    list-style: none;
+    scroll-margin-top: 48px;
+  }
+  .comissao-casa header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    align-items: baseline;
+  }
+  .comissao-casa h5 {
+    margin: 0;
+    font: 600 15px/1.2 var(--titulos);
+    text-wrap: balance;
+  }
+  .comissao-casa h5 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .comissao-casa h5 a:hover {
+    text-decoration: underline;
+  }
+  .comissao-casa h5 small {
+    color: var(--fraca);
+    font: 400 12px/1 system-ui, sans-serif;
+  }
+  .selo {
+    padding: 1px 6px;
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    color: var(--fraca);
+    font-size: 11px;
+  }
+  .pontos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-items: center;
+  }
+  .pontos i,
+  .nomes i {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--cor);
+  }
+  .pontos i.presidente {
+    width: 15px;
+    height: 15px;
+    box-shadow: 0 0 0 1.5px var(--papel), 0 0 0 2.5px var(--tinta);
+  }
+  .preside {
+    margin: 0;
+    color: var(--fraca);
+  }
+  .preside b {
+    color: var(--tinta);
+    font-weight: 600;
+  }
+  .membros summary {
+    width: fit-content;
+    color: var(--tom);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rotulo {
+    margin: 6px 0 2px;
+    color: var(--fraca);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .nomes {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nomes li {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .nomes small {
+    color: var(--fraca);
+  }
+  .suplentes {
+    margin: 0;
+    color: var(--fraca);
+  }
+</style>

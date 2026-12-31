@@ -1,0 +1,38 @@
+---
+// Uma linha, no painel e nas fichas, que leva ao Meu território. Quem já escolheu o bairro vê o
+// nome dele. Os números ficam só na página: aqui eles brigavam com os da cidade.
+---
+
+<p class="atalho-territorio">
+  <a href="/meu-territorio/" data-atalho-territorio>Como está o seu bairro, comparado com BH?</a>
+</p>
+<script>
+  import { todos } from '../../scripts/dom';
+  import { bairroEscolhido, territorioEscolhido } from '../../scripts/territorio/estado';
+
+  function escrever() {
+    const bairro = bairroEscolhido();
+    const t = territorioEscolhido();
+    for (const a of todos<HTMLAnchorElement>('[data-atalho-territorio]')) {
+      a.href = `/meu-territorio/${t ? `?territorio=${t}` : ''}`;
+      a.textContent = `Como está ${bairro ? `o seu bairro, ${bairro},` : 'o seu bairro,'} comparado com BH?`;
+    }
+  }
+  escrever();
+  document.addEventListener('territorio', escrever);
+</script>
+
+<style>
+  p {
+    margin: 0;
+    font-size: 15px;
+  }
+  a {
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+  a::after {
+    content: ' →';
+  }
+</style>

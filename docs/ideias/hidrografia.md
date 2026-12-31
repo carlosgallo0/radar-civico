@@ -32,7 +32,7 @@ As coordenadas vêm em SIRGAS 2000 / UTM 23S (EPSG:31983). Os textos de algumas 
 | IDE-Sisema (Semad/MG), camada `ide_0603_mg_ete_pto` | As ETEs licenciadas de Minas, com município, fase e situação da licença | WFS em `geoserver.meioambiente.mg.gov.br/IDE/ows`, GeoJSON | Funciona. São 416 ETEs, 4 em BH, **sem nome**: o nome e a capacidade precisam vir de outro lugar |
 | SINISA (Ministério das Cidades), sucessor do SNIS | Água, esgoto, perdas e investimento por município e prestador, uma vez por ano | Planilhas `.xlsx` e `.zip` na página do SINISA; permite reproduzir citando a fonte | **Ligado em 30/12/2026** (`pipeline/sinisa.py`). Dados de 2025, publicados em 18/12/2026 |
 | Igam, "dados primários de qualidade das águas" | IQA e outros índices nos pontos do Projeto Águas de Minas, desde 1997. Pontos trimestrais, e mensais na calha do Rio das Velhas | Serviço em mg.gov.br e Portal InfoHidro | O site abre; falta achar o arquivo dos dados |
-| ANA, SAR (acompanhamento de reservatórios) | Volume dos reservatórios do Sistema Paraopeba (Rio Manso, Serra Azul, Vargem das Flores) | `ana.gov.br/sar`, com planilhas | O site abre; falta ver se há um endereço estável para a série |
+| ANA, SAR (acompanhamento de reservatórios) | Volume dos reservatórios do Sistema Paraopeba (Rio Manso, Serra Azul, Vargem das Flores) | `ana.gov.br/sar`, com planilhas | **Ligado em 30/12/2026** (`connectors/ana_sar.py`): API aberta, volume diário, com um ou dois dias de atraso |
 | ANA, telemetria e HidroWeb | Nível e vazão de estações fluviométricas | Webservice | A lista de estações não respondeu no tempo; a API nova do HidroWeb pede cadastro |
 | Copasa no COMUSA | Vazão das ETEs Arrudas e Onça, ampliação da Onça, monitoramento dos rios que recebem o esgoto | Atas e apresentações em PDF na página do Conselho Municipal de Saneamento, no site da Prefeitura | Leitura manual. Os números variam entre documentos (ver abaixo) |
 | Trata Brasil, Ranking do Saneamento | Posição das 100 maiores cidades | PDF anual | Serve de referência, não de dado: as reportagens põem BH em 52º ou 53º em 2026 |
@@ -103,7 +103,7 @@ As reuniões do COMUSA e as plenárias do CBH Rio das Velhas (já ligado) entram
 1. **Placar das bacias e rios escondidos**, num PR só: um conector de WFS, dois GeoJSON e um mapa SVG. Uma base, uma fonte, nenhum cadastro.
 2. ~~**Monitor do SINISA**~~ com as metas de 2033 e a comparação entre capitais: no painel desde 30/12/2026.
 3. ~~**O diagrama do caminho da água**~~: no painel desde 30/12/2026.
-4. **Igam e ANA SAR**, depois de achar o endereço estável dos dados.
+4. ~~**ANA SAR**~~: no painel desde 30/12/2026. **Igam**: as séries estão no repositório do instituto (planilhas de 1997 a 2025).
 
 ## Cuidados
 

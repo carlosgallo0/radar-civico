@@ -14,15 +14,19 @@ Itens concluídos que saíram do [backlog](backlog.md) em 20/12/2026, com o text
 
 ## Meu território (30/12/2026)
 
-Quem lê diz o bairro, ou clica no mapa, e os cinco épicos mostram os números daquele pedaço da cidade ao lado dos de BH. Uma escolha só para a página inteira: fica no endereço (`?territorio=L4`) e no navegador da pessoa, sem sair do aparelho.
+O que é melhor e o que é pior no pedaço da cidade de quem lê, ao lado de BH: `/meu-territorio/`.
 
-- **Onde está**: a página `/meu-territorio/`, o painel da capa e as fichas dos épicos. Nascer em BH segue o mesmo filtro
-- **Os números**: 12, mais as obras da Prefeitura. Texto, ponta boa e cuidado de cada um em `site/src/lib/territorio.ts`; contas e frases em `site/src/lib/noTerritorio.ts`, com teste
-- **Regras**: diferença de até 5% é "parecido"; taxa de poucos casos (bebês, homicídio de jovens) usa a média de cinco anos; favela e renda descrevem, não dão nota; sem comparação com o passado quando a conta mudou no caminho (tudo a pé, em 2023)
+A primeira versão, do mesmo dia, foi refeita a pedido do dono: era verbosa e complexa. Tinha 888 palavras à vista e uma busca com 490 bairros, e repetia tudo no painel e nas fichas. Ficou assim:
+
+- **Escolher em dois passos**: a região (nove) e o bairro. Ou o mapa
+- **O título é o bairro**, e não "Centro-Sul 4"
+- **A lista já é a resposta**: pior que BH, melhor que BH, parecido, e "Para conhecer o lugar" (renda, favelas e obras, que só descrevem). Em cada grupo, primeiro o que mais foge da cidade
+- **Uma linha por número**: nome, aqui, BH e os pontos dos territórios. O que conta, a ressalva e a fonte só ao abrir, e abrir pinta o mapa
+- **Fora do painel e das fichas**: lá fica uma linha com o link
+- **Regras**: diferença de até 5% é "parecido"; taxa de poucos casos (bebês, homicídio de jovens) usa a média de cinco anos; sem comparação com o passado quando a conta mudou no caminho (o que é a pé, em 2023)
 - **Ficaram de fora**: creche, pobreza do CadÚnico e coleta seletiva, porque o dado por território não é confiável
-- **Bairro dividido**: mostra o território com mais moradores e oferece os outros
-- **Próximos mapas** podem ouvir o evento `territorio` (`site/src/scripts/territorio/estado.ts`)
-- **Cuidado**: na capa, a classe `.eixo` é das três faixas; usá-la em outro lugar derruba a navegação
+- **Onde mexer**: textos em `site/src/lib/territorio.ts`; contas em `site/src/lib/noTerritorio.ts`, com teste; a escolha em `site/src/scripts/territorio/estado.ts`, que avisa os outros quadros pelo evento `territorio`
+- **Cuidado**: o CSS global usa nomes comuns (`.eixo`, `.numeros`, `.linha`). Componente novo leva prefixo; `.eixo` em outro lugar derruba a navegação da capa
 
 ## "Para ver melhor": os quadros dos épicos (30/12/2026)
 
@@ -37,6 +41,7 @@ Cinco desenhos que respondem ao clique, no painel de números e nas fichas ([lis
 ## A água no painel (26 a 30/12/2026)
 
 - **Água** ([ideias](ideias/hidrografia.md), [ADR 0019](decisoes/0019-mapas-da-agua-em-svg.md)): seis mapas (bacias, rios escondidos, estações, inundação, nascentes e rios na notícia), o quadro das capitais no Sinisa e o caminho da água
+- **Água guardada, automática** (`connectors/ana_sar.py`): o volume dos três reservatórios pela ANA, no lugar da Copasa, que não atende o GitHub. A conta é a mesma da Copasa (81,3% nas duas em 28/12/2026), e o cartão compara com um ano antes
 - **Rios na notícia**: `pipeline/rios.py` acha no título e na linha fina os rios do cadastro da Prefeitura. "Serra" é bairro, "córrego da Serra" é rio. Das ocorrências, só as cheias: acidente com pessoa não acende o mapa. A Lagoa da Pampulha só conta quando o assunto é a água dela, não o show na orla
 
 ## Ficha do épico e "Como o Radar pensa" (26/12/2026)

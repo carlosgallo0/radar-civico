@@ -1,146 +1,162 @@
 ---
-// "Meu território": os cinco épicos no pedaço da cidade de quem lê, ao lado de BH. O endereço
-// guarda a escolha (?territorio=L4), para mandar a alguém; o navegador lembra dela depois.
+// "Meu território": o pedaço da cidade de quem lê, ao lado de BH. Dois passos para escolher (a
+// região e o bairro, ou o mapa) e uma lista que já vem separada em pior e melhor que a cidade.
+// O endereço guarda a escolha (?territorio=L4), para mandar a alguém.
 import Pagina from '../layouts/Pagina.astro';
-import IconeEpico from '../components/IconeEpico.astro';
-import Escolha from '../components/territorio/Escolha.astro';
 import Mapa from '../components/territorio/Mapa.astro';
 import Numeros from '../components/territorio/Numeros.astro';
-import { epicos } from '../lib/dados';
-import { fichaDoEpico } from '../lib/fichas';
 import { escrever } from '../lib/noTerritorio';
-import { numeros, territorios } from '../lib/territorio';
+import { numeros, osBairros, paraONavegador, regioes, territorios } from '../lib/territorio';
 ---
 
 <Pagina
   titulo="Meu território"
-  descricao="Os números do seu pedaço de Belo Horizonte, ao lado dos da cidade: caminhada, esgoto, renda, obras, escolas e saúde."
+  descricao="O que é melhor e o que é pior no seu pedaço de Belo Horizonte, ao lado da cidade: serviços a pé, esgoto, escolas, saúde e segurança."
 >
   <header class="ficha-topo">
-    <p class="ficha-chapeu">Belo Horizonte em 41 pedaços</p>
     <h1>Meu território</h1>
-    <p class="ficha-pergunta">
-      A Prefeitura divide a cidade em 40 territórios, mais o Hipercentro. Ache o seu e veja como ele está ao lado do resto
-      de BH.
-    </p>
+    <p class="ficha-pergunta">O que é melhor e o que é pior no seu pedaço de BH?</p>
   </header>
-  <Escolha naPagina />
   <div class="mt">
-    <div class="mt-mapa">
+    <div class="mt-onde">
+      <div class="tn-passos">
+        <label>
+          Região
+          <select data-regiao>
+            <option value="">Escolha</option>
+            {regioes.map((r) => <option value={r.nome}>{r.nome}</option>)}
+          </select>
+        </label>
+        <label>
+          Bairro
+          <select data-bairro disabled>
+            <option value="">Escolha a região</option>
+          </select>
+        </label>
+      </div>
       <Mapa />
     </div>
-    <div>
-      <header class="mt-lugar">
-        <h2 data-lugar-nome>Belo Horizonte</h2>
-        <p data-lugar-bairros>{numeros.length} números, da cidade toda.</p>
-        <p class="mt-placar" data-lugar-placar hidden></p>
+    <div class="mt-numeros">
+      <header>
+        <h2 data-lugar-nome aria-live="polite">Belo Horizonte</h2>
+        <p data-lugar-linha>Escolha o seu bairro para comparar com a cidade.</p>
+        <button type="button" data-limpar hidden>Ver a cidade toda</button>
       </header>
-      {
-        epicos.map((e) => (
-          <section aria-labelledby={`mt-${e.id}`} style={`--cor: var(--epico-${e.id})`}>
-            <h3 id={`mt-${e.id}`}>
-              <IconeEpico epico={e.id} /> {e.nome}
-              <a href={fichaDoEpico(e.id)}>ver a ficha</a>
-            </h3>
-            <div class="mt-numeros">
-              <Numeros epico={e.id} comMapa />
-            </div>
-          </section>
-        ))
-      }
-      <details class="mt-tabela">
-        <summary>Ver todos os territórios em tabela</summary>
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Território</th>
-                {
-                  numeros.map((n) => (
-                    <th scope="col">{n.nome}</th>
-                  ))
-                }
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">BH</th>
-                {
-                  numeros.map((n) => (
-                    <td>{escrever(n, n.bh)}</td>
-                  ))
-                }
-              </tr>
-              {
-                territorios.map((t) => (
-                  <tr>
-                    <th scope="row">
-                      {t.nome} ({t.bairros.join(', ')})
-                    </th>
-                    {numeros.map((n) => (
-                      <td>{n.valores[t.id] === undefined ? 'sem dado' : escrever(n, n.valores[t.id])}</td>
-                    ))}
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
-        </div>
-      </details>
+      <Numeros />
     </div>
   </div>
+  <details class="mt-tabela">
+    <summary>Todos os territórios em tabela</summary>
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Território</th>
+            {numeros.map((n) => <th scope="col">{n.nome}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">BH</th>
+            {numeros.map((n) => <td>{escrever(n, n.bh)}</td>)}
+          </tr>
+          {
+            territorios.map((t) => (
+              <tr>
+                <th scope="row">
+                  {osBairros(t.id)} ({t.nome})
+                </th>
+                {numeros.map((n) => (
+                  <td>{n.valores[t.id] === undefined ? 'sem dado' : escrever(n, n.valores[t.id])}</td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
 </Pagina>
+<script
+  type="application/json"
+  id="dados-do-territorio"
+  is:inline
+  set:html={JSON.stringify(paraONavegador)}
+/>
+<script src="../scripts/territorio/tela.ts"></script>
 
 <style>
   .mt {
     display: grid;
-    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-    gap: 24px 40px;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: 24px 48px;
     align-items: start;
   }
-  .mt-mapa {
+  .mt-onde {
     position: sticky;
     top: calc(var(--topo) + 16px);
+    display: grid;
+    gap: 14px;
   }
-  .mt-lugar h2 {
+  .tn-passos {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 10px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  select:disabled {
+    color: var(--fraca);
+  }
+  .mt-numeros header {
+    margin-bottom: 10px;
+  }
+  h2 {
     margin: 0;
     font-size: 34px;
     line-height: 1.1;
   }
-  .mt-lugar p {
-    margin: 6px 0 0;
-    max-width: 62ch;
-    line-height: 1.45;
+  header p {
+    margin: 4px 0 0;
   }
-  .mt-placar {
-    font-weight: 600;
-  }
-  section h3 {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 28px 0 10px;
-    padding-top: 12px;
-    border-top: 2px solid var(--cor);
-    font-size: 22px;
-  }
-  section h3 a {
-    margin-left: auto;
+  .mt-numeros header p {
     color: var(--fraca);
-    font: 400 14px/1.3 'Instrument Sans', sans-serif;
   }
-  section h3 :global(.icone-epico) {
-    color: var(--cor);
-  }
-  .mt-numeros {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-    gap: 14px;
-    align-items: start;
+  .mt-numeros button,
+  .mt-numeros header :global(p button) {
+    min-height: 0;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--tom);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
   .mt-tabela {
-    margin-top: 28px;
+    margin-top: 12px;
+  }
+  .mt-tabela summary {
+    justify-self: start;
+    width: fit-content;
   }
   .mt-tabela div {
     overflow-x: auto;
@@ -168,9 +184,9 @@ import { numeros, territorios } from '../lib/territorio';
   }
   @media (max-width: 860px) {
     .mt {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
-    .mt-mapa {
+    .mt-onde {
       position: static;
     }
   }

@@ -36,7 +36,7 @@ def test_catalogo_valido():
         "sejusp",
         "indicadores_bh",
         "rua_bh",
-        "inmet_historico",
+        "inmet_historico", "ana_sar",
     }  # fmt: skip
 
 

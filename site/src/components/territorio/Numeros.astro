@@ -1,190 +1,267 @@
 ---
-// Os números de um épico no território escolhido. Cada linha de pontos tem todos os territórios:
-// o traço é a cidade, o ponto grande é o escolhido. Sem escolha, mostra BH e as duas pontas.
-import { diaEAno } from '../../lib/dados';
+// Os números em lista, uma linha cada: nome, o do lugar, o de BH e os pontos de todos os
+// territórios. O texto (o que conta, o lugar na fila, a ressalva, a fonte) só aparece ao abrir, e
+// abrir pinta o mapa. scripts/territorio/tela.ts separa as linhas em piores e melhores que BH.
+import IconeEpico from '../IconeEpico.astro';
+import { diaEAno, epicos } from '../../lib/dados';
+import { fichaDoEpico } from '../../lib/fichas';
 import { escrever } from '../../lib/noTerritorio';
-import { comBairros, numerosDe, obras, type NumeroComTexto } from '../../lib/territorio';
+import { numeros, obras, osBairros, type NumeroComTexto } from '../../lib/territorio';
 
-interface Props {
-  epico: string;
-  /** Na página do Meu território, cada número pinta o mapa. */
-  comMapa?: boolean;
-}
-const { epico, comMapa = false } = Astro.props;
-const lista = numerosDe(epico);
-
-const [L, A, MARGEM] = [320, 22, 9];
-const pontas = (n: NumeroComTexto) => {
-  const ordem = Object.entries(n.valores).sort((a, b) => a[1] - b[1]);
-  return { menor: ordem[0], maior: ordem.at(-1)! };
-};
+const nomeDe = Object.fromEntries(epicos.map((e) => [e.id, e.nome]));
+const [L, A, MARGEM] = [130, 16, 6];
 const desenhar = (n: NumeroComTexto) => {
-  const { menor, maior } = pontas(n);
+  const ordem = Object.entries(n.valores).sort((a, b) => a[1] - b[1]);
+  const [menor, maior] = [ordem[0], ordem.at(-1)!];
   const x = (v: number) => MARGEM + ((v - menor[1]) / (maior[1] - menor[1])) * (L - 2 * MARGEM);
-  return {
-    de: menor[1],
-    ate: maior[1],
-    bh: x(n.bh).toFixed(1),
-    pontos: Object.values(n.valores)
-      .map((v) => `M${x(v).toFixed(1)} ${A / 2}h0`)
-      .join(''),
-  };
+  return { menor, maior, bh: x(n.bh).toFixed(1), pontos: ordem.map(([, v]) => `M${x(v).toFixed(1)} ${A / 2}h0`).join('') };
 };
 ---
 
-{
-  lista.map((n) => {
-    const f = desenhar(n);
-    const { menor, maior } = pontas(n);
-    return (
-      <article class="indicador no-territorio" data-numero={n.id}>
-        <h5>{n.nome}</h5>
-        <p class="indicador-valor">
-          <b data-numero-valor>{escrever(n, n.bh)}</b>
-          <span>{n.diz}</span>
-        </p>
-        <div class="pontos-da-cidade" data-faixa data-de={f.de} data-ate={f.ate}>
-          <svg viewBox={`0 0 ${L} ${A}`} aria-hidden="true">
-            <line class="fio" x1={MARGEM} x2={L - MARGEM} y1={A / 2} y2={A / 2} />
-            <path class="pontos" d={f.pontos} />
-            <line class="cidade" x1={f.bh} x2={f.bh} y1="1" y2={A - 1} />
-            <circle class="alvo" r="5.5" cy={A / 2} visibility="hidden" />
-            <circle class="voce" r="7" cy={A / 2} visibility="hidden" />
-          </svg>
-          <p class="pontas-da-cidade">
-            <span>{escrever(n, menor[1])}</span>
-            <span data-faixa-dica>
-              <i aria-hidden="true" /> BH
-            </span>
-            <span>{escrever(n, maior[1])}</span>
-          </p>
-        </div>
-        <p class="indicador-compara">
-          <b data-numero-situacao />
-          <span data-numero-compara>
-            É o número da cidade. Vai de {escrever(n, menor[1])} em {comBairros(menor[0])} a {escrever(n, maior[1])} em{' '}
-            {comBairros(maior[0])}.
-          </span>
-        </p>
-        {n.cuidado && <p class="indicador-cuidado">{n.cuidado}</p>}
-        <p class="indicador-fonte">
+<div class="tn-numeros" data-numeros>
+  <p class="tn-cabeca" aria-hidden="true">
+    <span></span><span data-cabeca-aqui hidden>Aqui</span><span>BH</span><span class="tn-so-largo">Todos os territórios</span>
+  </p>
+  <section data-grupo="todos">
+    {
+      numeros.map((n) => {
+        const f = desenhar(n);
+        return (
+          <details class="tn-linha" name="numero" data-numero={n.id} style={`--cor: var(--epico-${n.epico})`}>
+            <summary>
+              <span class="tn-nome">
+                <IconeEpico epico={n.epico} titulo={nomeDe[n.epico]} />
+                <span>
+                  <b>{n.nome}</b>
+                  <small>{n.unidade}</small>
+                </span>
+              </span>
+              <span class="tn-aqui" data-numero-valor hidden />
+              <span class="tn-bh">{escrever(n, n.bh)}</span>
+              <svg
+                class="tn-so-largo"
+                viewBox={`0 0 ${L} ${A}`}
+                data-de={f.menor[1]}
+                data-ate={f.maior[1]}
+                aria-hidden="true"
+              >
+                <path class="tn-pontos" d={f.pontos} />
+                <line class="tn-cidade" x1={f.bh} x2={f.bh} y1="1" y2={A - 1} />
+                <circle class="tn-voce" r="5" cy={A / 2} visibility="hidden" />
+              </svg>
+            </summary>
+            <div class="tn-mais">
+              <p>
+                <b data-numero-frase>{escrever(n, n.bh)}</b> {n.diz}.
+              </p>
+              <p data-numero-detalhe hidden />
+              <p>
+                Vai de {escrever(n, f.menor[1])} em {osBairros(f.menor[0])} a {escrever(n, f.maior[1])} em{' '}
+                {osBairros(f.maior[0])}.
+              </p>
+              {n.cuidado && <p>{n.cuidado}</p>}
+              <p class="tn-fonte">
+                <a href={n.url} target="_blank" rel="noopener">
+                  {n.fonte}
+                </a>
+                , {n.quando}. Épico: <a href={fichaDoEpico(n.epico)}>{nomeDe[n.epico]}</a>.
+              </p>
+            </div>
+          </details>
+        );
+      })
+    }
+    <details class="tn-linha" name="numero" data-obras style={`--cor: var(--epico-${obras.epico})`}>
+      <summary>
+        <span class="tn-nome">
+          <IconeEpico epico={obras.epico} titulo={nomeDe[obras.epico]} />
           <span>
-            <a href={n.url} target="_blank" rel="noopener">
-              {n.fonte}
-            </a>
-            , {n.quando}
+            <b>Obras da Prefeitura</b>
+            <small>em andamento e paradas</small>
           </span>
-        </p>
-        {comMapa && (
-          <button type="button" class="pintar" data-pintar={n.id} aria-pressed="false">
-            Pintar o mapa com este número
-          </button>
-        )}
-      </article>
-    );
-  })
-}
-{
-  epico === obras.epico && (
-    <article class="indicador no-territorio" data-obras>
-      <h5>Obras da Prefeitura</h5>
-      <p class="indicador-valor">
-        <b data-obras-valor>
-          {obras.bh.em_obra} e {obras.bh.paradas}
-        </b>
-        <span data-obras-diz>obras da Prefeitura em andamento e paradas, nessa ordem</span>
-      </p>
-      <p class="indicador-compara" data-obras-detalhe>
-        Na cidade toda. Outras tantas estão em projeto, licitação ou só aprovadas.
-      </p>
-      <p class="indicador-cuidado">
-        Uma obra que atravessa territórios conta em cada um. O mapa da Prefeitura não diz valor nem prazo.
-      </p>
-      <p class="indicador-fonte">
-        <span>
-          <a href={obras.url} target="_blank" rel="noopener">
-            {obras.fonte}
-          </a>
-          , lido em {diaEAno(obras.quando)}
         </span>
-      </p>
-    </article>
-  )
-}
+        <span class="tn-aqui" data-obras-valor hidden></span>
+        <span class="tn-bh">{obras.bh.em_obra} e {obras.bh.paradas}</span>
+        <span class="tn-so-largo"></span>
+      </summary>
+      <div class="tn-mais">
+        <p data-obras-detalhe hidden></p>
+        <p>Obra que atravessa territórios conta em cada um.</p>
+        <p class="tn-fonte">
+          <a href={obras.url} target="_blank" rel="noopener">{obras.fonte}</a>, {diaEAno(obras.quando)}. Épico: <a
+            href={fichaDoEpico(obras.epico)}>{nomeDe[obras.epico]}</a
+          >.
+        </p>
+      </div>
+    </details>
+  </section>
+  {
+    [
+      ['pior', 'Pior que BH'],
+      ['melhor', 'Melhor que BH'],
+      ['igual', 'Parecido com BH'],
+      ['situar', 'Para conhecer o lugar'],
+    ].map(([g, nome]) => (
+      <section data-grupo={g} hidden>
+        <h3>
+          {nome} <span data-grupo-conta />
+        </h3>
+      </section>
+    ))
+  }
+  <p class="tn-sem" data-sem hidden></p>
+</div>
 
 <style>
-  .pontos-da-cidade {
-    max-width: 420px;
+  .tn-numeros {
+    --colunas: minmax(0, 1fr) 92px 70px 130px 14px;
+    font-variant-numeric: tabular-nums;
   }
-  svg {
+  .tn-cabeca,
+  summary {
+    display: grid;
+    grid-template-columns: var(--colunas);
+    align-items: center;
+    gap: 12px;
+  }
+  .tn-numeros:not(.tn-com-lugar) {
+    --colunas: minmax(0, 1fr) 84px 130px 14px;
+  }
+  .tn-cabeca {
+    margin: 0;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  .tn-cabeca span:not(:first-child, .tn-so-largo) {
+    text-align: right;
+  }
+  h3 {
+    margin: 22px 0 2px;
+    font: 600 19px/1.3 var(--titulos);
+  }
+  h3 span {
+    color: var(--fraca);
+    font-weight: 400;
+  }
+  .tn-linha {
+    border-bottom: 1px solid var(--linha);
+  }
+  summary {
+    min-height: 52px;
+    padding: 6px 0;
+    border: 0;
+    border-radius: 0;
+    font-weight: 400;
+  }
+  summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border: solid var(--fraca);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    transition: rotate 150ms;
+  }
+  [open] > summary::after {
+    rotate: 225deg;
+  }
+  summary:hover b {
+    text-decoration: underline;
+    text-decoration-color: var(--cor);
+    text-underline-offset: 3px;
+  }
+  .tn-nome {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.25;
+  }
+  .tn-nome :global(.icone-epico) {
+    flex: none;
+    color: var(--cor);
+  }
+  .tn-nome b {
+    font-weight: 600;
+  }
+  small {
     display: block;
-    width: 100%;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  .tn-aqui {
+    font: 600 21px/1.1 var(--titulos);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .tn-bh {
+    color: var(--fraca);
+    text-align: right;
+    white-space: nowrap;
+  }
+  svg.tn-so-largo {
+    display: block;
+    width: 130px;
     overflow: visible;
-    cursor: pointer;
   }
-  .fio {
-    stroke: var(--linha);
-  }
-  .pontos {
-    stroke: color-mix(in oklab, var(--tinta) 32%, var(--papel));
-    stroke-width: 7px;
+  .tn-pontos {
+    stroke: color-mix(in oklab, var(--tinta) 26%, var(--papel));
+    stroke-width: 5px;
     stroke-linecap: round;
-    opacity: 0.75;
   }
-  .cidade {
+  .tn-cidade {
     stroke: var(--tinta);
     stroke-width: 2px;
   }
-  .voce {
+  .tn-voce {
     fill: var(--cor);
     stroke: var(--papel);
     stroke-width: 2px;
   }
-  .alvo {
-    fill: none;
-    stroke: var(--tinta);
-    stroke-width: 2px;
+  .tn-mais {
+    display: grid;
+    gap: 4px;
+    max-width: 62ch;
+    padding: 2px 0 14px 30px;
+    font-size: 15px;
+    line-height: 1.45;
   }
-  .pontas-da-cidade {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
+  .tn-mais p,
+  .tn-sem {
+    margin: 0;
+  }
+  .tn-fonte,
+  .tn-sem {
     color: var(--fraca);
-    font-size: 13px;
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums;
-  }
-  .pontas-da-cidade span:nth-child(2) {
-    color: var(--tinta);
-    text-align: center;
-  }
-  .pontas-da-cidade i {
-    display: inline-block;
-    width: 2px;
-    height: 11px;
-    margin-right: 3px;
-    background: var(--tinta);
-    vertical-align: -1px;
-  }
-  .pintar {
-    justify-self: start;
-    min-height: 34px;
-    padding: 4px 12px;
-    border: 1px solid var(--linha);
-    border-radius: 999px;
-    background: none;
-    color: inherit;
-    font: inherit;
     font-size: 13.5px;
-    cursor: pointer;
   }
-  .pintar:hover {
-    border-color: var(--cor);
+  .tn-sem {
+    margin-top: 14px;
   }
-  .pintar[aria-pressed='true'] {
-    border-color: var(--cor);
-    background: color-mix(in oklab, var(--cor) 16%, var(--papel));
-    color: var(--tinta);
-    font-weight: 600;
+  .tn-mais a {
+    color: inherit;
+  }
+  @media (max-width: 620px) {
+    .tn-numeros {
+      --colunas: minmax(0, 1fr) auto 62px 10px;
+    }
+    .tn-numeros:not(.tn-com-lugar) {
+      --colunas: minmax(0, 1fr) 72px 10px;
+    }
+    .tn-numeros .tn-so-largo {
+      display: none;
+    }
+    .tn-cabeca,
+    summary {
+      gap: 10px;
+    }
+    .tn-cabeca {
+      padding-right: 20px;
+    }
+    .tn-numeros .tn-cabeca {
+      grid-template-columns: minmax(0, 1fr) auto 62px;
+    }
+    .tn-aqui {
+      font-size: 19px;
+    }
   }
 </style>
