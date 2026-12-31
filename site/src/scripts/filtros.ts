@@ -349,6 +349,7 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   const hoje = semana[0];
   const passa = new Map<string, number>();
   const deHoje = new Map<string, number>();
+  const gratisDaCasa = new Map<string, number>();
   const porDia = semana.map(() => new Map<string, number>());
   const somar = (conta: Map<string, number>, casa: string) => conta.set(casa, (conta.get(casa) ?? 0) + 1);
   programasPorCasa.clear();
@@ -357,6 +358,7 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
     if (!casa || !temPalavras(i) || !passaEvento(i.el, '', [])) continue;
     if (noIntervalo(i.el.dataset, intervalo(), !!escolha.quando)) {
       somar(passa, casa);
+      if (i.el.dataset.gratis) somar(gratisDaCasa, casa);
       programasPorCasa.set(casa, [...(programasPorCasa.get(casa) ?? []), i.el]);
     }
     const d = i.el.dataset;
@@ -375,6 +377,8 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
     !comBusca && !escolha.assunto && !escolha.categoria && !escolha.quando && !escolha.periodo &&
     !gratis.checked && !escolha.genero && !soBrasileiros?.checked;
   const porRegiao: Record<string, number> = {};
+  // Para o calor: programas e grátis de cada regional, nestes filtros, com a cidade toda.
+  const calor: Record<string, [number, number]> = {};
   let acesas = 0;
   let comHoje = 0;
   const casasPorDia = semana.map(() => 0);
@@ -387,6 +391,8 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
     const acesa = n > 0 && nasRegioes(casa, escolha.regioes);
     const temHoje = acesa && deHoje.has(casa);
     if (n > 0) porRegiao[regional] = (porRegiao[regional] ?? 0) + 1;
+    const [programas, deGraca] = calor[regional] ?? [0, 0];
+    calor[regional] = [programas + (passa.get(casa) ?? 0), deGraca + (gratisDaCasa.get(casa) ?? 0)];
     acesas += Number(acesa);
     comHoje += Number(temHoje);
     if (nasRegioes(casa, escolha.regioes)) porDia.forEach((conta, k) => (casasPorDia[k] += Number(conta.has(casa))));
@@ -407,6 +413,7 @@ function pintarMapa(temPalavras: (i: Entrada) => boolean, comBusca: boolean) {
   figura.dataset.semana = casasPorDia.join(',');
   figura.dataset.dias = semana.join(',');
   figura.dataset.total = String(marcasDoMapa.length);
+  figura.dataset.calor = JSON.stringify(calor);
   figura.dataset.filtrado = String(quantosFiltrosDaAgenda(comBusca) > 0);
   for (const conta of todos('[data-regiao-conta]', figura)) {
     conta.textContent = String(porRegiao[conta.dataset.regiaoConta!] ?? 0);

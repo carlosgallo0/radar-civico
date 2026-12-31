@@ -5428,6 +5428,107 @@ i.rotina {
   fill: var(--terra-acesa);
   stroke: var(--tom);
 }
+/* O calor: a regional vai do papel ao tom da Cultura, pelos programas por morador. As casas
+   recuam, para a cor das regionais aparecer. */
+.mapa-casas svg.calor .regiao {
+  fill: color-mix(in srgb, var(--tom) calc(var(--calor, 0) * 80%), var(--terra));
+}
+.mapa-casas svg.calor .regiao:hover,
+.mapa-casas svg.calor .regiao[aria-pressed='true'] {
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+.mapa-casas svg.calor :is(.casa, .bolha-centro, .guias) {
+  opacity: 0.35;
+}
+.mapa-casas svg.calor .casa:hover,
+.mapa-casas svg.calor .casa:focus-visible {
+  opacity: 1;
+}
+.mapa-casas .regiao-calor {
+  display: none;
+}
+/* O número da bolha do Centro disputaria com o do Hipercentro. */
+.mapa-casas svg.calor .bolha-centro text {
+  display: none;
+}
+.mapa-casas svg.calor .regiao-calor {
+  display: inline;
+  fill: var(--tinta);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.mapa-casas svg.calor .regiao-nome {
+  opacity: 1;
+}
+.mapa-calor-botao {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 5px 11px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 600 12px/1.2 var(--titulos);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.mapa-calor-botao[aria-pressed='true'] {
+  border-color: var(--tom);
+  background: var(--tom);
+  color: var(--papel);
+}
+.mapa-calor-botao:focus-visible {
+  outline: 2px solid var(--tom);
+  outline-offset: 1px;
+}
+.mapa-calor-legenda {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: 210px;
+  padding: 7px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--papel) 92%, transparent);
+  font-size: 11px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.mapa-calor-legenda[hidden] {
+  display: none;
+}
+/* No celular, em cima do mapa ela cobriria o sul da cidade: vai para baixo dele. */
+@media (max-width: 600px) {
+  .mapa-calor-legenda {
+    position: static;
+    max-width: none;
+    margin-top: 6px;
+  }
+}
+.mapa-calor-legenda p {
+  margin: 0;
+}
+.mapa-calor-legenda p:first-child {
+  font-weight: 600;
+}
+.calor-escala i {
+  display: block;
+  height: 8px;
+  margin: 5px 0 2px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tom) 12%, var(--terra)), var(--tom) 100%);
+  border: 1px solid var(--linha);
+}
+.calor-pontas {
+  display: flex;
+  justify-content: space-between;
+  color: var(--fraca);
+  margin-bottom: 3px !important;
+}
 .mapa-casas svg.realce-regiao .regiao:not(.na-regiao) {
   opacity: 0.45;
 }

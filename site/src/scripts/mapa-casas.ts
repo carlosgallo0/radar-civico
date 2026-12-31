@@ -4,7 +4,7 @@
 // cada casa é o mesmo dos botões da lista, o "Só em…". As regiões se somam, e a cada escolha o mapa se
 // enquadra nelas: o zoom, o arranjo das casas que encostam e o lugar dos nomes.
 import {
-  A_PE, LETRA, arranjar, colocarNomes, enquadrar, livre, prender, zoomEm, minutosAPe, nomeDoDia, semAcento, textoDaAgenda, utmDe,
+  A_PE, LETRA, arranjar, calorDasRegioes, numeroCurto, colocarNomes, enquadrar, livre, prender, zoomEm, minutosAPe, nomeDoDia, semAcento, textoDaAgenda, utmDe,
   type Caixa, type Ponto, type Quadro,
 } from '../lib/mapaCasas';
 import { escala, pegar, todos } from './dom';
@@ -99,10 +99,17 @@ function mostrarRegiao(regiao: SVGPathElement) {
   const nome = regiao.dataset.regiao!;
   const casas = Number(figura?.querySelector(`[data-regiao-conta="${nome}"]`)?.textContent ?? 0);
   const verbo = toque.matches ? 'Toque' : 'Clique';
+  const calor = comCalor ? calorAgora[nome] : undefined;
+  const programas = calor
+    ? calor.programas
+      ? `${calor.programas} ${calor.programas === 1 ? 'programa' : 'programas'}: ${numeroCurto(calor.porCemMil)} por 100 mil moradores · ${Math.round(calor.parteGratis * 100)}% grátis`
+      : 'Nenhum programa nestes filtros'
+    : '';
   balaoEm(regiao, [
     nome,
     regiao.dataset.moradores ? milhares(Number(regiao.dataset.moradores)) : '',
-    casas ? `${casas} ${casas === 1 ? 'casa' : 'casas'} nestes filtros` : 'Nenhuma casa nestes filtros',
+    programas ||
+      (casas ? `${casas} ${casas === 1 ? 'casa' : 'casas'} nestes filtros` : 'Nenhuma casa nestes filtros'),
     regiao.getAttribute('aria-pressed') === 'true' ? `${verbo} para tirar do mapa` : `${verbo} para somar ao mapa`,
   ]);
 }
@@ -183,6 +190,9 @@ const ALTURA = Number(svg?.viewBox.baseVal.height ?? 460);
 const ZOOM_PERTO = 2;
 /** E a partir de quanto os nomes dos bairros entram, onde houver lugar. */
 const ZOOM_BAIRROS = 4;
+/** O mapa de calor está ligado? (O botão "Por morador"; a conta, mais embaixo.) */
+let comCalor = false;
+let calorAgora: ReturnType<typeof calorDasRegioes> = {};
 const nomesDosBairros = todos<HTMLElement>('[data-bairro-nome]', figura ?? document);
 const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const inteira: Quadro = [0, 0, LARGURA, ALTURA];
@@ -344,8 +354,10 @@ function chegar() {
     const [x, y] = naTela(Number(el.dataset.cx), Number(el.dataset.cy));
     const meia = (el.dataset.regiaoNome!.length * 7.6 + 6) / 2;
     const achado = passos.find(([dx, dy]) => {
-      const caixa = { x0: x + dx - meia, y0: y + dy - 10, x1: x + dx + meia, y1: y + dy + 3 };
-      return livreAqui(caixa) && ocupadas.push(caixa);
+      // Com o calor, embaixo do nome vai o número, e as casas, que recuam, podem ficar por baixo.
+      const caixa = { x0: x + dx - meia, y0: y + dy - 10, x1: x + dx + meia, y1: y + dy + (comCalor ? 14 : 3) };
+      const cabe = comCalor ? livre(caixa, [], ocupadas, largura, altura) : livreAqui(caixa);
+      return cabe && ocupadas.push(caixa);
     });
     el.toggleAttribute('data-oculto', !achado);
     if (!achado) continue;
@@ -791,6 +803,48 @@ function pintarRegua() {
   if (diaNaTela >= 0) verDia(diaNaTela);
 }
 
+// O calor por regional ---------------------------------------------------------------------------
+// "Por morador" pinta cada regional pelos programas por 100 mil moradores, com os filtros de agora e a
+// cidade toda (fora o filtro de região): onde a agenda está, para quem mora perto. O número vai
+// embaixo do nome; o balão diz quanto disso é grátis.
+
+const botaoCalor = figura?.querySelector<HTMLButtonElement>('[data-calor-botao]');
+const legendaCalor = figura?.querySelector<HTMLElement>('[data-calor-legenda]');
+const moradores = Object.fromEntries(regioesDoMapa.map((r) => [r.dataset.regiao!, Number(r.dataset.moradores ?? 0)]));
+
+function pintarCalor() {
+  if (!svg || !figura) return;
+  svg.classList.toggle('calor', comCalor);
+  botaoCalor?.setAttribute('aria-pressed', String(comCalor));
+  if (legendaCalor) legendaCalor.hidden = !comCalor;
+  if (!comCalor) return;
+  calorAgora = calorDasRegioes(JSON.parse(figura.dataset.calor ?? '{}'), moradores);
+  for (const regiao of regioesDoMapa) {
+    const c = calorAgora[regiao.dataset.regiao!];
+    regiao.style.setProperty('--calor', (c?.calor ?? 0).toFixed(3));
+  }
+  for (const texto of todos<HTMLElement>('[data-regiao-calor]', figura)) {
+    texto.textContent = numeroCurto(calorAgora[texto.dataset.regiaoCalor!]?.porCemMil ?? 0);
+  }
+  const valores = Object.values(calorAgora);
+  const comPrograma = valores.map((c) => c.porCemMil).filter((v) => v > 0);
+  const total = valores.reduce((s, c) => s + c.programas, 0);
+  const gratis = valores.reduce((s, c) => s + c.gratis, 0);
+  pegar('[data-calor-menor]', legendaCalor!).textContent = comPrograma.length ? numeroCurto(Math.min(...comPrograma)) : '0';
+  pegar('[data-calor-maior]', legendaCalor!).textContent = comPrograma.length ? numeroCurto(Math.max(...comPrograma)) : '0';
+  pegar('[data-calor-gratis]', legendaCalor!).textContent = total
+    ? `${total} ${total === 1 ? 'programa' : 'programas'} na cidade, ${Math.round((gratis / total) * 100)}% grátis.`
+    : 'Nenhum programa nestes filtros.';
+}
+
+botaoCalor?.addEventListener('click', () => {
+  comCalor = !comCalor;
+  pintarCalor();
+  esconder();
+  // Os nomes das regionais ganham o número embaixo: outro lugar para cada um.
+  if (svg?.clientWidth) chegar();
+});
+
 // A conta em cima do mapa -------------------------------------------------------------------------
 
 function contar() {
@@ -938,6 +992,7 @@ function atualizar() {
     antes = null;
   }
   seguirPerto();
+  pintarCalor();
   pintarRegua();
   contar();
   seguirRegioes();
