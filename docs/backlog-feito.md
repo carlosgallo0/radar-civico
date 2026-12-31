@@ -12,6 +12,17 @@ Itens concluídos que saíram do [backlog](backlog.md) em 20/12/2026, com o text
 - **Mercosul**, revisto em 15/12/2026. Não é órgão brasileiro e a LAI não vale. O robots.txt libera, mas o site responde com um desafio de JavaScript (Cloudflare) a qualquer página e ao feed. Segue pela MercoPress, como já estava
 - **Dados abertos de Minas**, pela API do portal (`dados.mg.gov.br`), começando pelas emendas de deputados estaduais (15/12/2026): quem indicou, para qual cidade e entidade, para quê e quanto já foi pago, em BH e em Minas. Outros conjuntos que valem um conector: voos oficiais do governador, viagens e diárias, convênios
 
+## Prometido × entregue (31/12/2026)
+
+O que a Prefeitura prometeu para o ano e o que entregou, meta por meta: `/prometido-entregue/`. Em 2025, 281 de 470 metas cumpridas (60%); em 2021, 39%.
+
+- **Só ano fechado** (3º quadrimestre): em agosto, uma meta em zero ainda pode ter prazo em dezembro. O balanço sai em fevereiro; rodar `pipeline.metas` nessa hora
+- **A resposta primeiro**, depois uma linha por área com um quadradinho por meta. A explicação oficial, sem mudar nada, só ao abrir
+- **Por que não saiu**: as não cumpridas pelo motivo que a Prefeitura deu. A separação é nossa, por palavras (`MOTIVOS`), e vale o que aparece primeiro no texto. Em 17 metas, a explicação é só "Restrição: Administrativa" ou "Institucional"
+- **Cuidados da conta**: a mesma meta vem em várias linhas e é somada; a reforma de 2025 deixou o previsto num órgão e o feito em outro (sem juntar, a assistência social inteira apareceria com zero); meta que só mudou de código fica de fora; porcentagem não se soma; cumprida é 95% ou mais
+- **As obras** (BHMap) entram com o lugar e a situação. O cadastro não tem prazo, custo nem data, e inclui projetos
+- **Onde mexer**: dados em `pipeline/metas.py`; contas em `site/src/lib/contaDeMetas.ts`, com teste; textos em `site/src/lib/metas.ts`
+
 ## Meu território (30/12/2026)
 
 O que é melhor e o que é pior no pedaço da cidade de quem lê, ao lado de BH: `/meu-territorio/`.

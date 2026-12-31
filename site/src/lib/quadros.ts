@@ -3,10 +3,12 @@
 // fica o que um número só não mostra. O desenho de cada um está em components/quadros.
 import base from './calor.json';
 import mapa from './territorios.json';
+import { deCada10 } from './contaDeMetas';
 import { radar } from './dados';
+import * as plano from './metas';
 
 export interface Quadro {
-  id: 'contagens' | 'calor' | 'divida' | 'cesta' | 'bebes';
+  id: 'contagens' | 'calor' | 'divida' | 'cesta' | 'metas' | 'bebes';
   epico: string;
   titulo: string;
   /** O que olhar, em uma ou duas frases. */
@@ -174,6 +176,15 @@ const todos: (Quadro | null)[] = [
     quando: 'novembro de 2026',
     metodo:
       'Conta do Dieese: 220 horas por mês, com o salário bruto. Para dois adultos e duas crianças, ele conta três cestas.',
+  },
+  {
+    id: 'metas',
+    epico: 'orcamento_gestao',
+    titulo: `O que a Prefeitura prometeu para ${plano.ano}, ela entregou?`,
+    texto: `De cada 10 metas, ${deCada10(plano.ultimo.placar)} foram cumpridas. Em ${plano.primeiro.ano}, eram ${deCada10(plano.primeiro.placar)}.`,
+    fontes: [{ nome: 'Prefeitura de BH, metas do plano plurianual', url: plano.url }],
+    quando: `balanços de ${plano.primeiro.ano} a ${plano.ano}`,
+    metodo: 'Cumprida é a meta que chegou a pelo menos 95% do previsto. Conta do Democa.',
   },
   {
     id: 'bebes',
