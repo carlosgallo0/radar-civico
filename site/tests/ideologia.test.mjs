@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { CAMPOS, COR_DO_CAMPO, NOTAS, campoDe, categoriaDe, nomeDoCampo } from '../src/lib/ideologia.ts';
+import { CAMPOS, COR_DO_CAMPO, NOTAS, SEM_NOTA, campoDe, categoriaDe, nomeDoCampo } from '../src/lib/ideologia.ts';
 
 // A coluna "Ideologia 2026" da tabela, como os autores escreveram.
 const DA_TABELA = {
@@ -20,11 +20,12 @@ test('os cortes dão a mesma categoria que os autores deram', () => {
   assert.equal(Object.values(DA_TABELA).flat().length, Object.keys(NOTAS).length);
 });
 
-test('todo partido de docs/partidos.yaml tem nota', () => {
+test('todo partido de docs/partidos.yaml tem nota, menos os que os autores não avaliaram', () => {
   const yaml = readFileSync(new URL('../../docs/partidos.yaml', import.meta.url), 'utf-8');
   const siglas = [...yaml.matchAll(/\{\s*sigla:\s*([^,}]+)/g)].map((m) => m[1].trim());
   assert.ok(siglas.length > 20);
-  for (const s of siglas) assert.ok(NOTAS[s] !== undefined, `${s} sem nota`);
+  for (const s of siglas) assert.ok(NOTAS[s] !== undefined || SEM_NOTA.includes(s), `${s} sem nota`);
+  for (const s of SEM_NOTA) assert.equal(NOTAS[s], undefined, `${s} tem nota e não precisa de exceção`);
 });
 
 test('três campos, nas pontas certas', () => {

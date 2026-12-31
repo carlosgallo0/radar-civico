@@ -18,9 +18,12 @@ import GavetaDeNoticias from './GavetaDeNoticias.astro';
 import PistaDaBancada from './PistaDaBancada.astro';
 import Vereadores from './Vereadores.astro';
 import IconeEpico from './IconeEpico.astro';
+import MapaDeVotos from './graficos/MapaDeVotos.astro';
 import { dinheiro, diaEAno, nomeDoEpico, plural, porcento, radar } from '../lib/dados';
 import { FONTE_DA_IDEOLOGIA } from '../lib/ideologia';
 import { estiloDe } from '../lib/partidos';
+import { ELEICOES } from '../lib/eleicoes';
+import { mapaDe } from '../lib/mapaDeVotos';
 import {
   casaDe,
   lugares,
@@ -40,6 +43,8 @@ const dinheiros = comContas.map((onde) => ({ onde, pista: pistaDoDinheiro(onde)!
 const vereadores = pistaDosVereadores();
 // Minas e Brasil: as mesmas gavetas, com o plenário e as comissões de cada casa (ADR 0022).
 const { almg, camara, senado } = radar.parlamentos ?? {};
+// Os mapas de votos, um por eleição; por enquanto, o de vereador em BH.
+const mapas = ELEICOES.map((e) => ({ e, m: mapaDe(e.id) }));
 const comissoes = pistaDasComissoes();
 // Os temas de uma espécie (leis ou projetos) numa barra: os cinco que mais aparecem.
 const cincoTemas = (temas: { nome: string; n: number }[]) =>
@@ -196,6 +201,26 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
         <Vereadores />
       </Gaveta>
     )
+  }
+  {
+    mapas.map(({ e, m }) => (
+      <Gaveta id={`votos-${e.id}`} tipo="Eleições" onde={e.onde}>
+        <Fragment slot="titulo">Mapa de votos</Fragment>
+        <Fragment slot="pista">
+          <span class="pista-mapa-votos so-fechada">
+            <svg viewBox={`0 0 ${m.largura} ${m.altura}`} aria-hidden="true">
+              <use href={`#mapa-votos-${e.id}-celulas`} />
+            </svg>
+            <span class="pista-frase">
+              {e.cargo}, {e.ano}: o partido mais votado em cada parte da cidade. O {m.lideres[0].sigla} ficou à frente em{' '}
+              {m.lideres[0].celulas} das {m.celulas.length} {e.unidade[1]}; na {e.unidade[0]} típica, o partido à frente teve{' '}
+              {porcento(m.fatiaMediana * 100, 1)} dos votos.
+            </span>
+          </span>
+        </Fragment>
+        <MapaDeVotos eleicao={e.id} />
+      </Gaveta>
+    ))
   }
   {
     comissoes && (
@@ -653,6 +678,16 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
 
   /* As comissões em miniatura: quatro colunas de três, as fixas primeiro e as temporárias na
      última. Cada uma numa moldura da cor do épico, com o ícone dele. */
+  .pista-mapa-votos {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .pista-mapa-votos svg {
+    flex: none;
+    width: 112px;
+    height: auto;
+  }
   .mini-comissoes {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
