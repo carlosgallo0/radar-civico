@@ -1866,17 +1866,19 @@ input[type='checkbox'] {
   outline: 3px solid var(--tom);
   outline-offset: 2px;
 }
-/* Visão por épico: os cinco épicos lado a lado, como os cartões das notícias, cada um com os seus
-   projetos e leis, rolando por dentro. */
-.cartoes-leis {
+/* Visão por épico: os cinco épicos lado a lado, cada um na sua cor e rolando por dentro. Nas leis,
+   com os projetos e leis dele; nas notícias da Economia, com as da semana. */
+.cartoes-leis,
+.assuntos.por-epico {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 12px;
   margin-top: 8px;
 }
-/* Com espaço, os cinco numa linha só, como nas notícias. */
+/* Com espaço, os cinco numa linha só. */
 @media (min-width: 900px) {
-  .cartoes-leis {
+  .cartoes-leis,
+  .assuntos.por-epico {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -2410,8 +2412,27 @@ i.rotina {
   height: 20px;
   vertical-align: -2px;
 }
+.por-epico .assunto {
+  min-width: 0;
+  padding: 14px 14px 6px;
+  border-top-color: var(--cor-epico);
+}
 .por-epico .assunto h4 {
-  font-size: 20px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.por-epico .assunto h4 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-epico);
+}
+@media (min-width: 900px) {
+  .por-epico .assunto {
+    padding-inline: 12px;
+  }
+  .por-epico .assunto h4 {
+    font-size: 16px;
+  }
 }
 
 /* Os programas para sair: até cinco, numa linha só quando cabe. */
@@ -2537,6 +2558,16 @@ i.rotina {
   list-style: none;
   margin: 10px 0 0;
   padding: 0;
+}
+/* Todas as notícias do épico, rolando dentro do cartão, como nas leis. */
+.por-epico .assunto ul {
+  max-height: 460px;
+  margin: 8px -6px 0 0;
+  padding-right: 6px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--tinta) 25%, transparent) transparent;
 }
 .assunto li {
   padding: 9px 0;
