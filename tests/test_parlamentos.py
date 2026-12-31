@@ -151,6 +151,28 @@ def test_comissoes_de_cada_um_e_presidente_primeiro():
     ]
 
 
+def test_presidenta_tambem_preside():
+    payload = {
+        **ALMG,
+        "comissoes": [
+            {
+                "id": "9",
+                "sigla": None,
+                "nome": "Comissão de Direitos Humanos",
+                "tipo": "permanente",
+                "url": "https://www.almg.gov.br/c/9",
+                "membros": [
+                    membro("5", "Bella Gonçalves", "PSOL", cargo="Presidenta"),
+                    membro("6", "Fulana", "PT", cargo="Vice-Presidenta"),
+                ],
+            }
+        ],
+    }
+    linhas = {"almg_composicao": [{"url": "https://almg/lista", "payload": payload}]}
+    [dh] = parlamentos.preparar(linhas, LEIS, Partidos.carregar())["almg"]["comissoes"]
+    assert [m["presidente"] for m in dh["membros"]] == [True, False]
+
+
 def test_projetos_pelo_nome_sem_tratamento_e_so_da_casa():
     almg = {p["nome"]: p for p in montar()["almg"]["membros"]}
     assert almg["Beatriz Cerqueira"]["conta"] == {"projetos": 2}

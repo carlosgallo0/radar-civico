@@ -6,7 +6,6 @@
 // e, embaixo, a lista inteira.
 // O que está dentro é o mesmo de antes: os filtros de filtros.ts continuam valendo.
 import Bancada from './Bancada.astro';
-import Comissoes from './Comissoes.astro';
 import ComissoesDaCasa from './ComissoesDaCasa.astro';
 import Contas from './Contas.astro';
 import Emendas from './Emendas.astro';
@@ -16,23 +15,12 @@ import Gaveta from './Gaveta.astro';
 import Leis from './Leis.astro';
 import GavetaDeNoticias from './GavetaDeNoticias.astro';
 import PistaDaBancada from './PistaDaBancada.astro';
-import Vereadores from './Vereadores.astro';
-import IconeEpico from './IconeEpico.astro';
 import MapaDeVotos from './graficos/MapaDeVotos.astro';
-import { dinheiro, diaEAno, nomeDoEpico, plural, porcento, radar } from '../lib/dados';
-import { FONTE_DA_IDEOLOGIA } from '../lib/ideologia';
-import { estiloDe } from '../lib/partidos';
+import { dinheiro, diaEAno, plural, porcento, radar } from '../lib/dados';
 import { ELEICOES } from '../lib/eleicoes';
 import { mapaDe } from '../lib/mapaDeVotos';
-import {
-  casaDe,
-  lugares,
-  pistaDaCasa,
-  pistaDaPrefeitura,
-  pistaDasComissoes,
-  pistaDosVereadores,
-  pistaDoDinheiro,
-} from '../lib/politica';
+import { parlamentos } from '../lib/parlamentos';
+import { casaDe, lugares, pistaDaCasa, pistaDaPrefeitura, pistaDoDinheiro } from '../lib/politica';
 
 const comLeis = lugares.filter((l) => radar.leis.some((x) => x.lugar === l));
 const casas = comLeis.map((onde) => ({ onde, ...casaDe[onde], pista: pistaDaCasa(onde) }));
@@ -40,20 +28,17 @@ const prefeitura = radar.executivo.length > 0 ? pistaDaPrefeitura() : null;
 const comContas = lugares.filter((l) => radar.contas[l]);
 const dinheiros = comContas.map((onde) => ({ onde, pista: pistaDoDinheiro(onde)! }));
 
-const vereadores = pistaDosVereadores();
-// Minas e Brasil: as mesmas gavetas, com o plenário e as comissões de cada casa (ADR 0022).
-const { almg, camara, senado } = radar.parlamentos ?? {};
+// As quatro casas com as mesmas gavetas: o plenário com as fichas, e as comissões (ADR 0022). Em
+// BH, a pista mostra cada vereador e cada comissão; nas outras, que são maiores, uma barra.
+const { cmbh, almg, camara, senado } = parlamentos;
 // Os mapas de votos, um por eleição; por enquanto, o de vereador em BH.
 const mapas = ELEICOES.map((e) => ({ e, m: mapaDe(e.id) }));
-const comissoes = pistaDasComissoes();
 // Os temas de uma espécie (leis ou projetos) numa barra: os cinco que mais aparecem.
 const cincoTemas = (temas: { nome: string; n: number }[]) =>
   temas
     .filter((t) => t.n > 0)
     .sort((a, b) => b.n - a.n)
     .slice(0, 5);
-const nomeDoTipo = (c: { tipo: string; permanente: boolean }) => (c.permanente ? null : c.tipo);
-const semTipo = (c: { tipo: string; curto: string }) => c.curto.replace(new RegExp(`^${c.tipo}:\\s*`), '');
 
 const largura = (fatia: number) => `width:${Math.min(100, Math.max(0, fatia * 100)).toFixed(1)}%`;
 const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'rotina' };
@@ -139,66 +124,13 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     )
   }
   {
-    vereadores.total > 0 && (
+    cmbh && (
       <Gaveta id="vereadores" tipo="Legislativo" onde="bh">
         <Fragment slot="titulo">Vereadores</Fragment>
         <Fragment slot="pista">
-          <span class="campos so-fechada">
-            {vereadores.campos.map((c, i) => (
-              <span class="lado" style={`--colunas:${Math.ceil(c.membros.length / 2)}`}>
-                <span class="campo-cabeca">
-                  {c.nome} <b>{c.membros.length}</b>
-                  <button
-                    type="button"
-                    class="mais soma"
-                    data-alterna
-                    aria-expanded="false"
-                    aria-controls={`partidos-${c.campo}`}
-                    aria-label={`Ver os partidos: ${c.nome.toLowerCase()}`}
-                  />
-                  {i === vereadores.campos.length - 1 && (
-                    <button
-                      type="button"
-                      class="mais ajuda"
-                      data-alterna
-                      aria-expanded="false"
-                      aria-controls="de-onde-vem-o-campo"
-                      aria-label="De onde vem esquerda, centro e direita"
-                    >
-                      ?
-                    </button>
-                  )}
-                </span>
-                <span class="campo-corpo">
-                  <span class="bolinhas" aria-hidden="true">
-                    {c.membros.map((v) => (
-                      <span class="bolinha" data-bolinha={v.id} style={estiloDe(v.partido)} title={`${v.nome} (${v.partido})`} />
-                    ))}
-                  </span>
-                  <span
-                    class="campo-partidos"
-                    id={`partidos-${c.campo}`}
-                    style={`--colunas-partidos:${Math.ceil(c.partidos.length / 4)}`}
-                    hidden
-                  >
-                    {c.partidos.map((p) => (
-                      <span>
-                        <i style={estiloDe(p.sigla)} />
-                        {p.sigla} {p.n}
-                      </span>
-                    ))}
-                  </span>
-                </span>
-              </span>
-            ))}
-          </span>
-          <span class="pista-fonte so-fechada" id="de-onde-vem-o-campo" hidden>
-            Esquerda, centro e direita são a média das notas que {FONTE_DA_IDEOLOGIA.especialistas} cientistas
-            políticos deram a cada partido em {FONTE_DA_IDEOLOGIA.ano} (Bolognesi, Ribeiro e Codato): esquerda abaixo de 4,5,
-            centro até 7, direita acima. A nota é do partido, não do vereador. O anel é a cor do partido.
-          </span>
+          <PistaDaBancada casa={cmbh} forma="bolinhas" />
         </Fragment>
-        <Vereadores />
+        <Bancada casa={cmbh} />
       </Gaveta>
     )
   }
@@ -223,42 +155,19 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     ))
   }
   {
-    comissoes && (
+    cmbh && cmbh.comissoes.length > 0 && (
       <Gaveta id="comissoes" tipo="Legislativo" onde="bh">
         <Fragment slot="titulo">Comissões</Fragment>
         <Fragment slot="pista">
-          <span class="mini-comissoes so-fechada">
-            {comissoes.comissoes.map((c) => (
-              <span class="mini-comissao" data-mini={c.id} title={[c.nome, ...c.epicos.map(nomeDoEpico)].join(' · ')}>
-                <span class="mini-nome">
-                  {c.epicos.map((e) => (
-                    <span class="icone-da-comissao" style={`--cor-epico:var(--epico-${e})`}>
-                      <IconeEpico epico={e} />
-                    </span>
-                  ))}
-                  {nomeDoTipo(c) && <span class="selo">{nomeDoTipo(c)}</span>}
-                  <span>{semTipo(c)}</span>
-                </span>
-                <span class="pontos" aria-hidden="true">
-                  {c.titulares.map((m) => (
-                    <i
-                      class:list={{ presidente: m.presidente }}
-                      style={estiloDe(m.partido)}
-                      title={`${m.nome} (${m.partido ?? 'sem partido'})${m.presidente ? ', presidente' : ''}`}
-                    />
-                  ))}
-                </span>
-              </span>
-            ))}
-          </span>
-          {comissoes.proxima && (
+          <PistaDaBancada casa={cmbh} de="comissoes" forma="bolinhas" />
+          {cmbh.proxima && (
             <span class="teaser so-fechada">
-              <span class="selo">Próxima</span> {comissoes.proxima.comissao}, {comissoes.proxima.titulo.toLowerCase()}
-              {comissoes.proxima.finalidade && `: ${comissoes.proxima.finalidade}`}
+              <span class="selo">Próxima</span> {cmbh.proxima.comissao}, {cmbh.proxima.titulo.toLowerCase()}
+              {cmbh.proxima.finalidade && `: ${cmbh.proxima.finalidade}`}
             </span>
           )}
         </Fragment>
-        <Comissoes />
+        <ComissoesDaCasa casa={cmbh} />
       </Gaveta>
     )
   }
@@ -316,7 +225,7 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
             {senado && <PistaDaBancada casa={senado} de="comissoes" comNome={!!camara} />}
           </span>
         </Fragment>
-        {camara && <ComissoesDaCasa casa={camara} titulo="Câmara dos Deputados" soDe="MG" />}
+        {camara && <ComissoesDaCasa casa={camara} titulo="Câmara dos Deputados" />}
         {senado && <ComissoesDaCasa casa={senado} titulo="Senado" />}
       </Gaveta>
     )
@@ -531,153 +440,6 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     font-size: 12px;
   }
 
-  /* Os vereadores na pista (.lado, porque .campo é o da busca): três campos, da esquerda para a direita, cada um do tamanho da sua
-     bancada. Cada bolinha é um vereador, na cor do partido; ao abrir a gaveta, ela voa até a
-     cadeira dele no plenário (scripts/vooDasBolinhas.ts). */
-  /* Sem espaço para os três lado a lado, o campo que não cabe desce para a linha de baixo: nada
-     passa da borda da gaveta. */
-  .campos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px 36px;
-  }
-  .lado {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    /* Cada campo tem a largura do que mostra: as bolinhas e, aberta, a lista de partidos. Sem
-       linha entre eles: quando um desce para a linha de baixo, a linha ficaria solta. */
-    flex: none;
-    max-width: 100%;
-  }
-  @media (max-width: 700px) {
-    .campos {
-      flex-direction: column;
-    }
-  }
-  .campo-cabeca {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 15px;
-    font-weight: 600;
-  }
-  .campo-cabeca b {
-    color: var(--tom);
-  }
-  .mais {
-    display: grid;
-    place-items: center;
-    flex: none;
-    box-sizing: border-box;
-    width: 17px;
-    height: 17px;
-    min-width: 0;
-    min-height: 0;
-    padding: 0;
-    border: 1px solid color-mix(in oklab, var(--fraca) 55%, transparent);
-    border-radius: 50%;
-    background: none;
-    color: var(--fraca);
-    font: 500 12px/1 var(--texto, inherit);
-    cursor: pointer;
-    transition:
-      color 0.15s,
-      border-color 0.15s;
-  }
-  .mais:hover,
-  .mais[aria-expanded='true'] {
-    border-color: var(--tom);
-    color: var(--tom);
-  }
-  /* O + e o − desenhados com duas linhas: o glifo da fonte não fica no centro do círculo. */
-  .soma::before,
-  .soma::after {
-    content: '';
-    grid-area: 1 / 1;
-    width: 8px;
-    height: 1.5px;
-    border-radius: 1px;
-    background: currentColor;
-  }
-  .soma::after {
-    rotate: 90deg;
-    transition: rotate 0.15s;
-  }
-  .soma[aria-expanded='true']::after {
-    rotate: 0deg;
-  }
-  .ajuda {
-    font: 600 10.5px/1 system-ui, sans-serif;
-  }
-  .campo-corpo {
-    display: flex;
-    gap: 14px;
-    align-items: start;
-  }
-  /* Duas fileiras por campo, preenchidas coluna a coluna: da esquerda para a direita, os
-     partidos ficam juntos, e cada campo tem a largura da metade da sua bancada. */
-  .bolinhas {
-    display: grid;
-    /* Colunas explícitas: com colunas implícitas, o navegador erra a largura do campo. */
-    grid-template-columns: repeat(var(--colunas), 22px);
-    grid-template-rows: repeat(2, 22px);
-    grid-auto-flow: column;
-    flex: none;
-    gap: 5px;
-  }
-  /* No celular, as bolinhas quebram em quantas fileiras precisarem, e os partidos descem. */
-  @media (max-width: 700px) {
-    .bolinhas {
-      display: flex;
-      flex: 1 1 100%;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-    .campo-corpo {
-      flex-wrap: wrap;
-    }
-  }
-  .bolinha {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--cor);
-  }
-  .campo-partidos,
-  .pista-fonte {
-    color: var(--fraca);
-    font-size: 13px;
-  }
-  /* Os partidos em colunas de até quatro, na altura das duas fileiras de rostos. */
-  .campo-partidos:not([hidden]) {
-    display: grid;
-    flex: none;
-    grid-template-columns: repeat(var(--colunas-partidos), max-content);
-    gap: 1px 16px;
-    padding-top: 1px;
-    line-height: 1.3;
-    white-space: nowrap;
-  }
-  .campo-partidos i {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    margin-right: 4px;
-    border-radius: 50%;
-    background: var(--cor);
-  }
-  /* Aberta a gaveta, o resumo dos campos some: fica só o plenário. */
-  :global(.gaveta[open]) :is(.campos, .pista-fonte) {
-    display: none;
-  }
-  .pista-fonte:not([hidden]) {
-    display: block;
-    max-width: 80ch;
-  }
-
-  /* As comissões em miniatura: quatro colunas de três, as fixas primeiro e as temporárias na
-     última. Cada uma numa moldura da cor do épico, com o ícone dele. */
   .pista-mapa-votos {
     display: flex;
     gap: 16px;
@@ -687,72 +449,6 @@ const nomeDaParte = { regra: 'mudam regras', homenagem: 'homenagens', rotina: 'r
     flex: none;
     width: 112px;
     height: auto;
-  }
-  .mini-comissoes {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  @media (min-width: 900px) {
-    .mini-comissoes {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-rows: repeat(3, auto);
-      grid-auto-flow: column;
-    }
-  }
-  .mini-comissao {
-    display: grid;
-    gap: 6px;
-    padding: 7px 10px 8px;
-    border: 1px solid var(--linha);
-    border-radius: 10px;
-    background: color-mix(in oklab, var(--papel) 55%, transparent);
-    font-size: 14px;
-  }
-  .mini-nome {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
-  }
-  .mini-nome > span:last-child {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .icone-da-comissao {
-    display: grid;
-    flex: none;
-    color: var(--cor-epico);
-  }
-  .icone-da-comissao :global(.icone-epico) {
-    width: 17px;
-    height: 17px;
-  }
-  .icone-da-comissao + .icone-da-comissao {
-    margin-left: -2px;
-  }
-  .mini-nome .selo {
-    flex: none;
-    margin: 0;
-    font-size: 11.5px;
-  }
-  .pontos {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-  }
-  .pontos i {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--cor);
-  }
-  /* O presidente vem primeiro, maior. */
-  .pontos i.presidente {
-    width: 17px;
-    height: 17px;
-    margin-right: 3px;
   }
   .pistas-das-casas {
     display: grid;

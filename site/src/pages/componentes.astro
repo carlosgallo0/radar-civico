@@ -3,26 +3,23 @@
 // (docs/modulo_camara_votos.md, seção 3): cartão, legenda ativa, placar e fonte, com os dados
 // de verdade da Câmara de BH. Não está no menu; serve para testar antes de usar no site.
 import Pagina from '../layouts/Pagina.astro';
-import CartaoVereador from '../components/graficos/CartaoVereador.astro';
+import CartaoParlamentar from '../components/graficos/CartaoParlamentar.astro';
 import Fonte from '../components/graficos/Fonte.astro';
 import Hemiciclo from '../components/graficos/Hemiciclo.astro';
-import PlenarioCamara from '../components/PlenarioCamara.astro';
+import PlenarioDaCasa from '../components/PlenarioDaCasa.astro';
 import LegendaAtiva from '../components/graficos/LegendaAtiva.astro';
 import Placar from '../components/graficos/Placar.astro';
-import {
-  blocoDe,
-  blocos,
-  CADEIRAS,
-  composicao,
-  DOIS_TERCOS,
-  idDoCartao,
-  MAIORIA,
-  partidoDe,
-  partidos,
-  vereadores,
-} from '../lib/camara';
 import { radar } from '../lib/dados';
+import { blocoDe, blocosDe, cmbh, contar, idDoCartao, partidoDe } from '../lib/parlamentos';
 import { corDe } from '../lib/partidos';
+
+const vereadores = cmbh?.membros ?? [];
+const CADEIRAS = cmbh?.cadeiras ?? 41;
+const MAIORIA = cmbh?.maioria ?? 21;
+const DOIS_TERCOS = cmbh?.dois_tercos ?? 28;
+const saidas = cmbh?.saidas ?? [];
+const partidos = contar(vereadores, partidoDe).map((p) => ({ ...p, rotulo: p.id, ...corDe(p.id) }));
+const blocos = blocosDe(vereadores);
 
 const ordem = new Map(partidos.map((p, i) => [p.id, i]));
 const emOrdem = [...vereadores].sort(
@@ -122,13 +119,13 @@ const dataDoDado = radar.atualizado_em.slice(0, 10);
           fontes={fontes}
           data={dataDoDado}
           metodo={`Maior bancada: ${maior.id}, com ${maior.n}. ${
-            composicao?.saidas.length
-              ? `Saíram desde a eleição: ${composicao.saidas.map((s) => s.nome).join(', ')}.`
+            saidas.length
+              ? `Saíram desde a eleição: ${saidas.map((s) => s.nome).join(', ')}.`
               : ''
           } Os blocos são os que a Câmara publica; quem não está em nenhum aparece como "sem bloco".`}
         />
 
-        {emOrdem.map((v) => <CartaoVereador v={v} />)}
+        {emOrdem.map((v) => <CartaoParlamentar casa={cmbh!} p={v} />)}
       </section>
     )
   }
@@ -136,7 +133,7 @@ const dataDoDado = radar.atualizado_em.slice(0, 10);
   <section class="demo">
     <h2 class="demo-titulo">O plenário da Câmara de BH</h2>
     <p class="demo-apoio">O mesmo que está na gaveta Vereadores, na capa</p>
-    <PlenarioCamara />
+    {cmbh && <PlenarioDaCasa casa={cmbh} comFicha={new Set()} tabelaAberta />}
   </section>
 
   <section class="demo">

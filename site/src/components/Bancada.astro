@@ -1,10 +1,13 @@
 ---
-// Uma casa de Minas ou do Brasil com o desenho da gaveta Vereadores: o plenário numa metade e as
-// fichas na outra, em três colunas (esquerda, centro e direita, pela nota do partido; ADR 0021),
-// com quem assina mais projetos no alto. Na Câmara dos Deputados, as fichas são só da bancada de
+// Uma casa inteira numa gaveta (Câmara de BH, Assembleia, Câmara dos Deputados, Senado): o
+// plenário numa metade e as fichas na outra, em três colunas (esquerda, centro e direita, pela
+// nota do partido; ADR 0021), com quem assina mais projetos no alto. Os projetos saem do que o
+// Radar leu; em BH, das pautas, e a lista completa fica no site da Câmara, cuja busca de
+// proposições recusa robôs (ADR 0007). Na Câmara dos Deputados, as fichas são só da bancada de
 // Minas (`soDe`): 513 fichas não cabem numa gaveta, e o plenário mostra os 513.
 import PlenarioDaCasa from './PlenarioDaCasa.astro';
-import { plural, type Parlamento } from '../lib/dados';
+import TextoDaCamara from './TextoDaCamara.astro';
+import { plural, type Parlamentar, type Parlamento } from '../lib/dados';
 import {
   blocoDe,
   cargoDe,
@@ -12,12 +15,13 @@ import {
   generoDe,
   idDaComissao,
   idDaFicha,
+  iniciais,
   partidoDe,
   porCampo,
   porProjetos,
+  temBlocos,
 } from '../lib/parlamentos';
 import { corDe } from '../lib/partidos';
-import { iniciais } from '../lib/politica';
 
 interface Props {
   casa: Parlamento;
@@ -32,11 +36,26 @@ const doCongresso = casa.lugar === 'br';
 const deQuem = soDe ? ` de ${soDe === 'MG' ? 'Minas' : soDe}` : '';
 const frase = (n: number) => `${plural(n, um, varios)}${deQuem}, de quem assina mais projetos para quem assina menos`;
 const cargo = (c: { cargo: string | null }) => c.cargo?.toLowerCase();
+const comBlocos = temBlocos(casa);
+
+/** As linhas de números da ficha, como no cartão do plenário: o nome à esquerda, o valor à direita.
+ * Votos, requerimentos, leis e relatorias só onde a casa tem (BH). */
+function contas(p: Parlamentar) {
+  const { projetos, requerimentos = 0, leis = 0, relatorias = 0 } = p.conta;
+  const n = (x: number) => x.toLocaleString('pt-BR');
+  return [
+    p.votos_2024 != null && { nome: 'Votos em 2024', valor: n(p.votos_2024) },
+    { nome: 'Projetos assinados', valor: n(projetos) },
+    requerimentos > 0 && { nome: 'Requerimentos', valor: n(requerimentos) },
+    leis > 0 && { nome: 'Leis', valor: n(leis) },
+    relatorias > 0 && { nome: 'Relatorias', valor: n(relatorias) },
+  ].filter((x): x is { nome: string; valor: string } => !!x);
+}
 ---
 
 <div class="bancada-casa" data-bancada data-um={um} data-varios={varios} data-de-quem={deQuem}>
   <div class="bancada-grafico">
-    <PlenarioDaCasa casa={casa} comFicha={new Set(comFicha.map((p) => p.id))} />
+    <PlenarioDaCasa casa={casa} comFicha={new Set(comFicha.map((p) => p.id))} tabelaAberta={casa.lugar === 'bh'} />
   </div>
   <div class="bancada-fichas">
     <p class="na-selecao" aria-live="polite" data-na-selecao>{frase(comFicha.length)}</p>
@@ -64,7 +83,7 @@ const cargo = (c: { cargo: string | null }) => c.cargo?.toLowerCase();
                     class="parlamentar"
                     id={idDaFicha(p)}
                     data-filtro-partido={partidoDe(p)}
-                    data-filtro-bloco={p.bloco ? blocoDe(p) : undefined}
+                    data-filtro-bloco={comBlocos ? blocoDe(p) : undefined}
                     data-filtro-genero={generoDe(p)}
                     data-filtro-uf={doCongresso ? (p.uf === 'MG' ? 'MG' : 'outras') : undefined}
                     data-filtro-pessoa={p.id}
@@ -92,14 +111,16 @@ const cargo = (c: { cargo: string | null }) => c.cargo?.toLowerCase();
                       <span class="sigla" style={`--cor:${cor.cor};--cor-texto:${cor.cor_texto}`}>
                         {p.partido ?? 'Sem partido'}
                       </span>
-                      {p.bloco && <span>Bloco {p.bloco}</span>}
+                      {comBlocos && <span>{p.bloco ? `Bloco ${p.bloco}` : 'Sem bloco'}</span>}
                     </p>
                     {p.liderancas.length > 0 && <p class="liderancas">{p.liderancas.join(' · ')}</p>}
                     <ul class="contas-da-ficha">
-                      <li>
-                        <span>Projetos assinados</span>
-                        <b>{p.conta.projetos.toLocaleString('pt-BR')}</b>
-                      </li>
+                      {contas(p).map((c) => (
+                        <li>
+                          <span>{c.nome}</span>
+                          <b>{c.valor}</b>
+                        </li>
+                      ))}
                     </ul>
                     {efetivo.length > 0 && (
                       <p class="nas-comissoes">
@@ -115,6 +136,19 @@ const cargo = (c: { cargo: string | null }) => c.cargo?.toLowerCase();
                         ))}
                         {suplente.length > 0 && `; suplente em ${plural(suplente.length, 'outra', 'outras')}`}
                       </p>
+                    )}
+                    {p.recentes && p.recentes.length > 0 && (
+                      <details class="assinou">
+                        <summary>
+                          <span class="sinal" aria-hidden="true" />
+                          O que assinou por último
+                        </summary>
+                        <ul>
+                          {p.recentes.map((t) => (
+                            <TextoDaCamara texto={t} doVereador />
+                          ))}
+                        </ul>
+                      </details>
                     )}
                   </li>
                 );
@@ -171,6 +205,20 @@ const cargo = (c: { cargo: string | null }) => c.cargo?.toLowerCase();
     }
     if (Object.keys(filtro).length) aplicar();
   }
+
+  // Um link para uma ficha ou uma comissão abre a gaveta onde ela mora e rola até lá.
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-ir]');
+    const alvo = link && document.querySelector<HTMLElement>(link.getAttribute('href')!);
+    if (!alvo) return;
+    e.preventDefault();
+    alvo.closest<HTMLDetailsElement>('details[data-gaveta]')?.setAttribute('open', '');
+    alvo.hidden = false;
+    alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    alvo.classList.remove('piscou');
+    void alvo.offsetWidth;
+    alvo.classList.add('piscou');
+  });
 </script>
 
 <style>
@@ -352,5 +400,104 @@ const cargo = (c: { cargo: string | null }) => c.cargo?.toLowerCase();
   .nas-comissoes .rotulo {
     color: var(--tinta);
     font-weight: 600;
+  }
+  /* Embaixo da ficha, o + abre o que a pessoa assinou por último (em BH). */
+  .assinou {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--linha);
+  }
+  .assinou summary {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    width: fit-content;
+    min-height: 0;
+    margin: 0;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+    font-size: 12px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .assinou summary::-webkit-details-marker {
+    display: none;
+  }
+  .sinal {
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+  .sinal::before,
+  .sinal::after {
+    content: '';
+    grid-area: 1 / 1;
+    width: 8px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .sinal::after {
+    rotate: 90deg;
+    transition: rotate 0.15s;
+  }
+  .assinou[open] .sinal::after {
+    rotate: 0deg;
+  }
+  .assinou summary:hover {
+    color: var(--tom);
+  }
+  .assinou ul {
+    margin: 0;
+    padding: 0;
+  }
+  /* Cada texto numa linha só de cabeça: selo, número e data; embaixo, o que propõe. */
+  .assinou :global(.texto-camara) {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    align-items: center;
+    padding: 7px 0;
+  }
+  .assinou :global(.texto-camara .selo) {
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .assinou :global(.texto-camara .corpo) {
+    display: contents;
+  }
+  .assinou :global(.texto-camara .cabeca) {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .assinou :global(.texto-camara .o-que) {
+    flex-basis: 100%;
+    -webkit-line-clamp: 2;
+    line-height: 1.35;
+  }
+  .assinou :global(.texto-camara .quem) {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  :global(.piscou) {
+    animation: piscar 1.6s ease-out;
+  }
+  @keyframes piscar {
+    0%,
+    30% {
+      box-shadow: 0 0 0 3px var(--tom);
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
   }
 </style>

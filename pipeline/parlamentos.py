@@ -105,7 +105,8 @@ def preparar_casa(
                 "partido": partido_de[m["id"]]
                 if m["id"] in partido_de
                 else _sigla(m["partido"], partidos),
-                "presidente": (m["cargo"] or "").lower() == "presidente",
+                # A Assembleia escreve "Presidenta" quando é uma mulher.
+                "presidente": (m["cargo"] or "").lower() in ("presidente", "presidenta"),
             }
             for m in c["membros"]
         ]

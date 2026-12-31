@@ -1,7 +1,7 @@
 ---
 import IconeEpico from './IconeEpico.astro';
 import MaisMenos from './MaisMenos.astro';
-import { fotoDe, vereadores } from '../lib/camara';
+import { cmbh, fotoDe } from '../lib/parlamentos';
 import { diaEAno, epicos, idsDosEpicos, idsDosSubtemas, plural, radar, type Lei } from '../lib/dados';
 import { corDe } from '../lib/partidos';
 import { TEMAS } from '../lib/politica';
@@ -117,7 +117,7 @@ const cartoes = epicos.map((e) => ({
 }));
 
 /** Quem assina: a foto do vereador, quando há; senão, as iniciais. O anel é a cor do partido. */
-const vereadorPorNome = new Map(vereadores.map((v) => [v.nome, v]));
+const vereadorPorNome = new Map((cmbh?.membros ?? []).map((v) => [v.nome, v]));
 function rostoDe(a: Lei['autores'][number], lugar: string) {
   const v = lugar === 'bh' ? vereadorPorNome.get(a.nome) : undefined;
   const partido = v?.partido ?? sigla(a.partido);

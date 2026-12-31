@@ -1,9 +1,12 @@
 ---
-// O plenário de uma casa de Minas ou do Brasil (Assembleia, Câmara dos Deputados, Senado), com o
-// mesmo desenho do de BH (PlenarioCamara): as cadeiras na cor do partido, da esquerda para a
-// direita pela nota de cada partido (ADR 0021), as mulheres primeiro em cada partido; por gênero
-// e por bloco (quando a casa publica os blocos); o tamanho pelos projetos assinados. No
-// Congresso, uma caixa a mais na legenda acende a bancada de Minas.
+// O plenário de uma casa (Câmara de BH, Assembleia, Câmara dos Deputados, Senado;
+// docs/modulo_camara_votos.md, F1): as cadeiras na cor do partido, da esquerda para a direita
+// pela nota de cada partido (ADR 0021), as mulheres primeiro em cada partido; por gênero e por
+// bloco (quando a casa publica os blocos); o tamanho pelos projetos assinados ou, em BH, pelos
+// votos de 2024. No placar, a maioria e o quórum de emenda (dois terços em BH, três quintos nas
+// outras). No Congresso, uma caixa a mais na legenda acende a bancada de Minas. Esquerda e
+// direita não são juízo do Radar: vêm da média de cientistas políticos. Passar o mouse mostra
+// quem é; clicar fixa o cartão e filtra as fichas e a tabela até ele.
 import CartaoParlamentar from './graficos/CartaoParlamentar.astro';
 import Fonte from './graficos/Fonte.astro';
 import Hemiciclo, { type Cadeira, type Faixa } from './graficos/Hemiciclo.astro';
@@ -17,12 +20,18 @@ import {
   blocoDe,
   blocosDe,
   campoOuSem,
+  daCasa,
   generoDe,
   idDoCartao,
   nomeDoCampo,
+  paramDe,
+  paramDoCartao,
   partidoDe,
   porEspectro,
+  porPeso,
   porProjetos,
+  quorumEspecial,
+  temVotos,
   tintaDoCampo,
   CAMPOS_E_SEM,
   type CampoOuSem,
@@ -33,8 +42,10 @@ interface Props {
   casa: Parlamento;
   /** Quem tem ficha na gaveta (o cartão leva até ela). */
   comFicha: Set<string>;
+  /** A tabela já aberta (em BH, onde ela é curta). */
+  tabelaAberta?: boolean;
 }
-const { casa, comFicha } = Astro.props;
+const { casa, comFicha, tabelaAberta = false } = Astro.props;
 const membros = casa.membros;
 const doCongresso = casa.lugar === 'br';
 
@@ -67,6 +78,8 @@ const faixasDeBlocos: Faixa[] = blocos.map((b) => ({
 
 const maxProjetos = Math.max(1, ...membros.map((p) => p.conta.projetos));
 const temProjetos = membros.some((p) => p.conta.projetos > 0);
+const comVotos = temVotos(casa);
+const maxVotos = Math.max(1, ...membros.map((p) => p.votos_2024 ?? 0));
 // Área proporcional ao valor; quem tem zero fica com um pontinho, para não sumir.
 const escala = (valor: number, max: number) => Math.max(0.15, Math.sqrt(valor / max));
 
@@ -81,7 +94,13 @@ const cadeiras: Cadeira[] = membros.map((p) => ({
     ...(temBlocos ? { bloco: blocoDe(p) } : {}),
     ...(doCongresso ? { uf: p.uf === 'MG' ? 'MG' : 'outras' } : {}),
   },
-  escalas: temProjetos ? { projetos: escala(p.conta.projetos, maxProjetos) } : undefined,
+  escalas:
+    temProjetos || comVotos
+      ? {
+          ...(temProjetos ? { projetos: escala(p.conta.projetos, maxProjetos) } : {}),
+          ...(comVotos ? { votos: escala(p.votos_2024 ?? 0, maxVotos) } : {}),
+        }
+      : undefined,
 }));
 const agrupamentos = [
   { id: 'partido', rotulo: 'Partido', ordem: ordem.map((p) => p.id), faixas: faixasDeCadeiras },
@@ -92,7 +111,7 @@ const pilhas = {
   id: 'genero',
   rotulo: 'Gênero',
   colunas: siglas.map((s) => {
-    const deles = membros.filter((p) => partidoDe(p) === s).sort(porProjetos);
+    const deles = membros.filter((p) => partidoDe(p) === s).sort(porPeso);
     return { id: s, acima: deles.filter(mulher).map((p) => p.id), abaixo: deles.filter((p) => !mulher(p)).map((p) => p.id) };
   }),
   acima: ['mulher', 'mulheres'] as [string, string],
@@ -100,14 +119,15 @@ const pilhas = {
   faixas: faixasDeColunas,
   legenda: { chave: 'genero', acima: 'mulher', abaixo: 'homem' },
 };
-const tamanhos = temProjetos ? [{ id: 'projetos', rotulo: 'Projetos' }] : [];
-
-const marcas = [
-  { n: casa.maioria, rotulo: 'maioria' },
-  { n: casa.tres_quintos, rotulo: 'três quintos' },
+const tamanhos = [
+  ...(temProjetos ? [{ id: 'projetos', rotulo: 'Projetos' }] : []),
+  ...(comVotos ? [{ id: 'votos', rotulo: 'Votos em 2024' }] : []),
 ];
+
+const especial = quorumEspecial(casa);
+const marcas = [{ n: casa.maioria, rotulo: 'maioria' }, ...(especial ? [{ n: especial.n, rotulo: especial.rotulo }] : [])];
 const resumo = (grupos: { rotulo: string; n: number }[], nome: string) =>
-  `Por ${nome}: ${grupos.map((g) => `${g.rotulo}, ${g.n}`).join('; ')}. A maioria absoluta é de ${casa.maioria} votos; uma emenda à Constituição pede três quintos, ${casa.tres_quintos}.`;
+  `Por ${nome}: ${grupos.map((g) => `${g.rotulo}, ${g.n}`).join('; ')}. A maioria absoluta é de ${casa.maioria} votos${especial ? `; ${especial.frase}` : ''}.`;
 
 const deMinas = doCongresso ? membros.filter((p) => p.uf === 'MG').length : 0;
 const daUf = doCongresso
@@ -117,29 +137,48 @@ const daUf = doCongresso
     ]
   : [];
 
+// A tabela: por votos (onde há) ou por projetos, de saída; por partido, da esquerda para a
+// direita e, dentro do partido, pelo mesmo número.
+const deSaida = comVotos ? porPeso : porProjetos;
 const porPartidoNaTabela = (a: Parlamentar, b: Parlamentar) =>
-  notaDe(a.partido) - notaDe(b.partido) || partidoDe(a).localeCompare(partidoDe(b)) || porProjetos(a, b);
+  notaDe(a.partido) - notaDe(b.partido) || partidoDe(a).localeCompare(partidoDe(b)) || deSaida(a, b);
 const lugarNaTabela = new Map([...membros].sort(porPartidoNaTabela).map((p, i) => [p.id, i]));
-const quem = casa.membro[1];
+const [um, quem] = casa.membro;
+const Um = um[0].toUpperCase() + um.slice(1);
 const fontes = [
   { nome: casa.nome, url: casa.url },
+  ...(comVotos ? [{ nome: 'TSE (eleição de 2024)', url: 'https://dadosabertos.tse.jus.br' }] : []),
   { nome: FONTE_DA_IDEOLOGIA.nome, url: FONTE_DA_IDEOLOGIA.url },
 ];
 const idDaFonte = `fonte-plenario-${casa.id}`;
+const saidas = casa.saidas ?? [];
+const metodo = [
+  `Quem está em exercício e as comissões: dados abertos ${daCasa(casa)}, lidos em ${diaEAno(casa.lido_em)}.`,
+  `Esquerda, centro e direita: a nota de cada partido em ${FONTE_DA_IDEOLOGIA.ano}, de 0 a 10, na média de ${FONTE_DA_IDEOLOGIA.especialistas} cientistas políticos; a esquerda vai até 4,5, o centro até 7 e a direita inclui a extrema-direita. A nota é do partido, não de cada ${um}.`,
+  temBlocos && 'Os blocos são os que a casa publica.',
+  comVotos && 'Votos de 2024: nominais válidos, 1º turno.',
+  casa.pautas_desde !== undefined
+    ? `Projetos: os que cada um assina nas pautas das comissões e do plenário lidas pelo Radar${casa.pautas_desde ? ` desde ${diaEAno(casa.pautas_desde)}` : ''}, uma amostra.`
+    : 'Projetos: os que cada um assina entre os que o Radar leu da casa, uma amostra.',
+  saidas.length > 0 && `Saíram desde a eleição: ${saidas.map((s) => `${s.nome} (${s.partido ?? 'sem partido'})`).join(', ')}.`,
+]
+  .filter(Boolean)
+  .join(' ');
 ---
 
 {
   membros.length > 0 && (
-    <div class="plenario-casa" data-destaque data-cartao-param={casa.id === 'senado' ? 'senador' : casa.id === 'camara' ? 'deputado' : 'deputado-estadual'}>
+    <div class="plenario-casa" data-destaque data-cartao-param={paramDoCartao(casa)}>
       <Hemiciclo
         id={casa.id}
         cadeiras={cadeiras}
         agrupamentos={agrupamentos}
         pilhas={pilhas}
         tamanhos={tamanhos}
+        tamanho={temProjetos ? 'projetos' : undefined}
         botoes={['partido', 'genero', ...(temBlocos ? ['bloco'] : [])]}
         total={casa.cadeiras}
-        rotulo={`Plenário da ${casa.nome}: ${membros.length} ${quem} em exercício, da esquerda para a direita`}
+        rotulo={`Plenário ${daCasa(casa)}: ${membros.length} ${quem} em exercício, da esquerda para a direita`}
       >
         <button
           slot="controles"
@@ -157,7 +196,7 @@ const idDaFonte = `fonte-plenario-${casa.id}`;
         <Fonte
           fontes={fontes}
           data={casa.lido_em}
-          metodo={`Quem está em exercício e as comissões: dados abertos da ${casa.nome}, lidos em ${diaEAno(casa.lido_em)}. Esquerda, centro e direita: a nota de cada partido em ${FONTE_DA_IDEOLOGIA.ano}, de 0 a 10, na média de ${FONTE_DA_IDEOLOGIA.especialistas} cientistas políticos; a nota é do partido, não de cada parlamentar. Projetos: os que cada um assina entre os que o Radar leu da casa, uma amostra.${temBlocos ? ' Os blocos são os que a casa publica.' : ''}`}
+          metodo={metodo}
         />
       </div>
 
@@ -173,7 +212,7 @@ const idDaFonte = `fonte-plenario-${casa.id}`;
         itens={partidos}
         chave="partido"
         rotulo="Partidos, da esquerda para a direita"
-        param={`partido-${casa.id}`}
+        param={paramDe(casa, 'partido')}
         grupos={camposNaCasa.map((c) => ({
           id: c,
           rotulo: nomeDoCampo(c),
@@ -183,18 +222,18 @@ const idDaFonte = `fonte-plenario-${casa.id}`;
       />
       {temBlocos && (
         <div data-legenda-em="bloco" hidden>
-          <LegendaAtiva itens={blocos} chave="bloco" rotulo="Blocos" param={`bloco-${casa.id}`} />
+          <LegendaAtiva itens={blocos} chave="bloco" rotulo="Blocos" param={paramDe(casa, 'bloco')} />
         </div>
       )}
       {doCongresso && <LegendaAtiva itens={daUf} chave="uf" rotulo="Estado" param={`uf-${casa.id}`} />}
 
-      <details class="casa-tabela">
+      <details class="casa-tabela" open={tabelaAberta}>
         <summary>Tabela</summary>
         <div class="tabela-rolagem">
           <table data-tabela-casa>
             <thead>
               <tr>
-                <th scope="col">Nome</th>
+                <th scope="col">{Um}</th>
                 <th scope="col" aria-sort="none">
                   <button type="button" data-ordenar="partido">
                     Partido
@@ -202,7 +241,14 @@ const idDaFonte = `fonte-plenario-${casa.id}`;
                 </th>
                 {doCongresso && <th scope="col">UF</th>}
                 <th scope="col">Gênero</th>
-                <th scope="col" class="num" aria-sort="descending">
+                {comVotos && (
+                  <th scope="col" class="num" aria-sort="descending">
+                    <button type="button" data-ordenar="votos">
+                      Votos em 2024
+                    </button>
+                  </th>
+                )}
+                <th scope="col" class="num" aria-sort={comVotos ? 'none' : 'descending'}>
                   <button type="button" data-ordenar="projetos">
                     Projetos
                   </button>
@@ -210,11 +256,12 @@ const idDaFonte = `fonte-plenario-${casa.id}`;
               </tr>
             </thead>
             <tbody>
-              {[...membros].sort(porProjetos).map((p) => {
+              {[...membros].sort(deSaida).map((p) => {
                 const c = campoOuSem(p.partido);
                 return (
                   <tr
                     data-projetos={p.conta.projetos}
+                    data-votos={comVotos ? (p.votos_2024 ?? 0) : undefined}
                     data-partido-ordem={lugarNaTabela.get(p.id)}
                     data-filtro-partido={partidoDe(p)}
                     data-filtro-bloco={temBlocos ? blocoDe(p) : undefined}
@@ -233,6 +280,7 @@ const idDaFonte = `fonte-plenario-${casa.id}`;
                     </td>
                     {doCongresso && <td>{p.uf}</td>}
                     <td>{generoDe(p) === 'mulher' ? 'Mulher' : 'Homem'}</td>
+                    {comVotos && <td class="num">{p.votos_2024?.toLocaleString('pt-BR') ?? '—'}</td>}
                     <td class="num">{p.conta.projetos}</td>
                   </tr>
                 );
@@ -275,15 +323,17 @@ const idDaFonte = `fonte-plenario-${casa.id}`;
     }
   }
 
-  // A tabela ordena por projetos (de saída) ou por partido (da esquerda para a direita).
+  // A tabela ordena por votos ou projetos (de saída) ou por partido (da esquerda para a direita).
   for (const tabela of document.querySelectorAll<HTMLTableElement>('[data-tabela-casa]')) {
     const corpo = tabela.tBodies[0];
     for (const b of tabela.querySelectorAll<HTMLButtonElement>('[data-ordenar]')) {
       b.addEventListener('click', () => {
         const qual = b.dataset.ordenar!;
-        const n = (l: HTMLTableRowElement, k: string) => Number(l.dataset[k]);
+        const n = (l: HTMLTableRowElement, k: string) => Number(l.dataset[k] ?? 0);
         const linhas = [...corpo.rows].sort((x, y) =>
-          qual === 'partido' ? n(x, 'partidoOrdem') - n(y, 'partidoOrdem') : n(y, 'projetos') - n(x, 'projetos'),
+          qual === 'partido'
+            ? n(x, 'partidoOrdem') - n(y, 'partidoOrdem')
+            : n(y, qual) - n(x, qual) || n(y, 'votos') - n(x, 'votos') || n(y, 'projetos') - n(x, 'projetos'),
         );
         corpo.append(...linhas);
         for (const th of tabela.querySelectorAll<HTMLElement>('th[aria-sort]')) {

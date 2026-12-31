@@ -1,12 +1,12 @@
 ---
-// O cartão de um deputado ou senador: a mesma anatomia do cartão do vereador (CartaoVereador),
-// para qualquer casa. Foto, nome, cargo e UF, partido e bloco, lideranças, projetos assinados e
-// comissões que preside. Mesmos campos para todos (docs/modulo_camara_votos.md, seção 9).
+// O cartão de um vereador, deputado ou senador, o mesmo nas quatro casas: foto, nome, cargo e UF,
+// partido e bloco, lideranças, votos em 2024 (em BH), projetos assinados, comissões que preside e,
+// em BH, o partido da eleição de quem trocou. Mesmos campos para todos
+// (docs/modulo_camara_votos.md, seção 9).
 import CartaoDado, { type LinhaDoCartao } from './CartaoDado.astro';
 import type { Parlamentar, Parlamento } from '../../lib/dados';
-import { cargoDe, desdeQuando, fotoDe, idDaFicha, idDoCartao } from '../../lib/parlamentos';
+import { cargoDe, desdeQuando, fotoDe, idDaFicha, idDoCartao, iniciais, temBlocos } from '../../lib/parlamentos';
 import { corDe } from '../../lib/partidos';
-import { iniciais } from '../../lib/politica';
 
 interface Props {
   casa: Parlamento;
@@ -17,13 +17,19 @@ interface Props {
 const { casa, p, ficha = false } = Astro.props;
 const foto = fotoDe(p);
 const { cor, cor_texto } = corDe(p.partido);
-const preside = p.comissoes.filter((c) => c.cargo?.toLowerCase() === 'presidente');
+const preside = p.comissoes.filter((c) => !c.suplente && /^president/i.test(c.cargo ?? ''));
+const n = (x: number) => x.toLocaleString('pt-BR');
 const linhas: LinhaDoCartao[] = [
   ...p.liderancas.map((l) => ({ nome: l })),
-  { nome: 'Projetos assinados', valor: p.conta.projetos.toLocaleString('pt-BR') },
+  ...(p.votos_2024 != null ? [{ nome: 'Votos em 2024', valor: n(p.votos_2024) }] : []),
+  { nome: 'Projetos assinados', valor: n(p.conta.projetos) },
   { nome: 'Comissões', valor: String(p.comissoes.filter((c) => !c.suplente).length) },
   ...preside.map((c) => ({ nome: `Preside: ${c.nome}` })),
+  ...(p.mudou_de_partido && p.partido_eleicao
+    ? [{ cor: corDe(p.partido_eleicao).cor, nome: 'Partido na eleição de 2024', detalhe: p.partido_eleicao }]
+    : []),
 ];
+const bloco = p.bloco ? `Bloco ${p.bloco}` : temBlocos(casa) ? 'Sem bloco' : null;
 ---
 
 <CartaoDado
@@ -34,7 +40,7 @@ const linhas: LinhaDoCartao[] = [
   rodape={desdeQuando(p) ?? undefined}
   links={[
     ...(ficha ? [{ href: `#${idDaFicha(p)}`, texto: 'Ver a ficha', ir: true }] : []),
-    { href: p.url, texto: `Página no site da casa` },
+    { href: p.url, texto: casa.lugar === 'bh' ? 'Página na Câmara' : 'Página no site da casa' },
   ]}
 >
   <span slot="miniatura" class="cartao-rosto" style={`--cor:${cor}`}>
@@ -42,6 +48,42 @@ const linhas: LinhaDoCartao[] = [
   </span>
   <p slot="destaque" class="cartao-partido">
     <span class="etiqueta-partido" style={`--cor:${cor};--cor-texto:${cor_texto}`}>{p.partido ?? 'Sem partido'}</span>
-    {p.bloco && <span>Bloco {p.bloco}</span>}
+    {bloco && <span>{bloco}</span>}
   </p>
 </CartaoDado>
+
+<style is:global>
+  .cartao-rosto {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border: 3px solid var(--cor);
+    border-radius: 50%;
+    background: var(--linha);
+    font: 600 15px/1 var(--titulos);
+  }
+  .cartao-rosto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .cartao-partido {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    color: var(--fraca);
+  }
+  .etiqueta-partido {
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--cor);
+    color: var(--cor-texto);
+    font-weight: 600;
+    font-size: 13px;
+  }
+</style>
