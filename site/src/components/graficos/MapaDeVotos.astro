@@ -1,0 +1,351 @@
+---
+// O mapa de votos (docs/modulo_camara_votos.md, F3), modo Cidade: cada área é uma célula, a
+// escola (ou escolas) de votação e o pedaço da cidade mais perto dela. A cor é do partido mais
+// votado ali; a força da cor é a fatia dele nos votos válidos.
+//
+// - "Ver como": o mapa ou um círculo por área, do tamanho do eleitorado.
+// - A legenda acende os lugares de um partido (scripts/destaque.ts) e pinta a escala de força.
+// - O cartão de cada área vem de /eleicoes/<id>/cartoes.json, buscado quando o mapa aparece
+//   (scripts/mapa-votos.ts monta os <template> que scripts/cartao.ts mostra).
+//
+// Serve para qualquer eleição da lista de lib/eleicoes.ts: o recorte vem pela prop.
+import Fonte from './Fonte.astro';
+import LegendaAtiva from './LegendaAtiva.astro';
+import { mapaDe, DEGRAUS_DA_FATIA } from '../../lib/mapaDeVotos';
+import { corDe } from '../../lib/partidos';
+
+interface Props {
+  eleicao: string;
+}
+const { eleicao } = Astro.props;
+const m = mapaDe(eleicao);
+const e = m.eleicao;
+const [uma, varias] = e.unidade;
+const pct = (v: number) => `${(Math.round(v * 1000) / 10).toLocaleString('pt-BR')}%`;
+const mil = (v: number) => v.toLocaleString('pt-BR');
+const primeiro = m.lideres[0];
+const caixa = `0 0 ${m.largura} ${m.altura}`;
+const ids = {
+  celulas: `mapa-votos-${eleicao}-celulas`,
+  empate: (c: number) => `mapa-votos-${eleicao}-empate-${c}`,
+};
+const preenchimento = (c: (typeof m.celulas)[number]) =>
+  c.empate ? `fill:url(#${ids.empate(c.id)})` : `--cor:${corDe(c.lideres[0]).cor}`;
+// A cor também vai no atributo: a miniatura da gaveta fechada (<use>) não lê o CSS do mapa.
+const tinta = (c: (typeof m.celulas)[number]) =>
+  c.empate ? `url(#${ids.empate(c.id)})` : corDe(c.lideres[0]).cor;
+const itens = [
+  ...m.lideres.map((p) => ({ id: p.sigla, rotulo: p.sigla, cor: p.cor, cor_texto: p.cor_texto, n: p.celulas })),
+  ...(m.empates.length
+    ? [{ id: 'empate', rotulo: 'Empate', ...corDe(null), n: m.empates.length }]
+    : []),
+];
+const turno = e.turno > 1 ? `, ${e.turno}º turno` : '';
+const abertura = `${e.cargo}, ${e.ano}${turno}: o ${primeiro.sigla} foi o partido mais votado em`;
+const folga = m.fatiaMediana < 0.3 ? 'Mas com pouca folga: na' : 'Na';
+const meio = `das ${m.celulas.length} ${varias}. ${folga} ${uma} típica, o partido à frente teve`;
+const fim = `dos votos válidos (de ${pct(m.menorFatia)} a ${pct(m.maiorFatia)}).`;
+const empates = m.empates.map((x) => x.partidos.join(' e ')).join('; ');
+---
+
+<figure class="mapa-votos" data-destaque data-mapa-votos={eleicao} data-cartao-param="area" data-forma="mapa">
+  <p class="mapa-votos-frase">
+    {abertura} <b>{primeiro.celulas}</b> {meio} <b>{pct(m.fatiaMediana)}</b> {fim}
+  </p>
+
+  <div class="mapa-votos-controles">
+    <div class="hemiciclo-grupo" role="group" aria-label="Ver como">
+      <span>Ver como</span>
+      <button type="button" aria-pressed="true" data-forma="mapa">Mapa</button>
+      <button type="button" aria-pressed="false" data-forma="circulos">Círculos</button>
+    </div>
+    <p class="mapa-votos-dica" data-dica-forma="circulos" hidden>
+      Um círculo por {uma}, com a área proporcional ao eleitorado.
+    </p>
+  </div>
+
+  <div class="mapa-votos-corpo">
+  <svg
+    viewBox={caixa}
+    class="mapa-votos-svg"
+    role="img"
+    aria-label={`Mapa de ${m.celulas.length} ${varias} de votação, pelo partido mais votado para ${e.cargo.toLowerCase()} em ${e.ano}`}
+  >
+    <defs>
+      {
+        m.celulas
+          .filter((c) => c.empate)
+          .map((c) => (
+            <pattern id={ids.empate(c.id)} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              {c.lideres.map((s, k) => (
+                <rect x={(k * 6) / c.lideres.length} width={6 / c.lideres.length} height="6" fill={corDe(s).cor} />
+              ))}
+            </pattern>
+          ))
+      }
+    </defs>
+    <g class="mapa-votos-celulas" id={ids.celulas}>
+      {
+        m.celulas.map((c) => (
+          <path
+            d={c.d}
+            class={`f${c.degrau}`}
+            style={preenchimento(c)}
+            fill={tinta(c)}
+            fill-opacity={DEGRAUS_DA_FATIA[c.degrau].opacidade}
+            data-partido={c.chave}
+            data-cartao={`${eleicao}-${c.id}`}
+            data-cartao-valor={String(c.id)}
+          />
+        ))
+      }
+    </g>
+    <path class="mapa-votos-ativa" aria-hidden="true" d="" />
+    <g class="mapa-votos-circulos">
+      {
+        m.celulas.map((c) => (
+          <circle
+            cx={c.circulo.x.toFixed(1)}
+            cy={c.circulo.y.toFixed(1)}
+            r={c.circulo.r.toFixed(1)}
+            class={`f${c.degrau}`}
+            style={preenchimento(c)}
+            data-partido={c.chave}
+            data-cartao={`${eleicao}-${c.id}`}
+            data-cartao-valor={String(c.id)}
+          />
+        ))
+      }
+    </g>
+  </svg>
+
+  <div class="mapa-votos-legendas">
+    <div>
+      <p class="mapa-votos-rotulo">Partido mais votado, em quantas {varias}</p>
+      <LegendaAtiva itens={itens} chave="partido" rotulo="Partido mais votado" param="votos" />
+    </div>
+    <div>
+      <p class="mapa-votos-rotulo">Fatia do partido nos votos válidos</p>
+      <ol class="mapa-votos-escala" aria-label="Força da cor">
+        {
+          DEGRAUS_DA_FATIA.map((d, i) => (
+            <li>
+              <i class={`f${i}`} />
+              {d.rotulo}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="mapa-votos-modelos" hidden></div>
+
+  <p class="mapa-votos-aviso">
+    Mostra onde as pessoas votam, não onde moram. As áreas são aproximadas pela escola mais próxima e não têm valor
+    oficial. A menor unidade é o local de votação: o mapa não mostra resultado por seção.
+  </p>
+  <Fonte
+    fontes={[
+      { nome: 'TSE, votação por seção', url: m.votos.fontes.votos },
+      { nome: 'locais de votação', url: m.votos.fontes.locais },
+      { nome: 'IBGE, limite do município', url: m.votos.fontes.limite },
+    ]}
+    data={m.votos.eleicao}
+    metodo={`Votos de ${e.cargo.toLowerCase()} no ${e.turno}º turno, com os de legenda. Locais no mesmo ponto viram uma ${uma} só; cada ${uma} vai até a metade do caminho para a escola vizinha. ${mil(m.eleitores)} eleitores.${empates ? ` Empate: ${empates}.` : ''}`}
+  />
+</figure>
+
+<script>
+  import '../../scripts/mapa-votos';
+</script>
+
+<style is:global>
+  .mapa-votos {
+    margin: 0;
+  }
+  .mapa-votos-frase {
+    max-width: 62ch;
+    margin: 0 0 12px;
+    font-size: 16px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .mapa-votos-controles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .mapa-votos-dica {
+    margin: 0;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  .mapa-votos-corpo {
+    display: grid;
+    gap: 12px;
+  }
+  @media (min-width: 900px) {
+    .mapa-votos-corpo {
+      grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr);
+      align-items: start;
+    }
+    .mapa-votos-legendas {
+      position: sticky;
+      top: calc(var(--fixo) + 16px);
+    }
+  }
+  .mapa-votos-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 82vh;
+    margin: 0 auto;
+    touch-action: manipulation;
+  }
+  .mapa-votos-svg path,
+  .mapa-votos-svg circle {
+    fill: var(--cor);
+    transition: opacity 0.15s;
+  }
+  .mapa-votos-celulas path {
+    stroke: var(--papel);
+    stroke-width: 0.5;
+    stroke-linejoin: round;
+    cursor: pointer;
+  }
+  .mapa-votos-svg .f0 {
+    fill-opacity: 0.28;
+  }
+  .mapa-votos-svg .f1 {
+    fill-opacity: 0.45;
+  }
+  .mapa-votos-svg .f2 {
+    fill-opacity: 0.62;
+  }
+  .mapa-votos-svg .f3 {
+    fill-opacity: 0.8;
+  }
+  .mapa-votos-svg .f4 {
+    fill-opacity: 1;
+  }
+  /* O contorno da área sob o mouse vem por cima de todas, para as vizinhas não o cobrirem. */
+  .mapa-votos-ativa {
+    fill: none !important;
+    stroke: var(--tinta);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .mapa-votos-circulos circle {
+    stroke: var(--papel);
+    stroke-width: 0.4;
+    cursor: pointer;
+  }
+  .mapa-votos-circulos circle[data-ativo] {
+    stroke: var(--tinta);
+    stroke-width: 2;
+  }
+  .mapa-votos-celulas,
+  .mapa-votos-circulos {
+    transition: opacity 0.4s;
+  }
+  .mapa-votos[data-forma='mapa'] .mapa-votos-circulos,
+  .mapa-votos[data-forma='circulos'] .mapa-votos-ativa {
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Atrás dos círculos, a cidade fica cinza e bem clara, só para a gente se achar. */
+  .mapa-votos[data-forma='circulos'] .mapa-votos-celulas {
+    opacity: 0.1;
+    filter: grayscale(1);
+    pointer-events: none;
+  }
+  /* O destaque da legenda apaga os outros partidos um pouco menos que no plenário: o mapa precisa
+     do desenho da cidade para a gente se achar. */
+  .mapa-votos-svg .apagado {
+    opacity: 0.12;
+  }
+  .mapa-votos-legendas {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+  .mapa-votos-rotulo {
+    margin: 0;
+    color: var(--fraca);
+    font-size: 13px;
+  }
+  .mapa-votos-legendas .legenda-ativa {
+    margin-top: 6px;
+  }
+  .mapa-votos-escala {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .mapa-votos-escala li {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .mapa-votos-escala i {
+    width: 18px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--escala, var(--tinta));
+  }
+  .mapa-votos-escala .f0 {
+    opacity: 0.28;
+  }
+  .mapa-votos-escala .f1 {
+    opacity: 0.45;
+  }
+  .mapa-votos-escala .f2 {
+    opacity: 0.62;
+  }
+  .mapa-votos-escala .f3 {
+    opacity: 0.8;
+  }
+  .mapa-votos-aviso {
+    max-width: 68ch;
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .cartao-celula-mini path {
+    fill: var(--cor, var(--fraca));
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .cartao-celula-barra {
+    display: block;
+    height: 4px;
+    margin-top: 2px;
+    border-radius: 2px;
+    background: var(--cor);
+  }
+  @media (max-width: 899px) {
+    .mapa-votos-escala {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mapa-votos-celulas,
+    .mapa-votos-circulos {
+      transition: none;
+    }
+  }
+</style>

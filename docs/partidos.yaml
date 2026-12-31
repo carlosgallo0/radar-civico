@@ -7,6 +7,7 @@
 # - Ponto de partida: as cores do Nexo, com ajustes (docs/modulo_camara_votos.md, seção 3). PP,
 #   PSDB e União são três azuis: o PSD saiu do azul-claro para o roxo, como no teste do mapa.
 #   Com 18 partidos na Câmara de BH, a cor nunca é a única pista: a sigla aparece junto.
+# - PSTU, PCB, PRTB, PCO, PMB, Agir e UP não têm vereador: entraram pelo mapa de votos de 2024.
 # - Partido que não está aqui sai em cinza, como "sem dado".
 
 sem_partido:
@@ -19,14 +20,20 @@ partidos:
   - { sigla: PDT, numero: 12, nome: Partido Democrático Trabalhista, cor: "#d35b64", cor_texto: "#000000" }
   - { sigla: PT, numero: 13, nome: Partido dos Trabalhadores, cor: "#ba1818", cor_texto: "#ffffff" }
   - { sigla: MDB, numero: 15, nome: Movimento Democrático Brasileiro, cor: "#f7c906", cor_texto: "#1f1f1f" }
+  - { sigla: PSTU, numero: 16, nome: Partido Socialista dos Trabalhadores Unificado, cor: "#c62828", cor_texto: "#ffffff" }
   - { sigla: Rede, numero: 18, nome: Rede Sustentabilidade, cor: "#4c9e8f", cor_texto: "#1f1f1f" }
   - { sigla: Podemos, numero: 20, nome: Podemos, cor: "#43ac65", cor_texto: "#1f1f1f", apelidos: [PODE] }
+  - { sigla: PCB, numero: 21, nome: Partido Comunista Brasileiro, cor: "#8e1b2e", cor_texto: "#ffffff" }
   - { sigla: PL, numero: 22, nome: Partido Liberal, cor: "#234375", cor_texto: "#ffffff" }
   - { sigla: Cidadania, numero: 23, nome: Cidadania, cor: "#e2739a", cor_texto: "#1f1f1f" }
   - { sigla: PRD, numero: 25, nome: Partido Renovação Democrática, cor: "#5b6f8f", cor_texto: "#ffffff" }
   - { sigla: DC, numero: 27, nome: Democracia Cristã, cor: "#b08d3a", cor_texto: "#1f1f1f" }
+  - { sigla: PRTB, numero: 28, nome: Partido Renovador Trabalhista Brasileiro, cor: "#1b5e20", cor_texto: "#ffffff" }
+  - { sigla: PCO, numero: 29, nome: Partido da Causa Operária, cor: "#5c1010", cor_texto: "#ffffff" }
   - { sigla: Novo, numero: 30, nome: Partido Novo, cor: "#ea6e1b", cor_texto: "#1f1f1f" }
   - { sigla: Mobiliza, numero: 33, nome: Mobilização Nacional, cor: "#8a9a2b", cor_texto: "#1f1f1f" }
+  - { sigla: PMB, numero: 35, nome: Partido da Mulher Brasileira, cor: "#c2185b", cor_texto: "#ffffff" }
+  - { sigla: Agir, numero: 36, nome: Agir, cor: "#2f6f6a", cor_texto: "#ffffff" }
   - { sigla: PSB, numero: 40, nome: Partido Socialista Brasileiro, cor: "#f29c3d", cor_texto: "#1f1f1f" }
   - { sigla: PV, numero: 43, nome: Partido Verde, cor: "#2e7d32", cor_texto: "#ffffff" }
   - { sigla: União, numero: 44, nome: União Brasil, cor: "#026e9e", cor_texto: "#ffffff" }
@@ -36,3 +43,4 @@ partidos:
   - { sigla: PCdoB, numero: 65, nome: Partido Comunista do Brasil, cor: "#7a1212", cor_texto: "#ffffff", apelidos: [PC do B] }
   - { sigla: Avante, numero: 70, nome: Avante, cor: "#d77fb3", cor_texto: "#1f1f1f" }
   - { sigla: Solidariedade, numero: 77, nome: Solidariedade, cor: "#8b5a2b", cor_texto: "#ffffff" }
+  - { sigla: UP, numero: 80, nome: Unidade Popular, cor: "#bf360c", cor_texto: "#ffffff" }

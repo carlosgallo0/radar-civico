@@ -46,6 +46,12 @@ export const NOTAS: Record<string, number> = {
   PL: 9.57,
 };
 
+/**
+ * Partidos que estão em docs/partidos.yaml mas não na tabela dos autores: ficam sem campo, e o
+ * Radar não inventa nota. O PMB entrou pelo mapa de votos de 2024 e não tem vereador.
+ */
+export const SEM_NOTA = ['PMB'];
+
 /** As sete categorias dos autores, com os cortes deles. */
 export type Categoria =
   | 'extrema-esquerda'
