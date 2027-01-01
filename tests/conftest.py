@@ -1,9 +1,12 @@
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import psycopg
 import pytest
+
+from connectors import siconfi
 
 RAIZ = Path(__file__).parent.parent
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -12,6 +15,19 @@ FIXTURES = Path(__file__).parent / "fixtures"
 @pytest.fixture
 def fixture():
     return lambda nome: (FIXTURES / nome).read_bytes()
+
+
+@pytest.fixture
+def em_dezembro(monkeypatch):
+    """Fixa o dia do conector do Siconfi: a fixture é de 2026 e, sem isto, o teste quebra em 2027."""
+
+    class Dezembro(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 10, 12, tzinfo=tz)
+
+    monkeypatch.setattr(siconfi, "datetime", Dezembro)
+    return Dezembro.now(UTC)
 
 
 @pytest.fixture

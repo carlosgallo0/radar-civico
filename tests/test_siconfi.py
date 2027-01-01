@@ -119,17 +119,9 @@ def test_divida_do_quadrimestre_certo():
         siconfi.ler_divida(MINAS["rgf2"], 3)
 
 
-def test_fetch_e_parse(monkeypatch):
-    class Dezembro(datetime):
-        """A fixture é de 2026: sem fixar o dia, o teste quebra quando o quadrimestre vira."""
-
-        @classmethod
-        def now(cls, tz=None):
-            return cls(2026, 12, 10, 12, tzinfo=tz)
-
-    monkeypatch.setattr(siconfi, "datetime", Dezembro)
+def test_fetch_e_parse(em_dezembro):
     conector = ConectorSiconfi("siconfi", Cliente())
-    raws = conector.fetch(Dezembro.now(UTC))
+    raws = conector.fetch(em_dezembro)
     assert [r.payload["ente"] for r in raws] == ["bh", "mg", "br"]
     assert len({r.url for r in raws}) == 3
     [item] = conector.parse(raws[1])

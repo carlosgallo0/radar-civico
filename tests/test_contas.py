@@ -136,10 +136,10 @@ def test_divida_mostra_o_que_sobra():
     assert (pronta["por_habitante"], pronta["limite"]) == (10, None)
 
 
-def test_do_banco_ao_site(conn):
+def test_do_banco_ao_site(conn, em_dezembro):
     fontes.sincronizar(conn, fontes.carregar())
     conector = ConectorSiconfi("siconfi", Cliente())
-    raws = conector.fetch(datetime.now(UTC))
+    raws = conector.fetch(em_dezembro)
     banco.gravar(conn, raws, [item for raw in raws for item in conector.parse(raw)])
     assert exportar.ler(conn)["contas"].keys() == {"bh", "mg", "br"}
 
