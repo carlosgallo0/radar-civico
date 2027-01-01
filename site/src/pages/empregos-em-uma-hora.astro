@@ -1,0 +1,265 @@
+---
+// "Quantos empregos cabem em uma hora?": os quatro meios de transporte são as barras e também os
+// botões; escolher um deles repinta o mapa e as faixas de renda. O bairro vem da lista ou do mapa.
+import Pagina from '../layouts/Pagina.astro';
+import Mapa from '../components/empregos/Mapa.astro';
+import Renda from '../components/empregos/Renda.astro';
+import { porcento, quantos } from '../lib/contaDeEmpregos';
+import { ano, bairros, bh, longe, MEIOS, miolo, paraONavegador, total, url } from '../lib/empregos';
+
+const br = (v: number) => v.toLocaleString('pt-BR');
+---
+
+<Pagina
+  titulo="Quantos empregos cabem em uma hora?"
+  descricao="Quanto do trabalho de Belo Horizonte dá para alcançar em uma hora, de cada bairro, de transporte público, bicicleta, a pé e de carro."
+  cor="var(--epico-direito_a_cidade)"
+>
+  <header class="ficha-topo">
+    <h1>Quantos empregos cabem em uma hora?</h1>
+    <p class="ficha-pergunta">De onde você mora, quanto do trabalho de BH dá para alcançar?</p>
+  </header>
+
+  <p class="em-resposta">
+    De transporte público, os mais pobres alcançam <b>1 em cada 5</b> empregos. Os mais ricos, <b
+      >mais de dois terços</b
+    >.
+  </p>
+
+  <div class="em" data-em>
+    <section class="em-lado" aria-label="Escolha">
+      <label>
+        Seu bairro
+        <select data-em-lista>
+          <option value="">Toda a cidade</option>
+          {bairros.map((b, i) => <option value={i}>{b.nome}</option>)}
+        </select>
+      </label>
+      <h2 data-em-titulo aria-live="polite">Em uma hora, na média de BH</h2>
+      <ul class="em-meios">
+        {
+          MEIOS.map((m, i) => (
+            <li>
+              <button type="button" data-em-meio={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span>{m.nome}</span>
+                <b data-em-parte>{porcento(bh[i])}</b>
+                <span class="em-trilho" aria-hidden="true">
+                  <i style={`width:${bh[i]}%`} />
+                </span>
+                <small data-em-quantos>{quantos(bh[i], total)} empregos</small>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="em-desenho" aria-label="O mapa">
+      <p class="em-dica" data-em-dica>Toque no mapa para escolher de onde sair.</p>
+      <Mapa />
+    </section>
+
+    <section class="em-faixas" aria-labelledby="por-renda">
+      <h2 id="por-renda">Do mais pobre ao mais rico, <span data-em-como>de transporte público</span></h2>
+      <Renda />
+      <p class="em-porque">
+        O miolo em volta do Centro ocupa {miolo.da_cidade.toLocaleString('pt-BR')}% da cidade e tem {miolo.empregos}% dos
+        empregos. De transporte público, 1 em cada {Math.round(100 / longe)} moradores alcança menos de um décimo do total.
+      </p>
+      <details class="em-metodo">
+        <summary>Como a conta é feita</summary>
+        <ul>
+          <li>
+            <b>O dado é de {ano}</b>, o mais novo que o Ipea publicou, e foi ele que fez a conta. Os moradores e a renda são do
+            Censo de 2010.
+          </li>
+          <li>
+            <b>Que empregos</b>: os {br(Math.round(total / 1000))} mil com carteira assinada dentro de BH. Ficam de fora o
+            serviço público, porque o endereço dele vem errado no cadastro, o trabalho informal e as cidades vizinhas.
+          </li>
+          <li>
+            <b>A viagem</b> sai de casa entre 6h e 8h. No transporte público, soma a caminhada, a espera e a baldeação,
+            pelos horários da BHTrans. De carro, soma dois minutos para estacionar. O preço da viagem
+            não entra.
+          </li>
+          <li>
+            <b>O bairro</b> é a média de quem mora nele. Bairro muito pequeno usa o pedaço do mapa mais próximo.
+          </li>
+          <li>
+            Fontes: <a href={url} target="_blank" rel="noopener">Ipea, Projeto Acesso a Oportunidades</a> e o <a
+              href="https://repositorio.ipea.gov.br/bitstream/11058/11345/2/TD_2800_Web.pdf"
+              target="_blank"
+              rel="noopener">método do estudo</a
+            >.
+          </li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</Pagina>
+<script type="application/json" id="dados-dos-empregos" is:inline set:html={JSON.stringify(paraONavegador)} />
+<script src="../scripts/empregos/tela.ts"></script>
+
+<style>
+  p,
+  h2 {
+    margin: 0;
+  }
+  .em-resposta {
+    max-width: 44ch;
+    margin-bottom: 28px;
+    font: 500 30px/1.25 var(--titulos);
+    text-wrap: balance;
+  }
+  .em-resposta b {
+    color: var(--cor);
+    font-weight: 600;
+  }
+  .em {
+    display: grid;
+    grid-template: 'lado desenho' auto 'faixas desenho' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 36px 64px;
+    align-items: start;
+  }
+  .em-lado {
+    grid-area: lado;
+  }
+  .em-desenho {
+    grid-area: desenho;
+  }
+  .em-faixas {
+    grid-area: faixas;
+  }
+  .em h2 {
+    font-size: 21px;
+    line-height: 1.25;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    max-width: 340px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .em-meios {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .em-meios li {
+    border-top: 1px solid var(--linha);
+  }
+  .em-meios button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    align-items: baseline;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 0;
+    border-left: 4px solid transparent;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .em-meios button:hover {
+    background: color-mix(in oklab, var(--cor) 6%, var(--papel));
+  }
+  .em-meios button[aria-pressed='true'] {
+    border-left-color: var(--cor);
+    background: color-mix(in oklab, var(--cor) 12%, var(--papel));
+  }
+  .em-meios b {
+    text-align: right;
+    font: 600 22px/1.1 var(--titulos);
+    font-variant-numeric: tabular-nums;
+  }
+  .em-meios small {
+    color: var(--fraca);
+    font-size: 14px;
+    text-align: right;
+    min-width: 8.5em;
+  }
+  .em-trilho {
+    align-self: center;
+    height: 8px;
+    border-radius: 4px;
+    background: color-mix(in oklab, var(--tinta) 9%, var(--papel));
+    overflow: hidden;
+  }
+  .em-trilho i {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: color-mix(in oklab, var(--tinta) 45%, var(--papel));
+    transition: width 0.35s ease-out;
+  }
+  [aria-pressed='true'] .em-trilho i {
+    background: var(--cor);
+  }
+  .em-dica {
+    min-height: 1.5em;
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+  .em-faixas h2 {
+    margin-bottom: 12px;
+  }
+  .em-porque {
+    margin-top: 18px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .em-metodo {
+    margin-top: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    line-height: 1.5;
+  }
+  .em-metodo summary {
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .em-metodo ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .em-metodo li {
+    margin-bottom: 8px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .em-trilho i {
+      transition: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .em-resposta {
+      font-size: 25px;
+    }
+    .em {
+      grid-template: 'lado' 'desenho' 'faixas' / minmax(0, 1fr);
+      gap: 28px;
+    }
+  }
+</style>

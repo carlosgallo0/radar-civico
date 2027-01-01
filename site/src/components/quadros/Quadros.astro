@@ -5,6 +5,7 @@
 import Saiba from '../Saiba.astro';
 import Fonte from '../graficos/Fonte.astro';
 import Anos from '../metas/Anos.astro';
+import EmpregosPorRenda from '../empregos/Renda.astro';
 import EscolasNoGrafico from '../escolas/Grafico.astro';
 import LegendaDasEscolas from '../escolas/Legenda.astro';
 import LegendaDoOnibus from '../onibus/Legenda.astro';
@@ -37,6 +38,14 @@ const lista = quadrosDe(Astro.props.epico);
           <MapaDoOnibus />
           <p class="quadro-leva">
             <a href="/dia-de-onibus/">Ver o dia passar, hora a hora</a>
+          </p>
+        </>
+      )}
+      {q.id === 'empregos' && (
+        <>
+          <EmpregosPorRenda />
+          <p class="quadro-leva">
+            <a href="/empregos-em-uma-hora/">Ver no mapa, bairro por bairro</a>
           </p>
         </>
       )}

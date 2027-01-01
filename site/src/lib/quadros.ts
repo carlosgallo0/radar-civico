@@ -8,11 +8,12 @@ import { diaEAno, radar } from './dados';
 import * as plano from './metas';
 import { da } from './contaDeOnibus';
 import { emDez, mesPorExtenso, SAUDE } from './contaDeReclamacoes';
+import * as empregos from './empregos';
 import * as escolas from './escolas';
 import * as onibus from './onibus';
 
 export interface Quadro {
-  id: 'onibus' | 'contagens' | 'calor' | 'divida' | 'cesta' | 'metas' | 'reclamacoes' | 'bebes' | 'escolas';
+  id: 'onibus' | 'contagens' | 'calor' | 'divida' | 'cesta' | 'metas' | 'reclamacoes' | 'bebes' | 'escolas' | 'empregos';
   epico: string;
   titulo: string;
   /** O que olhar, em uma ou duas frases. */
@@ -136,6 +137,16 @@ const todos: (Quadro | null)[] = [
     quando: diaEAno(onibus.dia),
     metodo:
       'Hexágono cheio ganhou gente desde as 3h; vazado, perdeu. A área é quanta gente. Só viagens com cartão. Conta do Democa.',
+  },
+  {
+    id: 'empregos',
+    epico: 'direito_a_cidade',
+    titulo: 'Quantos empregos cabem em uma hora?',
+    texto: `De transporte público, quem está entre os 10% mais pobres alcança ${Math.round(empregos.maisPobres[0])}% dos empregos de BH em uma hora. Entre os 10% mais ricos, ${Math.round(empregos.maisRicos[0])}%. De carro, todos alcançam praticamente todos.`,
+    fontes: [{ nome: 'Ipea, Projeto Acesso a Oportunidades', url: empregos.url }],
+    quando: `${empregos.ano}, com moradores e renda do Censo de 2010`,
+    metodo:
+      'Empregos com carteira assinada dentro de BH, sem o serviço público. Viagem de manhã, com caminhada, espera e baldeação. O preço não entra.',
   },
   {
     id: 'contagens',
