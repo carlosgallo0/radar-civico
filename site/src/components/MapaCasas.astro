@@ -164,6 +164,7 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
         cidade.regioes.map((r) => (
           <g class="regiao-nome" data-regiao-nome={r.nome} data-cx={r.x} data-cy={r.y} style={lugar(r.x, r.y)}>
             <text>{r.nome}</text>
+            <text class="regiao-calor" y="11" data-regiao-calor={r.nome} />
           </g>
         ))
       }
@@ -223,6 +224,15 @@ const icone = { praca: 'M-2.3 -2.3h4.6v4.6h-4.6z', lugar: 'M0 -3.1L3.1 0L0 3.1L-
       <text y="27" class="legenda">Centro</text>
     </g>
   </svg>
+  <button type="button" class="mapa-calor-botao" data-calor-botao aria-pressed="false" title="Pintar as regionais pelos programas por morador">
+    Por morador
+  </button>
+  <div class="mapa-calor-legenda" data-calor-legenda hidden>
+    <p>Programas por 100 mil moradores, nestes filtros</p>
+    <div class="calor-escala" aria-hidden="true"><i></i></div>
+    <p class="calor-pontas"><span data-calor-menor></span><span data-calor-maior></span></p>
+    <p data-calor-gratis></p>
+  </div>
   <div class="mapa-zoom" role="group" aria-label="Zoom do mapa">
     <button type="button" data-zoom="mais" aria-label="Aproximar" title="Aproximar">+</button>
     <button type="button" data-zoom="menos" aria-label="Afastar" title="Afastar">−</button>

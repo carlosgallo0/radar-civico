@@ -103,3 +103,11 @@ O dono achou a BH inteira muito melhor que o Contorno e pediu para ficar só com
 - **O arrasto não é clique**: depois de arrastar, o soltar não escolhe a casa nem a regional que estava debaixo.
 - **Enquanto anda, só o quadro muda**. Parado, as casas se arranjam para o zoom novo e os nomes voltam onde houver lugar, pelo mesmo caminho do enquadramento das regiões.
 - **Um nível a mais de detalhe**: a partir de 4 vezes entram os nomes dos bairros (o meio de cada um, de `BAIRRO_POPULAR`), só onde não passam por cima de casa nem de outro nome. Os níveis de antes continuam: de longe, a bolha do Centro; de perto (2 vezes), as casas de dentro da avenida, as siglas e os pontos de referência.
+
+## O calor por regional (31/12/2026)
+
+- **O botão "Por morador"**, no canto do mapa, pinta cada regional pelos programas por 100 mil moradores, com os filtros da agenda de agora (dia, tipo, grátis, busca) e a cidade toda, fora o filtro de região. O número vai embaixo do nome da regional, e o balão diz quantos programas são e quanto disso é grátis. A legenda dá a menor e a maior conta e a parte grátis na cidade.
+- **Por 100 mil, não por mil**: por mil, quase todas as regionais ficariam em "0,0" ou "0,1".
+- **A cor vai em logaritmo**: o Hipercentro, com 24 mil moradores e muita casa, fica dezenas de vezes acima das outras; numa escala reta, todas as outras teriam a mesma cor. Sem nenhum programa, a regional fica sem cor (`calorDasRegioes`, em `site/src/lib/mapaCasas.ts`).
+- **Os programas** são os mesmos que acendem as casas: os eventos no período (cada um conta uma vez na casa dele) e os filmes das salas de rua. Os moradores são os do Censo 2022 que o `pipeline/regioes.py` grava.
+- Com o calor ligado, as casas recuam (ficam claras), para a cor das regionais aparecer. No celular, a legenda vai para baixo do mapa.
