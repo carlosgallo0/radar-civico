@@ -19,7 +19,7 @@ def fixture():
 
 @pytest.fixture
 def em_dezembro(monkeypatch):
-    """Fixa o dia do conector do Siconfi: a fixture é de 2026 e, sem isto, o teste quebra em 2027."""
+    """Fixa o dia do conector do Siconfi: a fixture é de 2026 e, sem isto, quebra em 2027."""
 
     class Dezembro(datetime):
         @classmethod
