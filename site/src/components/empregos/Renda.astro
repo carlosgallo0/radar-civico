@@ -1,0 +1,63 @@
+---
+// Do mais pobre ao mais rico: dez faixas com o mesmo número de moradores, e quanto do emprego
+// cada uma alcança em uma hora.
+import { decis } from '../../lib/empregos';
+import { porcento } from '../../lib/contaDeEmpregos';
+---
+
+<div class="em-renda">
+  <div class="em-colunas" role="img" aria-label={`Do mais pobre ao mais rico: ${decis.map((d) => porcento(d[0])).join(', ')}.`} data-em-colunas>
+    {
+      decis.map((d) => (
+        <span style={`--v:${d[0]}`}>
+          <b>{Math.round(d[0])}%</b>
+          <i />
+        </span>
+      ))
+    }
+  </div>
+  <p aria-hidden="true"><span>← 10% mais pobres</span><span>10% mais ricos →</span></p>
+</div>
+
+<style>
+  .em-colunas {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 4px;
+    height: 150px;
+  }
+  .em-colunas span {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 3px;
+  }
+  .em-colunas b {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .em-colunas i {
+    width: 100%;
+    height: calc(var(--v) * 1.25px);
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--cor);
+    transition: height 0.35s ease-out;
+  }
+  p {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0 0;
+    padding-top: 6px;
+    border-top: 1px solid var(--linha);
+    color: var(--fraca);
+    font-size: 14px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .em-colunas i {
+      transition: none;
+    }
+  }
+</style>

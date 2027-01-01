@@ -29,6 +29,7 @@ uv run python -m pipeline.territorios  # 12 números e obras por território de 
 uv run python -m pipeline.metas      # metas da Prefeitura no ano fechado e obras no mapa → site/src/lib/metas.json (à mão, em fevereiro)
 uv run python -m pipeline.onibus     # um dia útil de ônibus, hora a hora, sem o código dos cartões → site/src/lib/onibus.json (à mão; com data, escolhe o dia)
 uv run python -m pipeline.escolas    # nota do Enem × renda dos alunos, por escola de BH (Inep) → site/src/lib/escolas.json (à mão, uma vez por ano; uns 8 minutos)
+uv run python -m pipeline.empregos   # empregos a uma hora de cada bairro (Ipea, 2019) → site/src/lib/empregos.json (à mão, quando o Ipea publicar um ano novo)
 uv run python -m pipeline.calor      # máxima de cada dia, duas estações → site/src/lib/calor.json (à mão; depois a Coleta atualiza)
 uv run python -m pipeline.eleitos    # eleitos e suplentes de vereador em BH, 2024 (TSE) → docs/eleitos_cmbh_2024.yaml (à mão)
 uv run python -m pipeline.mapa_votos # mapa de votos de BH, 2024 (TSE + IBGE) → site/public/eleicoes/ (à mão, confere os números de controle)

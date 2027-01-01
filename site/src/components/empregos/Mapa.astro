@@ -1,0 +1,95 @@
+---
+// A cidade em hexágonos: quanto mais forte o tom, mais empregos cabem em uma hora saindo dali.
+// O script da página troca o meio de transporte e marca o bairro.
+import { camadas, NOMES } from '../../lib/contaDeEmpregos';
+import { hexagono, lugares, miolo } from '../../lib/empregos';
+import { desenho, territorios } from '../../lib/territorio';
+
+const tons = camadas(lugares, 0, hexagono);
+---
+
+<svg
+  class="em-mapa"
+  viewBox={`-6 -6 ${desenho.largura + 12} ${desenho.altura + 12}`}
+  role="img"
+  aria-label="Mapa de Belo Horizonte: de transporte público, quem mora perto do Centro alcança a maior parte dos empregos em uma hora; nas bordas, quase nada."
+>
+  <g>{territorios.map((t) => <path d={t.d} class="em-area" />)}</g>
+  <g>{tons.map((d, i) => <path d={d} class="em-tom" data-em-tom={i} />)}</g>
+  <path d={miolo.d} class="em-miolo" />
+  <path d="" class="em-bairro" data-em-bairro />
+</svg>
+<ul class="em-legenda" aria-label="Parte dos empregos">
+  {NOMES.map((n, i) => (
+    <li>
+      <i data-em-tom={i} />
+      {n}
+    </li>
+  ))}
+  <li><i class="em-traco" /> aqui ficam {miolo.empregos}% dos empregos</li>
+</ul>
+
+<style>
+  .em-mapa {
+    display: block;
+    width: 100%;
+    max-height: 640px;
+    cursor: pointer;
+  }
+  .em-area {
+    fill: color-mix(in oklab, var(--tinta) 4%, var(--papel));
+    stroke: color-mix(in oklab, var(--tinta) 14%, var(--papel));
+    stroke-width: 0.5px;
+  }
+  [data-em-tom] {
+    --forca: 12%;
+    fill: color-mix(in oklab, var(--cor) var(--forca), var(--papel));
+    background: color-mix(in oklab, var(--cor) var(--forca), var(--papel));
+  }
+  [data-em-tom='1'] {
+    --forca: 30%;
+  }
+  [data-em-tom='2'] {
+    --forca: 52%;
+  }
+  [data-em-tom='3'] {
+    --forca: 76%;
+  }
+  [data-em-tom='4'] {
+    --forca: 100%;
+  }
+  .em-miolo {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.4px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .em-bairro {
+    fill: var(--tinta);
+    stroke: var(--papel);
+    stroke-width: 0.8px;
+    pointer-events: none;
+  }
+  .em-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .em-legenda i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 3px;
+    border: 1px solid color-mix(in oklab, var(--tinta) 22%, var(--papel));
+    border-radius: 3px;
+    vertical-align: -2px;
+  }
+  .em-legenda .em-traco {
+    border: 1.5px solid var(--tinta);
+  }
+</style>

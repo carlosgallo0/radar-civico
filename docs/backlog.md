@@ -20,7 +20,7 @@ Fila decidida pelo dono. O detalhe, as fontes e os cuidados estão em [visualiza
   - [x] 🟡 **Prometido × entregue** (31/12/2026): `/prometido-entregue/`, com um quadro em Orçamento e gestão
   - [x] 🟡 **Escolas que surpreendem**: renda dos alunos × nota, pública e particular (31/12/2026, em `/escolas-que-surpreendem/`)
   - [x] 🟡 **Um dia de BH, de ônibus** (31/12/2026): `/dia-de-onibus/`, com um quadro em Direito à cidade
-  - [ ] 🟡 **Quantos empregos cabem em uma hora**
+  - [x] 🟡 **Quantos empregos cabem em uma hora** (01/01/2027, em `/empregos-em-uma-hora/`)
   - [ ] 🟢 **Porta giratória do emprego**: espera o arquivo do Caged, pela issue do mês
 - **Meio da fila**
   - [ ] 🟡 **Onde a sua renda compra**

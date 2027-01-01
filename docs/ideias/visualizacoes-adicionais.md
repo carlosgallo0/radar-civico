@@ -18,7 +18,7 @@ Desenhos que contam o que um número só não conta: no espaço, no tempo ou com
 | ✅ | **Do que BH mais reclama** | Orçamento e gestão | No ar em 31/12/2026. O robô atualiza toda semana |
 | ✅ | **Escolas que surpreendem** | Redes humanas | No ar em 31/12/2026, em `/escolas-que-surpreendem/`. Atualizar quando sair o Enem novo |
 | ✅ | **Um dia de BH, de ônibus** | Direito à cidade | No ar em 31/12/2026, em `/dia-de-onibus/` |
-| 🟡 | **Quantos empregos cabem em uma hora** | Direito à cidade | Dado aberto, de 2019 |
+| ✅ | **Quantos empregos cabem em uma hora** | Direito à cidade | No ar em 01/01/2027, em `/empregos-em-uma-hora/`. Dado de 2019 |
 | 🟢 | **Porta giratória do emprego** | IA e trabalho | Espera o arquivo do Caged, que o dono baixa |
 
 ## Meio da fila
@@ -48,7 +48,7 @@ O **Mapa da cultura** está sendo feito na faixa de Cultura e não entra nesta f
 
 **Meu território.** Um mapa dos 40 territórios que filtra todos os épicos. A Prefeitura publica 49 indicadores para cada um (bebês, escolas, dengue, moradia, pobreza, homicídio de jovens, esgoto), em geral ano a ano: [indicadores ODS](https://ckan.pbh.gov.br/dataset/indicadores-dos-objetivos-de-desenvolvimento-sustentavel-ods). `pipeline/territorios.py` já traz o desenho, os bairros e a série; um indicador novo é um código a mais em `INDICADORES`. O território escolhido já vai para a URL (`?territorio=L4`).
 
-**Quantos empregos cabem em uma hora.** Clicar onde se mora acende o que dá para alcançar. [Ipea, 2019](https://www.ipea.gov.br/acessooportunidades/dados/). O arquivo do país tem 450 MB: uma carga só, guardando BH.
+**Quantos empregos cabem em uma hora, segunda leva.** O Ipea diz quantos empregos se alcançam de cada ponto, não quais. Para acender no mapa os lugares alcançados, falta a grade de horários dos ônibus (GTFS). A Prefeitura a divulga no portal de dados, mas o arquivo está num endereço da Amazon que não permite robôs: só com exceção do dono e ADR ([ADR 0015](../decisoes/0015-fontes-publicas-seguem-a-lai.md)).
 
 **Porta giratória do emprego.** Duas correntes por setor, quem entra e quem sai, mês a mês. O Caged por cidade só existe no Google Drive, que fecha a porta ao robô, e por FTP, que não passa pelo `connectors/http.py`. O caminho é o dono baixar a tabela pela issue do mês. Só publicar se o desenho ficar bom.
 
